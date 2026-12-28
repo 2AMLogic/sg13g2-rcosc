@@ -1,6 +1,6 @@
 # sg13g2-rcosc target specification
 
-Status: proposed
+Status: RATIFIED for rows 1 to 4 only; rows 5 to 11 and all stretch values are OPEN
 
 Rationale, sources and arithmetic:
 [decision record 0001](decision-records/0001-initial-target-spec.md). This file
@@ -14,10 +14,10 @@ No row has been shown to be met. Nothing is designed yet.
 
 | # | Parameter | Target | Stretch | Status | Conditions | Evidence still owed |
 |---|---|---|---|---|---|---|
-| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | proposed | C1 | comparator delay and supply sensitivity, #4 |
-| 2 | Output frequency after trim | 16.0 MHz | OPEN | proposed | C2 | #4, #5 |
-| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | proposed | C3 | #5 |
-| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | proposed | C4 | #5 |
+| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED | C1 | comparator delay and supply sensitivity, #4 |
+| 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED | C2 | #4, #5 |
+| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | RATIFIED | C3 | #5 |
+| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | RATIFIED | C4 | #5 |
 | 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | OPEN | OPEN | OPEN | C5 | #3, #4, #5 |
 | 6 | Startup from enable | OPEN | OPEN | OPEN | C6 | #6 |
 | 7 | Output duty cycle | OPEN | OPEN | OPEN | C7 | #6 |

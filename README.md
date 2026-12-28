@@ -58,7 +58,7 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (proposed, see issue #1)
+## Target specification (rows 1 to 4 RATIFIED; the rest OPEN)
 
 This table mirrors [`spec/target-spec.md`](spec/target-spec.md), which gives the
 test conditions and pass rules. Reasons and sources are in
@@ -66,10 +66,10 @@ test conditions and pass rules. Reasons and sources are in
 
 | # | Parameter | Target | Stretch | Status |
 |---|---|---|---|---|
-| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | proposed |
-| 2 | Output frequency after trim | 16.0 MHz | OPEN | proposed |
-| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | proposed |
-| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | proposed |
+| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED |
+| 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED |
+| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | RATIFIED |
+| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | RATIFIED |
 | 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | OPEN | OPEN | OPEN |
 | 6 | Startup from enable | OPEN | OPEN | OPEN |
 | 7 | Output duty cycle | OPEN | OPEN | OPEN |

@@ -1,6 +1,6 @@
 # 0001 — Initial target specification
 
-Status: proposed
+Status: RATIFIED (partial: the target values of rows 1 to 4; all else OPEN)
 Date: 2026-12-28
 Issue: #1
 Classification: sets spec rows and bounds, so it needs an EE review and a market
