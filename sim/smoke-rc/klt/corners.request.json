@@ -1,0 +1,40 @@
+{
+  "netlist": "smoke_rc_klt.spice",
+  "engine": "ngspice",
+  "backend": "batch",
+  "models": { "pdk": "ihp-sg13g2", "lib": "libs.tech/ngspice/models/cornerMOSlv.lib" },
+  "corners": {
+    "process": [
+      { "name": "tt-typ-typ", "sections": ["mos_tt",
+        { "lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ" },
+        { "lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ" }] },
+      { "name": "tt-bcs-typ", "sections": ["mos_tt",
+        { "lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_bcs" },
+        { "lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ" }] },
+      { "name": "tt-wcs-typ", "sections": ["mos_tt",
+        { "lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_wcs" },
+        { "lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ" }] },
+      { "name": "tt-typ-bcs", "sections": ["mos_tt",
+        { "lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ" },
+        { "lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_bcs" }] },
+      { "name": "tt-typ-wcs", "sections": ["mos_tt",
+        { "lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ" },
+        { "lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_wcs" }] }
+    ],
+    "temperature_c": [27],
+    "params": { "vdd_val": [1.2] }
+  },
+  "analysis": { "kind": "tran", "args": "0.05n 150n" },
+  "measurements": [
+    { "name": "t_cross", "spice": ".meas tran t_cross when v(th)=0 rise=1", "unit": "s" }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": ["set measureprec=10"],
+    "keep_artifacts": true
+  }
+}

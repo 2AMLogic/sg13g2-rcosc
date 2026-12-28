@@ -1,0 +1,3 @@
+* klt sim wrapper: the harness defines vdd_val itself, klt sim needs a default.
+.param vdd_val=1.2
+.include ../testbench/smoke_rc.spice

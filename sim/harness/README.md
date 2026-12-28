@@ -14,6 +14,16 @@ this package was distilled from — but this package *is* the generic core
 already extracted from that reading. Extend it in place per block; don't
 re-derive it.
 
+## SG13G2 wiring (this repo)
+
+Added in issue #2, following `2AMLogic/sg13g2-sar-adc` @ `dbcd809`
+(`sim/harness/{pdk,runner}.py`): per-family corner libraries (`mos_*`,
+`res_*`, `cap_*`), `pre_osdi` loading, the `.fetched-version` release marker
+and the dropped-device-model failure. The corner table differs from that
+repo's: here `tt`..`sf` leave R and C typical, and joint corners are named
+explicitly. Where the generic text below says the core sweeps only MOS, this
+repo sweeps the three families.
+
 ## What's here
 
 | Module | Generic core covers |
