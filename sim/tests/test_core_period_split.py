@@ -1,0 +1,112 @@
+"""Tests for sim/core-period-split: the log parser, the time-paired cycle
+split, and the design/ build products (schematics, netlist) against their
+generators."""
+
+from __future__ import annotations
+
+import importlib.util
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SIM = Path(__file__).resolve().parent.parent
+ROOT = SIM.parent
+EXP = SIM / "core-period-split"
+
+
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+analyze = _load("cps_analyze", EXP / "analyze.py")
+
+
+def _log(values: dict[str, float]) -> str:
+    return "\n".join(f"{k} = {v:.6e}" for k, v in values.items())
+
+
+class ParseAndSplit(unittest.TestCase):
+    def test_parse_reads_meas_lines_and_ignores_the_rest(self):
+        text = "Note: something\n t_rr8               =  4.48061e-07\niq_avg              =  -5.88323e-05 from=1 to=2\n"
+        d = analyze.parse_log(text)
+        self.assertEqual(d["t_rr8"], 4.48061e-07)
+        self.assertEqual(d["iq_avg"], -5.88323e-05)
+
+    def test_split_telescopes_to_the_cycle_period(self):
+        # cycle 8: rise 448.0, h 477.4, fall 479.5, l 510.0, next rise 511.0 (ns)
+        v = {}
+        for k in range(1, 13):
+            v[f"t_rr{k}"] = (k - 1) * 63.0e-9 + 448.0e-9 - 7 * 63.0e-9
+        for k in range(1, 13):
+            v[f"t_rf{k}"] = v[f"t_rr{k}"] + 31.5e-9
+            v[f"t_h{k}"] = v[f"t_rr{k}"] + 29.4e-9
+        # an extra l crossing during start-up shifts every l index by one
+        v["t_l1"] = 2.9e-9
+        for k in range(2, 14):
+            v[f"t_l{k}"] = v[f"t_rr{k - 1}"] + 62.0e-9
+        v.update(vtrip_h=0.79, vtrip_l=0.41, iq_avg=-5.8e-5, vh_dc=0.8, vl_dc=0.4, nb_dc=0.28,
+                 vcap_max=0.81, vcap_min=0.39)
+        r = analyze.split(v, 8)
+        self.assertAlmostEqual(r["period_cycle_s"], 63.0e-9, places=15)
+        self.assertAlmostEqual(r["t_rc_s"], 29.4e-9 + 30.5e-9, places=15)
+        self.assertAlmostEqual(r["t_delay_s"], 2.1e-9 + 1.0e-9, places=15)
+        self.assertAlmostEqual(r["residual_s"], 0.0, places=18)
+        self.assertAlmostEqual(r["period_s"], 63.0e-9, places=15)
+
+    def test_split_reports_missing_events_as_none(self):
+        v = {f"t_rr{k}": k * 1e-9 for k in range(1, 4)}
+        r = analyze.split(v, 1)
+        self.assertIsNone(r["period_s"])
+
+    def test_find_logs_reads_klt_units_and_flat_logs_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td)
+            (run / "base__tt_27c_1.20v").mkdir()
+            (run / "base__tt_27c_1.20v" / "stdout.bin").write_text(_log({"t_rr8": 1e-7}))
+            (run / "base__tt_27c_1.20v" / "stderr.bin").write_text("")
+            (run / "refined__ss_-40c_1.08v.log").write_text("")
+            (run / "README.md").write_text("")
+            ids = sorted(i for i, _ in analyze.find_logs(run))
+            self.assertEqual(ids, ["base__tt_27c_1.20v", "refined__ss_-40c_1.08v"])
+
+
+class DesignBuildProducts(unittest.TestCase):
+    """The committed sheets are what gen_rcosc.py writes from SIZING."""
+
+    def test_schematics_match_the_generator(self):
+        gen = _load("gen_rcosc", ROOT / "design" / "gen_rcosc.py")
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            gen.CELLS = tmp / "cells"
+            gen.DESIGN = tmp
+            gen.main()
+            for name in ("rcosc_core.sch", "rcosc_core.sym"):
+                self.assertEqual((tmp / name).read_text(), (ROOT / "design" / name).read_text(), name)
+            for cell in ("rcosc_bias", "rcosc_refdiv", "rcosc_cmp_n", "rcosc_cmp_p"):
+                for ext in (".sch", ".sym"):
+                    self.assertEqual((tmp / "cells" / f"{cell}{ext}").read_text(),
+                                     (ROOT / "design" / "cells" / f"{cell}{ext}").read_text(), cell + ext)
+
+    def test_committed_netlist_is_up_to_date_when_klt_is_installed(self):
+        if not shutil.which("klt"):
+            self.skipTest("klt not on PATH")
+        rc = subprocess.run([str(ROOT / "design" / "netlist.sh"), "--check"], capture_output=True, text=True)
+        self.assertEqual(rc.returncode, 0, rc.stderr)
+
+    def test_core_has_no_ideal_parts(self):
+        netlist = (ROOT / "design" / "rcosc_core.spice").read_text()
+        body = [l for l in netlist.splitlines() if l and not l.startswith("*") and not l.startswith(".")]
+        for line in body:
+            self.assertTrue(line.startswith(("X", ".subckt", ".ends")), line)
+        self.assertNotIn(".control", netlist)
+        self.assertIn("XXRt drv cap 0 rppd w=0.5u l=78u", netlist)
+
+
+if __name__ == "__main__":
+    unittest.main()

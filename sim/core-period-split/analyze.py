@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Reduce the period-split decks' logs to one row per point.
+
+Reads every unit's ngspice log under a `klt sim` deck-list run directory
+(`<run>/<deck id>/stdout.log` or a plain `<dir>/<deck id>.log`), pairs the
+crossings of the measured cycle by time (the start-up cycle may produce an
+extra crossing of one kind, so indices are not trusted), and writes a
+Markdown table and a JSON file.
+
+Method (decision record 0002):
+  * `vtrip_h` / `vtrip_l` are the static trip points of the two
+    comparators, read from a replica core whose timing node is swept in
+    DC: the timing-node voltage at which the replica latch releases.
+  * In the transient, cycle k starts at the k-th rise of the drive node
+    (`t_rr{k}`) and ends at the next rise. Within it: `t_h` is the
+    timing node rising through `vtrip_h`, `t_rf` the drive falling,
+    `t_l` the timing node falling through `vtrip_l`.
+  * RC time  = (t_h - t_rr) + (t_l - t_rf)
+    delay     = (t_rf - t_h) + (t_rr_next - t_l)
+    residual  = period - (RC time + delay), which is zero up to the
+    two independent `.meas` interpolations (the period uses the average
+    over four cycles, the split one cycle).
+
+    python3 sim/core-period-split/analyze.py <run dir> [--cycle 8] [--out out]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+MEAS_RE = re.compile(r"^\s*(\w+)\s*=\s*([-+]?[0-9.]+(?:[eE][-+]?[0-9]+)?)", re.M)
+ID_RE = re.compile(r"^(?P<variant>[a-z]+)__(?P<mos>[a-z]+)_(?P<temp>-?\d+)c_(?P<vdd>[0-9.]+)v$")
+
+
+def parse_log(text: str) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for m in MEAS_RE.finditer(text):
+        try:
+            out.setdefault(m.group(1), float(m.group(2)))
+        except ValueError:
+            pass
+    return out
+
+
+def series(d: dict[str, float], prefix: str, n: int = 16) -> list[float]:
+    return [d[f"{prefix}{k}"] for k in range(1, n + 1) if f"{prefix}{k}" in d]
+
+
+def first_after(lst: list[float], t: float) -> float | None:
+    return next((x for x in lst if x > t + 1e-12), None)
+
+
+def split(d: dict[str, float], cycle: int) -> dict[str, float]:
+    rr, rf = series(d, "t_rr"), series(d, "t_rf")
+    th, tl = series(d, "t_h"), series(d, "t_l")
+    tr = rr[cycle - 1]
+    th_ = first_after(th, tr)
+    tf = first_after(rf, th_) if th_ is not None else None
+    tl_ = first_after(tl, tf) if tf is not None else None
+    trn = first_after(rr, tf) if tf is not None else None
+    if trn is None or tl_ is None or th_ is None or len(rr) < cycle + 4:
+        return {k: None for k in ("period_s", "freq_hz", "period_cycle_s", "t_rc_s", "t_delay_s", "t_dh_s",
+                                  "t_dl_s", "residual_s", "iq_a", "vtrip_h_v", "vtrip_l_v", "vh_dc_v", "vl_dc_v",
+                                  "nb_dc_v", "vcap_max_v", "vcap_min_v")}
+    period_avg = (rr[cycle + 3] - rr[cycle - 1]) / 4
+    t_rc = (th_ - tr) + (tl_ - tf)
+    t_d = (tf - th_) + (trn - tl_)
+    return {
+        "period_s": period_avg,
+        "freq_hz": 1.0 / period_avg,
+        "period_cycle_s": trn - tr,
+        "t_rc_s": t_rc,
+        "t_delay_s": t_d,
+        "t_dh_s": tf - th_,
+        "t_dl_s": trn - tl_,
+        "residual_s": (trn - tr) - (t_rc + t_d),
+        "iq_a": -d["iq_avg"],
+        "vtrip_h_v": d["vtrip_h"],
+        "vtrip_l_v": d["vtrip_l"],
+        "vh_dc_v": d["vh_dc"],
+        "vl_dc_v": d["vl_dc"],
+        "nb_dc_v": d["nb_dc"],
+        "vcap_max_v": d["vcap_max"],
+        "vcap_min_v": d["vcap_min"],
+    }
+
+
+def find_logs(run: Path) -> list[tuple[str, Path]]:
+    """`(deck id, log)` for every unit under a run directory.
+
+    A deck-list unit directory is named after its deck id and holds
+    `stdout.bin`/`stdout.log` (klt) or `ngspice.log` (older runners); a
+    flat directory of `<deck id>.log` files is accepted too. Anything
+    whose id is not a deck id is ignored.
+    """
+    out = []
+    for p in sorted(run.rglob("*")):
+        if p.suffix not in (".log", ".bin") or not p.is_file():
+            continue
+        if p.name.startswith("stderr"):
+            continue
+        deck_id = p.parent.name if p.stem in ("stdout", "ngspice") else p.stem
+        if ID_RE.match(deck_id):
+            out.append((deck_id, p))
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("run", type=Path)
+    ap.add_argument("--cycle", type=int, default=8)
+    ap.add_argument("--out", type=Path, default=None)
+    args = ap.parse_args()
+    rows = []
+    for deck_id, path in find_logs(args.run):
+        m = ID_RE.match(deck_id)
+        d = parse_log(path.read_text(errors="replace"))
+        needed = ("t_rr12", "t_rf", "t_h", "t_l", "iq_avg", "vtrip_h", "vtrip_l")
+        if "t_rr12" not in d or "iq_avg" not in d or "vtrip_h" not in d:
+            rows.append({"id": deck_id, "status": "incomplete"})
+            continue
+        r = split(d, args.cycle)
+        if any(v is None for v in r.values()):
+            rows.append({"id": deck_id, "status": "incomplete"})
+            continue
+        r.update(id=deck_id, variant=m.group("variant"), mos=m.group("mos"),
+                 temp_c=float(m.group("temp")), vdd_v=float(m.group("vdd")), status="ok")
+        rows.append(r)
+    ok = [r for r in rows if r["status"] == "ok"]
+    lines = ["| variant | MOS | T (C) | VDD (V) | f (MHz) | period (ns) | RC time (ns) | delay (ns) | delay/period | t_dH (ns) | t_dL (ns) | residual (ps) | I_VDD (uA) | vtrip_h (V) | vtrip_l (V) |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in sorted(ok, key=lambda r: (r["variant"], r["mos"], r["temp_c"], r["vdd_v"])):
+        lines.append(f"| {r['variant']} | {r['mos']} | {r['temp_c']:g} | {r['vdd_v']:.2f} | {r['freq_hz']/1e6:.4f} | "
+                     f"{r['period_s']*1e9:.3f} | {r['t_rc_s']*1e9:.3f} | {r['t_delay_s']*1e9:.3f} | "
+                     f"{100*r['t_delay_s']/r['period_s']:.2f} % | {r['t_dh_s']*1e9:.3f} | {r['t_dl_s']*1e9:.3f} | "
+                     f"{r['residual_s']*1e12:.2f} | {r['iq_a']*1e6:.2f} | {r['vtrip_h_v']:.4f} | {r['vtrip_l_v']:.4f} |")
+    text = "\n".join(lines) + "\n"
+    print(text)
+    if args.out:
+        args.out.write_text(json.dumps({"cycle": args.cycle, "rows": rows}, indent=2) + "\n")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

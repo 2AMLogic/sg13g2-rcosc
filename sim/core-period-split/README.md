@@ -1,0 +1,36 @@
+# core-period-split
+
+Period of the oscillator core (`design/rcosc_core.spice`) split into
+timing-network time and comparator latency at the 45-point grid (five MOS
+corners x -40 / 27 / 125 C x 1.08 / 1.20 / 1.32 V, R and C typical), plus
+the supply current. Method and findings: decision record
+`spec/decision-records/0002-oscillator-core-and-delay-budget.md`.
+
+```sh
+# compose the decks (the harness's own compose_deck, DUT injected through
+# extra_subckts, fragment inlined, PDK paths as $PDK_ROOT for the fleet)
+python3 sim/core-period-split/build_decks.py --variants base --fleet-paths \
+    --request sim/core-period-split/klt/base.request.json --out sim/core-period-split/klt/base
+klt sim sim/core-period-split/klt/base.request.json --wait-for-capacity 600 -o sim/core-period-split/klt/runs/<stamp>
+python3 sim/core-period-split/make_record.py sim/core-period-split/klt/runs/<stamp> \
+    sim/core-period-split/records/<stamp>-<slug>.md --title "..." --netlist-sha <sha256 of design/rcosc_core.spice> \
+    --report sim/core-period-split/klt/runs/<stamp>/report.json
+python3 sim/core-period-split/analyze.py sim/core-period-split/klt/runs/<stamp>   # table only
+```
+
+Variants (`--variants`): `base` as the manifest declares it (150 fF
+allowance, 0.05 ns maximum step, default tolerances); `refined` with the
+step halved and reltol/abstol/chgtol tightened tenfold (the numerical
+check); `extracted` with `--cpar-ff` replacing the allowance by the
+extracted capacitance (`layout/timing_node/`). `--points tt/27/1.2,...`
+restricts the grid for single-point probes.
+
+The decks go to the batch fleet as a `klt sim` deck-list request; the
+grid is never run as local `ngspice` loops. Each deck carries the
+harness's provenance header, the model `.lib` sections, the OSDI preload
+and the full `.control` block, so a unit's `stdout.bin` and `.spice` under
+the run directory are the evidence. Records are append-only under
+`records/`; `runs/` holds single-point local probes with their decks.
+
+Known gap: four points (ss and fs at 1.08 V, -40 and 27 C) fail at the
+operating point in ngspice; see the record.

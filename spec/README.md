@@ -1,3 +1,10 @@
 # spec
 
-Ratified specification and decision records. Empty until issue #1 closes.
+Ratified specification and decision records. Issue #1 (the target
+specification, PR #10) is open; records here are `proposed` until that
+review lands. Record 0001 is reserved for the target specification that
+PR #10 carries.
+
+| Record | Title | Status |
+|---|---|---|
+| [0002](decision-records/0002-oscillator-core-and-delay-budget.md) | Oscillator core: ratiometric two-comparator RC relaxation, sized so the comparator latency stays a minority of the period | proposed |

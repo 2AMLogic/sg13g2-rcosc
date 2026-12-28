@@ -1,0 +1,236 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "decks": [
+    {
+      "id": "base__tt_-40c_1.08v",
+      "deck": "base/decks/base/base__tt_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__tt_-40c_1.20v",
+      "deck": "base/decks/base/base__tt_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__tt_-40c_1.32v",
+      "deck": "base/decks/base/base__tt_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__tt_27c_1.08v",
+      "deck": "base/decks/base/base__tt_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__tt_27c_1.20v",
+      "deck": "base/decks/base/base__tt_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__tt_27c_1.32v",
+      "deck": "base/decks/base/base__tt_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__tt_125c_1.08v",
+      "deck": "base/decks/base/base__tt_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__tt_125c_1.20v",
+      "deck": "base/decks/base/base__tt_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__tt_125c_1.32v",
+      "deck": "base/decks/base/base__tt_125c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_-40c_1.08v",
+      "deck": "base/decks/base/base__ff_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_-40c_1.20v",
+      "deck": "base/decks/base/base__ff_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_-40c_1.32v",
+      "deck": "base/decks/base/base__ff_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_27c_1.08v",
+      "deck": "base/decks/base/base__ff_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_27c_1.20v",
+      "deck": "base/decks/base/base__ff_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_27c_1.32v",
+      "deck": "base/decks/base/base__ff_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_125c_1.08v",
+      "deck": "base/decks/base/base__ff_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_125c_1.20v",
+      "deck": "base/decks/base/base__ff_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ff_125c_1.32v",
+      "deck": "base/decks/base/base__ff_125c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_-40c_1.08v",
+      "deck": "base/decks/base/base__ss_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_-40c_1.20v",
+      "deck": "base/decks/base/base__ss_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_-40c_1.32v",
+      "deck": "base/decks/base/base__ss_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_27c_1.08v",
+      "deck": "base/decks/base/base__ss_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_27c_1.20v",
+      "deck": "base/decks/base/base__ss_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_27c_1.32v",
+      "deck": "base/decks/base/base__ss_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_125c_1.08v",
+      "deck": "base/decks/base/base__ss_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_125c_1.20v",
+      "deck": "base/decks/base/base__ss_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__ss_125c_1.32v",
+      "deck": "base/decks/base/base__ss_125c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_-40c_1.08v",
+      "deck": "base/decks/base/base__fs_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_-40c_1.20v",
+      "deck": "base/decks/base/base__fs_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_-40c_1.32v",
+      "deck": "base/decks/base/base__fs_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_27c_1.08v",
+      "deck": "base/decks/base/base__fs_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_27c_1.20v",
+      "deck": "base/decks/base/base__fs_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_27c_1.32v",
+      "deck": "base/decks/base/base__fs_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_125c_1.08v",
+      "deck": "base/decks/base/base__fs_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_125c_1.20v",
+      "deck": "base/decks/base/base__fs_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__fs_125c_1.32v",
+      "deck": "base/decks/base/base__fs_125c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_-40c_1.08v",
+      "deck": "base/decks/base/base__sf_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_-40c_1.20v",
+      "deck": "base/decks/base/base__sf_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_-40c_1.32v",
+      "deck": "base/decks/base/base__sf_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_27c_1.08v",
+      "deck": "base/decks/base/base__sf_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_27c_1.20v",
+      "deck": "base/decks/base/base__sf_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_27c_1.32v",
+      "deck": "base/decks/base/base__sf_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_125c_1.08v",
+      "deck": "base/decks/base/base__sf_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_125c_1.20v",
+      "deck": "base/decks/base/base__sf_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "base__sf_125c_1.32v",
+      "deck": "base/decks/base/base__sf_125c_1.32v.spice",
+      "timeout_s": 1800
+    }
+  ],
+  "options": {
+    "timeout_s": 1800
+  }
+}

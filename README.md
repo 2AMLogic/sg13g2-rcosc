@@ -12,7 +12,7 @@ to charge a capacitor, and a digital trim word corrects the frequency.
 
 ```
 Area (measured, post-layout): not yet measured
-Design stage: spec
+Design stage: schematic-sim
 ```
 
 <!-- The two fields above are correct as they stand for a repo where nothing is
@@ -31,8 +31,9 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Specification phase, with the oscillator core chosen and simulated at the
+schematic level** (decision record 0002, issue #4). Nothing has been taped out
+and nothing has been measured on silicon.
 
 **Not here yet, and not being built yet:**
 
@@ -70,12 +71,13 @@ using IHP SG13G2, not just this repo.
 | Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | sky130-rcosc |
 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | sky130-rcosc |
 | RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | sky130-rcosc, an engineering choice there |
-| Active supply current | OPEN. The sibling's ≤ 120 µA is for a 1.8 V design | — | issue #4 |
+| Active supply current | OPEN. Measured 58 µA at tt, 27 °C, 1.2 V (44 to 109 µA over the grid) for the core without trim bank, divider included, schematic, 20 fF on the output pin (record 0002); no bound proposed | — | issue #4 |
 | Standby supply current | OPEN. Leakage of this process decides it | — | issue #6 |
 | Area | OPEN. The MIM density here is 1.5 fF/µm², against 2.0 on sky130 | — | SG13G2 `cornerCAP.lib`; issues #3 and #5 |
 
 Every row is a draft. A target taken from a sibling block is a starting point, not
-a result: no row has been simulated in this repo. `OPEN` means there is no
+a result: only the supply-current note has been simulated in this repo (the
+core, not the block; record 0002). `OPEN` means there is no
 defensible number yet.
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a

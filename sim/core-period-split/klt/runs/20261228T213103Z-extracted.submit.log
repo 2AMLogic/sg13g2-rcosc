@@ -1,0 +1,63 @@
+klt sim: warning: batch job bound 81120s (serial upper bound: sum of decks[].timeout_s 81000s + 120s startup) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config). A job still running at the ceiling is killed and reported batch_job_timeout. lower the sum of decks[].timeout_s to at most 3480s
+klt: batch job klt-sim-e948476c6dd6 submitting to s3://<bucket>/jobs/klt-sim-e948476c6dd6
+klt sim: waiting for capacity: job klt-sim-e948476c6dd6: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 240 vCPU already running + 896 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 320 vCPU held by 10 other launch(es) with unconfirmed admission, counted here (2am#10327) + 608 vCPU held by 19 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -432 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 500s of 600s capacity wait left
+klt: batch job klt-sim-e948476c6dd6 state=running elapsed=63s instance=i-06d28c42b19251066
+mode: decks
+status: error
+units: 45  passed: 41  errored: 4  timed_out: 0
+engine: ngspice 47
+outdir: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-4/sim/core-period-split/klt/runs/20261228T213103Z-extracted
+remote: aws-batch-fleet c6i.4xlarge
+  extracted__tt_-40c_1.08v [pass] exit=0 duration=17.319s  extracted__tt_-40c_1.08v/stdout.bin
+  extracted__tt_-40c_1.20v [pass] exit=0 duration=17.147s  extracted__tt_-40c_1.20v/stdout.bin
+  extracted__tt_-40c_1.32v [pass] exit=0 duration=17.397s  extracted__tt_-40c_1.32v/stdout.bin
+  extracted__tt_27c_1.08v [pass] exit=0 duration=16.967s  extracted__tt_27c_1.08v/stdout.bin
+  extracted__tt_27c_1.20v [pass] exit=0 duration=17.375s  extracted__tt_27c_1.20v/stdout.bin
+  extracted__tt_27c_1.32v [pass] exit=0 duration=16.971s  extracted__tt_27c_1.32v/stdout.bin
+  extracted__tt_125c_1.08v [pass] exit=0 duration=16.804s  extracted__tt_125c_1.08v/stdout.bin
+  extracted__tt_125c_1.20v [pass] exit=0 duration=16.724s  extracted__tt_125c_1.20v/stdout.bin
+  extracted__tt_125c_1.32v [pass] exit=0 duration=16.554s  extracted__tt_125c_1.32v/stdout.bin
+  extracted__ff_-40c_1.08v [pass] exit=0 duration=16.985s  extracted__ff_-40c_1.08v/stdout.bin
+  extracted__ff_-40c_1.20v [pass] exit=0 duration=16.992s  extracted__ff_-40c_1.20v/stdout.bin
+  extracted__ff_-40c_1.32v [pass] exit=0 duration=16.981s  extracted__ff_-40c_1.32v/stdout.bin
+  extracted__ff_27c_1.08v [pass] exit=0 duration=16.532s  extracted__ff_27c_1.08v/stdout.bin
+  extracted__ff_27c_1.20v [pass] exit=0 duration=16.655s  extracted__ff_27c_1.20v/stdout.bin
+  extracted__ff_27c_1.32v [pass] exit=0 duration=16.647s  extracted__ff_27c_1.32v/stdout.bin
+  extracted__ff_125c_1.08v [pass] exit=0 duration=16.59s  extracted__ff_125c_1.08v/stdout.bin
+  extracted__ff_125c_1.20v [pass] exit=0 duration=16.671s  extracted__ff_125c_1.20v/stdout.bin
+  extracted__ff_125c_1.32v [pass] exit=0 duration=16.917s  extracted__ff_125c_1.32v/stdout.bin
+  extracted__ss_-40c_1.08v [error] exit=1 duration=22.793s  extracted__ss_-40c_1.08v/stdout.bin
+    diagnostic: error engine_exit - ngspice exited with code 1
+    diagnostic: error engine_output_tail - ngspice stderr tail: Warning from checkvalid: vector vtrip_h is not available or has zero length.\nError: RHS "vtrip_h" invalid\nWarning from checkvalid: vector vtrip_l is not available or has zero length.\nError: RHS "vtrip_l" invalid\nWarning from checkvalid: vector iq_avg is not available or has zero length.\nError: RHS "-iq_avg" invalid\nWarning from checkvalid: vector m_vtrip_h_v is not available or has zero length.\nWarning from checkvalid: vector m_vtrip_l_v is not available or has zero length.\nWarning from checkvalid: vector m_iq_avg_a is not available or has zero length.\nError: incomplete or empty netlist\n       or no ".plot", ".print", or ".fourier" lines in batch mode;\nno simulations run!
+  extracted__ss_-40c_1.20v [pass] exit=0 duration=17.235s  extracted__ss_-40c_1.20v/stdout.bin
+  extracted__ss_-40c_1.32v [pass] exit=0 duration=17.13s  extracted__ss_-40c_1.32v/stdout.bin
+  extracted__ss_27c_1.08v [error] exit=1 duration=31.943s  extracted__ss_27c_1.08v/stdout.bin
+    diagnostic: error engine_exit - ngspice exited with code 1
+    diagnostic: error engine_output_tail - ngspice stderr tail: Warning from checkvalid: vector vtrip_h is not available or has zero length.\nError: RHS "vtrip_h" invalid\nWarning from checkvalid: vector vtrip_l is not available or has zero length.\nError: RHS "vtrip_l" invalid\nWarning from checkvalid: vector iq_avg is not available or has zero length.\nError: RHS "-iq_avg" invalid\nWarning from checkvalid: vector m_vtrip_h_v is not available or has zero length.\nWarning from checkvalid: vector m_vtrip_l_v is not available or has zero length.\nWarning from checkvalid: vector m_iq_avg_a is not available or has zero length.\nError: incomplete or empty netlist\n       or no ".plot", ".print", or ".fourier" lines in batch mode;\nno simulations run!
+  extracted__ss_27c_1.20v [pass] exit=0 duration=17.145s  extracted__ss_27c_1.20v/stdout.bin
+  extracted__ss_27c_1.32v [pass] exit=0 duration=17.111s  extracted__ss_27c_1.32v/stdout.bin
+  extracted__ss_125c_1.08v [pass] exit=0 duration=16.54s  extracted__ss_125c_1.08v/stdout.bin
+  extracted__ss_125c_1.20v [pass] exit=0 duration=16.629s  extracted__ss_125c_1.20v/stdout.bin
+  extracted__ss_125c_1.32v [pass] exit=0 duration=16.836s  extracted__ss_125c_1.32v/stdout.bin
+  extracted__fs_-40c_1.08v [error] exit=1 duration=26.53s  extracted__fs_-40c_1.08v/stdout.bin
+    diagnostic: error engine_exit - ngspice exited with code 1
+    diagnostic: error engine_output_tail - ngspice stderr tail: Warning from checkvalid: vector vtrip_h is not available or has zero length.\nError: RHS "vtrip_h" invalid\nWarning from checkvalid: vector vtrip_l is not available or has zero length.\nError: RHS "vtrip_l" invalid\nWarning from checkvalid: vector iq_avg is not available or has zero length.\nError: RHS "-iq_avg" invalid\nWarning from checkvalid: vector m_vtrip_h_v is not available or has zero length.\nWarning from checkvalid: vector m_vtrip_l_v is not available or has zero length.\nWarning from checkvalid: vector m_iq_avg_a is not available or has zero length.\nError: incomplete or empty netlist\n       or no ".plot", ".print", or ".fourier" lines in batch mode;\nno simulations run!
+  extracted__fs_-40c_1.20v [pass] exit=0 duration=17.125s  extracted__fs_-40c_1.20v/stdout.bin
+  extracted__fs_-40c_1.32v [pass] exit=0 duration=17.634s  extracted__fs_-40c_1.32v/stdout.bin
+  extracted__fs_27c_1.08v [error] exit=1 duration=26.496s  extracted__fs_27c_1.08v/stdout.bin
+    diagnostic: error engine_exit - ngspice exited with code 1
+    diagnostic: error engine_output_tail - ngspice stderr tail:  meas tran t_l15 when v(cap)=0 fall=15 failed!\nError: measure  t_l16  when(WHEN) : out of interval\n meas tran t_l16 when v(cap)=0 fall=16 failed!\nWarning from checkvalid: vector vtrip_h is not available or has zero length.\nError: RHS "vtrip_h" invalid\nWarning from checkvalid: vector vtrip_l is not available or has zero length.\nError: RHS "vtrip_l" invalid\nWarning from checkvalid: vector m_vtrip_h_v is not available or has zero length.\nWarning from checkvalid: vector m_vtrip_l_v is not available or has zero length.\nError: incomplete or empty netlist\n       or no ".plot", ".print", or ".fourier" lines in batch mode;\nno simulations run!
+  extracted__fs_27c_1.20v [pass] exit=0 duration=16.604s  extracted__fs_27c_1.20v/stdout.bin
+  extracted__fs_27c_1.32v [pass] exit=0 duration=16.66s  extracted__fs_27c_1.32v/stdout.bin
+  extracted__fs_125c_1.08v [pass] exit=0 duration=16.593s  extracted__fs_125c_1.08v/stdout.bin
+  extracted__fs_125c_1.20v [pass] exit=0 duration=16.719s  extracted__fs_125c_1.20v/stdout.bin
+  extracted__fs_125c_1.32v [pass] exit=0 duration=16.81s  extracted__fs_125c_1.32v/stdout.bin
+  extracted__sf_-40c_1.08v [pass] exit=0 duration=16.921s  extracted__sf_-40c_1.08v/stdout.bin
+  extracted__sf_-40c_1.20v [pass] exit=0 duration=16.818s  extracted__sf_-40c_1.20v/stdout.bin
+  extracted__sf_-40c_1.32v [pass] exit=0 duration=17.277s  extracted__sf_-40c_1.32v/stdout.bin
+  extracted__sf_27c_1.08v [pass] exit=0 duration=17.283s  extracted__sf_27c_1.08v/stdout.bin
+  extracted__sf_27c_1.20v [pass] exit=0 duration=17.017s  extracted__sf_27c_1.20v/stdout.bin
+  extracted__sf_27c_1.32v [pass] exit=0 duration=16.742s  extracted__sf_27c_1.32v/stdout.bin
+  extracted__sf_125c_1.08v [pass] exit=0 duration=16.293s  extracted__sf_125c_1.08v/stdout.bin
+  extracted__sf_125c_1.20v [pass] exit=0 duration=16.455s  extracted__sf_125c_1.20v/stdout.bin
+  extracted__sf_125c_1.32v [pass] exit=0 duration=17.127s  extracted__sf_125c_1.32v/stdout.bin
