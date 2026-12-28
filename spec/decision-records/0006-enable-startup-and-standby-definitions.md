@@ -1,0 +1,104 @@
+# 0006 — Definitions for enable, startup, short pulse, duty and standby
+
+Status: proposed
+Date: 2026-12-28
+Issue: #6
+Classification: a measurement-method record. It declares pass rules for the
+issue #6 runs but sets no spec row or bound; rows 6, 7 and 10 stay as #1 leaves
+them. (Numbered after its issue so that records in flight do not collide.)
+
+Written and committed before the graded runs. The debug runs that preceded it
+(single points, to get the circuit working) are not evidence.
+
+## Pin behaviour
+
+`EN` high runs the oscillator; `EN` low disables it and holds the output low.
+Every time below is measured from the `EN` 50 % crossing (50 % of VDD). `EN`
+edges are 1 ns. The output is measured into 20 fF.
+
+## Disabled periods
+
+- **Long**: the DC operating point with `EN` low, that is, disabled for ever.
+  The run starts from that solution and raises `EN` 100 ns later. No `.ic`,
+  `.nodeset` or `uic` is used.
+- **Short**: `EN` low for 20 ns, from a running oscillator. Four per run, with
+  the disable instants offset by 0, 16, 32 and 48 ns against a fixed spacing, so
+  that they fall at different phases of the output.
+- 20 ns is also the shortest disable this block claims to handle. A shorter
+  `EN` pulse is not characterised.
+
+A state is shown unique by sampling every state node at the end of each short
+disable, and in the long-disabled operating point: each must be within 10 % of
+VDD of its declared level. A node that fails this must be started from each
+value it can reach.
+
+## Startup
+
+- **Final frequency** `f_final`: from the mean period of the last 10 complete
+  output cycles of the same enabled segment of the same run (`T_final`).
+- A **cycle** runs from one rising 50 % crossing to the next.
+- A cycle is **good** when its period is within 5 % of `T_final` and it reaches
+  at least 90 % of VDD and at most 10 % of VDD.
+- **Startup time**: from the `EN` rising 50 % crossing to the end of the first
+  cycle from which all later complete cycles of the segment are good.
+- **Horizon**: each enabled segment lasts at least 1.5 µs (2 µs after the long
+  disable).
+- **Non-start**: fewer than 15 complete cycles in the segment, or no startup
+  time, or fewer than 10 good cycles after it.
+- **Pass**: starts, with a startup time of at most 2.0 µs. 2.0 µs is the draft
+  README figure, used here as the pass rule of these runs, not as a ratified
+  bound.
+
+## Short pulse
+
+Checked on the output from the `EN` rising edge to the next disable (or the end
+of the run):
+
+- every high and every low interval between two 50 % crossings is at least
+  `0.4 × T_final` (80 % of a nominal half period);
+- every excursion that leaves the low band (≤ 10 % of VDD) reaches 90 % before
+  it returns, and the converse for the high band. A partial swing therefore
+  fails whatever its width.
+
+The low level before the first rising edge is not a pulse. A pulse cut short by
+`EN` falling lies outside this check; its width is reported separately.
+
+## Duty cycle
+
+High time over period, both at 50 %, for **every** complete cycle of the last
+1 µs of the first enabled segment. The minimum and maximum are recorded per
+point. No limit is applied; #1 owns row 7.
+
+## Standby
+
+- Sequence: `EN` high for 1 µs, then low for 1 ms.
+- Windows: averages of the VDD supply current over 100 µs, taken back to back
+  from 100 µs after the disable.
+- **Settled** when the last three windows agree within 1 % of their mean, or
+  within 0.1 nA. The mean of the last window is the recorded value, with the
+  largest output voltage seen in it.
+- Solver: `gmin=1e-15`, `abstol=1e-15`, so that the simulator's own shunt
+  conductance does not set the result.
+- Points: `ff`, 125 °C, 1.32 V and `tt`, 27 °C, 1.2 V.
+
+## Leaving the zero-current state
+
+Two independent runs, neither with an imposed initial condition:
+
+1. the long-disabled startup above, where the operating point holds both bias
+   diode nodes at their rails;
+2. a supply ramp from 0 V with `EN` tied to VDD (10 µs ramp), which has no
+   clamp-release edge. It passes when the output meets the good-cycle rule over
+   the last 10 cycles, 3 µs after the ramp ends.
+
+## Corners and held settings
+
+45 points: MOS `tt ff ss fs sf` × −40 / 27 / 125 °C × 1.08 / 1.2 / 1.32 V, with
+resistors and capacitors at `res_typ` / `cap_typ`. No trim code exists on the
+stand-in core. The R and C corners are not covered by these runs.
+
+## Stand-in core
+
+#4 has no core yet, so these runs use a stand-in relaxation core. Results made
+with it do not close #6: the startup, short-pulse, duty and standby runs must
+be repeated on the #4 core.
