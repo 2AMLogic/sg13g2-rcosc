@@ -53,6 +53,10 @@ def pwl(points) -> str:
     return "PWL(" + " ".join(f"{t:.6g} {v}" for t, v in points) + ")"
 
 
+# the 45-point transients abort in part of the grid without these
+GRID_SOLVER = ".option abstol=1e-11 vntol=1e-5 chgtol=1e-15"
+
+
 def deck(title, vdd, en, extra="", bias=f"{BLOCKS}/rcosc_bias.spice") -> str:
     includes = "\n".join([f".include {bias}"] + [
         f".include {BLOCKS}/{b}.spice"
@@ -111,11 +115,11 @@ def main() -> None:
         en_points += [(t, "{vdd_val}"), (t + EDGE, 0),
                       (t + T_LOW, 0), (t + T_LOW + EDGE, "{vdd_val}")]
     start = deck("#6 startup after the long and four short disables",
-                 "{vdd_val}", pwl(en_points), save)
+                 "{vdd_val}", pwl(en_points), f"{GRID_SOLVER}\n{save}")
     ramp = deck("#6 supply ramp with EN tied to VDD",
                 pwl([(0, 0), (RAMP, "{vdd_val}")]),
                 pwl([(0, 0), (RAMP, "{vdd_val}")]),
-                ".save v(vdd) v(en) v(out) v(pbias) v(nbias)")
+                f"{GRID_SOLVER}\n.save v(vdd) v(en) v(out) v(pbias) v(nbias)")
     # negative control: the same ramp with the startup injector taken out
     bias = (HERE / BLOCKS / "rcosc_bias.spice").read_text().splitlines(True)
     kept = [line for line in bias if not line.startswith("XMNINJ ")]
@@ -124,12 +128,14 @@ def main() -> None:
     noinj = deck("#6 negative control: ramp without the startup injector",
                  pwl([(0, 0), (RAMP, "{vdd_val}")]),
                  pwl([(0, 0), (RAMP, "{vdd_val}")]),
-                 ".save v(vdd) v(en) v(out) v(pbias) v(nbias)",
+                 f"{GRID_SOLVER}\n.save v(vdd) v(en) v(out) v(pbias) v(nbias)",
                  bias="noinj_bias.spice")
     (HERE / "noinj.spice").write_text(noinj)
     standby = deck("#6 standby supply current", "{vdd_val}",
                    pwl([(0, 0), (T_EN, 0), (T_EN + EDGE, "{vdd_val}"),
-                        (STANDBY_OFF - EDGE, "{vdd_val}"), (STANDBY_OFF, 0)]))
+                        (STANDBY_OFF - EDGE, "{vdd_val}"), (STANDBY_OFF, 0)]),
+                   # the coarse step of a 1 ms run aborts on the EN edge without these
+                   ".option method=gear reltol=5e-3")
     (HERE / "start.spice").write_text(start)
     (HERE / "ramp.spice").write_text(ramp)
     (HERE / "standby.spice").write_text(standby)

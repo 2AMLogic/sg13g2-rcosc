@@ -102,3 +102,21 @@ stand-in core. The R and C corners are not covered by these runs.
 #4 has no core yet, so these runs use a stand-in relaxation core. Results made
 with it do not close #6: the startup, short-pulse, duty and standby runs must
 be repeated on the #4 core.
+
+## Amendment, 2026-12-28: solver settings
+
+Added while bringing the decks up, without changing any definition or pass rule
+above:
+
+- All decks carry `.option cshunt=1e-17` (0.01 fF per node). Without it ngspice
+  aborted a full-length run with "timestep too small" on a comparator edge.
+- The two standby decks also carry `.option method=gear reltol=5e-3`. With the
+  0.5 µs maximum step of a 1 ms run, the trapezoidal default aborted on the
+  `EN` edge at `tt`, 27 °C. The `ff` point ran both ways and read the same
+  1.798 µA.
+- The `start`, `ramp` and `noinj` decks carry
+  `.option abstol=1e-11 vntol=1e-5 chgtol=1e-15`. In the first fleet run with
+  `cshunt` alone, ngspice aborted 18 of 45 `start` points and 15 of 45 `ramp`
+  points with "timestep too small"; those runs were not graded. `abstol` and
+  `vntol` are ten times looser than the ngspice defaults, `chgtol` ten times
+  tighter. The pass rules are unchanged.

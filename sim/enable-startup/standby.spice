@@ -13,3 +13,4 @@ Xc vdd 0 eni enb pbias nbias vc clk rcosc_standin_core
 Cpar vc 0 50f
 Xd vdd 0 eni enb clk out rcosc_div2
 Cload out 0 20f
+.option method=gear reltol=5e-3

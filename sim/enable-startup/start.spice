@@ -13,4 +13,5 @@ Xc vdd 0 eni enb pbias nbias vc clk rcosc_standin_core
 Cpar vc 0 50f
 Xd vdd 0 eni enb clk out rcosc_div2
 Cload out 0 20f
+.option abstol=1e-11 vntol=1e-5 chgtol=1e-15
 .save i(vdd) v(vdd) v(en) v(enb) v(eni) v(pbias) v(nbias) v(xb.rs) v(xb.st) v(xb.st_p) v(vc) v(xc.vtop) v(xc.vh) v(xc.vl) v(xc.tail_h) v(xc.a_h) v(xc.o_h) v(xc.x_h) v(xc.tail_l) v(xc.a_l) v(xc.o_l) v(xc.x_l) v(xc.lob) v(xc.lo) v(xc.rst) v(xc.q) v(xc.qb) v(xc.db) v(xc.d) v(clk) v(xd.clkb) v(xd.clkp) v(xd.m1) v(xd.m2) v(xd.mfb) v(xd.s1) v(xd.q) v(xd.qb) v(xd.qb_fb) v(xd.y) v(out)

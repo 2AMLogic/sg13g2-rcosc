@@ -13,4 +13,5 @@ Xc vdd 0 eni enb pbias nbias vc clk rcosc_standin_core
 Cpar vc 0 50f
 Xd vdd 0 eni enb clk out rcosc_div2
 Cload out 0 20f
+.option abstol=1e-11 vntol=1e-5 chgtol=1e-15
 .save v(vdd) v(en) v(out) v(pbias) v(nbias)
