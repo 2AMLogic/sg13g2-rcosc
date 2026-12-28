@@ -1,0 +1,22 @@
+{
+  "name": "smoke-rc",
+  "netlist": "smoke_rc.spice",
+  "description": "RC charge time of one rppd and one cap_cmim after an sg13_lv_nmos releases it.",
+  "claim": "The harness simulates the SG13G2 MOS, resistor and MIM capacitor models. No oscillator claim.",
+  "netlist_provenance": "schematic",
+  "nominal_supply_v": 1.2,
+  "supply_tolerance": 0,
+  "temperatures_c": [27],
+  "corners": ["tt"],
+  "analyses": [
+    "tran 0.05n 150n",
+    "meas tran t_cross when v(th)=0 rise=1"
+  ],
+  "measure": {
+    "t_rc_s": "t_cross - 5.05e-9"
+  },
+  "evidence": {
+    "record_kind": "characterization",
+    "data_provenance": "ngspice simulation of the schematic netlist fragment with PDK models"
+  }
+}
