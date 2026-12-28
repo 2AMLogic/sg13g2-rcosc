@@ -25,6 +25,12 @@ check); `extracted` with `--cpar-ff` replacing the allowance by the
 extracted capacitance (`layout/timing_node/`). `--points tt/27/1.2,...`
 restricts the grid for single-point probes.
 
+The manifest measures the first 16 cycles of every crossing
+(`t_rr1…16` and the like); `analyze.py` pairs them by time, never by
+index, and reports a point as `incomplete` if cycle `--cycle` (default 8)
+or the three cycles after it lack any event. A period long enough to need
+cycle 13 or beyond therefore comes back `incomplete`, not wrong.
+
 The decks go to the batch fleet as a `klt sim` deck-list request; the
 grid is never run as local `ngspice` loops. Each deck carries the
 harness's provenance header, the model `.lib` sections, the OSDI preload

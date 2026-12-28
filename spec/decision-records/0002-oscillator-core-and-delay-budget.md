@@ -30,7 +30,7 @@ only.
 | Delay's share of the period | 7.3 to 11.4 % over the 41 measured grid points | under 1 % (estimated) | 7 to 11 % (estimated from A) |
 | Supply error at fixed RC, from the thresholds | none by construction (the measured residue is the comparators' static offset, below) | estimated −10 % / +12 % over 1.08 to 1.32 V for a ±0.1 V hysteresis window: the trip-point slope of a 6T trigger was DC-simulated at 0.47 V per V of supply (0.590 / 0.645 / 0.703 V at 1.08 / 1.20 / 1.32 V), and the two log terms of the RC time move with the window-to-supply ratio | none by construction |
 | Supply current | 44 to 109 µA over the grid (58 µA at tt, 27 °C, 1.2 V), of which 42 µA is DC: two 10 µA tails, two 10 µA bias branches, 1.7 µA divider | estimated 15 to 25 µA: the RC path (about 8 µA) and the trigger's switching | estimated 35 to 50 µA: one tail, one bias branch, divider, RC path |
-| Complexity | 4 cells, 33 devices (bias 4, divider 5, comparators 7 + 5, latch 8, drive 4, buffer 4) | 1 trigger (6 to 8 devices), 1 buffer, R, C | 1 comparator, 1 reference switch (2 transmission gates), 1 latch, drive: about 25 devices |
+| Complexity | 4 cells, 39 device instances in the netlist (bias 4, divider 5, comparators 7 + 5, latch 8, drive 4, R and C 2, buffer 4) | 1 trigger (6 to 8 devices), 1 buffer, R, C | 1 comparator, 1 reference switch (2 transmission gates), 1 latch, drive: about 25 devices |
 | Meets "delay small, constant or self-cancelling"? | small: yes; constant: no (it falls 1.4× from 1.08 V to 1.32 V) | small enough to be negligible; but the thresholds are not ratiometric, which is a larger error than the delay it avoids | same delay as A with a worse input stage |
 
 Figures are simulated where the table says "measured" or "DC-simulated";
@@ -44,8 +44,10 @@ from the device counts, not a simulation of that core.
 `design/rcosc_core.sch` through `klt netlist --block`).
 
 - The timing node `cap` charges toward VDD and discharges toward ground
-  through `R_tim` (rppd 0.5 × 78 µm, 39.8 kOhm) from a push-pull drive whose
-  on-resistance is under 0.5 % of `R_tim`. `C_tim` is a 1.0 pF `cap_cmim`.
+  through `R_tim` (rppd 0.5 × 78 µm, 39.8 kOhm) from a push-pull drive
+  (8n/16p, 0.13 µm) whose on-resistance is an estimated 0.2 to 0.5 % of
+  `R_tim` at the 10 µA the node draws (arithmetic from the devices' drive
+  current; not probed). `C_tim` is a 1.0 pF `cap_cmim`.
 - `rcosc_refdiv` gives `vh` and `vl`; each tap has a 2.4 pF MIM so the
   comparator's gate-to-source feedforward (the tail node follows the input)
   moves the tap by under 5 mV.
@@ -73,7 +75,7 @@ A's delay and adds a starved input side or a rail-to-rail pair.
 | Step | `R_tim` | timing-node allowance | f at tt, 27 °C, 1.2 V | record |
 |---|---|---|---|---|
 | sized with the allowance | 0.5 × 70 µm | 150 fF (estimate: 15 % of `C_tim`, the sibling's 18.8 to 36.9 % post-extraction slow-down halved) | 15.79 MHz | `sim/core-period-split/runs/20261228T214800Z-local`, deck `allowance-70um…` |
-| extraction replaces the allowance | 0.5 × 78 µm | 15.3 fF, extracted (`layout/timing_node/`), plus 33 Ohm series | 16.00 MHz | fleet job `klt-sim-e948476c6dd6` |
+| extraction replaces the allowance | 0.5 × 78 µm | 15.31 fF, extracted (`layout/timing_node/`), plus 33 Ohm series | 16.00 MHz (local, 15.31 fF); the 45-point fleet job `klt-sim-e948476c6dd6` carried 14.44 fF from the first, 69 µm-body extraction and reads 16.01 MHz at this point — under 0.1 % apart | local record `20261228-2148-local-probes`, fleet record `20261228-2141-fleet-extracted` |
 
 The allowance was an estimate before extraction; the extracted interconnect
 capacitance of the timing node is 15.3 fF (14.4 fF of it the Metal1 run),
@@ -107,9 +109,12 @@ see "Gaps"). For each point the deck:
    `vtrip_h` crossing) + (next drive rise − `vtrip_l` crossing). The
    period is the mean of cycles 8 to 11.
 
-The two parts telescope to the single-cycle period exactly; the residual
-against the four-cycle mean is the cycle-to-cycle numerical scatter, 0.00 ps
-at every point (limit declared: 100 ps). Supply current is the mean of
+The two parts telescope to the single-cycle period exactly, so the
+`residual` column of the records (single-cycle period − RC time − delay) is
+0.00 ps by construction and checks nothing. The numerical scatter is the
+four-cycle mean period minus the single-cycle split (`period` − RC time −
+delay in the records' tables): −2.3 to +9.0 ps over the 41 points, worst at
+fs/27 °C/1.32 V, against a declared limit of 100 ps. Supply current is the mean of
 `i(vdd)` over cycles 8 to 11, replica excluded (it has its own source).
 
 ## Results (schematic netlist, PDK 0.3.0, ngspice 47, R and C typical)
@@ -138,9 +143,10 @@ period change directly, and the RC time the rest. The RC time's share is
 not the timing network: `R_tim` and the divider are linear (DC-swept, no
 voltage coefficient), and the RC time changes only because the
 comparators' **static trip points move relative to the taps**. Measured
-`vtrip_h − vh`: −1 mV at tt/27 °C/1.08 V, −9 mV at 1.32 V, −50 mV at
-tt/125 °C/1.20 V, −127 mV at ff/125 °C/1.32 V; `vtrip_l − vl` stays at
-+9 to +25 mV. The static window is 0.98 of the tap window at ss/−40 °C and
+`vtrip_h − vh`: −1.0 mV at tt/27 °C/1.08 V, −8.7 mV at 1.20 V, −17.4 mV at
+1.32 V, −50.2 mV at tt/125 °C/1.20 V, −126.6 mV at ff/125 °C/1.32 V (the
+closest to the tap anywhere on the grid is +0.3 mV, at sf/−40 °C/1.08 V
+and ss/−40 °C/1.20 V); `vtrip_l − vl` stays at +8.7 to +25.3 mV. The static window is 0.98 of the tap window at ss/−40 °C and
 0.66 at ff/125 °C/1.32 V, and the two log terms shorten the RC time with
 it: that is the temperature span above, and the low comparator's delay is
 the larger half of the latency (3.6 against 2.1 ns at the nominal point).
@@ -179,8 +185,11 @@ pair was run locally before the limit was written down; the 1.08 and
   before those four are recorded; no figure is quoted for them.
 - The allowance deck (150 fF) was run at tt/27 °C at the three supplies
   only (14.31 MHz at 1.2 V with the 78 µm resistor, 72.76 / 69.88 / 67.17 ns);
-  the 45-point campaign used the extracted capacitance. The allowance
-  deck's own grid was submitted twice (fleet jobs `klt-sim-01d7805c1f1f`,
+  the 45-point campaign used the extracted capacitance read from the first
+  (69 µm-body) extraction, 14.44 fF; the committed 78 µm layout re-extracts
+  at 15.31 fF, 0.9 fF more, under 0.1 % on the period (the local pair at
+  15.31 fF reads 15.35 / 16.00 / 16.66 MHz against the fleet's 15.36 /
+  16.01 / 16.68 MHz at tt/27 °C). The allowance deck's own grid was submitted twice (fleet jobs `klt-sim-01d7805c1f1f`,
   `klt-sim-d4ce22494eca`, `klt-sim-ca8e2fb96ece`) and refused each time for
   capacity (`batch_no_capacity`, 1024-vCPU shared budget) over the 600 s
   wait; it was not run locally and is not recorded.
