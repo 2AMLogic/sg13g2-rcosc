@@ -1,0 +1,16 @@
+* #6 startup after the long and four short disables
+.param vdd_val=1.2
+* 0.01 fF per node: without it ngspice aborts ("timestep too small") on an edge
+.option cshunt=1e-17
+.include ../../design/netlist/rcosc_bias.spice
+.include ../../design/netlist/rcosc_standin_core.spice
+.include ../../design/netlist/rcosc_div2.spice
+Vdd vdd 0 {vdd_val}
+Ven en 0 PWL(0 0 1e-07 0 1.01e-07 {vdd_val} 2.1e-06 {vdd_val} 2.101e-06 0 2.12e-06 0 2.121e-06 {vdd_val} 3.636e-06 {vdd_val} 3.637e-06 0 3.656e-06 0 3.657e-06 {vdd_val} 5.172e-06 {vdd_val} 5.173e-06 0 5.192e-06 0 5.193e-06 {vdd_val} 6.708e-06 {vdd_val} 6.709e-06 0 6.728e-06 0 6.729e-06 {vdd_val})
+Xb vdd 0 en eni enb pbias nbias rcosc_bias
+Xc vdd 0 eni enb pbias nbias vc clk rcosc_standin_core
+* parasitic allowance on the timing node, 50 fF, until #4 extracts it
+Cpar vc 0 50f
+Xd vdd 0 eni enb clk out rcosc_div2
+Cload out 0 20f
+.save i(vdd) v(vdd) v(en) v(enb) v(eni) v(pbias) v(nbias) v(xb.rs) v(xb.st) v(xb.st_p) v(vc) v(xc.vtop) v(xc.vh) v(xc.vl) v(xc.tail_h) v(xc.a_h) v(xc.o_h) v(xc.x_h) v(xc.tail_l) v(xc.a_l) v(xc.o_l) v(xc.x_l) v(xc.lob) v(xc.lo) v(xc.rst) v(xc.q) v(xc.qb) v(xc.db) v(xc.d) v(clk) v(xd.clkb) v(xd.clkp) v(xd.m1) v(xd.m2) v(xd.mfb) v(xd.s1) v(xd.q) v(xd.qb) v(xd.qb_fb) v(xd.y) v(out)
