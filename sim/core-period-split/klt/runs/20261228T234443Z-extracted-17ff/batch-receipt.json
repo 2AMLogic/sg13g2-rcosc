@@ -1,4 +1,5 @@
 {
+  "allocation_confirmed": true,
   "deck_inputs": {
     "extracted__ff_-40c_1.08v": "26c21ea2b2f4a432648d7390d4b01a657e0ed38fcbc1f98a772d34146e05cc4d",
     "extracted__ff_-40c_1.20v": "4bedeae47831605df54824d6dbdb2469a92d9421d616602df143b75c971ef524",
@@ -48,10 +49,10 @@
   },
   "job_id": "klt-sim-141e6c6013c5",
   "jobs_prefix": "jobs",
-  "launch_outcome_unknown": true,
+  "launch_outcome_unknown": null,
   "launch_started_at": "2026-12-28T23:45:02.456589+00:00",
-  "launch_state": "launching",
-  "launched_at": null,
+  "launch_state": "launched",
+  "launched_at": "2026-12-28T23:54:47.396256+00:00",
   "location": {
     "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
     "jobs_prefix": "jobs",

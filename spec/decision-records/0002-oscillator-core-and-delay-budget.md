@@ -194,9 +194,11 @@ pair was run locally before the limit was written down; the 1.08 and
   the transient operating point (`xdut.nb`). A fleet probe
   (`klt-sim-8020ad02b476`) showed no single option card fixes all four.
   `sim/core-period-split/split_decks.py` separates the replica's DC sweep
-  from the free-running core; its trip-point job (`klt-sim-36157293781b`)
-  and the 45-point grid at 17.37 fF (`klt-sim-141e6c6013c5`) were submitted
-  and had not returned when this was written. No figure is quoted from them.
+  from the free-running core. Its trip-point job (`klt-sim-36157293781b`)
+  never launched: fleet capacity was refused (`batch_no_capacity`) and the
+  client's time limit ended the wait. The 45-point grid at 17.37 fF
+  (`klt-sim-141e6c6013c5`) launched only at 23:54 UTC and was not collected.
+  No figure is quoted from either.
 - The allowance deck (150 fF) was run at tt/27 °C at the three supplies
   only (14.31 MHz at 1.2 V with the 78 µm resistor, 72.76 / 69.88 / 67.17 ns);
   the 45-point campaign used the extracted capacitance read from the first
