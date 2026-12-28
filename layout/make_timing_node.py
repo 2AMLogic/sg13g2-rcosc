@@ -136,7 +136,7 @@ class L:
         self.box(M1, x0 + 0.8, y0 - 1.45, x0 + 1.7, y0 - 0.55)
         self.name(net_bot, x0 + 1.25, y0 - 1.0)
         # top-plate strip led down past the plate, TopVia1 to Metal5, stack down to Metal1
-        self.box(TM1, tx, y0 - 3.2, tx + 1.0, y0)
+        self.box(TM1, tx, y0 - 3.2, tx + 1.0, y0 + 0.5)  # overlaps the plate strip
         self.box(TV1, tx + 0.2, y0 - 2.9, tx + 0.8, y0 - 2.3)
         self.box(M5, tx - 0.4, y0 - 3.4, tx + 1.4, y0 - 1.8)
         self.via_stack(tx + 0.5, y0 - 2.6, [(V4, M4), (V3, M3), (V2, M2), (V1, M1)], 0.26, 0.5)

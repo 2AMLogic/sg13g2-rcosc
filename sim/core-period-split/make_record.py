@@ -112,9 +112,9 @@ def main() -> int:
     lines.append("")
     if incomplete:
         lines += ["## Not simulated", "",
-                  ", ".join(f"`{i}`" for i in incomplete) + " — ngspice failed at the operating point "
-                  "(\"timestep too small\", node `xdut.nb`; gmin and source stepping exhausted); see the unit's "
-                  "`stdout.bin`. No figure is quoted for these points.", ""]
+                  ", ".join(f"`{i}`" for i in incomplete) + " — a required measurement or a "
+                  "crossing of the measured cycle is missing; see the unit's `stderr.bin` and `stdout.bin`. "
+                  "No figure is quoted for these points.", ""]
     if args.notes:
         lines += ["## Notes", "", args.notes, ""]
     args.record.write_text("\n".join(lines))

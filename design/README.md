@@ -37,7 +37,7 @@ and the testbenches can attach to it. The core has no ideal parts: the
 timing-node parasitic allowance and the 20 fF pin load are testbench
 elements.
 
-Netlist `design/rcosc_core.spice` (sha256 `e99c15a34661dc7a87d4423778762329de3ecd3600bb9b924e3e4cd31637ac48`):
+Netlist `design/rcosc_core.spice` (sha256 `8d538c457083a6cdf1666fe4fd63fffa5d9a0a74505fc52e930d04358e30c0b2`):
 
 ```
 XB  vdd vss nb nbp rcosc_bias
@@ -51,8 +51,11 @@ buffer: o1 = inv(q); out = inv(o1)
 
 ## Netlist provenance
 
-`netlist.sh` strips only the `** sch_path:` provenance line that `klt
-netlist` writes with the schematic's absolute path, so the committed file
-does not depend on the checkout location. Sizing lives in one place
+`netlist.sh` passes `--relative-paths` (repository-relative `sch_path` /
+`sym_path` comments) and `--pdk` / `--pdk-root` (a fixed PDK variant in the
+provenance header), so the committed file does not depend on the checkout
+location or on whether `$PDK` is exported. Earlier records cite sha256
+`e99c15a3…`: the same circuit, differing from this file in comment lines
+only. Sizing lives in one place
 (`SIZING` in `gen_rcosc.py`); the sheets, the symbol pin order and the
 netlist are rebuilt together.

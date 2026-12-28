@@ -41,7 +41,8 @@ from the device counts, not a simulation of that core.
 
 **Core A**: a 555-type ratiometric RC relaxation core on `sg13_lv` devices
 (`design/rcosc_core.spice`, sha256 `e99c15a3…`, netlisted from
-`design/rcosc_core.sch` through `klt netlist --block`).
+`design/rcosc_core.sch` through `klt netlist --block`; the committed file is
+  now `8d538c45…`, the same circuit with repository-relative path comments).
 
 - The timing node `cap` charges toward VDD and discharges toward ground
   through `R_tim` (rppd 0.5 × 78 µm, 39.8 kOhm) from a push-pull drive
@@ -75,22 +76,23 @@ A's delay and adds a starved input side or a rail-to-rail pair.
 | Step | `R_tim` | timing-node allowance | f at tt, 27 °C, 1.2 V | record |
 |---|---|---|---|---|
 | sized with the allowance | 0.5 × 70 µm | 150 fF (estimate: 15 % of `C_tim`, the sibling's 18.8 to 36.9 % post-extraction slow-down halved) | 15.79 MHz | `sim/core-period-split/runs/20261228T214800Z-local`, deck `allowance-70um…` |
-| extraction replaces the allowance | 0.5 × 78 µm | 15.31 fF, extracted (`layout/timing_node/`), plus 33 Ohm series | 16.00 MHz (local, 15.31 fF); the 45-point fleet job `klt-sim-e948476c6dd6` carried 14.44 fF from the first, 69 µm-body extraction and reads 16.01 MHz at this point — under 0.1 % apart | local record `20261228-2148-local-probes`, fleet record `20261228-2141-fleet-extracted` |
+| extraction replaces the allowance | 0.5 × 78 µm | 17.37 fF, extracted (`layout/timing_node/`) | **15.97 MHz** at 1.2 V (local, one point) | `sim/core-period-split/runs/20261228T235315Z-local-17ff` |
 
-The allowance was an estimate before extraction; the extracted interconnect
-capacitance of the timing node is 15.3 fF (14.4 fF of it the Metal1 run),
-so the first sizing ran 12 % slow once the allowance was removed, and
-`R_tim` was re-centred from 70 to 78 µm. The switch and comparator-input
-capacitances are in the device models of the schematic simulation and are
-not part of the allowance; the extracted junction areas of the input
-devices (2 µm² each) are within 1.5× of the model defaults. The trim bank
-(issue #5) is not in this core; its node capacitance will be added to the
-extraction when it exists.
+The extraction gives 17.37 fF and 33.8 Ohm in series. **The simulations
+include the capacitance only**; the series resistance (under 0.1 % of
+`R_tim`) is not in any deck. An earlier extraction (15.31 fF) had the MIM
+top plate disconnected from `cap`; the figures that used it or its
+predecessor (14.44 fF) remain below and in the records as evidence, each
+about 0.3 % fast against 17.37 fF at the nominal point (16.015 MHz at
+14.44 fF, 15.973 MHz at 17.37 fF). The first sizing ran 12 % slow once the
+150 fF allowance was removed, and `R_tim` was re-centred from 70 to 78 µm.
+The switch and comparator-input capacitances are in the device models of
+the schematic simulation and are not part of the allowance. The trim bank
+(issue #5) is not in this core.
 
 **Tolerance on "near 16 MHz"**: ±5 % at tt, 27 °C, 1.2 V, a sizing centre
-for the trim, not a specification row. Measured 16.00 MHz with the
-extracted capacitance (15.35 / 16.00 / 16.66 MHz at 1.08 / 1.20 / 1.32 V).
-No figure here is a ratified accuracy.
+for the trim, not a specification row. Simulated 15.97 MHz with 17.37 fF
+(schematic core, R and C typical). No figure here is a ratified accuracy.
 
 ## Period split — method
 
@@ -120,6 +122,8 @@ fs/27 °C/1.32 V, against a declared limit of 100 ps. Supply current is the mean
 ## Results (schematic netlist, PDK 0.3.0, ngspice 47, R and C typical)
 
 Full table: `sim/core-period-split/records/20261228-2141-fleet-extracted.md`.
+All figures in this section carry **14.44 fF** on the timing node, not the
+corrected 17.37 fF, and 41 of 45 points.
 
 | | 1.08 V | 1.20 V | 1.32 V |
 |---|---|---|---|
@@ -137,9 +141,17 @@ corner widens (ff −8.0 %/+8.8 %, tt −6.9 %/+7.4 %). **Temperature span at
 **Supply current** 44 to 109 µA over the grid, 58 µA at the nominal point,
 with the conditions above (schematic, 20 fF on `out`, no trim bank).
 
-**Each part's share of the supply span** (27 °C, 1.08 → 1.32 V): the delay
-carries 37 % (tt), 22 % (ff), 42 % (sf), 18 % (fs), 29 % (ss) of the
-period change directly, and the RC time the rest. The RC time's share is
+**Each part's share of the supply span** (delay change over period change,
+1.08 → 1.32 V, same corner and temperature at both ends):
+
+| T | ff | fs | tt | sf | ss |
+|---|---|---|---|---|---|
+| −40 °C | 38 % | unavailable | 44 % | 44 % | unavailable |
+| 27 °C | 22 % | unavailable | 37 % | 42 % | unavailable |
+| 125 °C | 15 % | 18 % | 19 % | 26 % | 29 % |
+
+The RC time carries the rest. The four unavailable spans lack their 1.08 V
+point (see "Gaps"). The RC time's share is
 not the timing network: `R_tim` and the divider are linear (DC-swept, no
 voltage coefficient), and the RC time changes only because the
 comparators' **static trip points move relative to the taps**. Measured
@@ -154,11 +166,10 @@ the larger half of the latency (3.6 against 2.1 ns at the nominal point).
 So the chosen core makes the delay **small** (7 to 11 % of the period) and
 the timing network **ratiometric**, but does not make the comparator
 **constant**: its static offset, not its latency, is the largest term in the
-grid, and the latency's own supply share is 18 to 44 %. With the delay paid
-again through the overshoot and undershoot it leaves on the timing node
-(first order, half each), the latency accounts for roughly 30 to 65 % of
-the supply span at 27 °C (estimated from the measured delay; not measured
-separately).
+grid, and the latency's own direct supply share is 15 to 44 % over the 11
+available corner and temperature spans. The delay also acts
+through the overshoot and undershoot it leaves on the timing node, so its
+total share is larger than the direct one (not measured separately).
 
 ## Numerical check
 
@@ -176,18 +187,21 @@ pair was run locally before the limit was written down; the 1.08 and
 
 ## Gaps and consequences
 
-- 4 of 45 points did not simulate: ss and fs at 1.08 V and −40 and 27 °C
-  fail at the operating point ("timestep too small, node `xdut.nb`", gmin
-  and source stepping exhausted) on the fleet and locally; `.nodeset` and
-  `itl1`/`itl6` 500/200 let the transient run at ss/27 °C/1.08 V (68.3 ns,
-  42.7 µA, local probe) but not the trip-point sweep. A start-state
-  discipline (`options.nodeset`, or an initial-condition start) is needed
-  before those four are recorded; no figure is quoted for them.
+- **Issue #4 stays open.** 4 of 45 points are unavailable: ss and fs at
+  1.08 V, −40 and 27 °C, and with them the ss and fs supply spans at those
+  temperatures. The failures differ: fs/27 °C ran its transient (valid
+  crossings and current) and failed in the descending DC sweep; ss failed at
+  the transient operating point (`xdut.nb`). A fleet probe
+  (`klt-sim-8020ad02b476`) showed no single option card fixes all four.
+  `sim/core-period-split/split_decks.py` separates the replica's DC sweep
+  from the free-running core; its trip-point job (`klt-sim-36157293781b`)
+  and the 45-point grid at 17.37 fF (`klt-sim-141e6c6013c5`) were submitted
+  and had not returned when this was written. No figure is quoted from them.
 - The allowance deck (150 fF) was run at tt/27 °C at the three supplies
   only (14.31 MHz at 1.2 V with the 78 µm resistor, 72.76 / 69.88 / 67.17 ns);
   the 45-point campaign used the extracted capacitance read from the first
   (69 µm-body) extraction, 14.44 fF; the committed 78 µm layout re-extracts
-  at 15.31 fF, 0.9 fF more, under 0.1 % on the period (the local pair at
+  at 15.31 fF with the plate disconnected (the local pair at
   15.31 fF reads 15.35 / 16.00 / 16.66 MHz against the fleet's 15.36 /
   16.01 / 16.68 MHz at tt/27 °C). The allowance deck's own grid was submitted twice (fleet jobs `klt-sim-01d7805c1f1f`,
   `klt-sim-d4ce22494eca`, `klt-sim-ca8e2fb96ece`) and refused each time for
@@ -195,14 +209,14 @@ pair was run locally before the limit was written down; the 1.08 and
   wait; it was not run locally and is not recorded.
 - The extraction is a hand-drawn timing-node cell, not DRC-clean and not
   the core's layout; it gives the interconnect capacitance of one routing
-  of the node (15.3 fF) and the extracted devices' areas, nothing more.
+  of the node (17.4 fF) and the extracted devices' areas, nothing more.
 - Follow-up (not in this record): a second stage whose trip point tracks
   the first stage's balance level (replica-referenced, or a latching
   comparator) to remove the static offset; until then the frequency error
   with a held code is dominated by that offset, and issue #1 should read
   the spans above as the current core's, not as bounds.
-- Extracted-vs-schematic: 15.3 fF of interconnect on a 1.07 pF node is
-  1.4 %; the sibling's 30 % slow-down came from a timing network an order
+- Extracted-vs-schematic: 17.4 fF of interconnect on a 1.07 pF node is
+  1.6 %; the sibling's 30 % slow-down came from a timing network an order
   of magnitude smaller. The allowance for later sizings is the extracted
   value until a full-core extraction replaces it.
 

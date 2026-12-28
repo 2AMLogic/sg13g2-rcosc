@@ -57,12 +57,15 @@ def first_after(lst: list[float], t: float) -> float | None:
 def split(d: dict[str, float], cycle: int) -> dict[str, float]:
     rr, rf = series(d, "t_rr"), series(d, "t_rf")
     th, tl = series(d, "t_h"), series(d, "t_l")
-    tr = rr[cycle - 1]
-    th_ = first_after(th, tr)
-    tf = first_after(rf, th_) if th_ is not None else None
-    tl_ = first_after(tl, tf) if tf is not None else None
-    trn = first_after(rr, tf) if tf is not None else None
-    if trn is None or tl_ is None or th_ is None or len(rr) < cycle + 4:
+    # Every event of the cycle must lie, in order, between two consecutive
+    # drive rises: a crossing borrowed from the next cycle is a missing one.
+    tr = th_ = tf = tl_ = trn = None
+    if len(rr) >= cycle + 4:
+        tr, trn = rr[cycle - 1], rr[cycle]
+        tf = first_after(rf, tr)
+        th_ = first_after(th, tr)
+        tl_ = first_after(tl, tf) if tf is not None else None
+    if None in (th_, tf, tl_) or not tr < th_ < tf < tl_ < trn:
         return {k: None for k in ("period_s", "freq_hz", "period_cycle_s", "t_rc_s", "t_delay_s", "t_dh_s",
                                   "t_dl_s", "residual_s", "iq_a", "vtrip_h_v", "vtrip_l_v", "vh_dc_v", "vl_dc_v",
                                   "nb_dc_v", "vcap_max_v", "vcap_min_v")}

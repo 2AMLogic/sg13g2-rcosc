@@ -38,5 +38,9 @@ and the full `.control` block, so a unit's `stdout.bin` and `.spice` under
 the run directory are the evidence. Records are append-only under
 `records/`; `runs/` holds single-point local probes with their decks.
 
+`split_decks.py` splits a non-converging point into a trip-point deck
+(replica only) and a transient deck (core only, trip points as literals);
+the two logs concatenated are what `analyze.py` reads.
+
 Known gap: four points (ss and fs at 1.08 V, -40 and 27 C) fail at the
 operating point in ngspice; see the record.

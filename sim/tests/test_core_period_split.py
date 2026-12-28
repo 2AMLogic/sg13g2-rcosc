@@ -64,6 +64,19 @@ class ParseAndSplit(unittest.TestCase):
         r = analyze.split(v, 1)
         self.assertIsNone(r["period_s"])
 
+    def test_split_rejects_a_crossing_borrowed_from_the_next_cycle(self):
+        v = {}
+        for k in range(1, 13):
+            t0 = k * 60.0e-9
+            v.update({f"t_rr{k}": t0, f"t_h{k}": t0 + 28e-9, f"t_rf{k}": t0 + 30e-9,
+                      f"t_l{k}": t0 + 57e-9})
+        v.update(vtrip_h=0.79, vtrip_l=0.41, iq_avg=-5.8e-5, vh_dc=0.8, vl_dc=0.4, nb_dc=0.28,
+                 vcap_max=0.81, vcap_min=0.39)
+        self.assertIsNotNone(analyze.split(v, 8)["period_s"])
+        for name in ("t_h8", "t_rf8", "t_l8"):
+            broken = {k: x for k, x in v.items() if k != name}
+            self.assertIsNone(analyze.split(broken, 8)["t_rc_s"], name)
+
     def test_find_logs_reads_klt_units_and_flat_logs_only(self):
         with tempfile.TemporaryDirectory() as td:
             run = Path(td)
@@ -74,6 +87,17 @@ class ParseAndSplit(unittest.TestCase):
             (run / "README.md").write_text("")
             ids = sorted(i for i, _ in analyze.find_logs(run))
             self.assertEqual(ids, ["base__tt_27c_1.20v", "refined__ss_-40c_1.08v"])
+
+
+class TimingNodeExtraction(unittest.TestCase):
+    def test_every_timing_node_device_reaches_cap(self):
+        text = (ROOT / "layout" / "timing_node" / "extract" / "timing_node.spice").read_text()
+        cards = [l.split() for l in text.splitlines() if l[:2] in ("M$", "C$", "X$")]
+        legs = {n for c in cards for n in c[1:] if n.startswith("cap__t")}
+        # two comparator gates, the MIM top plate, the resistor end
+        self.assertEqual(legs, {"cap__t0", "cap__t1", "cap__t2", "cap__t3"})
+        cap_card = next(c for c in cards if c[0].startswith("C$"))
+        self.assertIn("cap__t2", cap_card[1:3])
 
 
 class DesignBuildProducts(unittest.TestCase):

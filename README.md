@@ -37,8 +37,10 @@ and nothing has been measured on silicon.
 
 **Not here yet, and not being built yet:**
 
-- **Everything.** There is no schematic, netlist, layout or simulation result in
-  this repo. Two sibling designs exist on other processes
+- **A full layout, DRC/LVS, a trim bank and a ratified accuracy figure.** The
+  repo has a schematic core ([design/](design/)), its simulations
+  ([sim/](sim/)) and a hand-drawn extraction of the timing node only
+  ([layout/timing_node/](layout/timing_node/)). Two sibling designs exist on other processes
   ([gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) and [sky130-rcosc](https://github.com/2AMLogic/sky130-rcosc)); neither one's sizes or numbers
   carry over.
 - **Trim storage.** The trim word arrives on input pins. There is no fuse or

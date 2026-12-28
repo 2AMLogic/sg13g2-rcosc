@@ -1,4 +1,5 @@
-** klt-netlist-inputs: {"pdk_variant": null, "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: design/rcosc_core.sch
 .subckt rcosc_core vdd vss out cap
 *.ipin vdd
 *.iopin vss
@@ -29,7 +30,8 @@ XXMo2n out o1 vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
 .ends
 
 * expanding   symbol:  rcosc_bias.sym # of pins=4
-** sym_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-4/design/cells/rcosc_bias.sym
+** sym_path: design/cells/rcosc_bias.sym
+** sch_path: design/cells/rcosc_bias.sch
 .subckt rcosc_bias vdd vss nb nbp
 *.ipin vdd
 *.opin nb
@@ -43,7 +45,8 @@ XXMpb nbp nbp vdd vdd sg13_lv_pmos w=10u l=0.5u ng=1 m=1
 
 
 * expanding   symbol:  rcosc_refdiv.sym # of pins=4
-** sym_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-4/design/cells/rcosc_refdiv.sym
+** sym_path: design/cells/rcosc_refdiv.sym
+** sch_path: design/cells/rcosc_refdiv.sch
 .subckt rcosc_refdiv vdd vss vh vl
 *.ipin vdd
 *.opin vh
@@ -58,7 +61,8 @@ XXCdl vl vss cap_cmim w=40u l=40u m=1
 
 
 * expanding   symbol:  rcosc_cmp_n.sym # of pins=6
-** sym_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-4/design/cells/rcosc_cmp_n.sym
+** sym_path: design/cells/rcosc_cmp_n.sym
+** sch_path: design/cells/rcosc_cmp_n.sch
 .subckt rcosc_cmp_n vdd vss in ref nb out
 *.ipin vdd
 *.ipin in
@@ -77,7 +81,8 @@ XXMh7 out oa vss vss sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
 
 
 * expanding   symbol:  rcosc_cmp_p.sym # of pins=6
-** sym_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-4/design/cells/rcosc_cmp_p.sym
+** sym_path: design/cells/rcosc_cmp_p.sym
+** sch_path: design/cells/rcosc_cmp_p.sch
 .subckt rcosc_cmp_p vdd vss in ref nbp out
 *.ipin vdd
 *.ipin in

@@ -21,25 +21,27 @@
 * pin vsubs
 .SUBCKT timing_node cap drv ob ob2 tn tp vdd vss vss$1 vsubs
 * device instance $1 r0 *1 2,0.75 nfet
-M$1 ob cap__t1 tn vsubs nfet L=0.5U W=4U AS=2P AD=2P PS=9U PD=9U
+M$1 ob cap__t0 tn vsubs nfet L=0.5U W=4U AS=2P AD=2P PS=9U PD=9U
 * device instance $2 r0 *1 10,0.565 nfet
 M$2 drv \$7 vss vsubs nfet L=0.13U W=8U AS=4P AD=4P PS=17U PD=17U
 * device instance $3 r0 *1 2,-2.45 pfet
-M$3 ob2 cap__t2 tp \$6 pfet L=0.5U W=4U AS=2P AD=2P PS=9U PD=9U
+M$3 ob2 cap__t1 tp \$6 pfet L=0.5U W=4U AS=2P AD=2P PS=9U PD=9U
 * device instance $4 r0 *1 14,4.065 pfet
-M$4 drv \$12 vdd \$17 pfet L=0.13U W=16U AS=8P AD=8P PS=33U PD=33U
+M$4 drv \$12 vdd \$16 pfet L=0.13U W=16U AS=8P AD=8P PS=33U PD=33U
 * device instance $5 r0 *1 42.9,80.9 cap_cmim
-C$5 vss$1 \$16 1.002588e-12
+C$5 vss$1 cap__t2 1.002588e-12
 * device instance $6 r0 *1 24.25,41 rppd
-X$6 drv cap__t0 vsubs rppd r=40219.0513834 L=78U W=0.5U
+X$6 drv cap__t3 vsubs rppd r=40219.0513834 L=78U W=0.5U
 * device instance cap_t0 r0 *1 0,0 
-Rcap_t0 cap__t0 cap 16.6669622478
+Rcap_t0 cap__t0 cap 8.10568270471
 * device instance cap_t1 r0 *1 0,0 
-Rcap_t1 cap__t1 cap 7.59863897587
+Rcap_t1 cap__t1 cap 8.79952566275
 * device instance cap_t2 r0 *1 0,0 
-Rcap_t2 cap__t2 cap 9.08729877633
+Rcap_t2 cap__t2 cap 13.811917212
+* device instance cap_t3 r0 *1 0,0 
+Rcap_t3 cap__t3 cap 3.09657442051
 * device instance cap r0 *1 0,0 
-Ccap cap vsubs 1.531294e-14
+Ccap cap vsubs 1.7371564e-14
 * device instance vsubs_dctie r0 *1 0,0 
 Rvsubs_dctie vsubs 0 1e+12
 .ENDS timing_node

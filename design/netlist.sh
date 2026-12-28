@@ -28,30 +28,30 @@ PDK_ROOT="${PDK_ROOT:-$HOME/share/pdk}"
 PDK="${PDK:-ihp-sg13g2}"
 RCFILE="${PDK_ROOT}/${PDK}/libs.tech/xschem/xschemrc"
 
-# `klt netlist` writes the provenance header with the schematic's absolute
-# path; strip only that line so the committed file does not depend on where
-# the tree is checked out.
+# --relative-paths keeps the sch_path / sym_path comments independent of
+# where the tree is checked out; --pdk / --pdk-root pin the provenance
+# header's PDK variant whatever $PDK the caller has or has not exported.
 STAMP="$(mktemp -d)"
 trap 'rm -rf "${STAMP}"' EXIT
 
 netlist() {
   klt netlist "${SCH}" -o "${STAMP}/rcosc_core.spice" --backend local --block \
     --rcfile "${RCFILE}" --symbol-path "${REPO_ROOT}/design/cells" \
+    --relative-paths --pdk "${PDK}" --pdk-root "${PDK_ROOT}" \
     "${@}" >/dev/null
-  grep -v '^\*\* sch_path: ' "${STAMP}/rcosc_core.spice" > "${STAMP}/norm.spice"
 }
 
 if [[ "${1:-}" == "--check" ]]; then
   netlist
-  if diff -u "${OUT}" "${STAMP}/norm.spice" >/dev/null; then
+  if diff -u "${OUT}" "${STAMP}/rcosc_core.spice" >/dev/null; then
     echo "netlist.sh --check: design/rcosc_core.spice is up to date with the schematics"
     exit 0
   fi
   echo "netlist.sh --check: STALE -- re-run ./design/netlist.sh" >&2
-  diff -u "${OUT}" "${STAMP}/norm.spice" | head -40 >&2 || true
+  diff -u "${OUT}" "${STAMP}/rcosc_core.spice" | head -40 >&2 || true
   exit 1
 fi
 
 netlist
-cp "${STAMP}/norm.spice" "${OUT}"
+cp "${STAMP}/rcosc_core.spice" "${OUT}"
 echo "netlist.sh: wrote design/rcosc_core.spice ($(grep -c '^[X*]' "${OUT}") element and pin lines)"
