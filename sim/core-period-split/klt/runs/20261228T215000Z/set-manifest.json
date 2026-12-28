@@ -5,12 +5,12 @@
       "index": 0,
       "request": "base.request.json",
       "dir": "runs/20261228T215000Z/base",
-      "status": "running",
+      "status": "error",
       "job_id": "klt-sim-d4ce22494eca",
       "job_ids": [
         "klt-sim-d4ce22494eca"
       ],
-      "attempts": 1
+      "attempts": 2
     },
     {
       "index": 1,

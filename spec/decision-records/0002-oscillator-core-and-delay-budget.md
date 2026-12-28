@@ -26,7 +26,7 @@ only.
 | | A. Two comparators, resistor-divider thresholds (chosen) | B. CMOS Schmitt-trigger RC core | C. One comparator, switched reference |
 |---|---|---|---|
 | Thresholds | `vh = 2/3 VDD`, `vl = 1/3 VDD` from three equal `rhigh` segments: exactly ratiometric (DC-swept, ratio 2.000001 at 1.0 to 1.4 V) | Trip points set by device ratios and `Vth`; `Vth` does not scale with VDD | Ratiometric (same divider, two taps) |
-| Delay per crossing | One comparator latency plus latch and drive: 1.7 to 3.2 ns (high), 2.5 to 4.6 ns (low), measured below | Gate delays only, a few 100 ps (estimated: two minimum-length inverters at 1.2 V) | One comparator latency, the same as A but the pair works at both 0.4 V and 0.8 V common mode, so one side is starved or a rail-to-rail pair is needed |
+| Delay per crossing | One comparator latency plus latch and drive: 1.3 to 3.0 ns (high), 2.5 to 4.6 ns (low), measured below | Gate delays only, a few 100 ps (estimated: two minimum-length inverters at 1.2 V) | One comparator latency, the same as A but the pair works at both 0.4 V and 0.8 V common mode, so one side is starved or a rail-to-rail pair is needed |
 | Delay's share of the period | 7.3 to 11.4 % over the 41 measured grid points | under 1 % (estimated) | 7 to 11 % (estimated from A) |
 | Supply error at fixed RC, from the thresholds | none by construction (the measured residue is the comparators' static offset, below) | estimated −10 % / +12 % over 1.08 to 1.32 V for a ±0.1 V hysteresis window: the trip-point slope of a 6T trigger was DC-simulated at 0.47 V per V of supply (0.590 / 0.645 / 0.703 V at 1.08 / 1.20 / 1.32 V), and the two log terms of the RC time move with the window-to-supply ratio | none by construction |
 | Supply current | 44 to 109 µA over the grid (58 µA at tt, 27 °C, 1.2 V), of which 42 µA is DC: two 10 µA tails, two 10 µA bias branches, 1.7 µA divider | estimated 15 to 25 µA: the RC path (about 8 µA) and the trigger's switching | estimated 35 to 50 µA: one tail, one bias branch, divider, RC path |
@@ -179,7 +179,11 @@ pair was run locally before the limit was written down; the 1.08 and
   before those four are recorded; no figure is quoted for them.
 - The allowance deck (150 fF) was run at tt/27 °C at the three supplies
   only (14.31 MHz at 1.2 V with the 78 µm resistor, 72.76 / 69.88 / 67.17 ns);
-  the 45-point campaign used the extracted capacitance.
+  the 45-point campaign used the extracted capacitance. The allowance
+  deck's own grid was submitted twice (fleet jobs `klt-sim-01d7805c1f1f`,
+  `klt-sim-d4ce22494eca`, `klt-sim-ca8e2fb96ece`) and refused each time for
+  capacity (`batch_no_capacity`, 1024-vCPU shared budget) over the 600 s
+  wait; it was not run locally and is not recorded.
 - The extraction is a hand-drawn timing-node cell, not DRC-clean and not
   the core's layout; it gives the interconnect capacitance of one routing
   of the node (15.3 fF) and the extracted devices' areas, nothing more.
