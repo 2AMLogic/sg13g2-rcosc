@@ -1,0 +1,16 @@
+{
+  "_comment": [
+    "IHP SG13G2, sg13_lv 1.2 V devices. Paths are relative to the variant directory.",
+    "model_lib / res_lib / cap_lib hold the mos_* / res_* / cap_* corner sections.",
+    "psp103 and psp103_nqs back the MOS model cards, r3_cmc the resistor models;",
+    "ngspice can silently drop a device whose library did not load, so the runner",
+    "fails any point whose log says so. The release pin is in toolchain.json."
+  ],
+  "name": "sg13g2",
+  "default_variant": "ihp-sg13g2",
+  "model_lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+  "res_lib": "libs.tech/ngspice/models/cornerRES.lib",
+  "cap_lib": "libs.tech/ngspice/models/cornerCAP.lib",
+  "osdi_dir": "libs.tech/ngspice/osdi",
+  "osdi": ["psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi"]
+}

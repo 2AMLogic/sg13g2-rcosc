@@ -29,6 +29,12 @@
     "to the one it corrects -- so a later reader can see why the pin is",
     "where it is without re-deriving it from git blame.",
     "",
+    "Issue #2 (2026-12-28): pin unchanged. `klt drc --deck sg13g2` (curated",
+    "deck, not the PDK-native one) was run at this commit through `uvx --from`",
+    "on the input layout/make_smoke_gds.py writes: status clean, 0 violations.",
+    "That input has one Metal1 shape, so it shows the command runs, not that",
+    "the rest of the deck was exercised. See layout/README.md.",
+    "",
     "Field reference:",
     "  klt_install            exact commit to install `klt` from -- a",
     "                         `pip`/`uv tool install` VCS URL pinned with",
@@ -54,6 +60,6 @@
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@06e558f074904665748c3c4c62f544a0a5dba083",
   "klt_required_commands": ["drc"],
-  "klt_last_verified_commit": "none: not yet verified in this repo, see issue #2",
+  "klt_last_verified_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
   "klayout_package_min": "klayout>=0.30"
 }
