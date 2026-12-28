@@ -58,28 +58,31 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification (proposed, see issue #1)
 
-| Parameter | Target | Stretch | Source of the draft |
-|---|---|---|---|
-| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C. 3.3 V (`sg13_hv`) is the alternative to weigh in issue #1 | — | core supply used by [sg13g2-sar-adc](https://github.com/2AMLogic/sg13g2-sar-adc); temperature range from sky130-rcosc |
-| Output frequency after trim | 16.0 MHz | 32.0 MHz | [sky130-rcosc proposed spec](https://github.com/2AMLogic/sky130-rcosc/blob/main/spec/target-spec.md) |
-| Trim step | ≤ 0.5 % per code, strictly monotone at every code | ≤ 0.25 % | sky130-rcosc |
-| Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | rule from sky130-rcosc; span re-derived in issue #5 |
-| Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | sky130-rcosc; not yet shown on any sibling |
-| Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | sky130-rcosc |
-| Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | sky130-rcosc |
-| RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | sky130-rcosc, an engineering choice there |
-| Active supply current | OPEN. The sibling's ≤ 120 µA is for a 1.8 V design | — | issue #4 |
-| Standby supply current | OPEN. Leakage of this process decides it | — | issue #6 |
-| Area | OPEN. The MIM density here is 1.5 fF/µm², against 2.0 on sky130 | — | SG13G2 `cornerCAP.lib`; issues #3 and #5 |
+This table mirrors [`spec/target-spec.md`](spec/target-spec.md), which gives the
+test conditions and pass rules. Reasons and sources are in
+[decision record 0001](spec/decision-records/0001-initial-target-spec.md).
 
-Every row is a draft. A target taken from a sibling block is a starting point, not
-a result: no row has been simulated in this repo. `OPEN` means there is no
-defensible number yet.
+| # | Parameter | Target | Stretch | Status |
+|---|---|---|---|---|
+| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | proposed |
+| 2 | Output frequency after trim | 16.0 MHz | OPEN | proposed |
+| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | proposed |
+| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | proposed |
+| 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | OPEN | OPEN | OPEN |
+| 6 | Startup from enable | OPEN | OPEN | OPEN |
+| 7 | Output duty cycle | OPEN | OPEN | OPEN |
+| 8 | RMS period jitter | OPEN | OPEN | OPEN |
+| 9 | Active supply current | OPEN | — | OPEN |
+| 10 | Standby supply current | OPEN | — | OPEN |
+| 11 | Area | OPEN | — | OPEN |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
-separate market reviewer, neither the author of the PR or of the design, read centrally pinned
+No row has been shown to be met: nothing is designed yet. `OPEN` means there is
+no ratified number. In particular, no frequency accuracy is offered yet.
+
+Ratification needs a separate EE reviewer and a separate market reviewer,
+neither the author of the PR or of the design, who read centrally pinned
 instructions and record their reviews against the PR's current head; the
 operator then ratifies, and the `2am/ratification` status turns green. The
 review instructions are not stored in this repo, and a new push to the PR
