@@ -87,12 +87,16 @@ and the step is largest where the period is shortest: at code 0 of the
 fastest corner. With the fixed delay `b` (5 ns here) the 0.5 % limit gives
 ΔT ≤ 0.005 · (0.81 (T(0) − b) + b), so `T(255) ≤ 2.03 T(0) − 1.9 ns`. A
 256-code bank therefore spans at most `f(0)/f(255)` = 2.03 with every step
-under the limit. With the unit at 1.35 µm the design sits at `T(0)` ≈ 38 ns,
-`T(255)` ≈ 76 ns (26.3 and 13.1 MHz, +64 % / −18 % around 16 MHz at the
-typical corner), which leaves about 50 codes at the fast end and 85 at the
-slow end after the table's margins. An 8-bit word with this unit is what
-is sized; the 31 blocks leave room for 9 bits (511 codes) at the same unit
-if the layout margin proves larger than stated.
+under the limit. With the unit at 1.35 µm and the fixed capacitor below,
+the single-point probe at code 128 (record 0001) gives 65.7 ns typical,
+55.7 ns fastest and 76.7 ns slowest; with the nominal step (151 ps at the
+typical corner, from the unit and the measured resistor) that puts `T(0)`
+at 46 ns and `T(255)` at 85 ns (21.5 and 11.8 MHz, +34 % / −26 % around
+16 MHz at the typical corner), by arithmetic. On the same arithmetic the
+three corners calibrate at about 107, 184 and 50, leaving 71 codes at the
+fast end and 50 at the slow end before the table's margins and about 30
+and 23 after them. The 31 blocks leave room for 9 bits (511 codes) at the
+same unit if the layout margin proves larger than stated.
 
 ## Sizing
 
@@ -102,7 +106,7 @@ if the layout margin proves larger than stated.
 | Driver resistance | 200 Ω | estimated: #4's push-pull, 0.5 % of `R_tim` |
 | Comparator delay | 2.5 ns per crossing, RC 50 % crossing | estimated: inside #4's measured 1.3 to 4.6 ns |
 | Thresholds | 2/3 and 1/3 VDD | the #4 core's divider, exact here |
-| Fixed capacitance `C_fix` | `cap_cmim` 30 × 10.5 µm, 472 fF | sized here for `T(0)` ≈ 38 ns |
+| Fixed capacitance `C_fix` | `cap_cmim` 30 × 10.5 µm, 472 fF | sized here; the probe at code 128 reads 65.7 ns typical (record 0001), and a smaller value would move the fastest corner's code past 255 |
 | Unit `C_u` | `cap_cmim` 1.35 × 1.35 µm, 2.7 fF | sized here from the step limit |
 | Timing-node allowance | 50 fF on `vc` | the #6 decks' value "until #4 extracts it"; #4's PR extracts 17.4 fF for its node without the bank |
 | Trim-node allowance | 10 % of a unit per unit: 0.27 fF on each fine trim node, 4.3 fF on each block trim node | estimate: the MIM lower-plate parasitic is not in the PDK model and nothing is extracted; replaced by extraction |
@@ -134,9 +138,11 @@ Measurements: the 2/3 VDD rising crossings of `vc`, 20 periods from the
 
 ## Results
 
-See `sim/trim-bank/records/` for what ran, with the verdicts. This section
-is completed by that record; nothing is claimed here that the record does
-not show.
+`sim/trim-bank/records/20261229-052100-097aa6a/record.md`. At the time of
+writing it holds one local single-point probe (code 128, three corners) and
+the fleet jobs that had not yet been given capacity; **no step, span,
+supply or mismatch verdict is claimed yet**. This record stays `proposed`
+until a later record shows them.
 
 ## Stand-ins and limits
 
