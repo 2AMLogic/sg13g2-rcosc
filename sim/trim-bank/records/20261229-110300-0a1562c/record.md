@@ -66,7 +66,19 @@ arithmetic; record `20261229-095348-0a1562c` put it at 211 from one point).
 
 When this was written the other seven sweep shards and all eight refined
 shards were submitted and waiting for the fleet's capacity (one refined
-shard, `klt-sim-072b4d897105`, running since 10:00 UTC); `klt sim` was
-still attached with its retry passes. The shard map is in the submitting
-run's directory (`sim/trim-bank/_build/work/sweep/batch-shards.json`, not
-committed); the next builder resumes from it or resubmits.
+shard, `klt-sim-072b4d897105`, running since 10:00 UTC, a second
+launching); `klt sim` was still attached with its retry passes. Copies of
+both shard maps as they stood at 11:02 UTC are in `shards/` here (the
+submitting run's directory, `sim/trim-bank/_build/work/`, is not
+committed). To collect what the fleet has finished from any host:
+
+```sh
+cd sim/trim-bank
+for n in sweep sweep_refined; do
+  klt sim $n.request.json --attach records/20261229-110300-0a1562c/shards/$n/batch-shards.json \
+    --collect-partial -o _build/work --max-units-per-job 96
+done
+```
+
+or resubmit the two requests (`make_requests.py round1` writes the same
+decks and requests).
