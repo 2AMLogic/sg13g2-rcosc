@@ -178,12 +178,15 @@ refined request's timeout is 2400 s.
 ## Results
 
 Records under `sim/trim-bank/records/`: `20261229-052100-097aa6a` (the
-first drawing, one switch per block) and `20261229-095348-0a1562c` (this drawing: the
-boundary probe at nine corners, the code-128 probe and the fleet
-submissions). **No transient step, span, supply or mismatch verdict is
-claimed yet**: the fleet runs were queued at the fleet's instance cap when
-`20261229-095348-0a1562c` was written. This record stays `proposed` until a later record
-shows them.
+first drawing, one switch per block), `20261229-095348-0a1562c` (this
+drawing: the boundary probe at nine corners, the code-128 probe and the
+fleet submissions) and `20261229-110300-0a1562c` (the first transient
+shard, 96 units at the fastest corner: every step positive, largest
+0.2513 %, the five boundaries in it within 5 % of their neighbouring fine
+steps). **No verdict over every code, span, supply or mismatch is claimed
+yet**: the fleet runs were still queued at the fleet's capacity limits when
+the last of those was written. This record stays `proposed` until a later
+record shows them.
 
 ## Stand-ins and limits
 
