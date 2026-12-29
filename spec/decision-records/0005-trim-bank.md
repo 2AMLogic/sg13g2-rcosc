@@ -74,7 +74,7 @@ against a nominal step of one; the Monte Carlo runs are made there.
 The first drawing (PR #14) gave each block one switch on a shared trim
 node. A block's node carried one junction for 16 units, a fine node one
 junction for one unit, so the block hid less of its units: `ac_step.py`
-(record `20261229-081902-69b3a34`, tt, `cap_typ`, 25 °C) measured a fine
+(record `20261229-081902-69b3a34`, tt, `cap_typ`, 27 °C) measured a fine
 step of 2.33 fF and a 15 → 16 step of 7.91 fF, 3.4 fine steps, about 0.9 %
 of the period. Equalising the two loadings with a capacitor on each block
 node would be a tuning: one fF of error on that node moves the boundary
@@ -82,20 +82,27 @@ step by a quarter of a fine step, and the allowance it would be tuned
 against is an estimate until extraction. Giving every unit its own switch
 and node removes the difference instead.
 
-With one switch per unit, `ac_step.py` over the 50 codes that hold every
-fine step next to every segment boundary of the 256-code range, at every
-MOS corner against every capacitor corner (record `20261229-095348-0a1562c`), gives:
+With one switch per unit, `ac_step.py` measures at 25 °C, tt / `cap_typ`
+(record `20261229-120830-4959d66`), over every segment boundary of the
+256-code range with the fine step on each side: a fine step of 2.327 fF and
+every boundary step equal to it (worst deviation 3 × 10⁻¹¹).
 
-| Corner (MOS / C) | Fine step, fF | Boundary steps, fF | Worst boundary ÷ fine |
+An earlier nine-corner run (MOS tt, ff, ss against the three capacitor
+corners; record `20261229-095348-0a1562c`) was taken at **27 °C**, ngspice's
+default, and did not sample the fine step below each boundary:
+
+| Corner (MOS / C), 27 °C | Fine step, fF | Boundary steps, fF | Worst \|boundary ÷ fine − 1\| |
 |---|---|---|---|
-| tt / typ | 2.327 | 2.326 to 2.327 | 1.0000 |
-| ff / bcs | 2.072 | 2.072 | 1.0000 |
-| ss / wcs | 2.582 | 2.582 | 1.0000 |
-| all nine | 2.060 to 2.595 | 2.060 to 2.595 | 1.00003 |
+| tt / typ | 2.327 | 2.326 to 2.327 | 2.9 × 10⁻⁵ |
+| ff / bcs | 2.072 | 2.072 | 3.2 × 10⁻⁵ |
+| ss / wcs | 2.582 | 2.582 | 3.0 × 10⁻⁵ |
+| all nine | 2.060 to 2.595 | 2.060 to 2.595 | 4.3 × 10⁻⁵ |
 
-Every boundary step equals the fine step to within 3 × 10⁻⁵ at every
-corner. This is still a small-signal estimate at one bias point, not the
-transient verdict; the transient sweeps are (see Results).
+Those deviations are at the 7-digit print resolution of that run. The fs and
+sf MOS corners have not been probed, and no corner other than tt / typ has
+been probed at 25 °C: the 15-corner job was refused for fleet capacity. All
+of this is a small-signal estimate at one bias point, not the transient
+verdict; the transient sweeps are (see Results).
 
 ## Span needed, and the bits that follow
 
@@ -141,7 +148,7 @@ proves larger than stated.
 | Comparator delay | 2.5 ns per crossing, RC 50 % crossing | estimated: inside #4's measured 1.3 to 4.6 ns |
 | Thresholds | 2/3 and 1/3 VDD | the #4 core's divider, exact here |
 | Fixed capacitance `C_fix` | `cap_cmim` 30 × 6.55 µm, about 300 fF | sized here for the one-switch-per-unit bank: the probe at code 128 reads 15.84 MHz typical (record `20261229-095348-0a1562c`), and 16 MHz falls near code 123 typical; the earlier 472 fF put the slow corner at code 0 once the bank showed 318 fF at code 0 |
-| Unit `C_u` | `cap_cmim` 1.35 × 1.35 µm, 2.95 fF at `cap_typ` | just above the DRC minimum; every step is 2.06 to 2.59 fF over the corners, the same at a boundary as within a segment |
+| Unit `C_u` | `cap_cmim` 1.35 × 1.35 µm, 2.95 fF at `cap_typ` | just above the DRC minimum; every step is 2.06 to 2.60 fF over the nine corners probed at 27 °C, the same at a boundary as within a segment |
 | Timing-node allowance | 50 fF on `vc` | the #6 decks' value "until #4 extracts it"; #4's PR extracts 17.4 fF for its node without the bank |
 | Trim-node allowance | 10 % of a unit per unit: 0.27 fF on each of the 511 trim nodes | estimate: the MIM lower-plate parasitic is not in the PDK model and nothing is extracted; replaced by extraction. The same on every node, so it scales every step together |
 
@@ -177,7 +184,8 @@ refined request's timeout is 2400 s.
 
 ## Results
 
-Records under `sim/trim-bank/records/`: `20261229-052100-097aa6a` (the
+Records under `sim/trim-bank/records/` (`20261229-120830-4959d66` corrects
+the AC probe's temperature and grade): `20261229-052100-097aa6a` (the
 first drawing, one switch per block), `20261229-095348-0a1562c` (this
 drawing: the boundary probe at nine corners, the code-128 probe and the
 fleet submissions) and `20261229-110300-0a1562c` (the first transient
