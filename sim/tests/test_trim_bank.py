@@ -4,12 +4,16 @@ import contextlib
 import importlib.util
 import io
 import json
+import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NETLIST = ROOT / "design/netlist/rcosc_trim.spice"
+NO_NGSPICE = "" if shutil.which("ngspice") else "ngspice not on PATH"
 
 
 def load_design():
@@ -189,6 +193,28 @@ class TrimGrader(unittest.TestCase):
         self.assertNotIn("v(vdd)", req.ideal_bank())
         save = req.deck(1.2, mc=True).splitlines()[-1]
         self.assertIn("i(vrp) i(vsp)", save)
+
+    @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
+    def test_the_thermometer_lines_survive_alterparam_s_ulp(self):
+        """`alterparam code=3` gives 3 + 4.4e-16 in ngspice-47: a whole-integer threshold
+        closed unit 3 one code early at codes 3, 6 and 7 (record 20261229-192200-8cdba93)."""
+        req = load_script("make_requests")
+        codes = [2, 3, 4, 5, 6, 7, 8, 15, 16, 17, 31, 32, 127, 128, 255]
+        deck = "\n".join(["* thermometer lines only", ".param vdd_val=1.2", ".param code=128", "Vdd vdd 0 {vdd_val}",
+                          req.thermometer(), ".control",
+                          f"foreach c {' '.join(map(str, codes))}", "  alterparam code=$c", "  reset", "  op",
+                          "  echo code=$c", f"  print {' '.join(f'tc{k}' for k in range(req.NCOARSE))} "
+                          f"{' '.join(f'tf{j}' for j in range(req.NFINE))}", "end", "quit", ".endc", ".end"])
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "decoder.cir"
+            path.write_text(deck + "\n")
+            run = subprocess.run(["ngspice", "-b", str(path)], cwd=td, capture_output=True, text=True, timeout=120)
+        text = run.stdout + run.stderr
+        blocks = dict(re.findall(r"^code=(\d+)\n(.*?)(?=^code=|\Z)", text, flags=re.M | re.S))
+        self.assertEqual(sorted(map(int, blocks)), sorted(codes), text[-2000:])
+        for c in codes:
+            on = set(re.findall(r"\b((?:tf|tc)\d+) = 1\.2", blocks[str(c)]))
+            self.assertEqual(on, {f"tf{j}" for j in range(c % req.BLOCK)} | {f"tc{k}" for k in range(c // req.BLOCK)}, c)
 
 
 if __name__ == "__main__":

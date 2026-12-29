@@ -21,7 +21,7 @@
       "interrupted_at": null,
       "job_id": "klt-sim-7c57e092556d",
       "launch_outcome_unknown": null,
-      "launch_started_at": "2026-12-29T19:08:37.108431+00:00",
+      "launch_started_at": "2026-12-29T19:34:31.435277+00:00",
       "launched_at": null,
       "state": "submitted",
       "submitted_at": "2026-12-29T09:46:49.325573+00:00",
@@ -138,8 +138,8 @@
       "job_id": "klt-sim-661e662f9d37",
       "launch_outcome_unknown": null,
       "launch_started_at": "2026-12-29T18:52:05.251148+00:00",
-      "launched_at": null,
-      "state": "launching",
+      "launched_at": "2026-12-29T20:19:55.488678+00:00",
+      "state": "launched",
       "submitted_at": "2026-12-29T09:46:47.575205+00:00",
       "units": [
         "tt-typ-typ/novdd/25C/params:code=96,vdd_val=1.2",
@@ -243,7 +243,8 @@
       "unstarted_waited_at": null
     },
     {
-      "collected_at": null,
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-29T20:15:09.836501+00:00",
       "corner_recovery": {
         "identity": "103fabc52ee7c9e9d925bf7ad2fba042eeae8d5b7c36abb00ae85b5386b03c3f",
         "inputs_sha256": "8bb01fdb460d88428e877254136f5fac221fe3abca7ce01425514923a790cfaa",
@@ -253,9 +254,9 @@
       "interrupted_at": null,
       "job_id": "klt-sim-ba547cbf2641",
       "launch_outcome_unknown": null,
-      "launch_started_at": "2026-12-29T19:04:49.507649+00:00",
-      "launched_at": null,
-      "state": "submitted",
+      "launch_started_at": "2026-12-29T19:28:43.091343+00:00",
+      "launched_at": "2026-12-29T19:31:25.694964+00:00",
+      "state": "collected",
       "submitted_at": "2026-12-29T09:46:44.196712+00:00",
       "units": [
         "tt-typ-typ/novdd/25C/params:code=192,vdd_val=1.2",
@@ -369,7 +370,7 @@
       "interrupted_at": null,
       "job_id": "klt-sim-ed7f0b0274f0",
       "launch_outcome_unknown": null,
-      "launch_started_at": "2026-12-29T19:19:06.738720+00:00",
+      "launch_started_at": "2026-12-29T19:34:30.288819+00:00",
       "launched_at": null,
       "receipt_request": {
         "attach_request_sha256": "8eab32995f0a6949db15ec9681fcba4372536a97728791db4f407882c75b80b2",
@@ -488,15 +489,15 @@
       "index": 4,
       "interrupted_at": null,
       "job_id": "klt-sim-cf5b0c364148",
-      "launch_outcome_unknown": true,
-      "launch_started_at": "2026-12-29T19:21:51.133076+00:00",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-29T20:15:40.760827+00:00",
       "launched_at": null,
       "receipt_request": {
         "attach_request_sha256": "8eab32995f0a6949db15ec9681fcba4372536a97728791db4f407882c75b80b2",
         "request_sha256": "c7b1d703524687e1c2b439bd5fd2dfbf30553ea6b7dfc0bc13cb3a48e1bfa47c",
         "units_request_sha256": "8eab32995f0a6949db15ec9681fcba4372536a97728791db4f407882c75b80b2"
       },
-      "state": "launching",
+      "state": "submitted",
       "submitted_at": "2026-12-29T18:26:56.333200+00:00",
       "units": [
         "ff-bcs-bcs/novdd/25C/params:code=224,vdd_val=1.2",
@@ -609,7 +610,7 @@
       "interrupted_at": null,
       "job_id": "klt-sim-ca8217341e2e",
       "launch_outcome_unknown": null,
-      "launch_started_at": "2026-12-29T19:11:40.118900+00:00",
+      "launch_started_at": "2026-12-29T19:34:30.892097+00:00",
       "launched_at": null,
       "receipt_request": {
         "attach_request_sha256": "8eab32995f0a6949db15ec9681fcba4372536a97728791db4f407882c75b80b2",
@@ -729,14 +730,14 @@
       "interrupted_at": null,
       "job_id": "klt-sim-0e66630581b9",
       "launch_outcome_unknown": null,
-      "launch_started_at": "2026-12-29T19:15:09.105186+00:00",
+      "launch_started_at": "2026-12-29T20:19:21.908890+00:00",
       "launched_at": null,
       "receipt_request": {
         "attach_request_sha256": "8eab32995f0a6949db15ec9681fcba4372536a97728791db4f407882c75b80b2",
         "request_sha256": "c7b1d703524687e1c2b439bd5fd2dfbf30553ea6b7dfc0bc13cb3a48e1bfa47c",
         "units_request_sha256": "8eab32995f0a6949db15ec9681fcba4372536a97728791db4f407882c75b80b2"
       },
-      "state": "submitted",
+      "state": "launching",
       "submitted_at": "2026-12-29T18:26:51.315241+00:00",
       "units": [
         "ss-wcs-wcs/novdd/25C/params:code=160,vdd_val=1.2",

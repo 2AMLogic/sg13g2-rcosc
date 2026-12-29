@@ -1,12 +1,16 @@
-# Record 20261229-192200-8cdba93: trim bank, the refined shard's ceiling and a fleet that admitted nothing
+# Record 20261229-192200-8cdba93: trim bank, a decoder defect at codes 3, 6 and 7; the refined shard's ceiling; one more shard
 
 Schematic stage. **Ideal-comparator bench**, not the #4 core (record 0005).
-Rules: decision record 0005. This record claims **no new transient verdict**:
-the fleet admitted none of the 7 default-sweep shards in 64 minutes, and the
-one refined shard it had started was killed at the fleet's whole-job ceiling.
-It adds two measured facts that change how the sweeps are resubmitted, keeps
-the maps a later builder resumes from, and supersedes nothing in records
-`20261229-110300-0a1562c` or `20261229-120830-4959d66`.
+Rules: decision record 0005. This record claims **no every-code verdict**.
+It reports three things: the bench's thermometer decoder closed one unit too
+many at codes 3, 6 and 7 (an ngspice `alterparam` ulp against a whole-integer
+threshold), found in the second transient shard and fixed, with the 256-code
+enumeration that bounds which collected units it touched; the refined sweep's
+96-unit shard killed at the fleet's whole-job ceiling, so that sweep runs as
+24 shards of 32; and the second default-sweep shard, ff / bcs / bcs codes 0
+to 31 and tt / typ / typ codes 192 to 255. It supersedes nothing in records
+`20261229-110300-0a1562c` or `20261229-120830-4959d66`: their units are at
+codes other than 3, 6 and 7, which the defect does not reach.
 
 ## Provenance
 
@@ -31,6 +35,100 @@ The README's per-directory collection, from the maps of record
 The 96 collected units are the shard that record already grades; their
 frequencies match it. Nothing new is measured by the collection.
 
+## The second shard: `klt-sim-ba547cbf2641`, 19:31 to 20:15 UTC
+
+Admitted at 19:31:25 after 65 minutes of refusals (below), m6i.4xlarge Spot,
+8 workers, 2597 s, 200 to 236 s per unit (median 206), runner ngspice-47
+(`engine_build_comparison: mismatch` against the client, as before), the
+`dc_homotopy_recovery` diagnostic on every unit as in the earlier shards.
+96 units: **ff / bcs / bcs codes 0 to 31** and **tt / typ / typ codes 192 to
+255**, 0.1 ns, `reltol` 1e-4, 25 °C, 1.2 V. With record `20261229-110300-0a1562c`'s
+shard the fastest corner now has codes 0 to 127 contiguous. Data in
+`sweep_shard2.json`; the job's status in `sweep_shard2_done.json`.
+
+### Graded, it is not monotone: four steps at codes 2 to 8 are double or zero
+
+At ff / bcs / bcs, of the 127 steps from code 0 to 127, 123 are positive
+and between 0.1928 % and 0.2701 %, and four are not:
+
+| Pair | Step | f at the pair, MHz | Fine units closed, from the deck's DC solution |
+|---|---|---|---|
+| 2 → 3 | 0.5208 % | 24.6896 → 24.5610 | code 3 closes tf0 to tf3: four, not three |
+| 3 → 4 | 0.0000 % | 24.5610 → 24.5610 | code 4 closes tf0 to tf3: four |
+| 5 → 6 | 0.5233 % | 24.4983 → 24.3701 | code 6 closes tf0 to tf6: seven, not six |
+| 7 → 8 | 0.0000 % | 24.3072 → 24.3072 | code 7 and code 8 both close tf0 to tf7 |
+
+Codes 3 and 4 give the same frequency to every printed digit, and the same
+`th_a`, `th_b`, `vc_min`, `vc_max`; so do codes 7 and 8. Each ran as its own
+ngspice process with its own deck (`alterparam code=3`, `alterparam code=4`),
+and the DC solution printed at the top of each log shows the lines: the
+decoder, not the bank, closed an extra unit. The spec's step rule fails at
+this corner over codes 0 to 8 as measured, and the grader says so
+(`monotone: false`, `zero_steps: [3, 7]`, `over_limit: [2, 3, 5, 7]`).
+
+### The cause: `alterparam code=3` is 3 + 4.4e-16, and the threshold was 3
+
+The lines are B-sources: `Btf3 tf3 0 V = {code - 16*floor(code/16) > 3 ?
+v(vdd) : 0}`. Reproduced on the dispatch worker (ngspice-47, local build) with
+a deck of the 46 lines alone, one `alterparam` per process as `klt sim`
+writes them: at `alterparam code=3` the parameter reads `3 + 4.44e-16` (one
+double at 3), so `code - 16*floor(code/16) > 3` is true and unit 3 closes at
+code 3. The same at codes 6 and 7 for units 6 and 7. **Enumerated over all
+256 codes against the 46 lines: exactly codes 3, 6 and 7 are wrong, each
+closing one extra fine unit; every other code, and every coarse line, is as
+intended.** (Code 4 and code 8 are decoded correctly; their zero steps are
+the consequence of 3 and 7 having stolen their unit.) At tt / typ / typ,
+codes 192 to 255 show no anomaly, as the enumeration predicts.
+
+The AC probe (`ac_step.py`) drives the code as a node voltage through
+`alter Vcode`, not `alterparam`, and samples none of codes 3, 6, 7, so it
+neither showed nor carried the defect.
+
+### The fix
+
+`make_requests.py`'s `thermometer()` now compares at half-integers:
+`floor((code+0.5)/16) > k` for the coarse lines and
+`code - 16*floor((code+0.5)/16) > j+0.5` for the fine ones, which an ulp
+cannot cross. Enumerated the same way over all 256 codes: every line as
+intended. `sim/tests/test_trim_bank.py` runs the lines through ngspice at
+codes 2 to 8, 15 to 17, 31, 32, 127, 128 and 255 and fails on the old
+thresholds. The three decks are regenerated (`bench.spice`
+`e4fde18038cbbd77653abe0700a9dc6c0eeadfe9c1d6dcbfb58e151d347b2dc2`,
+`bench_refined.spice`
+`b7517846645be369158235e61f04fc53cf293a18b1fd7811e3d6de9ff093754e`,
+`bench_mc.spice`
+`babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed`;
+`ideal_trim.spice` and both request files are unchanged, so the recorded
+maps still resume). Only the 46 B-source lines differ; at every code but 3,
+6 and 7 the lines evaluate as before, so the 224 units collected so far
+stand as measurements of the codes they were labelled, and units at codes
+3, 6 and 7 must be re-run on the new decks before any verdict is graded.
+
+### The shard's steps away from the defect
+
+| Corner, codes | Steps | All positive | Largest | Smallest | 1/3 VDD check | `vc` swing |
+|---|---|---|---|---|---|---|
+| ff / bcs / bcs, 0 to 127 (the four pairs above left out) | 123 | yes | 0.2701 % (1 → 2) | 0.1928 % (122 → 123) | 0.018 % | 0.354 to 0.845 V |
+| tt / typ / typ, 192 to 255 | 63 | yes | 0.1859 % (202 → 203) | 0.1607 % (254 → 255) | 0.015 % | 0.374 to 0.825 V |
+
+The segment boundaries against the mean of the fine step on each side:
+
+| Corner | Boundary | Step | Fine steps either side | Ratio |
+|---|---|---|---|---|
+| ff | 15 → 16 | 0.2580 % | 0.2486, 0.2509 | 1.033 |
+| ff | 31 → 32 | 0.2428 % | 0.2488, 0.2513 | 0.971 |
+| ff | 63 → 64 | 0.2309 % | 0.2162, 0.2245 | 1.048 |
+| ff | 95 → 96 | 0.2091 % | 0.2062, 0.2189 | 0.984 |
+| tt | 207 → 208 | 0.1748 % | 0.1801, 0.1750 | 0.985 |
+| tt | 223 → 224 | 0.1719 % | 0.1701, 0.1734 | 1.001 |
+| tt | 239 → 240 | 0.1633 % | 0.1661, 0.1741 | 0.960 |
+
+(The ff boundaries 47 → 48, 79 → 80 and 111 → 112 are in record
+`20261229-110300-0a1562c`.) Every boundary is the fine step within 5 % at
+both corners, as the one-switch-per-unit design intends; the largest clean
+step grows to 0.27 % at the fastest corner's lowest codes, still under
+0.5 %.
+
 ## The refined sweep cannot run in 96-unit shards
 
 `klt sim --job-status klt-sim-072b4d897105` (`refined_shard5_timeout.json`):
@@ -45,16 +143,18 @@ to 2800 s), into an empty directory, and the 8 × 96 map of record
 `20261229-110300-0a1562c` is evidence only: `--resume` on it relaunches every
 shard into the same kill. `sim/trim-bank/README.md` says so now.
 
-## The fleet admitted nothing from 18:26 to 19:30 UTC
+## The fleet admitted one shard in 64 minutes (18:26 to 19:31 UTC)
 
 `klt sim sweep.request.json --resume -o _build/work/sweep --max-units-per-job 96
 --wait-for-capacity 600` ran from 18:26 with the 7 unlaunched shards (672
-units) and the refined request as 24 × 32 from 18:25. Every launch was
-refused, alternately `batch_no_capacity` (`shared_vcpu_budget`) and
-`batch_concurrency_cap` (`instance_cap`); each shard spent its 600 s budget
-and the client's first retry pass began at 18:54. Zero of 31 shards launched.
-The refined client was stopped at 18:36 so that its 20 concurrent launches
-would not count against the sweep's; its 24 jobs are `pending`, never started.
+units) and the refined request as 24 × 32 from 18:25. Until 19:31 every
+launch was refused, alternately `batch_no_capacity` (`shared_vcpu_budget`)
+and `batch_concurrency_cap` (`instance_cap`); each shard spent its 600 s
+budget and the client's first retry pass began at 18:54. One of 31 shards
+launched (shard 2, 19:31:25); the other six default shards were refused
+through the third and last retry pass, and the refined client was stopped at
+18:36 so that its 20 concurrent launches would not count against the sweep's;
+its 24 jobs are `pending`, never started.
 
 `klt sim --list-jobs` at 19:02:59Z (`fleet_1902Z.txt`):
 
@@ -80,30 +180,37 @@ Neither listing is verbatim: job names of other clients (every name that is
 not `klt-sim-*`) are replaced by `<job-N>`, the same job carrying the same
 number in both files and in the table above.
 
-The provisioner's `status` at 19:22Z (`fleet_1922Z.txt`, instance ids
-removed; the job bucket name is replaced by `<bucket>` there and in the two
-`--job-status` files): 24 instances, 384 vCPU, among them `klt-sim-01d66548e6f1`
+The provisioner's `status` at 19:22Z (`fleet_1922Z.txt`, instance ids and the
+job bucket name removed; the bucket is `<bucket>` in the three `--job-status`
+files too): 24 instances, 384 vCPU, among them `klt-sim-01d66548e6f1`
 (profile `sim`, admitted 19:17:15; one of the 33 waiting at 19:02Z) and two
-`simlong` jobs. A `sim` launch was admitted in the window; none of this
-request's 7 won a slot in 56 minutes of asking.
+`simlong` jobs. Other `sim` launches were admitted in
+the window; this request's first slot came at 19:31, 65 minutes in.
 
 ## Maps kept for the next attempt
 
 `shards/sweep/batch-shards.json` is the default sweep's map as it stood at
-19:22 UTC: shard 7 collected; shards 0, 2, 3, 5 and 6 `submitted` and shards
-1 and 4 `launching`, each with 96 units and a job id (`klt-sim-7c57e092556d` tt 0 to 95, `661e662f9d37` tt 96 to
-191, `ba547cbf2641` tt 192 to 255 and ff 0 to 31, `ed7f0b0274f0` ff 128 to
-223, `cf5b0c364148` ff 224 to 255 and ss 0 to 63, `ca8217341e2e` ss 64 to 159,
-`0e66630581b9` ss 160 to 255); `sweep_shard0_never_started.json` is one of
-them read with `--job-status` (`never_started`, no `status.json` after
-34562 s). `shards/sweep_refined/batch-shards.json` is the new 24 × 32 map
-with its 24 job ids (some `submitted`, some `launching`), none seen to start.
+20:41 UTC: shards 2 and 7 collected (`ba547cbf2641`, `33fbe28bd100`), shard
+1 **launched at 20:19:55** and running when this was written
+(`klt-sim-661e662f9d37`, tt 96 to 191, on the old deck; collect it before
+resuming), shard 6 `launching` when the client was stopped at 20:20
+(`klt-sim-0e66630581b9`, ss 160 to 255: read it with `--job-status` and
+`--list-jobs` before resuming, since a `--resume` could issue a second job
+for a launch that already holds a reservation), and shards 0, 3, 4 and 5
+`submitted` (`klt-sim-7c57e092556d` tt 0 to 95, `ed7f0b0274f0` ff 128 to
+223, `cf5b0c364148` ff 224 to 255 and ss 0 to 63, `ca8217341e2e` ss 64 to
+159), each with its 96 units;
+`sweep_shard0_never_started.json` is one of them read with `--job-status`
+(`never_started`, no `status.json` after 34562 s).
+`shards/sweep_refined/batch-shards.json` is the 24 × 32 map with its 24 job
+ids (some `submitted`, some `launching`), none seen to start.
 
-**Check shard 4 before resuming.** `klt-sim-cf5b0c364148` also carries
-`launch_outcome_unknown: true`: the map does not say whether that launch was
-accepted. A `--resume` could issue a second job for a launch that already
-holds a reservation and so add to the over-reserved ledger above. Read it
-with `--job-status` and `--list-jobs` first.
+The map resumes unchanged (the request files did not move), but the decks it
+points at are the fixed ones: a resumed shard runs its 96 units on the new
+`bench.spice`, and the three units at codes 3, 6 and 7 already collected on
+the old deck are re-run by `make_requests.py`'s sweep over every code or by
+a three-unit request at ff / bcs / bcs. A grader must not mix the two decks
+at those three codes; everywhere else they are the same circuit.
 
 Resume the default sweep from a copy of its map in its own directory, or
 launch the refined fresh (README: the run block and "Collecting the sweeps
@@ -121,9 +228,16 @@ and its pair per corner; the grades had the value only.
 
 ## What this record does not show
 
-- Any unit beyond the 96 of record `20261229-110300-0a1562c`: no verdict over
-  every code, span, calibrated code, supply error or mismatch, at either
-  solver setting.
+- A verdict over every code, span, calibrated code, supply error or mismatch,
+  at either solver setting: 192 of 768 default units are collected, at two
+  corners, and the units at codes 3, 6 and 7 of the fastest corner were run
+  on the old deck. Nothing at the slowest corner.
+- A transient run on the fixed decks: the fix is verified by the 256-code
+  enumeration of its 46 lines and by the test, not by a re-run of the three
+  affected units.
+- Whether the ulp is in `alterparam`'s parse of `3`, `6` and `7` or in
+  `.param`'s storage: the enumeration says which codes carry it, not why
+  ngspice does it.
 - A refined-shard runtime: the ceiling kill gives only "more than 300 s per
   unit on 8 workers". The 32-unit shard is sized from the two-to-three-times
   estimate, not from a measurement.

@@ -53,8 +53,9 @@ python3 ac_step.py grade _build/ac25
 
 ### Collecting the sweeps from recorded shard maps
 
-To collect the default sweep submitted elsewhere (the map of record
-`20261229-110300-0a1562c`), give the request its own writable directory, copy
+To collect the default sweep submitted elsewhere (the newest map is record
+`20261229-192200-8cdba93`'s, two shards collected; `20261229-110300-0a1562c`
+holds the earlier one), give the request its own writable directory, copy
 the map there, and pass that directory as `-o`. A single request writes
 `<outdir>/report.json`, so two requests sharing an `-o` overwrite each other,
 and attaching to a map under `records/` writes collection state into the
@@ -62,7 +63,7 @@ append-only record.
 
 ```sh
 mkdir -p _build/work/sweep
-cp records/20261229-110300-0a1562c/shards/sweep/batch-shards.json _build/work/sweep/
+cp records/20261229-192200-8cdba93/shards/sweep/batch-shards.json _build/work/sweep/
 klt sim sweep.request.json --backend batch --attach _build/work/sweep/batch-shards.json \
   --collect-partial -o _build/work/sweep --max-units-per-job 96
 ```
@@ -83,7 +84,10 @@ reads that, or a flat `<name>.report.json`, untouched. Intermediates
 in `$WORK`. If `analyze.py cal` finds no measured bracket of 16 MHz it widens
 that window: rerun the two `cal` steps.
 
-The thermometer lines are driven from `code`; no decoder is simulated. The
+The thermometer lines are driven from `code` at half-integer thresholds: in
+ngspice-47 `alterparam code=3` gives 3 + 4.4e-16, and against a whole-integer
+threshold that closed unit 3 one code early at codes 3, 6 and 7 (record
+`20261229-192200-8cdba93`; the test runs the lines through ngspice). The
 bank has one switch per unit (511), so a unit takes 209 to 254 s at the
 default step: the sweep is 768 units, about 50 core-hours, and the refined
 sweep two to three times that. The deck's `.save` keeps six vectors

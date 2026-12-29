@@ -163,8 +163,10 @@ the 318 fF the bank shows at code 0.
 `cap_cmim` and `sg13_lv_nmos` models, driven by ideal comparators (20 mV
 softness) whose 50 % crossing is exact at 2/3 and 1/3 VDD, an RC delay, a
 behavioural SR latch (two NOR gates, each a 200 ps pole) and an ideal driver
-behind the 200 Ω. The thermometer lines are driven from `code`. Every deck
-carries the two allowances. This is not the #4 core: the runs must be
+behind the 200 Ω. The thermometer lines are driven from `code` at half-integer
+thresholds (an ngspice `alterparam` ulp at codes 3, 6 and 7 closed one unit
+too many against whole integers; record `20261229-192200-8cdba93`). Every
+deck carries the two allowances. This is not the #4 core: the runs must be
 repeated on the merged core, whose delay is neither fixed nor exact.
 
 Corners at 25 °C, 1.2 V: typical `mos_tt / res_typ / cap_typ`; fastest
@@ -193,12 +195,16 @@ drawing: the boundary probe at nine corners, the code-128 probe and the
 fleet submissions), `20261229-110300-0a1562c` (the first transient
 shard, 96 units at the fastest corner: every step positive, largest
 0.2513 %, the five boundaries in it within 5 % of their neighbouring fine
-steps) and `20261229-192200-8cdba93` (the refined sweep's 96-unit shard
-killed at the fleet's 3600 s ceiling, so that sweep runs as 24 shards of 32;
-and a fleet whose admission ledger, over-reserved by the holds of finished
-jobs, admitted none of the 31 resubmitted shards in 64 minutes). **No
-verdict over every code, span, supply or mismatch is claimed yet.** This
-record stays `proposed` until a later record shows them.
+steps) and `20261229-192200-8cdba93` (the second transient shard, ff / bcs / bcs
+codes 0 to 127 and tt / typ / typ 192 to 255, where the bench's decoder
+closed one unit too many at codes 3, 6 and 7, an ngspice `alterparam` ulp
+against a whole-integer threshold, fixed and bounded to those three codes;
+the refined sweep's 96-unit shard killed at the fleet's 3600 s ceiling, so
+that sweep runs as 24 shards of 32; and a fleet whose admission ledger,
+over-reserved by the holds of finished jobs, admitted one of 31 resubmitted
+shards in 64 minutes). **No verdict over every code, span, supply or
+mismatch is claimed yet.** This record stays `proposed` until a later
+record shows them.
 
 ## Stand-ins and limits
 
