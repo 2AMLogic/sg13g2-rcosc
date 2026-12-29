@@ -1,0 +1,12 @@
+* #3 pair in the PDK's own joint sections, to check the override
+.include rtc_pair.spice
+Vdmy dmy 0 0
+Rdmy dmy 0 1k
+V_pair h_pair 0 0.6
+Xpair h_pair 0 0 rtc_pair
+V_one_rppd h_one_rppd 0 0.6
+Xone_rppd h_one_rppd 0 0 rppd w=1u l=20u
+V_one_rhigh h_one_rhigh 0 0.6
+Xone_rhigh h_one_rhigh 0 0 rhigh w=1u l=20u
+V_one_rsil h_one_rsil 0 0.6
+Xone_rsil h_one_rsil 0 0 rsil w=1u l=20u

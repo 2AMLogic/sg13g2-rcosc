@@ -1,0 +1,39 @@
+* #3 single resistors: one bias source per device
+Vdmy dmy 0 0
+Rdmy dmy 0 1k
+V_rppd_w0p5_n20 h_rppd_w0p5_n20 0 0.6
+Xrppd_w0p5_n20 h_rppd_w0p5_n20 0 0 rppd w=0.5u l=10u
+V_rppd_w0p5_n80 h_rppd_w0p5_n80 0 0.6
+Xrppd_w0p5_n80 h_rppd_w0p5_n80 0 0 rppd w=0.5u l=40u
+V_rppd_w1_n20 h_rppd_w1_n20 0 0.6
+Xrppd_w1_n20 h_rppd_w1_n20 0 0 rppd w=1u l=20u
+V_rppd_w1_n80 h_rppd_w1_n80 0 0.6
+Xrppd_w1_n80 h_rppd_w1_n80 0 0 rppd w=1u l=80u
+V_rppd_w2_n20 h_rppd_w2_n20 0 0.6
+Xrppd_w2_n20 h_rppd_w2_n20 0 0 rppd w=2u l=40u
+V_rppd_w2_n80 h_rppd_w2_n80 0 0.6
+Xrppd_w2_n80 h_rppd_w2_n80 0 0 rppd w=2u l=160u
+V_rhigh_w0p5_n20 h_rhigh_w0p5_n20 0 0.6
+Xrhigh_w0p5_n20 h_rhigh_w0p5_n20 0 0 rhigh w=0.5u l=10u
+V_rhigh_w0p5_n80 h_rhigh_w0p5_n80 0 0.6
+Xrhigh_w0p5_n80 h_rhigh_w0p5_n80 0 0 rhigh w=0.5u l=40u
+V_rhigh_w1_n20 h_rhigh_w1_n20 0 0.6
+Xrhigh_w1_n20 h_rhigh_w1_n20 0 0 rhigh w=1u l=20u
+V_rhigh_w1_n80 h_rhigh_w1_n80 0 0.6
+Xrhigh_w1_n80 h_rhigh_w1_n80 0 0 rhigh w=1u l=80u
+V_rhigh_w2_n20 h_rhigh_w2_n20 0 0.6
+Xrhigh_w2_n20 h_rhigh_w2_n20 0 0 rhigh w=2u l=40u
+V_rhigh_w2_n80 h_rhigh_w2_n80 0 0.6
+Xrhigh_w2_n80 h_rhigh_w2_n80 0 0 rhigh w=2u l=160u
+V_rsil_w0p5_n20 h_rsil_w0p5_n20 0 0.6
+Xrsil_w0p5_n20 h_rsil_w0p5_n20 0 0 rsil w=0.5u l=10u
+V_rsil_w0p5_n80 h_rsil_w0p5_n80 0 0.6
+Xrsil_w0p5_n80 h_rsil_w0p5_n80 0 0 rsil w=0.5u l=40u
+V_rsil_w1_n20 h_rsil_w1_n20 0 0.6
+Xrsil_w1_n20 h_rsil_w1_n20 0 0 rsil w=1u l=20u
+V_rsil_w1_n80 h_rsil_w1_n80 0 0.6
+Xrsil_w1_n80 h_rsil_w1_n80 0 0 rsil w=1u l=80u
+V_rsil_w2_n20 h_rsil_w2_n20 0 0.6
+Xrsil_w2_n20 h_rsil_w2_n20 0 0 rsil w=2u l=40u
+V_rsil_w2_n80 h_rsil_w2_n80 0 0.6
+Xrsil_w2_n80 h_rsil_w2_n80 0 0 rsil w=2u l=160u

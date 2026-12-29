@@ -1,0 +1,18 @@
+* #3 local mismatch; same seed per sample at every temperature
+.include rtc_pair.spice
+Vdmy dmy 0 0
+Rdmy dmy 0 1k
+V_pair_a h_pair_a 0 0.6
+Xpair_a h_pair_a 0 0 rtc_pair
+V_pair_b h_pair_b 0 0.6
+Xpair_b h_pair_b 0 0 rtc_pair
+V_pair_off h_pair_off 0 0.6
+Xpair_off h_pair_off 0 0 rtc_pair mm=0
+V_rppd_a h_rppd_a 0 0.6
+Xrppd_a h_rppd_a 0 0 rppd w=1u l=20u
+V_rppd_b h_rppd_b 0 0.6
+Xrppd_b h_rppd_b 0 0 rppd w=1u l=20u
+V_rhigh_a h_rhigh_a 0 0.6
+Xrhigh_a h_rhigh_a 0 0 rhigh w=1u l=20u
+V_rhigh_b h_rhigh_b 0 0.6
+Xrhigh_b h_rhigh_b 0 0 rhigh w=1u l=20u

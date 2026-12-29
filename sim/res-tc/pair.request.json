@@ -1,0 +1,98 @@
+{
+  "netlist": "pair.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerRES.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "res_typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      -40,
+      -25,
+      -10,
+      0,
+      15,
+      25,
+      40,
+      55,
+      70,
+      85,
+      100,
+      115,
+      125
+    ],
+    "params": {
+      "rsh_rppd": [
+        234,
+        234,
+        234,
+        260,
+        260,
+        260,
+        286,
+        286,
+        286
+      ],
+      "rsh_rhigh": [
+        1020,
+        1360,
+        1700,
+        1020,
+        1360,
+        1700,
+        1020,
+        1360,
+        1700
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vdmy 0 1 1"
+  },
+  "measurements": [
+    {
+      "name": "i_pair",
+      "spice": ".meas dc i_pair find i(v_pair) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_one_rppd",
+      "spice": ".meas dc i_one_rppd find i(v_one_rppd) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_one_rhigh",
+      "spice": ".meas dc i_one_rhigh find i(v_one_rhigh) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_one_rsil",
+      "spice": ".meas dc i_one_rsil find i(v_one_rsil) at=0",
+      "unit": "A"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set num_threads=1",
+      "set measureprec=10",
+      "set numdgt=10"
+    ],
+    "keep_artifacts": true,
+    "timeout_s": 60
+  }
+}
