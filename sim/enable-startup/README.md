@@ -30,6 +30,9 @@ nonzero for missing corners, failed state or pulse checks, a non-start, an
 out-of-centre nominal frequency, or unsettled standby. A partial record shows
 the measured and outstanding coverage separately.
 
+The [first integrated phase and standby measurements](records/20261229-195520-679721f/record.md)
+include a [coverage note](records/20261229-195520-679721f/notes.md) with the single-point commands.
+
 ## Stand-in experiment (PR #12)
 
 Schematic stage, **stand-in core**: these results do not close #6.
