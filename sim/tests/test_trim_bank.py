@@ -4,12 +4,16 @@ import contextlib
 import importlib.util
 import io
 import json
+import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NETLIST = ROOT / "design/netlist/rcosc_trim.spice"
+NO_NGSPICE = "" if shutil.which("ngspice") else "ngspice not on PATH"
 
 
 def load_design():
@@ -132,6 +136,75 @@ class TrimGrader(unittest.TestCase):
         self.assertFalse(s["monotone"])
         self.assertEqual(s["zero_steps"], [0])
 
+    def test_worst_step_names_its_code_pair_and_the_tables_hold_every_code(self):
+        corners = [row("tt-typ-typ", n, 20e6 - 1e4 * n - (3e4 if n >= 100 else 0)) for n in range(256)]
+        g = self.an.grade_sweep({"corners": corners})
+        self.assertEqual((g["tt-typ-typ"]["max_step_code"], g["tt-typ-typ"]["min_step_code"]), (99, 0))
+        s = self.an.summarise(g, g)["tt-typ-typ"]
+        self.assertEqual((s["max_step_code"], s["max_step_refined_code"]), (99, 99))
+        t = self.an.tables(g, g)["tt-typ-typ"]
+        self.assertEqual(sorted(int(n) for n in t["default"]["f_mhz"]), list(range(256)))
+        self.assertEqual(len(t["default"]["steps_pct"]), 255)
+        self.assertAlmostEqual(t["default"]["steps_pct"]["99"], 100 * 4e4 / 19.01e6)
+
+    def sweep_report(self, rel, deck, codes, f=16e6, **kwargs):
+        units = [{**row("tt-typ-typ", n, f, **kwargs), "temperature_c": 25} for n in codes]
+        path = self.work / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"corners": units, "environment": {"netlist_sha256": deck}}))
+
+    def decks(self, name):
+        """(old-decoder deck, committed deck) hashes of one solver setting."""
+        bench = {"sweep": "bench", "sweep_refined": "bench_refined"}[name]
+        return (self.an.ULP_DECKS[("sweep", "sweep_refined").index(name)],
+                self.an.sha(ROOT / f"sim/trim-bank/{bench}.spice"))
+
+    def graded(self, name="sweep"):
+        return self.an.grade_sweep(self.an.load_sweep(self.work, name))["tt-typ-typ"]["f"]
+
+    def test_old_deck_units_at_the_ulp_codes_are_replaced_not_mixed(self):
+        for name in ("sweep", "sweep_refined"):
+            old, fixed = self.decks(name)
+            self.sweep_report(f"{name}/report.json", old, range(9))
+            self.assertEqual(sorted(self.graded(name)), [0, 1, 2, 4, 5, 8])
+            self.sweep_report(f"{name}_ulp_fix/report.json", fixed, (3, 6, 7), 15e6)
+            f = self.graded(name)
+            self.assertEqual(sorted(f), list(range(9)))
+            self.assertAlmostEqual(f[3], 15e6, delta=1)
+            self.assertAlmostEqual(f[4], 16e6, delta=1)
+
+    def test_a_wrong_deck_unit_or_duplicate_is_rejected(self):
+        old, fixed = self.decks("sweep")
+        other_solver = self.decks("sweep_refined")[1]
+        fix = "sweep_ulp_fix/report.json"
+        self.sweep_report("sweep/report.json", other_solver, range(9))
+        with self.assertRaisesRegex(SystemExit, "another deck"):
+            self.graded()
+        self.sweep_report("sweep/report.json", old, range(9))
+        for args, kwargs in (((other_solver, (3,)), {}), ((old, (3,)), {}), ((None, (3,)), {}),
+                             ((fixed, (4,)), {}), ((fixed, (3,)), {"vdd": 1.08}),
+                             ((fixed, (3, 3)), {})):
+            with self.subTest(args=args, kwargs=kwargs):
+                self.sweep_report(fix, *args, **kwargs)
+                with self.assertRaises(SystemExit):
+                    self.graded()
+        (self.work / fix).unlink()
+        for codes, kwargs in (((0, 0), {}), ((256,), {}), ((0,), {"vdd": 1.08})):
+            with self.subTest(codes=codes, kwargs=kwargs):
+                self.sweep_report("sweep/report.json", fixed, codes, **kwargs)
+                with self.assertRaises(SystemExit):
+                    self.graded()
+
+    def test_a_rejected_regrade_leaves_no_earlier_results(self):
+        outputs = [self.work / f"{n}.json" for n in
+                   ("sweep_grades", "sweep_tables", "cal_predictions", "calibration", "mc_codes")]
+        for path in outputs:
+            path.write_text("earlier run")
+        self.sweep_report("sweep/report.json", "unknown", range(9))
+        with self.assertRaises(SystemExit):
+            self.an.cmd_sweep(self.work)
+        self.assertEqual([p for p in outputs if p.exists()], [])
+
     def test_refined_request_covers_every_code(self):
         def codes(name):
             req = json.loads((ROOT / f"sim/trim-bank/{name}.request.json").read_text())
@@ -178,6 +251,57 @@ class TrimGrader(unittest.TestCase):
         self.assertNotIn("v(vdd)", req.ideal_bank())
         save = req.deck(1.2, mc=True).splitlines()[-1]
         self.assertIn("i(vrp) i(vsp)", save)
+
+
+@unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
+class TrimDecoder(unittest.TestCase):
+    def setUp(self):
+        self.req = load_script("make_requests")
+
+    def assert_thermometer(self, codes, circuit, change_code):
+        coarse = [f"tc{k}" for k in range(self.req.NCOARSE)]
+        fine = [f"tf{j}" for j in range(self.req.NFINE)]
+        pins = coarse + fine
+        deck = "\n".join([
+            "* thermometer lines only", ".param vdd_val=1.2", *circuit,
+            ".control", "set numdgt=12", f"foreach c {' '.join(map(str, codes))}",
+            *change_code, "op", "echo code=$c", f"print {' '.join(pins)}",
+            "end", "quit", ".endc", ".end", "",
+        ])
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "decoder.cir"
+            path.write_text(deck)
+            run = subprocess.run(["ngspice", "-b", str(path)], cwd=td, capture_output=True, text=True, timeout=120)
+        output = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 0, output[-2000:])
+        blocks = dict(re.findall(r"^code=(\d+)\n(.*?)(?=^code=|\Z)", output, flags=re.M | re.S))
+        self.assertEqual(sorted(map(int, blocks)), sorted(codes), output[-2000:])
+        for code in codes:
+            coarse_on, fine_on = divmod(code, self.req.BLOCK)
+            on = set(coarse[:coarse_on] + fine[:fine_on])
+            actual = {pin: float(voltage) for pin, voltage in
+                      re.findall(r"^(t[cf]\d+)\s*=\s*(\S+)", blocks[str(code)], flags=re.M)}
+            self.assertEqual(actual.keys(), set(pins), f"code {code}")
+            for pin in pins:
+                self.assertEqual(actual[pin], 1.2 if pin in on else 0, f"code {code}, {pin}")
+
+    def test_the_thermometer_lines_survive_alterparam_s_ulp(self):
+        """Whole-integer thresholds close an extra unit at codes 3, 6 and 7 in ngspice-47."""
+        codes = [2, 3, 4, 5, 6, 7, 8, 15, 16, 17, 31, 32, 127, 128, 255]
+        circuit = [".param code=128", "Vdd vdd 0 {vdd_val}", self.req.thermometer()]
+        self.assert_thermometer(codes, circuit, ["alterparam code=$c", "reset"])
+
+    def test_the_ac_thermometer_lines_survive_code_voltage_error(self):
+        ac = load_script("ac_step")
+        circuit = [line for line in ac.deck("tt", "typ").splitlines()
+                   if line.startswith(("Vcode ", "Btc", "Btf"))]
+        # A positive error can close a fine switch early. A negative error
+        # at a segment boundary can select the preceding coarse block.
+        for offset in (-1e-4, 1e-4):
+            with self.subTest(offset=offset):
+                self.assert_thermometer(ac.CODES, circuit, [
+                    f"let probe_code = $c {offset:+g}", "alter Vcode = $&probe_code",
+                ])
 
 
 if __name__ == "__main__":
