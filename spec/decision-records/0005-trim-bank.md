@@ -180,7 +180,9 @@ Measurements: the 2/3 VDD rising crossings of `vc`, 20 periods from the
 units (every code), so the solver verdict covers every adjacent pair. One
 unit takes 209 to 254 s at the default step on the dispatch worker with
 511 switches, three to five times the one-switch-per-block bank; the
-refined request's timeout is 2400 s.
+refined request's timeout is 2400 s. The fleet kills a job at 3600 s, so
+the refined sweep runs as shards of 32 units, not 96 (record
+`20261229-192200-8cdba93`).
 
 ## Results
 
@@ -188,13 +190,15 @@ Records under `sim/trim-bank/records/` (`20261229-120830-4959d66` corrects
 the AC probe's temperature and grade): `20261229-052100-097aa6a` (the
 first drawing, one switch per block), `20261229-095348-0a1562c` (this
 drawing: the boundary probe at nine corners, the code-128 probe and the
-fleet submissions) and `20261229-110300-0a1562c` (the first transient
+fleet submissions), `20261229-110300-0a1562c` (the first transient
 shard, 96 units at the fastest corner: every step positive, largest
 0.2513 %, the five boundaries in it within 5 % of their neighbouring fine
-steps). **No verdict over every code, span, supply or mismatch is claimed
-yet**: the fleet runs were still queued at the fleet's capacity limits when
-the last of those was written. This record stays `proposed` until a later
-record shows them.
+steps) and `20261229-192200-8cdba93` (the refined sweep's 96-unit shard
+killed at the fleet's 3600 s ceiling, so that sweep runs as 24 shards of 32;
+and a fleet whose admission ledger, over-reserved by the holds of finished
+jobs, admitted none of the 31 resubmitted shards in 64 minutes). **No
+verdict over every code, span, supply or mismatch is claimed yet.** This
+record stays `proposed` until a later record shows them.
 
 ## Stand-ins and limits
 

@@ -132,6 +132,17 @@ class TrimGrader(unittest.TestCase):
         self.assertFalse(s["monotone"])
         self.assertEqual(s["zero_steps"], [0])
 
+    def test_worst_step_names_its_code_pair_and_the_tables_hold_every_code(self):
+        corners = [row("tt-typ-typ", n, 20e6 - 1e4 * n - (3e4 if n >= 100 else 0)) for n in range(256)]
+        g = self.an.grade_sweep({"corners": corners})
+        self.assertEqual((g["tt-typ-typ"]["max_step_code"], g["tt-typ-typ"]["min_step_code"]), (99, 0))
+        s = self.an.summarise(g, g)["tt-typ-typ"]
+        self.assertEqual((s["max_step_code"], s["max_step_refined_code"]), (99, 99))
+        t = self.an.tables(g, g)["tt-typ-typ"]
+        self.assertEqual(sorted(int(n) for n in t["default"]["f_mhz"]), list(range(256)))
+        self.assertEqual(len(t["default"]["steps_pct"]), 255)
+        self.assertAlmostEqual(t["default"]["steps_pct"]["99"], 100 * 4e4 / 19.01e6)
+
     def test_refined_request_covers_every_code(self):
         def codes(name):
             req = json.loads((ROOT / f"sim/trim-bank/{name}.request.json").read_text())

@@ -81,7 +81,9 @@ def corner_name(c) -> str:
 
 
 def grade_sweep(report: dict) -> dict:
-    """Per corner: f(code), the steps, and the verdicts."""
+    """Per corner: f(code), the steps, and the verdicts.
+
+    A step is keyed by its lower code: `max_step_code` 99 means the pair (99, 100)."""
     by = {}
     for r in rows(report):
         codes = by.setdefault(corner_name(r["corner"]), {})
@@ -92,13 +94,15 @@ def grade_sweep(report: dict) -> dict:
         fs = {n: freq(r) for n, r in codes.items()}
         steps = {n: (fs[n] - fs[n + 1]) / fs[n] for n in sorted(fs) if n + 1 in fs}
         complete = sorted(codes) == list(range(CODES))
+        largest = max(steps, key=steps.get, default=None)
+        smallest = min(steps, key=steps.get, default=None)
         out[corner] = {
             "f": fs, "steps": steps,
             "codes_simulated": sorted(codes),
             "complete": complete,
             "all_same_direction": complete and all(s > 0 for s in steps.values()),
-            "max_step": max(steps.values(), default=None),
-            "min_step": min(steps.values(), default=None),
+            "max_step": steps.get(largest), "max_step_code": largest,
+            "min_step": steps.get(smallest), "min_step_code": smallest,
             "zero_steps": [n for n, s in steps.items() if s == 0],
             "over_limit": [n for n, s in steps.items() if not (0 < s <= STEP_LIMIT)],
             "f_check_max_rel": max((abs(freq(r) - freq_low(r)) / freq(r) for r in codes.values()),
@@ -125,7 +129,11 @@ def summarise(main: dict, refined: dict) -> dict:
             "f_max_mhz": max(fs.values()) / 1e6 if fs else None,
             "monotone": g["all_same_direction"] and rg.get("all_same_direction", False),
             "max_step_pct": pct(g["max_step"]), "min_step_pct": pct(g["min_step"]),
+            "max_step_code": g["max_step_code"], "min_step_code": g["min_step_code"],
             "max_step_refined_pct": pct(rg.get("max_step")),
+            "min_step_refined_pct": pct(rg.get("min_step")),
+            "max_step_refined_code": rg.get("max_step_code"),
+            "min_step_refined_code": rg.get("min_step_code"),
             "zero_steps": sorted(set(g["zero_steps"]) | set(rg.get("zero_steps", []))),
             "over_limit": sorted(set(g["over_limit"]) | set(rg.get("over_limit", []))),
             # relative to the step, so undefined (and listed above) where it is zero
@@ -139,10 +147,27 @@ def summarise(main: dict, refined: dict) -> dict:
     return summary
 
 
+def tables(main: dict, refined: dict) -> dict:
+    """Every frequency and step, per corner and solver setting, in MHz and percent.
+
+    As in `grade_sweep`, step `n` is the one between codes n and n + 1."""
+    out = {}
+    for setting, grades in (("default", main), ("refined", refined)):
+        for corner, g in grades.items():
+            out.setdefault(corner, {})[setting] = {
+                "f_mhz": {str(n): f / 1e6 for n, f in sorted(g["f"].items())},
+                "steps_pct": {str(n): 100 * s for n, s in sorted(g["steps"].items())},
+                "units": len(g["f"]), "complete": g["complete"],
+            }
+    return out
+
+
 def cmd_sweep(work: Path) -> None:
     main = grade_sweep(load(work, "sweep"))
-    summary = summarise(main, grade_sweep(load(work, "sweep_refined")))
+    refined = grade_sweep(load(work, "sweep_refined"))
+    summary = summarise(main, refined)
     (work / "sweep_grades.json").write_text(json.dumps({"main": summary}, indent=1) + "\n")
+    (work / "sweep_tables.json").write_text(json.dumps(tables(main, refined), indent=1) + "\n")
     for c, s in summary.items():
         print(c, json.dumps(s))
     (work / "cal_predictions.json").unlink(missing_ok=True)
