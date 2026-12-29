@@ -1,6 +1,7 @@
 # 0001 — Initial target specification
 
-Status: RATIFIED (partial: the target values of rows 1 to 4; all else OPEN)
+Status: RATIFIED (partial: the target values of rows 1, 2 and 4; row 3 PROPOSED;
+all else OPEN)
 Date: 2026-12-28
 Issue: #1
 Classification: sets spec rows and bounds, so it needs an EE review and a market
@@ -9,8 +10,8 @@ review.
 ## Decision
 
 Adopt [`spec/target-spec.md`](../target-spec.md): 1.2 V ± 10 % with `sg13_lv`
-devices over −40 to 125 °C, 16.0 MHz after trim, a ≤ 0.5 % monotone trim step
-and a no-end-code trim rule. Every performance bound that depends on circuit
+devices over −40 to 125 °C, 16.0 MHz after trim and a no-end-code trim rule. A
+≤ 0.5 % monotone trim step is recorded as `PROPOSED`, not ratified. Every performance bound that depends on circuit
 evidence is `OPEN`, including the held-code frequency error that the draft put
 at ± 2.5 %.
 
@@ -20,7 +21,7 @@ at ± 2.5 %.
 |---|---|---|---|
 | 1 | Supply, temperature | 1.2 V ± 10 %, −40 to 125 °C | process spec, DC headroom check below |
 | 2 | Frequency | 16.0 MHz; stretch `OPEN` (draft: 32.0 MHz) | program choice |
-| 3 | Trim step | ≤ 0.5 %, monotone; stretch `OPEN` (draft: ≤ 0.25 %) | proposed design limit, arithmetic below |
+| 3 | Trim step | `PROPOSED`: ≤ 0.5 %, monotone; stretch `OPEN` (draft: ≤ 0.25 %) | design aim, arithmetic below; no mismatch evidence |
 | 4 | Trim range | rule; span `OPEN` | definitional |
 | 5 | Held-code error | `OPEN` (draft: ± 2.5 %, stretch ± 1.2 %) | budget below has unevidenced terms |
 | 6 | Startup | `OPEN` (draft: ≤ 2.0 µs / 0.8 µs) | no evidence, #6 |
@@ -60,7 +61,11 @@ the charging term only; no comparator current or delay has been compared between
 the two options. The ± 10 % is a proposed operating limit, not a measured one.
 
 **Temperature.** −40 to 125 °C is the range over which PS states its temperature
-coefficients were extracted (PS p. 6 and attachment A.af).
+coefficients were extracted (PS p. 6 and attachment A.af). That is not a
+lifetime qualification: PS §2.15 states maximum current densities for 11 years
+at 105 °C (attachment A.v gives 20 years at 125 °C for SG13RH only). Electrical
+grading up to 125 °C does not show that the block meets a current-density
+lifetime there; the layout has to set its current densities with that in mind.
 
 **Gate voltage.** PS limits `sg13_lv` VGS to 1.65 V at 125 °C; 1.32 V is inside.
 
@@ -135,15 +140,30 @@ it does not claim the circuit reaches it (#4, #5). The 32.0 MHz stretch is
 Calibration picks the nearest code, so a step of 0.5 % leaves a residual of at
 most 0.25 % (plus measurement resolution). That is half the first-order resistor
 drift of the compensated pair below (0.49 % at typical), so a finer step would
-not be the largest gain. Cost in codes: with resistance and capacitance each
-± 10 % (PS, models), `f ∝ 1/RC` spans a ratio of `(1.1·1.1)/(0.9·0.9) = 1.49`,
-which needs `ln 1.49 / ln 1.005 = 81` codes at 0.5 % and about 161 at 0.25 %,
+not be the largest gain. Cost in codes: at the model corners the compensated
+pair below spans −11.0 / +11.0 % in resistance (`rhigh` alone is ± 25 %, `rppd`
+± 10 %) and the capacitor ± 10 %, so `f ∝ 1/RC` spans a ratio of
+`(1.110·1.1)/(0.890·0.9) = 1.525`, which needs `ln 1.525 / ln 1.005 = 85` codes
+at 0.5 % and about 170 at 0.25 %,
 before MOS, delay, mismatch and layout margin. This is a proposed design limit;
 monotonicity with a real switch bank is not shown (#5), and the sibling designs
 had trouble with it. The 0.25 % stretch is `OPEN`.
 
+**Why row 3 is not ratified.** "Strictly monotone at every code" is a matching
+claim. C3 grades three deterministic joint corners, which do not include local
+mismatch, and there is no mismatch evidence yet from which to set a population
+limit. The target is kept as written and is not weakened to what the corners can
+show. A later record ratifies it once #5 supplies mismatch evidence and that
+record defines the population, statistic and pass rule.
+
+For comparison, the ST STM32G431 HSI16 step is 0.2 / 0.3 / 0.4 % (min/typ/max)
+for codes that are not a multiple of 64, and −4 / −6 / −8 % at multiples of 64
+(DS12589 Rev 6 Table 42). The proposed 0.5 % is coarser than the first figure.
+It is finer than the second, which is also a step backwards in frequency.
+
 The no-end-code rule is definitional: it keeps a code on each side of every
-corner. The span in MHz follows from #5.
+corner. The span in MHz follows from #5, so until then a user has no
+trim range in MHz to check.
 
 ## Held-code error budget
 
@@ -155,7 +175,7 @@ together. No root-sum-square and no cancellation between terms is credited.
 
 | Term | Negative | Positive | Evidence | Follow-up |
 |---|---|---|---|---|
-| Trim residual | −0.25 % | +0.25 % | half of the row 3 step | #5 |
+| Trim residual | −0.25 % | +0.25 % | half of the proposed row 3 step | #5 |
 | Resistor drift, compensated pair, resistors at independent corners | −0.97 % | +0.17 % | model arithmetic, bodies only | #3 |
 | Capacitor drift (MIM TC1 = 3.6 ppm/K) | −0.04 % | +0.02 % | PS §2.12, first order | #3 |
 | Comparator and logic delay, change from the trim point | unevidenced | unevidenced | — | #4 |
@@ -195,26 +215,41 @@ Not in the figures: resistor end resistance (PS gives −950 ppm/K for `rppd`
 ends; its share depends on the width and length not yet chosen), voltage
 coefficient, self-heating, mismatch and layout.
 
+The −0.97 / +0.17 % row moves the two sheet resistances independently. The
+graded grid (CT) does not: `res_{typ,bcs,wcs}` move them together, and on those
+three the pair's drift is at worst −0.74 / +0.03 %. The evidenced sum on the
+graded grid is then −1.03 / +0.30 %. The independent-corner figures are a wider
+margin view that no graded run reproduces.
+
 What this says about the draft bounds, without ratifying either:
 
-- ± 2.5 % would leave at most −1.24 / +2.06 % for delay, offset and supply
-  together. On the negative side, 1.24 % of a 62.5 ns period is 0.78 ns of
-  delay change.
-- ± 1.2 % is already exceeded on the negative side by the evidenced terms at the
-  worst resistor corner (−1.26 %). It would need a tighter resistor result, a
-  finer trim or a narrower range.
+- ± 2.5 % would leave, on the graded grid, at most −1.47 / +2.20 % for delay,
+  offset and supply together (independent corners: −1.24 / +2.06 %). On the
+  negative side, 1.47 % of a 62.5 ns period is 0.92 ns of delay change.
+- ± 1.2 % would leave only −0.17 / +0.90 % on the graded grid. With independent
+  resistor corners the evidenced terms alone exceed it on the negative side
+  (−1.26 %).
 
 ## Market comparison
 
-ST DS9826 Rev 6 Table 43 (48 MHz HSI48, factory calibrated), as reported in the
-[GF180 sibling's source record](https://github.com/2AMLogic/gf180-rcosc/blob/939dd0846008c5246337dc2fcae8cc08fb5105ce/spec/decision-records/0003-pdk-sourced-process-spread-tcr-and-iq.md):
-−2.8 / +2.9 % at 25 °C, and −4.9 / +4.7 % over −40 to 105 °C. That is a different
-frequency, process and calibration flow, and the figures were not re-read from
-the datasheet for this record. The
+16 MHz on-die RC oscillators, from their datasheets (read 2026-12-29):
+
+- ST STM32G431 HSI16
+  ([DS12589](https://www.st.com/resource/en/datasheet/stm32g431kb.pdf) Rev 6,
+  Table 42): 15.88 to 16.08 MHz at 3.0 V, 30 °C; drift −2 / +1.5 % over
+  −40 to 125 °C and −0.1 / +0.05 % over VDD 1.62 to 3.6 V.
+- TI MSP430FR5994 DCO
+  ([SLASE54D](https://www.ti.com/lit/ds/symlink/msp430fr5994.pdf), DCO frequency
+  table): 16 MHz ± 3.5 %, trimmed, over the recommended supply and temperature
+  ranges (1.8 to 3.6 V, −40 to 85 °C).
+
+Those supply figures are input ranges; row 1 is a ± 10 % regulated core rail,
+so the two are not comparable. The process and calibration flow differ too. The
 [GF180 sibling](https://github.com/2AMLogic/gf180-rcosc/blob/939dd0846008c5246337dc2fcae8cc08fb5105ce/README.md#L98-L109)
 ratified −10.8 / +8.8 % free-running, code held, over −40 to 85 °C and
-VDD ± 10 %, trimmed at 27 °C, with uncompensated resistor drift. Neither
-supports ± 2.5 % for this block; they show that it would be an ambitious bound.
+VDD ± 10 %, trimmed at 27 °C, with uncompensated resistor drift. None of these
+shows that this block can meet ± 2.5 %. The vendor parts hold a few percent in
+other processes; the sibling's ratified bound is far wider.
 
 The market consequence of this record: it offers **no frequency accuracy figure**
 until #3 and #4 supply evidence.
@@ -225,13 +260,15 @@ Defined per row in the spec (CT, C1–C11). The held-code protocol and the start
 definition follow the
 [Sky130 proposed spec](https://github.com/2AMLogic/sky130-rcosc/blob/2355566caa2efd03cf72d71a5097e23c0b468fbd/spec/target-spec.md)
 as prior art. Grading on the extracted netlist is required because
-`gf180-rcosc` ran far slow after extraction. No statistical criterion applies:
-there is no mismatch evidence from which to set a population limit.
+`gf180-rcosc` ran far slow after extraction. No statistical criterion is set:
+there is no mismatch evidence from which to set a population limit. Row 3, which
+needs one, is therefore `PROPOSED`.
 
 ## Follow-up
 
 - #3 resistor drift and pair; #4 headroom, delay, supply, active current;
-  #5 trim step, span, monotonicity; #6 startup, duty, standby; #9 jitter.
+  #5 trim step, span, monotonicity and the mismatch evidence row 3 waits on;
+  #6 startup, duty, standby; #9 jitter.
 - #4 to #6 already assume 1.2 V and 16 MHz, so their conditions do not change.
   Their mentions of draft stretch or startup and duty numbers are design aims
   only.

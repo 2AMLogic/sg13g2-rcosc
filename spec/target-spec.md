@@ -1,12 +1,13 @@
 # sg13g2-rcosc target specification
 
-Status: RATIFIED for rows 1 to 4 only; rows 5 to 11 and all stretch values are OPEN
+Status: RATIFIED for rows 1, 2 and 4 only; row 3 is PROPOSED; rows 5 to 11 and all stretch values are OPEN
 
 Rationale, sources and arithmetic:
 [decision record 0001](decision-records/0001-initial-target-spec.md). This file
 states the bounds and how they are graded. A row marked `OPEN` has no ratified
 number; the issue in the last column supplies the evidence, and a later decision
-record sets it.
+record sets it. A row marked `PROPOSED` has a number that is a design aim and is
+not ratified.
 
 No row has been shown to be met. Nothing is designed yet.
 
@@ -16,7 +17,7 @@ No row has been shown to be met. Nothing is designed yet.
 |---|---|---|---|---|---|---|
 | 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED | C1 | comparator delay and supply sensitivity, #4 |
 | 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED | C2 | #4, #5 |
-| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | RATIFIED | C3 | #5 |
+| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED | C3 | mismatch evidence and a statistical rule, #5 |
 | 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | RATIFIED | C4 | #5 |
 | 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | OPEN | OPEN | OPEN | C5 | #3, #4, #5 |
 | 6 | Startup from enable | OPEN | OPEN | OPEN | C6 | #6 |
@@ -45,31 +46,37 @@ These apply to every row unless its own condition says otherwise.
 - **Statistics.** No ratified row has a statistical pass rule. Rows are graded on
   deterministic corners. Local mismatch is not covered by these corners; any
   quoted figure says so. A statistical rule needs a new decision record that
-  defines the population, statistic and pass rule.
+  defines the population, statistic and pass rule. Row 3 stays `PROPOSED` until
+  such a record exists, because monotonicity depends on local mismatch.
 
 ## Conditions, measured quantities and pass rules
 
 **C1 — Supply and temperature range.** This row is the operating range over which
 other rows are graded; load, corners and stage are those of each graded row.
-It passes when every graded row passes over the whole range.
+It passes when every graded row passes over the whole range. The ± 10 % is a
+tolerance on a regulated core rail, which the integrator's regulator has to
+meet. It is not a wide input-voltage range.
 
 **C2 — Output frequency after trim.** `f` is (number of full cycles) / (time
 between the first and last rising 50 %-of-VDD crossings) of the output, over at
 least 20 cycles in steady state. At 25 °C, 1.20 V, for each of the 45 joint
 corners, the code whose `f` is nearest 16.0 MHz is selected. 16.0 MHz is the
 calibration aim and the reference frequency; the accuracy of the result is
-row 5 and the residual at calibration is limited by row 3. CT load and stage.
+row 5 and the residual at calibration is limited by C4. CT load and stage.
 
-**C3 — Trim step.** At 25 °C, 1.20 V, CT load and stage. For every adjacent code
+**C3 — Trim step (proposed).** At 25 °C, 1.20 V, CT load and stage. For every adjacent code
 pair, `s = (f(c+1) − f(c)) / f(c)`, with `f` as in C2. Simulated at the typical,
 fastest and slowest joint corners, with the record showing why the last two are
 the extremes. Passes when every `s` has the same sign and `0 < |s| ≤ 0.5 %`.
 No subset of codes counts. Local mismatch at the largest segment or carry
-boundary is reported, not graded.
+boundary is reported, not graded. These deterministic corners cannot show
+monotonicity under local mismatch, so this rule is not sufficient to ratify the
+row (see CT, Statistics).
 
 **C4 — Trim range.** At 25 °C, 1.20 V, CT load and stage, all 45 joint corners,
 selection as in C2. Passes when no selected code is the first or last code and
-each selected code has `|f/16 MHz − 1| ≤ 0.5 %` (one trim step).
+each selected code has `|f/16 MHz − 1| ≤ 0.5 %`. This tolerance belongs to row 4
+and does not depend on row 3 being ratified.
 
 **C5 — Held-code frequency error.**
 
