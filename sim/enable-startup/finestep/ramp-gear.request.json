@@ -1,0 +1,430 @@
+{
+  "netlist": "ramp-gear.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "tt-typ-typ",
+        "sections": [
+          "mos_tt",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "ff-typ-typ",
+        "sections": [
+          "mos_ff",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "ss-typ-typ",
+        "sections": [
+          "mos_ss",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "fs-typ-typ",
+        "sections": [
+          "mos_fs",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "sf-typ-typ",
+        "sections": [
+          "mos_sf",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ],
+    "params": {
+      "vdd_val": [
+        1.08,
+        1.2,
+        1.32
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "0.1n 1.3e-05 0 0.1n"
+  },
+  "measurements": [
+    {
+      "name": "nbias_end",
+      "spice": ".meas tran nbias_end find v(nbias) at=12.9u",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set num_threads=1",
+      "set measureprec=10"
+    ],
+    "keep_artifacts": true,
+    "timeout_s": 330,
+    "waveforms": true,
+    "save_mode": "netlist"
+  },
+  "exclude": [
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "tt-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "ff-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "ss-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "fs-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "sf-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "sf-typ-typ",
+      "temperature_c": -40,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "sf-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "sf-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "sf-typ-typ",
+      "temperature_c": 27,
+      "params": {
+        "vdd_val": 1.32
+      }
+    },
+    {
+      "process": "sf-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.08
+      }
+    },
+    {
+      "process": "sf-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.2
+      }
+    },
+    {
+      "process": "sf-typ-typ",
+      "temperature_c": 125,
+      "params": {
+        "vdd_val": 1.32
+      }
+    }
+  ]
+}

@@ -3,9 +3,12 @@
 
     python3 sim/enable-startup/analyze.py WORKDIR
 
-WORKDIR holds `<run>.report.json` for start, ramp, noinj, standby_hot and
-standby_typ (the `--report-out` files of the `klt sim` calls), with their
-waveforms where the reports point. The record is a new directory under
+WORKDIR holds the `--report-out` files of the `klt sim` calls, with their
+waveforms where the reports point: `<grid>.report.json` (setting s1),
+`old/<grid>.report.json` (s0), `retry/<grid>-<s2..s5>.report.json`, and
+`standby_{hot,typ}.report.json`. Each point is graded from the first setting of
+`make_retries.SOLVERS` that completed it; where a second setting also completed
+it, both are graded and compared. The record is a new directory under
 `records/`; an existing one is never overwritten.
 """
 
@@ -20,9 +23,9 @@ import sys
 from pathlib import Path
 
 import make_requests as rq
+import make_retries
 
 HERE = Path(__file__).resolve().parent
-RUNS = ("start", "ramp", "noinj", "standby_hot", "standby_typ")
 
 BAND = 0.05          # period tolerance against T_final
 PULSE_MIN = 0.4      # of T_final
@@ -211,20 +214,71 @@ def point_key(corner: dict) -> tuple:
             corner["params"]["vdd_val"])
 
 
+def report_path(work: Path, grid: str, setting: str) -> Path:
+    if setting == "s1":
+        return work / f"{grid}.report.json"
+    if setting == "s0":
+        return work / "old" / f"{grid}.report.json"
+    return work / "retry" / f"{grid}-{setting}.report.json"
+
+
+def headline(grid: str, result: dict) -> dict:
+    """The numbers two solver settings are compared on."""
+    if grid != "start":
+        return {"oscillates": result["oscillates"], "f_mhz": result.get("f_mhz")}
+    segs = [result["long"], *result["short"]]
+    return {
+        "verdicts": [(x["starts"], x["pass"], x.get("pulse_pass")) for x in segs],
+        "startup_ns": result["long"].get("startup_ns"),
+        "f_mhz": result["long"].get("f_final_mhz"),
+        "duty_min_pct": result["duty"]["min_pct"],
+        "duty_max_pct": result["duty"]["max_pct"],
+    }
+
+
+def compare(crosscheck: dict, grid: str, key: tuple, a: dict, b: dict) -> None:
+    c = crosscheck.setdefault(grid, {"points": 0, "verdict_disagreements": []})
+    c["points"] += 1
+    x, y = headline(grid, a), headline(grid, b)
+    flag = "verdicts" if grid == "start" else "oscillates"
+    if x[flag] != y[flag]:
+        c["verdict_disagreements"].append(list(key))
+    for name in ("startup_ns", "f_mhz", "duty_min_pct", "duty_max_pct"):
+        if x.get(name) is not None and y.get(name) is not None:
+            field = f"max_abs_diff_{name}"
+            c[field] = max(c.get(field, 0.0), abs(x[name] - y[name]))
+
+
 def main(work: Path) -> int:
-    reports = {r: json.loads((work / f"{r}.report.json").read_text()) for r in RUNS}
+    reports: dict[str, dict] = {}
     points: dict[tuple, dict] = {}
+    crosscheck: dict[str, dict] = {}
     problems = []
-    for run, grader in (("start", grade_start), ("ramp", grade_ramp),
-                        ("noinj", grade_ramp)):
-        for corner in reports[run]["corners"]:
-            key = point_key(corner)
-            path = corner.get("artifacts", {}).get("waveform")
-            entry = points.setdefault(key, {})
-            if corner["status"] != "pass" or not path or not Path(path).is_file():
-                problems.append(f"{run} {key}: status {corner['status']}, no grade")
+    graders = {"start": grade_start, "ramp": grade_ramp, "noinj": grade_ramp}
+    for grid, grader in graders.items():
+        completed: dict[tuple, list] = {}
+        for setting in make_retries.SOLVERS:
+            path = report_path(work, grid, setting)
+            if not path.is_file():
                 continue
-            entry[run] = grader(Wave(Path(path)), key[2])
+            report = reports[f"{grid}-{setting}"] = json.loads(path.read_text())
+            for corner in report["corners"]:
+                key = point_key(corner)
+                points.setdefault(key, {})
+                wave = corner.get("artifacts", {}).get("waveform")
+                if corner["status"] == "pass" and wave and Path(wave).is_file():
+                    completed.setdefault(key, []).append((setting, Path(wave)))
+        for key in sorted(points):
+            runs = completed.get(key, [])
+            if not runs:
+                problems.append(f"{grid} {key}: no solver setting completed it")
+                continue
+            graded = [grader(Wave(p), key[2]) for _, p in runs[:2]]
+            points[key][grid] = {**graded[0], "solver": runs[0][0]}
+            if len(graded) == 2:
+                compare(crosscheck, grid, key, *graded)
+    for name in ("standby_hot", "standby_typ"):
+        reports[name] = json.loads((work / f"{name}.report.json").read_text())
     if len(points) != 45:
         problems.append(f"expected 45 points, got {len(points)}")
 
@@ -245,17 +299,24 @@ def main(work: Path) -> int:
         "res_section": "res_typ", "cap_section": "cap_typ", "trim": "none",
         "netlist_sha256": {p.name: sha(p) for p in sorted(
             (HERE / rq.BLOCKS).resolve().glob("*.spice"))},
-        "deck_sha256": {f"{n}.spice": sha(HERE / f"{n}.spice")
-                        for n in ("start", "ramp", "noinj", "standby")},
+        "deck_sha256": {
+            **{f"{n}.spice": sha(HERE / f"{n}.spice")
+               for n in ("start", "ramp", "noinj", "standby")},
+            **{f"retry/{p.name}": sha(p)
+               for p in sorted((HERE / "retry").glob("*.spice"))}},
+        "solver_settings": make_retries.SOLVERS,
+        "crosscheck": crosscheck,
         "runs": {
             name: {
                 "engine": r["environment"]["engine"],
-                "engine_version": r["environment"]["engine_version"],
+                "engine_version": r["environment"].get("engine_version"),
                 "backend": r["environment"]["backend"],
                 "pdk": r["provenance"]["pdk"]["version"],
                 "klt": r["provenance"]["klt_version"],
                 "jobs": job_ids(r["environment"]),
-                "status": r["status"],
+                "points_completed": sum(c["status"] == "pass"
+                                        for c in r["corners"]),
+                "points_run": len(r["corners"]),
             } for name, r in reports.items()
         },
         "problems": problems,
@@ -307,20 +368,39 @@ def render(meta, rows, standbys) -> str:
         "",
         "## Provenance",
         "",
-        "| Run | ngspice | PDK | Backend | Jobs |",
-        "|---|---|---|---|---|",
+        "| Run | ngspice | PDK | Backend | Jobs | Completed |",
+        "|---|---|---|---|---|---|",
     ]
     for name, r in meta["runs"].items():
         jobs = ", ".join(f"`{j}`" for j in r["jobs"]) or "local single point"
         lines.append(f"| {name} | {r['engine_version']} | {r['pdk']} | "
-                     f"{r['backend']} | {jobs} |")
-    lines += ["", f"klt {meta['runs']['start']['klt']}.", "",
+                     f"{r['backend']['resolved']} | {jobs} | "
+                     f"{r['points_completed']} of {r['points_run']} |")
+    lines += ["", f"klt {meta['runs']['start-s1']['klt']}.", "",
               "| Netlist or deck | SHA-256 |", "|---|---|"]
     for name, digest in {**meta["netlist_sha256"], **meta["deck_sha256"]}.items():
         lines.append(f"| `{name}` | `{digest}` |")
     if meta["problems"]:
         lines += ["", "## Problems", ""] + [f"- {p}" for p in meta["problems"]]
 
+    lines += [
+        "", "## Solver settings and cross-check", "",
+        "ngspice aborted part of every grid run with \"timestep too small\", at "
+        "different points under different settings. Each point below is graded "
+        "from the first setting, in this order, that ran it to the end. A point "
+        "that a setting aborted was not graded under it.", "",
+        "| Setting | Added to the deck |", "|---|---|",
+    ]
+    lines += [f"| {k} | {'`' + v + '`' if v else 'nothing (`cshunt` only)'} |"
+              for k, v in meta["solver_settings"].items()]
+    lines += ["", "Where a second setting also completed a point, both were graded:", ""]
+    for grid, c in meta["crosscheck"].items():
+        diffs = ", ".join(f"{k[len('max_abs_diff_'):]} {v:.3g}"
+                          for k, v in c.items() if k.startswith("max_abs_diff_"))
+        lines.append(
+            f"- `{grid}`: {c['points']} points compared, "
+            f"{len(c['verdict_disagreements'])} verdict disagreements; largest "
+            f"difference: {diffs or 'none'}.")
     lines += [
         "", "## Summary", "",
         f"- Points graded: {len(graded)} of 45.",
@@ -379,12 +459,13 @@ def render(meta, rows, standbys) -> str:
         "`startup` is after the long disable; `worst short` is the largest of the "
         "four. Duty is over every complete cycle of the steady window.", "",
         "| MOS | T | VDD | f (MHz) | startup (ns) | worst short (ns) | min pulse / T "
-        "| duty min (%) | duty max (%) | ramp |", "|---" * 10 + "|",
+        "| duty min (%) | duty max (%) | ramp | solver (start, ramp) |",
+        "|---" * 11 + "|",
     ]
     for r in rows:
         if "start" not in r:
             lines.append(f"| {r['mos']} | {r['temp_c']} | {r['vdd']} | not graded "
-                         "| | | | | | |")
+                         "| | | | | | | |")
             continue
         s = r["start"]
         every = [s["long"], *s["short"]]
@@ -396,7 +477,8 @@ def render(meta, rows, standbys) -> str:
             f"| {s['long'].get('startup_ns', float('nan')):.1f} | {worst} "
             f"| {min(x.get('min_pulse_frac', 0) for x in every):.3f} "
             f"| {s['duty']['min_pct']:.2f} | {s['duty']['max_pct']:.2f} "
-            f"| {'ok' if r.get('ramp', {}).get('oscillates') else 'FAIL'} |")
+            f"| {'ok' if r.get('ramp', {}).get('oscillates') else 'FAIL'} "
+            f"| {s['solver']}, {r.get('ramp', {}).get('solver', '-')} |")
     return "\n".join(lines) + "\n"
 
 
