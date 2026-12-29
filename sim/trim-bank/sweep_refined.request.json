@@ -1,0 +1,2582 @@
+{
+ "netlist": "bench_refined.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "units": [
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 0,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 1,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 2,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 3,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 4,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 5,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 6,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 7,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 144,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 145,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 146,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 147,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 148,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 149,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 150,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 151,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 152,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 153,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 154,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 155,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 156,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 157,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 158,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 159,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 160,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 161,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 162,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 163,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 164,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 165,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 166,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 167,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 168,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 169,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 170,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 171,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 172,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 173,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 174,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "tt-typ-typ",
+     "sections": [
+      "mos_tt",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_typ"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_typ"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 175,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 0,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 1,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 2,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 3,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 4,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 5,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 6,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 7,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 144,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 145,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 146,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 147,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 148,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 149,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 150,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 151,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 152,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 153,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 154,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 155,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 156,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 157,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 158,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 159,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 160,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 161,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 162,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 163,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 164,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 165,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 166,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 167,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 168,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 169,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 170,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 171,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 172,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 173,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 174,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ff-bcs-bcs",
+     "sections": [
+      "mos_ff",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_bcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_bcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 175,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 0,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 1,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 2,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 3,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 4,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 5,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 6,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 7,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 144,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 145,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 146,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 147,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 148,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 149,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 150,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 151,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 152,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 153,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 154,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 155,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 156,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 157,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 158,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 159,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 160,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 161,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 162,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 163,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 164,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 165,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 166,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 167,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 168,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 169,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 170,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 171,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 172,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 173,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 174,
+     "vdd_val": 1.2
+    }
+   },
+   {
+    "process": {
+     "name": "ss-wcs-wcs",
+     "sections": [
+      "mos_ss",
+      {
+       "lib": "libs.tech/ngspice/models/cornerRES.lib",
+       "section": "res_wcs"
+      },
+      {
+       "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+       "section": "cap_wcs"
+      }
+     ]
+    },
+    "temperature_c": 25,
+    "params": {
+     "code": 175,
+     "vdd_val": 1.2
+    }
+   }
+  ]
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "5e-11 3.2e-06 0 5e-11"
+ },
+ "measurements": [
+  {
+   "name": "th_a",
+   "spice": ".meas tran th_a WHEN v(vc)=0.8 RISE=10",
+   "unit": "s"
+  },
+  {
+   "name": "th_b",
+   "spice": ".meas tran th_b WHEN v(vc)=0.8 RISE=30",
+   "unit": "s"
+  },
+  {
+   "name": "tl_a",
+   "spice": ".meas tran tl_a WHEN v(vc)=0.4 RISE=10",
+   "unit": "s"
+  },
+  {
+   "name": "tl_b",
+   "spice": ".meas tran tl_b WHEN v(vc)=0.4 RISE=30",
+   "unit": "s"
+  },
+  {
+   "name": "vc_min",
+   "spice": ".meas tran vc_min MIN v(vc) from=2u to=4u",
+   "unit": "V"
+  },
+  {
+   "name": "vc_max",
+   "spice": ".meas tran vc_max MAX v(vc) from=2u to=4u",
+   "unit": "V"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+   "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+   "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+  ],
+  "ngspice_init": [
+   "set num_threads=1",
+   "set measureprec=10"
+  ],
+  "save_mode": "netlist",
+  "keep_artifacts": true,
+  "timeout_s": 900
+ }
+}

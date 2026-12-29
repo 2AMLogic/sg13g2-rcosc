@@ -18,6 +18,14 @@ N_PINS = [(20, -30), (-20, 0), (20, 30), (20, 0)]  # D G S B
 P_PINS = [(20, 30), (-20, 0), (20, -30), (20, 0)]  # D G S B
 TWO_PINS = [(0, -30), (0, 30)]
 
+# trim bank: the unit MIM is 1.35 x 1.35 um (2.7 fF), sized in record 0005 so
+# that the largest step stays under 0.5 % at the fastest corner; 16 units
+# per coarse block give 511 units in 46 switches
+BLOCK = 16
+NFINE = BLOCK - 1
+NCOARSE = 31
+UNIT = "1.35u"
+
 
 class Block:
     def __init__(self, name: str, ports: list[tuple[str, str]]):
@@ -162,6 +170,27 @@ def divider() -> Block:
     return b
 
 
+def trim() -> Block:
+    """Trim bank (#5): 511 unit MIM capacitors, thermometer-coded, switched to
+    ground by NMOS. 15 fine units (one each) and 31 coarse blocks of 16 units.
+    Code N closes the first N units: fine unit j at N % 16 > j, block k at
+    N // 16 > k. More code is more timing capacitance, so a lower frequency."""
+    ports = [("io", "vc"), ("io", "vss")]
+    ports += [("in", f"tc{k}") for k in range(NCOARSE)]
+    ports += [("in", f"tf{j}") for j in range(NFINE)]
+    b = Block("rcosc_trim", ports)
+    for k in range(NCOARSE):
+        node = f"nc{k}"
+        for u in range(BLOCK):
+            b.add("cap_cmim", f"CC{k}_{u}", ["vc", node], w=UNIT, l=UNIT)
+        b.nmos(f"MNC{k}", node, f"tc{k}", "vss", "0.5u")
+    for j in range(NFINE):
+        node = f"nf{j}"
+        b.add("cap_cmim", f"CF{j}", ["vc", node], w=UNIT, l=UNIT)
+        b.nmos(f"MNF{j}", node, f"tf{j}", "vss", "0.5u")
+    return b
+
+
 def render(block: Block) -> str:
     lines = ["v {xschem version=3.4.8RC file_version=1.3}",
              "G {}", "K {}", "V {}", "S {}", "E {}"]
@@ -195,7 +224,7 @@ def render(block: Block) -> str:
     return "\n".join(lines) + "\n"
 
 
-BLOCKS = (bias, core, divider)
+BLOCKS = (bias, core, divider, trim)
 
 if __name__ == "__main__":
     for make in BLOCKS:
