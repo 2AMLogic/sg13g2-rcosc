@@ -1,0 +1,118 @@
+{
+  "netlist": "rc.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerRES.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "res_typ-cap_bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "res_typ-cap_typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "res_typ-cap_wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      -40,
+      -25,
+      -10,
+      0,
+      15,
+      25,
+      40,
+      55,
+      70,
+      85,
+      100,
+      115,
+      125
+    ],
+    "params": {
+      "rsh_rppd": [
+        234,
+        234,
+        234,
+        260,
+        260,
+        260,
+        286,
+        286,
+        286
+      ],
+      "rsh_rhigh": [
+        1020,
+        1360,
+        1700,
+        1020,
+        1360,
+        1700,
+        1020,
+        1360,
+        1700
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "0.02n 200n 0 0.02n"
+  },
+  "measurements": [
+    {
+      "name": "t_pair",
+      "spice": ".meas tran t_pair when v(out)=0.7585446706 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "t_ref",
+      "spice": ".meas tran t_ref when v(ref)=0.7585446706 rise=1",
+      "unit": "s"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set num_threads=1",
+      "set measureprec=10",
+      "set numdgt=10"
+    ],
+    "keep_artifacts": true,
+    "timeout_s": 60
+  }
+}

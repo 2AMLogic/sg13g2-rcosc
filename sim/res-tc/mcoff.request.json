@@ -1,0 +1,83 @@
+{
+  "netlist": "mcoff.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerRES.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "res_typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      25
+    ]
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vdmy 0 1 1"
+  },
+  "measurements": [
+    {
+      "name": "i_pair_a",
+      "spice": ".meas dc i_pair_a find i(v_pair_a) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_pair_b",
+      "spice": ".meas dc i_pair_b find i(v_pair_b) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_pair_off",
+      "spice": ".meas dc i_pair_off find i(v_pair_off) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rppd_a",
+      "spice": ".meas dc i_rppd_a find i(v_rppd_a) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rppd_b",
+      "spice": ".meas dc i_rppd_b find i(v_rppd_b) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rhigh_a",
+      "spice": ".meas dc i_rhigh_a find i(v_rhigh_a) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rhigh_b",
+      "spice": ".meas dc i_rhigh_b find i(v_rhigh_b) at=0",
+      "unit": "A"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set num_threads=1",
+      "set measureprec=10",
+      "set numdgt=10"
+    ],
+    "keep_artifacts": true,
+    "timeout_s": 60
+  },
+  "monte_carlo": {
+    "n": 20,
+    "seed": 1,
+    "vary": "mismatch",
+    "seed_scope": "shared"
+  }
+}
