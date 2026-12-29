@@ -19,8 +19,8 @@ P_PINS = [(20, 30), (-20, 0), (20, -30), (20, 0)]  # D G S B
 TWO_PINS = [(0, -30), (0, 30)]
 
 # trim bank: the unit MIM is 1.35 x 1.35 um (2.95 fF at cap_typ, record 0005);
-# 16 units per coarse block give 511 units in 46 switches. Record 0005 reports
-# that the segment-boundary step is above the 0.5 % limit as drawn
+# 16 units per coarse block give 511 units on 46 thermometer lines, one switch
+# per unit so that every trim node carries the same loading (record 0005)
 BLOCK = 16
 NFINE = BLOCK - 1
 NCOARSE = 31
@@ -171,19 +171,22 @@ def divider() -> Block:
 
 
 def trim() -> Block:
-    """Trim bank (#5): 511 unit MIM capacitors, thermometer-coded, switched to
-    ground by NMOS. 15 fine units (one each) and 31 coarse blocks of 16 units.
-    Code N closes the first N units: fine unit j at N % 16 > j, block k at
-    N // 16 > k. More code is more timing capacitance, so a lower frequency."""
+    """Trim bank (#5): 511 unit cells, thermometer-coded, switched to ground by
+    NMOS. 15 fine units (one each) and 31 coarse blocks of 16 units. Every
+    unit is the same cell (one MIM, its own trim node, its own switch); a
+    block's 16 switches share one gate line, so a block steps by exactly 16
+    fine steps whatever loads a trim node. Code N closes the first N units:
+    fine unit j at N % 16 > j, block k at N // 16 > k. More code is more
+    timing capacitance, so a lower frequency."""
     ports = [("io", "vc"), ("io", "vss")]
     ports += [("in", f"tc{k}") for k in range(NCOARSE)]
     ports += [("in", f"tf{j}") for j in range(NFINE)]
     b = Block("rcosc_trim", ports)
     for k in range(NCOARSE):
-        node = f"nc{k}"
         for u in range(BLOCK):
+            node = f"nc{k}_{u}"
             b.add("cap_cmim", f"CC{k}_{u}", ["vc", node], w=UNIT, l=UNIT)
-        b.nmos(f"MNC{k}", node, f"tc{k}", "vss", "0.5u")
+            b.nmos(f"MNC{k}_{u}", node, f"tc{k}", "vss", "0.5u")
     for j in range(NFINE):
         node = f"nf{j}"
         b.add("cap_cmim", f"CF{j}", ["vc", node], w=UNIT, l=UNIT)

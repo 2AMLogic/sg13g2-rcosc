@@ -30,8 +30,10 @@ F_TARGET = 16e6
 
 # estimated timing resistor: the #4 core's rppd 0.5 x 78 um (PR #11, 9b5c80b)
 R_TIM = ("0.5u", "78u")
-# fixed timing capacitance: a MIM the same width as the #4 core's 1.0 pF, shorter
-CFIX_L = 10.5e-6        # metres, at w = 30 um
+# fixed timing capacitance: a MIM the same width as the #4 core's 1.0 pF, shorter;
+# sized so that 16 MHz falls near the middle of the 256 codes once the bank's
+# 511 units (about 318 fF switched off at code 0, record 0005) load the node
+CFIX_L = 6.55e-6        # metres, at w = 30 um: about 300 fF
 CFIX_W = 30e-6
 # driver on-resistance: #4's push-pull estimate, 0.5 % of R_tim
 R_DRV = 200.0
@@ -63,12 +65,15 @@ def thermometer() -> str:
     return "\n".join(lines)
 
 
+def unit_nodes() -> list[str]:
+    """The bank's trim nodes, one per unit: `nc<k>_<u>` in a block, `nf<j>` fine."""
+    return [f"nc{k}_{u}" for k in range(NCOARSE) for u in range(BLOCK)] + \
+           [f"nf{j}" for j in range(NFINE)]
+
+
 def allowances() -> str:
     lines = [f"Cpar vc 0 {CPAR_VC:.6g}"]
-    for k in range(NCOARSE):
-        lines.append(f"Cpn{k} xt.nc{k} 0 {BLOCK * CPAR_UNIT:.6g}")
-    for j in range(NFINE):
-        lines.append(f"Cpnf{j} xt.nf{j} 0 {CPAR_UNIT:.6g}")
+    lines += [f"Cpn_{n} xt.{n} 0 {CPAR_UNIT:.6g}" for n in unit_nodes()]
     return "\n".join(lines)
 
 
@@ -162,7 +167,9 @@ def request(netlist: str, points: list[dict], step: float, measurements: list[di
                          for n in ("psp103", "psp103_nqs", "r3_cmc")],
         "ngspice_init": ["set num_threads=1", "set measureprec=10"],
         "save_mode": "netlist", "keep_artifacts": True,
-        "timeout_s": 900,
+        # 209 to 254 s per unit at the default step on the dispatch worker (record
+        # 0005); the refined deck runs 2 to 3 times longer
+        "timeout_s": 900 if step >= 0.1e-9 else 2400,
     }
     req = {
         "netlist": netlist,

@@ -16185,6 +16185,6 @@
   ],
   "save_mode": "netlist",
   "keep_artifacts": true,
-  "timeout_s": 900
+  "timeout_s": 2400
  }
 }

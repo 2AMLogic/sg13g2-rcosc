@@ -9,7 +9,7 @@ until they are repeated on the merged #4 core.
 | `make_requests.py` | writes the decks and `klt sim` requests: `sweep` (every code, three corners), `sweep_refined` (the same units at 0.05 ns), `cal` (45 corners, 17-code windows), `supply_real_*` / `supply_ideal_*` (held code, 1.08 to 1.32 V, real against ideal switches), `mc_mismatch_*` / `mc_control_*` (the segment boundary) |
 | `bench*.spice`, `ideal_trim.spice` | the decks (generated) |
 | `analyze.py` | grades a set of reports and writes the JSON the record reads |
-| `ac_step.py` | small-signal bank capacitance against code (the segment-boundary probe) |
+| `ac_step.py` | small-signal bank capacitance against code at nine corners: every fine step next to every segment boundary (writes `ac_step.json`); not the transient verdict |
 | `records/<id>/` | append-only records |
 
 ```sh
@@ -35,5 +35,8 @@ in `$WORK`. If `analyze.py cal` finds no measured bracket of 16 MHz it widens
 that window: rerun the two `cal` steps.
 
 The thermometer lines are driven from `code`; no decoder is simulated. The
-deck's `.save` keeps six vectors (`options.save_mode: netlist`), so a run
-is a few MB, not the 1 GB of a `save all`.
+bank has one switch per unit (511), so a unit takes 209 to 254 s at the
+default step: the sweep is 768 units, about 50 core-hours, and the refined
+sweep two to three times that. The deck's `.save` keeps six vectors
+(`options.save_mode: netlist`), so a run is a few MB, not the 1 GB of a
+`save all`.

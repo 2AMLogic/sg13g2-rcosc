@@ -28,18 +28,35 @@ class TrimBank(unittest.TestCase):
 
     def test_netlist_matches_the_block(self):
         gen = load_design()
-        lines = NETLIST.read_text().splitlines()
+        text = NETLIST.read_text()
+        lines = text.splitlines()
         units = [l for l in lines if " cap_cmim " in l]
         switches = [l for l in lines if " sg13_lv_nmos " in l]
         self.assertEqual(len(units), 511)
-        self.assertEqual(len(switches), 46)
+        self.assertEqual(len(switches), 511)
         self.assertTrue(all(f"w={gen.UNIT} l={gen.UNIT}" in l for l in units))
         for k in range(gen.NCOARSE):
-            self.assertEqual(sum(f" vc nc{k} " in l for l in units), gen.BLOCK)
-            self.assertIn(f"XMNC{k} nc{k} tc{k} vss vss sg13_lv_nmos", NETLIST.read_text())
+            for u in range(gen.BLOCK):
+                self.assertEqual(sum(f" vc nc{k}_{u} " in l for l in units), 1)
+                self.assertIn(f"XMNC{k}_{u} nc{k}_{u} tc{k} vss vss sg13_lv_nmos", text)
         for j in range(gen.NFINE):
             self.assertEqual(sum(f" vc nf{j} " in l for l in units), 1)
-            self.assertIn(f"MNF{j} nf{j} tf{j} vss vss sg13_lv_nmos", NETLIST.read_text())
+            self.assertIn(f"MNF{j} nf{j} tf{j} vss vss sg13_lv_nmos", text)
+
+    def test_every_unit_is_the_same_cell(self):
+        """One unit and one switch per trim node: a block step is 16 fine steps."""
+        gen = load_design()
+        drains = {}
+        for l in NETLIST.read_text().splitlines():
+            if " sg13_lv_nmos " in l:
+                _, d, g, *_ = l.split()
+                drains[d] = g
+        self.assertEqual(len(drains), 511)
+        self.assertTrue(all(g in {f"tc{k}" for k in range(gen.NCOARSE)}
+                            | {f"tf{j}" for j in range(gen.NFINE)} for g in drains.values()))
+        req = load_script("make_requests")
+        self.assertEqual(sorted(drains), sorted(req.unit_nodes()))
+        self.assertEqual(req.allowances().count("Cpn_"), 511)
 
     def test_unit_is_a_legal_mim(self):
         gen = load_design()
