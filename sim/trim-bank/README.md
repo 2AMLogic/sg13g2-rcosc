@@ -13,21 +13,25 @@ until they are repeated on the merged #4 core.
 | `records/<id>/` | append-only records |
 
 ```sh
+(
+set -e                                    # stop at the first failed step
 cd sim/trim-bank
 export PDK_ROOT=$HOME/share/pdk
 WORK=_build/work
 python3 make_requests.py round1
 mkdir -p $WORK/sweep $WORK/sweep_refined
-klt sim sweep.request.json --wait-for-capacity 600 --max-units-per-job 96 --max-concurrent-jobs 4 -o $WORK/sweep &
-klt sim sweep_refined.request.json --wait-for-capacity 600 --max-units-per-job 32 --max-concurrent-jobs 4 -o $WORK/sweep_refined &
-wait
+klt sim sweep.request.json --backend batch --wait-for-capacity 600 --max-units-per-job 96 --max-concurrent-jobs 4 -o $WORK/sweep & P1=$!
+klt sim sweep_refined.request.json --backend batch --wait-for-capacity 600 --max-units-per-job 32 --max-concurrent-jobs 4 -o $WORK/sweep_refined & P2=$!
+R=0; wait $P1 || R=1; wait $P2 || R=1     # wait for both, keep either failure
+[ $R = 0 ]
 python3 analyze.py sweep $WORK            # writes cal_predictions.json
 python3 make_requests.py cal $WORK
-klt sim cal.request.json --wait-for-capacity 600 --max-units-per-job 96 -o $WORK/cal --report-out $WORK/cal.report.json
+klt sim cal.request.json --backend batch --wait-for-capacity 600 --max-units-per-job 96 -o $WORK/cal --report-out $WORK/cal.report.json
 python3 analyze.py cal $WORK              # writes calibration.json, mc_codes.json
 python3 make_requests.py hold $WORK
-klt sim --batch-set supply_*.request.json mc_*.request.json --wait-for-capacity 600 -o $WORK/hold
+klt sim --batch-set supply_*.request.json mc_*.request.json --backend batch --wait-for-capacity 600 -o $WORK/hold
 python3 analyze.py final $WORK
+)
 ```
 
 The two sweeps go in separate invocations, each with its own `-o`, because
@@ -64,7 +68,7 @@ export PDK_ROOT=$HOME/share/pdk
 S=$PWD/_build/submitted          # the submitted revision
 W=$PWD/_build/work/sweep         # its map and report
 mkdir -p $S $W
-git archive 8cdba93 | tar -x -C $S
+git -C ../.. archive 8cdba93 | tar -x -C $S    # from the root: the netlist is outside sim/
 cp records/20261229-192200-8cdba93/shards/sweep/batch-shards.json $W/
 (cd $S/sim/trim-bank && klt sim sweep.request.json --backend batch \
   --attach $W/batch-shards.json --collect-partial -o $W --max-units-per-job 96)
@@ -83,7 +87,7 @@ finished:
 | Units | Id in `…110300` | Id in `…192200` |
 |---|---|---|
 | ff 128 to 223 | `klt-sim-33f70fa08e98` | `klt-sim-ed7f0b0274f0` |
-| ff 224 to 255, ss 0 to 63 | `klt-sim-42d843a1a603` | `klt-sim-cf5b0c364148` (`launch_outcome_unknown`) |
+| ff 224 to 255, ss 0 to 63 | `klt-sim-42d843a1a603` | `klt-sim-cf5b0c364148` |
 | ss 64 to 159 | `klt-sim-8ee2f929d1eb` | `klt-sim-ca8217341e2e` |
 | ss 160 to 255 | `klt-sim-6478bf59f445` | `klt-sim-0e66630581b9` (`launching`) |
 
@@ -95,13 +99,17 @@ into a separate directory:
 
 ```sh
 python3 make_requests.py ulp_fix
-klt sim sweep_ulp_fix.request.json --wait-for-capacity 600 -o _build/work/sweep_ulp_fix
+klt sim sweep_ulp_fix.request.json --backend batch --wait-for-capacity 600 -o _build/work/sweep_ulp_fix
 ```
 
 `analyze.py sweep _build/work` drops codes 3, 6 and 7 from any report made on an
 old deck (by the report's `netlist_sha256`) and takes them from
 `sweep_ulp_fix`, so each unit is graded from one measurement. Without the
-second run those codes are missing and the corner is incomplete.
+second run those codes are missing and the corner is incomplete. It refuses a
+report from any other deck (including the other solver setting's), a unit whose
+corner, code, temperature or supply was not requested, and a unit reported
+twice. Each run of `analyze.py sweep` first deletes the grades, calibration
+windows and codes left in `$WORK` by an earlier one.
 
 **Refined sweep.** There are two recorded campaigns, both on the old refined
 deck: 8 × 96 units in `…110300` (every shard too large for the 3600 s limit)

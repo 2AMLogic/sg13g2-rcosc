@@ -147,29 +147,63 @@ class TrimGrader(unittest.TestCase):
         self.assertEqual(len(t["default"]["steps_pct"]), 255)
         self.assertAlmostEqual(t["default"]["steps_pct"]["99"], 100 * 4e4 / 19.01e6)
 
+    def sweep_report(self, rel, deck, codes, f=16e6, **kwargs):
+        units = [{**row("tt-typ-typ", n, f, **kwargs), "temperature_c": 25} for n in codes]
+        path = self.work / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"corners": units, "environment": {"netlist_sha256": deck}}))
+
+    def decks(self, name):
+        """(old-decoder deck, committed deck) hashes of one solver setting."""
+        bench = {"sweep": "bench", "sweep_refined": "bench_refined"}[name]
+        return (self.an.ULP_DECKS[("sweep", "sweep_refined").index(name)],
+                self.an.sha(ROOT / f"sim/trim-bank/{bench}.spice"))
+
+    def graded(self, name="sweep"):
+        return self.an.grade_sweep(self.an.load_sweep(self.work, name))["tt-typ-typ"]["f"]
+
     def test_old_deck_units_at_the_ulp_codes_are_replaced_not_mixed(self):
-        def report(rel, deck, codes, f):
-            self.put(rel, [row("tt-typ-typ", n, f) for n in codes])
-            path = self.work / rel
-            body = json.loads(path.read_text())
-            body["environment"] = {"netlist_sha256": deck}
-            path.write_text(json.dumps(body))
+        for name in ("sweep", "sweep_refined"):
+            old, fixed = self.decks(name)
+            self.sweep_report(f"{name}/report.json", old, range(9))
+            self.assertEqual(sorted(self.graded(name)), [0, 1, 2, 4, 5, 8])
+            self.sweep_report(f"{name}_ulp_fix/report.json", fixed, (3, 6, 7), 15e6)
+            f = self.graded(name)
+            self.assertEqual(sorted(f), list(range(9)))
+            self.assertAlmostEqual(f[3], 15e6, delta=1)
+            self.assertAlmostEqual(f[4], 16e6, delta=1)
 
-        def graded():
-            return self.an.grade_sweep(self.an.load_sweep(self.work, "sweep"))["tt-typ-typ"]["f"]
+    def test_a_wrong_deck_unit_or_duplicate_is_rejected(self):
+        old, fixed = self.decks("sweep")
+        other_solver = self.decks("sweep_refined")[1]
+        fix = "sweep_ulp_fix/report.json"
+        self.sweep_report("sweep/report.json", other_solver, range(9))
+        with self.assertRaisesRegex(SystemExit, "another deck"):
+            self.graded()
+        self.sweep_report("sweep/report.json", old, range(9))
+        for args, kwargs in (((other_solver, (3,)), {}), ((old, (3,)), {}), ((None, (3,)), {}),
+                             ((fixed, (4,)), {}), ((fixed, (3,)), {"vdd": 1.08}),
+                             ((fixed, (3, 3)), {})):
+            with self.subTest(args=args, kwargs=kwargs):
+                self.sweep_report(fix, *args, **kwargs)
+                with self.assertRaises(SystemExit):
+                    self.graded()
+        (self.work / fix).unlink()
+        for codes, kwargs in (((0, 0), {}), ((256,), {}), ((0,), {"vdd": 1.08})):
+            with self.subTest(codes=codes, kwargs=kwargs):
+                self.sweep_report("sweep/report.json", fixed, codes, **kwargs)
+                with self.assertRaises(SystemExit):
+                    self.graded()
 
-        old = self.an.ULP_DECKS[0]
-        report("sweep/report.json", old, range(9), 16e6)
-        self.assertEqual(sorted(graded()), [0, 1, 2, 4, 5, 8])
-        report("sweep_ulp_fix/report.json", "fixed", (3, 6, 7), 15e6)
-        f = graded()
-        self.assertEqual(sorted(f), list(range(9)))
-        self.assertAlmostEqual(f[3], 15e6, delta=1)
-        self.assertAlmostEqual(f[4], 16e6, delta=1)
-        for deck, codes in ((old, (3,)), ("fixed", (4,))):
-            report("sweep_ulp_fix/report.json", deck, codes, 15e6)
-            with self.assertRaises(SystemExit):
-                graded()
+    def test_a_rejected_regrade_leaves_no_earlier_results(self):
+        outputs = [self.work / f"{n}.json" for n in
+                   ("sweep_grades", "sweep_tables", "cal_predictions", "calibration", "mc_codes")]
+        for path in outputs:
+            path.write_text("earlier run")
+        self.sweep_report("sweep/report.json", "unknown", range(9))
+        with self.assertRaises(SystemExit):
+            self.an.cmd_sweep(self.work)
+        self.assertEqual([p for p in outputs if p.exists()], [])
 
     def test_refined_request_covers_every_code(self):
         def codes(name):

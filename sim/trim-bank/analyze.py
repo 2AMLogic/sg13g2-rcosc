@@ -86,26 +86,51 @@ def corner_name(c) -> str:
     return "-".join(c)
 
 
-def load_sweep(work: Path, name: str) -> dict:
-    """A sweep report with at most one measurement per unit.
+def sweep_units(report: dict, label: str, requested: dict) -> dict:
+    """The report's rows by (corner, code), each a requested unit reported once."""
+    units = {}
+    for c in report["corners"]:
+        params = c.get("params", {})
+        key = (c.get("process"), params.get("code"))
+        if requested.get(key) != (c.get("temperature_c"), params.get("vdd_val")):
+            raise SystemExit(f"{label}: unit {key} at {c.get('temperature_c')} C, "
+                             f"{params.get('vdd_val')} V is not a requested unit")
+        if key in units:
+            raise SystemExit(f"{label}: unit {key} is measured twice")
+        units[key] = c
+    return units
 
-    A report of an old deck loses its units at `ULP_CODES`. Where `name` is
-    `sweep`, `sweep_ulp_fix` (the same units on the fixed deck, if it was run)
-    supplies them.
+
+def load_sweep(work: Path, name: str) -> dict:
+    """A sweep report with at most one measurement per requested unit.
+
+    The report must come from this solver setting's deck: the committed one or
+    its old-decoder predecessor. An old-deck report loses its units at
+    `ULP_CODES`; `<name>_ulp_fix` (the same units on the committed deck, if it
+    was run) supplies them. Units in neither stay missing.
     """
+    request = json.loads((HERE / f"{name}.request.json").read_text())
+    requested = {(u["process"]["name"], u["params"]["code"]):
+                 (u["temperature_c"], u["params"]["vdd_val"]) for u in request["corners"]["units"]}
+    fixed_deck = sha(HERE / request["netlist"])
+    old_deck = ULP_DECKS[("sweep", "sweep_refined").index(name)]
+
     report = load(work, name)
-    old = report.get("environment", {}).get("netlist_sha256") in ULP_DECKS
-    units = [c for c in report["corners"]
-             if not (old and c.get("params", {}).get("code") in ULP_CODES)]
+    deck = report.get("environment", {}).get("netlist_sha256")
+    if deck not in (fixed_deck, old_deck):
+        raise SystemExit(f"{name}: report is from another deck ({deck})")
+    units = sweep_units(report, name, requested)
+    old = deck == old_deck
+    if old:
+        units = {k: c for k, c in units.items() if k[1] not in ULP_CODES}
     fix = f"{name}_ulp_fix"
     if (work / fix / "report.json").exists() or (work / f"{fix}.report.json").exists():
         extra = load(work, fix)
-        if not old or extra.get("environment", {}).get("netlist_sha256") in (None, *ULP_DECKS):
-            raise SystemExit(f"{fix} only replaces old-deck units, with fixed-deck ones")
-        if any(c.get("params", {}).get("code") not in ULP_CODES for c in extra["corners"]):
-            raise SystemExit(f"{fix} may hold only codes {ULP_CODES}")
-        units += extra["corners"]
-    return {**report, "corners": units}
+        if not old or extra.get("environment", {}).get("netlist_sha256") != fixed_deck:
+            raise SystemExit(f"{fix} only replaces old-deck units, with {request['netlist']} ones")
+        units.update(sweep_units(extra, fix,
+                                 {k: v for k, v in requested.items() if k[1] in ULP_CODES}))
+    return {**report, "corners": list(units.values())}
 
 
 def grade_sweep(report: dict) -> dict:
@@ -191,6 +216,10 @@ def tables(main: dict, refined: dict) -> dict:
 
 
 def cmd_sweep(work: Path) -> None:
+    # a rejected input must not leave an earlier run's results to be consumed
+    for name in ("sweep_grades.json", "sweep_tables.json", "cal_predictions.json",
+                 "calibration.json", "mc_codes.json"):
+        (work / name).unlink(missing_ok=True)
     main = grade_sweep(load_sweep(work, "sweep"))
     refined = grade_sweep(load_sweep(work, "sweep_refined"))
     summary = summarise(main, refined)
@@ -198,7 +227,6 @@ def cmd_sweep(work: Path) -> None:
     (work / "sweep_tables.json").write_text(json.dumps(tables(main, refined), indent=1) + "\n")
     for c, s in summary.items():
         print(c, json.dumps(s))
-    (work / "cal_predictions.json").unlink(missing_ok=True)
     bad = [c for c in ("tt-typ-typ", "ff-bcs-bcs", "ss-wcs-wcs")
            if not main.get(c, {}).get("complete")]
     if bad:
