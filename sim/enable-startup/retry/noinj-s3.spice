@@ -1,0 +1,17 @@
+* #6 negative control: ramp without the startup injector
+.param vdd_val=1.2
+* 0.01 fF per node: without it ngspice aborts ("timestep too small") on an edge
+.option cshunt=1e-17
+.include ../noinj_bias.spice
+.include ../../../design/netlist/rcosc_standin_core.spice
+.include ../../../design/netlist/rcosc_div2.spice
+Vdd vdd 0 PWL(0 0 1e-05 {vdd_val})
+Ven en 0 PWL(0 0 1e-05 {vdd_val})
+Xb vdd 0 en eni enb pbias nbias rcosc_bias
+Xc vdd 0 eni enb pbias nbias vc clk rcosc_standin_core
+* parasitic allowance on the timing node, 50 fF, until #4 extracts it
+Cpar vc 0 50f
+Xd vdd 0 eni enb clk out rcosc_div2
+Cload out 0 20f
+.option method=gear abstol=1e-11 vntol=1e-5 chgtol=1e-15
+.save v(vdd) v(en) v(out) v(pbias) v(nbias)

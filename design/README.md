@@ -1,6 +1,16 @@
 # design
 
-Schematics (xschem) of the oscillator core. Everything here is generated:
+xschem schematics on `sg13g2` and the netlists `klt netlist` makes from them.
+`design/netlist.sh` regenerates both sets of netlists described below and
+`design/netlist.sh --check` reports netlist drift.
+
+The two sets each define a subcircuit called `rcosc_bias`, with different
+circuits (`cells/rcosc_bias.sch` for the core, `rcosc_bias.sch` for #6), so one
+simulation deck cannot include netlists from both.
+
+## Oscillator core sheets
+
+Everything for the core is generated:
 `gen_rcosc.py` writes the five sheets (four cells under `cells/`, each with
 its symbol, and the top sheet `rcosc_core.sch` with `rcosc_core.sym`) from
 one sizing table, and `netlist.sh` netlists the top sheet through
@@ -8,11 +18,11 @@ one sizing table, and `netlist.sh` netlists the top sheet through
 
 ```sh
 python3 design/gen_rcosc.py     # rewrite the sheets after editing SIZING
-./design/netlist.sh             # rewrite design/rcosc_core.spice
-./design/netlist.sh --check     # non-zero if the committed netlist is stale
+./design/netlist.sh             # rewrite all committed netlists, core and #6
+./design/netlist.sh --check     # non-zero if a committed netlist is stale
 ```
 
-## Core (issue #4, decision record 0002)
+### Core (issue #4, decision record 0002)
 
 A 555-type ratiometric RC relaxation core on `sg13_lv` devices. The
 timing node `cap` charges toward VDD and discharges toward ground through
@@ -49,7 +59,7 @@ drive: d1 = inv(q); drv = inv(d1); XRt drv cap rppd; XCt cap vss cap_cmim
 buffer: o1 = inv(q); out = inv(o1)
 ```
 
-## Netlist provenance
+### Netlist provenance
 
 `netlist.sh` passes `--relative-paths` (repository-relative `sch_path` /
 `sym_path` comments) and `--pdk` / `--pdk-root` (a fixed PDK variant in the
@@ -59,3 +69,48 @@ location or on whether `$PDK` is exported. Earlier records cite sha256
 only. Sizing lives in one place
 (`SIZING` in `gen_rcosc.py`); the sheets, the symbol pin order and the
 netlist are rebuilt together.
+
+## Enable, startup and divider sheets (issue #6)
+
+These still use a stand-in core; they do not yet instantiate the #4 core above.
+
+| Schematic | Contents |
+|---|---|
+| `rcosc_bias.sch` | `EN` input inverters, beta-multiplier current source, its startup circuit, disable clamps |
+| `rcosc_standin_core.sch` | **Stand-in core** until #4 has one: RC relaxation between two divider taps, two comparators, SR latch |
+| `rcosc_div2.sch` | Divide-by-two (transmission-gate flip-flop with reset), output gate and driver |
+
+The `.sch` files are drawn by `gen_schematics.py` from one device table (every
+pin carries a net label, there are no wires). Change the table, then run
+`design/netlist.sh`; `design/netlist.sh --check` reports netlist drift.
+
+The core's interface to the rest is `eni enb pbias nbias` in and `vc clk` out.
+The 50 fF parasitic allowance on `vc` is in the simulation deck, not in the
+schematic.
+
+### State while disabled
+
+Every node or element that can hold state with `EN` low. 1 means VDD, 0 means
+ground; `xb`, `xc`, `xd` are the bias, core and divider instances. The evidence
+for each level is the state check in the records under
+[`../sim/enable-startup/`](../sim/enable-startup/): every node here is sampled
+in the long-disabled operating point and at the end of four 20 ns disables, at
+all 45 points. Internal nodes of series transistor stacks in the logic gates
+have no feedback and are not listed.
+
+| Block | Node: disabled level | What drives it |
+|---|---|---|
+| bias | `enb` 1, `eni` 0, `pbias` 1, `nbias` 0, `xb.rs` 0, `xb.st` 0, `xb.st_p` 1 | `eni`/`enb` from the input inverters; `MPOFF`, `MNOFF` clamp the diode nodes; `RS` ties `rs`; `MNSTOFF` holds `st`; `MPST2` holds `st_p` |
+| core timing | `vc` 0, `xc.vtop` 0, `xc.vh` 0, `xc.vl` 0 | `MNDIS` discharges `vc` (also through `RT` to the low driver); `MPDIV` opens and `RD1..3` pull the taps down |
+| comparators | `xc.tail_h` 0, `xc.a_h` 1, `xc.o_h` 1, `xc.x_h` 1, `xc.tail_l` 0, `xc.a_l` 0, `xc.o_l` 0, `xc.x_l` 1 | one clamp device per node (`MPK*`, `MNK*`) |
+| latch and driver | `xc.lob` 0, `xc.lo` 1, `xc.rst` 0, `xc.q` 1, `xc.qb` 0, `xc.db` 1, `xc.d` 0, `clk` 0 | `enb` forces the set input, `x_h` clamp and `enb` hold reset low; `eni` gates the driver |
+| divider | `xd.clkb` 1, `xd.clkp` 0, `xd.m1` 1, `xd.m2` 0, `xd.mfb` 1, `xd.s1` 1, `xd.q` 0, `xd.qb` 1, `xd.qb_fb` 1, `xd.y` 1, `out` 0 | `enb` resets both NOR stages; `clk` is low so the master is transparent; `eni` gates the output |
+
+### Known limits
+
+- `EN` is asynchronous: disabling while the output is high cuts that pulse
+  short.
+- The core is a stand-in. Its frequency is not trimmed or centred on 16 MHz and
+  its active current is not sized; #4 and #5 own both.
+- The divide-by-two hides the core's duty cycle; with the #4 core the duty runs
+  must be repeated.
