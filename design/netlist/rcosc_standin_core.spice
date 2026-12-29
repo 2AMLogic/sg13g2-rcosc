@@ -1,0 +1,67 @@
+** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-6/design/rcosc_standin_core.sch
+.subckt rcosc_standin_core vdd vss eni enb pbias nbias vc clk
+*.iopin vdd
+*.iopin vss
+*.ipin eni
+*.ipin enb
+*.ipin pbias
+*.ipin nbias
+*.iopin vc
+*.opin clk
+XMPDIV vtop enb vdd vdd sg13_lv_pmos w=20u l=0.13u ng=1 m=1
+XRD1 vtop vh vss rppd w=0.5u l=60u m=1 b=0
+XRD2 vh vl vss rppd w=0.5u l=60u m=1 b=0
+XRD3 vl vss vss rppd w=0.5u l=60u m=1 b=0
+XMNTH tail_h nbias vss vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1
+XMN1H a_h vc tail_h vss sg13_lv_nmos w=6u l=0.2u ng=1 m=1
+XMN2H o_h vh tail_h vss sg13_lv_nmos w=6u l=0.2u ng=1 m=1
+XMP1H a_h a_h vdd vdd sg13_lv_pmos w=4u l=0.2u ng=1 m=1
+XMP2H o_h a_h vdd vdd sg13_lv_pmos w=4u l=0.2u ng=1 m=1
+XMP3H x_h o_h vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMN3H x_h nbias vss vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XMPTL tail_l pbias vdd vdd sg13_lv_pmos w=16u l=0.5u ng=1 m=1
+XMP1L a_l vc tail_l vdd sg13_lv_pmos w=16u l=0.2u ng=1 m=1
+XMP2L o_l vl tail_l vdd sg13_lv_pmos w=16u l=0.2u ng=1 m=1
+XMN1L a_l a_l vss vss sg13_lv_nmos w=2u l=0.2u ng=1 m=1
+XMN2L o_l a_l vss vss sg13_lv_nmos w=2u l=0.2u ng=1 m=1
+XMN3L x_l o_l vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XMP3L x_l pbias vdd vdd sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMPKAH a_h eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMPKOH o_h eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNKTH tail_h enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPKXH x_h eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNKAL a_l enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMNKOL o_l enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMNKTL tail_l enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPKXL x_l eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMPXL lob x_l vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNXL lob x_l vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPLO lo lob vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNLO lo lob vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPR_0 r_s0 x_h vdd vdd sg13_lv_pmos w=3u l=0.13u ng=1 m=1
+XMNR_0 rst x_h vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPR_1 rst enb r_s0 vdd sg13_lv_pmos w=3u l=0.13u ng=1 m=1
+XMNR_1 rst enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPQ_0 q_s0 rst vdd vdd sg13_lv_pmos w=3u l=0.13u ng=1 m=1
+XMNQ_0 q rst vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPQ_1 q qb q_s0 vdd sg13_lv_pmos w=3u l=0.13u ng=1 m=1
+XMNQ_1 q qb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPQB_0 qb_s0 lo vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMNQB_0 qb lo vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPQB_1 qb_s1 enb qb_s0 vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMNQB_1 qb enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPQB_2 qb q qb_s1 vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMNQB_2 qb q vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPD_0 db eni vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMND_0 d_s0 eni vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XMPD_1 db q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMND_1 db q d_s0 vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XMPDRV d db vdd vdd sg13_lv_pmos w=16u l=0.13u ng=1 m=1
+XMNDRV d db vss vss sg13_lv_nmos w=8u l=0.13u ng=1 m=1
+XRT d vc vss rppd w=0.5u l=62u m=1 b=0
+XCT vc vss cap_cmim w=18u l=18u m=1
+XMNDIS vc enb vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+XMPCK clk db vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMNCK clk db vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+.ends

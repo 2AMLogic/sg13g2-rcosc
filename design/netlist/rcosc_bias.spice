@@ -1,0 +1,27 @@
+** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-6/design/rcosc_bias.sch
+.subckt rcosc_bias vdd vss en eni enb pbias nbias
+*.iopin vdd
+*.iopin vss
+*.ipin en
+*.opin eni
+*.opin enb
+*.opin pbias
+*.opin nbias
+XMPEN1 enb en vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNEN1 enb en vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPEN2 eni enb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNEN2 eni enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMP1 pbias pbias vdd vdd sg13_lv_pmos w=4u l=0.5u ng=1 m=1
+XMP2 nbias pbias vdd vdd sg13_lv_pmos w=4u l=0.5u ng=1 m=1
+XMN1 nbias nbias vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMN2 pbias nbias rs vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1
+XRS rs vss vss rppd w=1u l=36u m=1 b=0
+XMPOFF pbias eni vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNOFF nbias enb vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XMPST2 st_p vss vdd vdd sg13_lv_pmos w=0.3u l=10u ng=1 m=1
+XMPST1 st enb st_p vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNDET st nbias vss vss sg13_lv_nmos w=5u l=0.5u ng=1 m=1
+XMNSTOFF st enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMNINJ pbias st vss vss sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+.ends

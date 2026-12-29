@@ -1,0 +1,9 @@
+# Symbol path for the #6 schematics: xschem devices plus the SG13G2 primitives.
+set XSCHEM_LIBRARY_PATH {}
+append XSCHEM_LIBRARY_PATH :${XSCHEM_SHAREDIR}/xschem_library
+if {[info exists env(PDK_ROOT)] && $env(PDK_ROOT) ne ""} {
+  set sg13_root $env(PDK_ROOT)
+} else {
+  set sg13_root $env(HOME)/share/pdk
+}
+append XSCHEM_LIBRARY_PATH :$sg13_root/ihp-sg13g2/libs.tech/xschem

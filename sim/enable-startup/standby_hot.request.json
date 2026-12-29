@@ -1,0 +1,147 @@
+{
+  "netlist": "standby.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "ff-typ-typ",
+        "sections": [
+          "mos_ff",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      125
+    ],
+    "params": {
+      "vdd_val": [
+        1.32
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "1n 0.001001101 0 0.5u"
+  },
+  "measurements": [
+    {
+      "name": "idd_w0",
+      "spice": ".meas tran idd_w0 avg i(vdd) from=0.000101101 to=0.000201101",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w0",
+      "spice": ".meas tran vout_w0 max v(out) from=0.000101101 to=0.000201101",
+      "unit": "V"
+    },
+    {
+      "name": "idd_w1",
+      "spice": ".meas tran idd_w1 avg i(vdd) from=0.000201101 to=0.000301101",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w1",
+      "spice": ".meas tran vout_w1 max v(out) from=0.000201101 to=0.000301101",
+      "unit": "V"
+    },
+    {
+      "name": "idd_w2",
+      "spice": ".meas tran idd_w2 avg i(vdd) from=0.000301101 to=0.000401101",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w2",
+      "spice": ".meas tran vout_w2 max v(out) from=0.000301101 to=0.000401101",
+      "unit": "V"
+    },
+    {
+      "name": "idd_w3",
+      "spice": ".meas tran idd_w3 avg i(vdd) from=0.000401101 to=0.000501101",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w3",
+      "spice": ".meas tran vout_w3 max v(out) from=0.000401101 to=0.000501101",
+      "unit": "V"
+    },
+    {
+      "name": "idd_w4",
+      "spice": ".meas tran idd_w4 avg i(vdd) from=0.000501101 to=0.000601101",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w4",
+      "spice": ".meas tran vout_w4 max v(out) from=0.000501101 to=0.000601101",
+      "unit": "V"
+    },
+    {
+      "name": "idd_w5",
+      "spice": ".meas tran idd_w5 avg i(vdd) from=0.000601101 to=0.000701101",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w5",
+      "spice": ".meas tran vout_w5 max v(out) from=0.000601101 to=0.000701101",
+      "unit": "V"
+    },
+    {
+      "name": "idd_w6",
+      "spice": ".meas tran idd_w6 avg i(vdd) from=0.000701101 to=0.000801101",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w6",
+      "spice": ".meas tran vout_w6 max v(out) from=0.000701101 to=0.000801101",
+      "unit": "V"
+    },
+    {
+      "name": "idd_w7",
+      "spice": ".meas tran idd_w7 avg i(vdd) from=0.000801101 to=0.000901101",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w7",
+      "spice": ".meas tran vout_w7 max v(out) from=0.000801101 to=0.000901101",
+      "unit": "V"
+    },
+    {
+      "name": "idd_w8",
+      "spice": ".meas tran idd_w8 avg i(vdd) from=0.000901101 to=0.0010011",
+      "unit": "A"
+    },
+    {
+      "name": "vout_w8",
+      "spice": ".meas tran vout_w8 max v(out) from=0.000901101 to=0.0010011",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set num_threads=1",
+      "set measureprec=10"
+    ],
+    "keep_artifacts": true,
+    "timeout_s": 600,
+    "ngspice_options": {
+      "gmin": 1e-15,
+      "abstol": 1e-15
+    }
+  }
+}
