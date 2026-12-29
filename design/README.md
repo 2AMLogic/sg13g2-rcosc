@@ -85,6 +85,7 @@ These still use a stand-in core; they do not yet instantiate the #4 core above.
 | `rcosc_bias.sch` | `EN` input inverters, beta-multiplier current source, its startup circuit, disable clamps |
 | `rcosc_standin_core.sch` | **Stand-in core** until #4 has one: RC relaxation between two divider taps, two comparators, SR latch |
 | `rcosc_div2.sch` | Divide-by-two (transmission-gate flip-flop with reset), output gate and driver |
+| `rcosc_trim.sch` | Trim bank (#5): 511 unit cells (MIM, trim node, NMOS switch) on 46 thermometer lines, 15 fine and 31 blocks of 16; see `spec/decision-records/0005-trim-bank.md` |
 
 The `.sch` files are drawn by `gen_schematics.py` from one device table (every
 pin carries a net label, there are no wires). Change the table, then run

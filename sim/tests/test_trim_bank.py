@@ -28,18 +28,35 @@ class TrimBank(unittest.TestCase):
 
     def test_netlist_matches_the_block(self):
         gen = load_design()
-        lines = NETLIST.read_text().splitlines()
+        text = NETLIST.read_text()
+        lines = text.splitlines()
         units = [l for l in lines if " cap_cmim " in l]
         switches = [l for l in lines if " sg13_lv_nmos " in l]
         self.assertEqual(len(units), 511)
-        self.assertEqual(len(switches), 46)
+        self.assertEqual(len(switches), 511)
         self.assertTrue(all(f"w={gen.UNIT} l={gen.UNIT}" in l for l in units))
         for k in range(gen.NCOARSE):
-            self.assertEqual(sum(f" vc nc{k} " in l for l in units), gen.BLOCK)
-            self.assertIn(f"XMNC{k} nc{k} tc{k} vss vss sg13_lv_nmos", NETLIST.read_text())
+            for u in range(gen.BLOCK):
+                self.assertEqual(sum(f" vc nc{k}_{u} " in l for l in units), 1)
+                self.assertIn(f"XMNC{k}_{u} nc{k}_{u} tc{k} vss vss sg13_lv_nmos", text)
         for j in range(gen.NFINE):
             self.assertEqual(sum(f" vc nf{j} " in l for l in units), 1)
-            self.assertIn(f"MNF{j} nf{j} tf{j} vss vss sg13_lv_nmos", NETLIST.read_text())
+            self.assertIn(f"MNF{j} nf{j} tf{j} vss vss sg13_lv_nmos", text)
+
+    def test_every_unit_is_the_same_cell(self):
+        """One unit and one switch per trim node: a block step is 16 fine steps."""
+        gen = load_design()
+        drains = {}
+        for l in NETLIST.read_text().splitlines():
+            if " sg13_lv_nmos " in l:
+                _, d, g, *_ = l.split()
+                drains[d] = g
+        self.assertEqual(len(drains), 511)
+        self.assertTrue(all(g in {f"tc{k}" for k in range(gen.NCOARSE)}
+                            | {f"tf{j}" for j in range(gen.NFINE)} for g in drains.values()))
+        req = load_script("make_requests")
+        self.assertEqual(sorted(drains), sorted(req.unit_nodes()))
+        self.assertEqual(req.allowances().count("Cpn_"), 511)
 
     def test_unit_is_a_legal_mim(self):
         gen = load_design()
@@ -62,6 +79,31 @@ def row(corner, code, f, vdd=1.2, sample=None):
     return {"process": corner, "params": {"code": code, "vdd_val": vdd}, "status": "pass",
             "monte_carlo": None if sample is None else {"sample_index": sample},
             "measurements": [{"name": k, "value": v} for k, v in values.items()]}
+
+
+class AcStep(unittest.TestCase):
+    def setUp(self):
+        self.ac = load_script("ac_step")
+
+    def caps(self, odd_step=None, size=1.0):
+        """Unit steps everywhere, except `size` for the step from `odd_step`."""
+        return {n: n + ((size - 1) if odd_step is not None and n > odd_step else 0)
+                for n in self.ac.CODES}
+
+    def test_a_short_or_reversed_boundary_is_the_worst(self):
+        for size in (0.5, -1.0):
+            w = self.ac.grade(self.caps(79, size))["worst_boundary"]
+            self.assertEqual(w["code"], 80)
+            self.assertAlmostEqual(w["ratio"], size)
+            self.assertAlmostEqual(w["deviation"], size - 1)
+
+    def test_every_boundary_has_a_fine_step_on_each_side(self):
+        for b in self.ac.BOUNDARIES:
+            self.assertTrue({b - 2, b - 1, b, b + 1} <= set(self.ac.CODES))
+
+    def test_deck_covers_every_mos_corner_at_the_stated_temperature(self):
+        self.assertEqual(set(self.ac.MOS), {"tt", "ff", "ss", "fs", "sf"})
+        self.assertIn("\n.temp 25\n", self.ac.deck("fs", "typ"))
 
 
 class TrimGrader(unittest.TestCase):
