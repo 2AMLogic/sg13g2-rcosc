@@ -27,9 +27,9 @@ only.
 |---|---|---|---|
 | Thresholds | `vh = 2/3 VDD`, `vl = 1/3 VDD` from three equal `rhigh` segments: exactly ratiometric (DC-swept, ratio 2.000001 at 1.0 to 1.4 V) | Trip points set by device ratios and `Vth`; `Vth` does not scale with VDD | Ratiometric (same divider, two taps) |
 | Delay per crossing | One comparator latency plus latch and drive: 1.3 to 3.0 ns (high), 2.5 to 4.6 ns (low), measured below | Gate delays only, a few 100 ps (estimated: two minimum-length inverters at 1.2 V) | One comparator latency, the same as A but the pair works at both 0.4 V and 0.8 V common mode, so one side is starved or a rail-to-rail pair is needed |
-| Delay's share of the period | 7.3 to 11.4 % over the 41 measured grid points | under 1 % (estimated) | 7 to 11 % (estimated from A) |
+| Delay's share of the period | 7.4 to 12.0 % over the 45 grid points | under 1 % (estimated) | 7 to 11 % (estimated from A) |
 | Supply error at fixed RC, from the thresholds | zero for ideal switching at the divider taps. The measured trip points move relative to those taps (see Results). | estimated −10 % / +12 % over 1.08 to 1.32 V for a ±0.1 V hysteresis window: the trip-point slope of a 6T trigger was DC-simulated at 0.47 V per V of supply (0.590 / 0.645 / 0.703 V at 1.08 / 1.20 / 1.32 V), and the two log terms of the RC time move with the window-to-supply ratio | zero for ideal switching at the divider taps |
-| Supply current | 44 to 109 µA over the grid (58 µA at tt, 27 °C, 1.2 V), of which 42 µA is DC: two 10 µA tails, two 10 µA bias branches, 1.7 µA divider | estimated 15 to 25 µA: the RC path (about 8 µA) and the trigger's switching | estimated 35 to 50 µA: one tail, one bias branch, divider, RC path |
+| Supply current | 40 to 109 µA over the grid (58 µA at tt, 27 °C, 1.2 V), of which 42 µA is DC: two 10 µA tails, two 10 µA bias branches, 1.7 µA divider | estimated 15 to 25 µA: the RC path (about 8 µA) and the trigger's switching | estimated 35 to 50 µA: one tail, one bias branch, divider, RC path |
 | Complexity | 4 cells, 39 device instances in the netlist (bias 4, divider 5, comparators 7 + 5, latch 8, drive 4, R and C 2, buffer 4) | 1 trigger (6 to 8 devices), 1 buffer, R, C | 1 comparator, 1 reference switch (2 transmission gates), 1 latch, drive: about 25 devices |
 | Meets "delay small, constant or self-cancelling"? | small: yes; constant: no (it falls 1.4× from 1.08 V to 1.32 V) | small enough to be negligible; but the thresholds are not ratiometric, which is a larger error than the delay it avoids | same delay as A with a worse input stage |
 
@@ -123,7 +123,57 @@ used the single-cycle period for their original `residual` column, giving
 0.00 ps by construction. Supply current is the mean of
 `i(vdd)` over cycles 8 to 11, replica excluded (it has its own source).
 
-## Results (schematic netlist, PDK 0.3.0, ngspice 47, R and C typical)
+## Results at 17.37 fF, all 45 points (the current figures)
+
+Schematic netlist `8952569f…` plus 17.37 fF extracted capacitance on `cap`,
+PDK 0.3.0, ngspice 47, MOS corners ff/fs/tt/sf/ss, **R and C corner
+`res_typ` / `cap_typ`** at every point, -40 / 27 / 125 °C, 1.08 / 1.20 /
+1.32 V, no trim bank. Record:
+`sim/core-period-split/records/20261229-1425-fleet-ramp-17ff.md`.
+
+**Method change (solver aid)**: a free-running oscillator has no stable DC
+operating point, and ss and fs at 1.08 V, -40 and 27 °C do not simulate from
+one. All 45 points here start from a supply ramp (0 V to VDD in 100 ns,
+`uic`), with crossings counted from 5 µs; trip points come from the replica
+alone. No `.nodeset`, iteration limits or tolerance changes. Cycle 8 and the
+100 ps residual limit are as above (residuals -7.5 to +7.5 ps).
+
+**The four formerly missing points operate**: each starts from the supply
+ramp and oscillates, so no core limitation is recorded for them.
+
+| point (1.08 V) | f (MHz) | RC time (ns) | delay (ns) | I_VDD (µA) |
+|---|---|---|---|---|
+| ss, -40 °C | 14.609 | 60.23 | 8.22 | 40.3 |
+| ss, 27 °C | 14.604 | 60.31 | 8.16 | 42.7 |
+| fs, -40 °C | 15.215 | 58.74 | 6.98 | 45.6 |
+| fs, 27 °C | 15.420 | 58.03 | 6.83 | 48.5 |
+
+**Ramp against operating-point start** (limit 0.1 % of the period): in the
+same late window they differ by 0.006 % (ff/125 °C/1.32 V) and 0.004 %
+(tt/27 °C/1.20 V). Read at cycle 8, as the earlier method does, the
+operating-point start is not settled and differs by +0.124 % at
+ff/125 °C/1.32 V (+0.008 % at tt, -0.005 % at ss/125 °C/1.08 V). Halving the
+step and tightening tolerances at the four new points moves the period by
+under 0.008 %. These comparisons are local single-point runs or, for the
+halved step, fleet runs; the fleet refused the full operating-point-start
+grid for capacity, so the settled-window comparison covers two points.
+
+**Each part's share of the supply span** (delay change over period change,
+1.08 → 1.32 V; R and C `res_typ` / `cap_typ`; the RC time carries the rest):
+
+| T | ff | fs | tt | sf | ss |
+|---|---|---|---|---|---|
+| −40 °C | 38 % | 42 % | 45 % | 44 % | 48 % |
+| 27 °C | 21 % | 26 % | 37 % | 42 % | 45 % |
+| 125 °C | 15 % | 18 % | 19 % | 26 % | 29 % |
+
+Frequency range over supply relative to 1.20 V (1.08 / 1.32 V), same corner
+and temperature: smallest at sf/27 °C (-3.6 / +3.2 %) and sf/-40 °C
+(-3.6 / +2.9 %), largest at fs/125 °C (-8.6 / +8.6 %) and ff/125 °C
+(-8.0 / +8.8 %). Delay is 7.4 to 12.0 % of the period, supply current 40 to
+109 µA, and `vtrip_h - vh` lies between -127 and +5 mV.
+
+## Results at 14.44 fF, 41 points (first campaign, superseded above)
 
 Full table: `sim/core-period-split/records/20261228-2141-fleet-extracted.md`.
 All figures in this section carry **14.44 fF** on the timing node, not the
@@ -179,8 +229,8 @@ the larger half of the latency (3.6 against 2.1 ns at the nominal point).
 
 So the chosen core makes the delay **small** (7 to 11 % of the period) and
 the timing network **ratiometric**, but does not make the comparator
-**constant**. The latency's direct supply share is 15 to 44 % over the 11
-available corner and temperature spans; the rest is in the RC time. The
+**constant**. The latency's direct supply share is 15 to 48 % over the 15
+corner and temperature spans (17.37 fF table above); the rest is in the RC time. The
 static trip points move by tens of mV over the grid and are taken to be the
 largest contributor, but that is an inference: no run isolates them from the
 delay's overshoot and undershoot, which also act through the RC time, so the
@@ -202,18 +252,12 @@ pair was run locally before the limit was written down; the 1.08 and
 
 ## Gaps and consequences
 
-- **Issue #4 stays open.** 4 of 45 points are unavailable: ss and fs at
-  1.08 V, −40 and 27 °C, and with them the ss and fs supply spans at those
-  temperatures. The failures differ: fs/27 °C ran its transient (valid
-  crossings and current) and failed in the descending DC sweep; ss failed at
-  the transient operating point (`xdut.nb`). A fleet probe
-  (`klt-sim-8020ad02b476`) showed no single option card fixes all four.
-  `sim/core-period-split/split_decks.py` separates the replica's DC sweep
-  from the free-running core. Its trip-point job (`klt-sim-36157293781b`)
-  never launched: fleet capacity was refused (`batch_no_capacity`) and the
-  client's time limit ended the wait. The 45-point grid at 17.37 fF
-  (`klt-sim-141e6c6013c5`) launched only at 23:54 UTC and was not collected.
-  No figure is quoted from either.
+- The four points missing from the first campaign (ss and fs at 1.08 V, -40
+  and 27 °C) are covered by the 45-point ramp-start record above. The earlier
+  17.37 fF job `klt-sim-141e6c6013c5` ended `failed` and is not used.
+- The ramp is one rate (100 ns). This shows that the core starts from it at
+  these points, not that it starts for every ramp rate or from every state;
+  startup is not characterized here.
 - The allowance deck (150 fF) was run at tt/27 °C at the three supplies
   only (14.31 MHz at 1.2 V with the 78 µm resistor, 72.76 / 69.88 / 67.17 ns);
   the 45-point campaign used the extracted capacitance read from the first

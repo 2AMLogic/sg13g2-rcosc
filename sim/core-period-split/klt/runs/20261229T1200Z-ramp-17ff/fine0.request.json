@@ -1,0 +1,31 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "decks": [
+    {
+      "id": "fine__ss_-40c_1.08v",
+      "deck": "decks/fine0/fine__ss_-40c_1.08v.spice",
+      "timeout_s": 800
+    },
+    {
+      "id": "fine__ss_27c_1.08v",
+      "deck": "decks/fine0/fine__ss_27c_1.08v.spice",
+      "timeout_s": 800
+    },
+    {
+      "id": "fine__fs_-40c_1.08v",
+      "deck": "decks/fine0/fine__fs_-40c_1.08v.spice",
+      "timeout_s": 800
+    },
+    {
+      "id": "fine__fs_27c_1.08v",
+      "deck": "decks/fine0/fine__fs_27c_1.08v.spice",
+      "timeout_s": 800
+    }
+  ],
+  "options": {
+    "timeout_s": 800
+  }
+}

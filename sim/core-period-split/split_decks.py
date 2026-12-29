@@ -9,6 +9,11 @@ run's log as literals; `--option` adds a convergence card.
 
     python3 split_decks.py trip <deck> <out>
     python3 split_decks.py tran <deck> <out> --trip-log <log> --option klu|nodeset
+    python3 split_decks.py tran <deck> <out> --trip-log <log> --ramp
+
+`--ramp` skips the operating point (an oscillator has no stable one): the
+DUT's supply ramps from 0 V, the transient starts from zero (`uic`), and
+crossings are counted only after the divider taps have settled.
 
 Concatenate the trip log followed by the transient log. Both runs echo the
 SHA256 of the complete unsplit deck, and the transient echoes the thresholds
@@ -29,6 +34,7 @@ OPTIONS = {
 }
 DUT_CARDS = ("XDUT ", "Cpar ", "CL ", "Bdd ", "Bo ")
 REPLICA_CARDS = ("Vr ", "Vc ", "XREP ", "Br ")
+RAMP_S, SETTLE_S, STOP_S = 100e-9, 5e-6, 6.5e-6
 TRIP = re.compile(r"^rcosc_trip ([0-9a-f]{64})$", re.M)
 TRAN = re.compile(r"^rcosc_tran ([0-9a-f]{64}) (\S+) (\S+)$", re.M)
 
@@ -68,7 +74,27 @@ def check_pair(text: str) -> None:
         raise ValueError("transient and trip logs disagree on the source or trip points")
 
 
-def split_deck(deck: str, part: str, trip_log: str | None = None, option: str | None = None) -> str:
+def ramp_supply(deck: str) -> str:
+    """Turn a transient-only deck into a supply-ramp start with a settled window.
+
+    Every replacement must find its target: a silently unchanged card would
+    measure the start-up cycles as if they were settled ones.
+    """
+    def sub(pattern: str, repl: str, text: str) -> str:
+        text, n = re.subn(pattern, repl, text, flags=re.M)
+        if not n:
+            raise ValueError(f"ramp: nothing matches {pattern!r}")
+        return text
+
+    deck = sub(r"^Vdd vdd 0 (\S+)$", rf"Vdd vdd 0 PWL(0 0 {RAMP_S:g} \1)", deck)
+    deck = sub(r"^(\s*tran \S+) \S+$", rf"\1 {STOP_S:g} uic", deck)
+    deck = sub(r"^(\s*meas tran t_\w+ when .*)$", rf"\1 td={SETTLE_S:g}", deck)
+    deck = sub(r"AT=1\.1u$", f"AT={STOP_S - 100e-9:g}", deck)
+    return sub(r"FROM=600n TO=1\.2u$", f"FROM={SETTLE_S:g} TO={STOP_S:g}", deck)
+
+
+def split_deck(deck: str, part: str, trip_log: str | None = None, option: str | None = None,
+               ramp: bool = False) -> str:
     source = hashlib.sha256(deck.encode()).hexdigest()
     if part == "tran":
         if trip_log and trip_log.count("Circuit:") > 1:
@@ -99,7 +125,8 @@ def split_deck(deck: str, part: str, trip_log: str | None = None, option: str | 
             out.append(f"  set vth = {trip['vtrip_h']}")
             out.append(f"  set vtl = {trip['vtrip_l']}")
             out.append(f"  echo rcosc_tran {source} $vth $vtl")
-    return "\n".join(out) + "\n"
+    text = "\n".join(out) + "\n"
+    return ramp_supply(text) if ramp and part == "tran" else text
 
 
 def main() -> int:
@@ -109,13 +136,14 @@ def main() -> int:
     ap.add_argument("out", type=Path)
     ap.add_argument("--trip-log", type=Path)
     ap.add_argument("--option", choices=sorted(OPTIONS))
+    ap.add_argument("--ramp", action="store_true", help="tran only: start from a supply ramp")
     args = ap.parse_args()
     if args.part == "tran" and args.trip_log is None:
         ap.error("tran requires --trip-log")
     try:
         deck = args.deck.read_text()
         trip_log = args.trip_log.read_text(errors="replace") if args.trip_log else None
-        args.out.write_text(split_deck(deck, args.part, trip_log, args.option))
+        args.out.write_text(split_deck(deck, args.part, trip_log, args.option, args.ramp))
     except (OSError, ValueError) as exc:
         ap.error(str(exc))
     return 0

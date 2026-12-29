@@ -1,0 +1,53 @@
+klt sim: warning: the fleet runner's klt version could not be read from the published batch image pointer because every attempt to read it timed out after 5s (a loaded client host is the usual cause), so it cannot be checked against this client (klt 0.10.15.dev965+g3666c94f6c85) before launch; the runner-side gate requires the runner's klt major.minor to equal the client's (0.10) and otherwise refuses the job with exit 87 after the instance launches -- re-run the request once the client host is less loaded, or raise batch.image_pointer_timeout_s above 5s (see docs/cli/sim.md)
+klt: batch job klt-sim-9b45c6fc98ed submitting to s3://<bucket>/jobs/klt-sim-9b45c6fc98ed
+mode: decks
+status: pass
+units: 45  passed: 45  errored: 0  timed_out: 0
+engine: ngspice 47
+outdir: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-4/sim/core-period-split/klt/runs/20261229T1200Z-ramp-17ff/trip
+remote: aws-batch-fleet c6i.4xlarge
+  trip__ff_-40c_1.08v [pass] exit=0 duration=2.241s  trip__ff_-40c_1.08v/stdout.bin
+  trip__ff_-40c_1.20v [pass] exit=0 duration=2.219s  trip__ff_-40c_1.20v/stdout.bin
+  trip__ff_-40c_1.32v [pass] exit=0 duration=2.226s  trip__ff_-40c_1.32v/stdout.bin
+  trip__ff_27c_1.08v [pass] exit=0 duration=2.254s  trip__ff_27c_1.08v/stdout.bin
+  trip__ff_27c_1.20v [pass] exit=0 duration=2.229s  trip__ff_27c_1.20v/stdout.bin
+  trip__ff_27c_1.32v [pass] exit=0 duration=2.217s  trip__ff_27c_1.32v/stdout.bin
+  trip__ff_125c_1.08v [pass] exit=0 duration=2.252s  trip__ff_125c_1.08v/stdout.bin
+  trip__ff_125c_1.20v [pass] exit=0 duration=2.194s  trip__ff_125c_1.20v/stdout.bin
+  trip__ff_125c_1.32v [pass] exit=0 duration=1.933s  trip__ff_125c_1.32v/stdout.bin
+  trip__fs_-40c_1.08v [pass] exit=0 duration=1.991s  trip__fs_-40c_1.08v/stdout.bin
+  trip__fs_-40c_1.20v [pass] exit=0 duration=1.986s  trip__fs_-40c_1.20v/stdout.bin
+  trip__fs_-40c_1.32v [pass] exit=0 duration=2.028s  trip__fs_-40c_1.32v/stdout.bin
+  trip__fs_27c_1.08v [pass] exit=0 duration=1.996s  trip__fs_27c_1.08v/stdout.bin
+  trip__fs_27c_1.20v [pass] exit=0 duration=1.945s  trip__fs_27c_1.20v/stdout.bin
+  trip__fs_27c_1.32v [pass] exit=0 duration=1.952s  trip__fs_27c_1.32v/stdout.bin
+  trip__fs_125c_1.08v [pass] exit=0 duration=1.963s  trip__fs_125c_1.08v/stdout.bin
+  trip__fs_125c_1.20v [pass] exit=0 duration=1.932s  trip__fs_125c_1.20v/stdout.bin
+  trip__fs_125c_1.32v [pass] exit=0 duration=1.93s  trip__fs_125c_1.32v/stdout.bin
+  trip__tt_-40c_1.08v [pass] exit=0 duration=1.938s  trip__tt_-40c_1.08v/stdout.bin
+  trip__tt_-40c_1.20v [pass] exit=0 duration=1.946s  trip__tt_-40c_1.20v/stdout.bin
+  trip__tt_-40c_1.32v [pass] exit=0 duration=1.984s  trip__tt_-40c_1.32v/stdout.bin
+  trip__tt_27c_1.08v [pass] exit=0 duration=1.957s  trip__tt_27c_1.08v/stdout.bin
+  trip__tt_27c_1.20v [pass] exit=0 duration=1.989s  trip__tt_27c_1.20v/stdout.bin
+  trip__tt_27c_1.32v [pass] exit=0 duration=1.949s  trip__tt_27c_1.32v/stdout.bin
+  trip__tt_125c_1.08v [pass] exit=0 duration=1.933s  trip__tt_125c_1.08v/stdout.bin
+  trip__tt_125c_1.20v [pass] exit=0 duration=1.945s  trip__tt_125c_1.20v/stdout.bin
+  trip__tt_125c_1.32v [pass] exit=0 duration=1.988s  trip__tt_125c_1.32v/stdout.bin
+  trip__sf_-40c_1.08v [pass] exit=0 duration=1.949s  trip__sf_-40c_1.08v/stdout.bin
+  trip__sf_-40c_1.20v [pass] exit=0 duration=1.956s  trip__sf_-40c_1.20v/stdout.bin
+  trip__sf_-40c_1.32v [pass] exit=0 duration=2.01s  trip__sf_-40c_1.32v/stdout.bin
+  trip__sf_27c_1.08v [pass] exit=0 duration=2.013s  trip__sf_27c_1.08v/stdout.bin
+  trip__sf_27c_1.20v [pass] exit=0 duration=2.006s  trip__sf_27c_1.20v/stdout.bin
+  trip__sf_27c_1.32v [pass] exit=0 duration=2.014s  trip__sf_27c_1.32v/stdout.bin
+  trip__sf_125c_1.08v [pass] exit=0 duration=1.952s  trip__sf_125c_1.08v/stdout.bin
+  trip__sf_125c_1.20v [pass] exit=0 duration=1.969s  trip__sf_125c_1.20v/stdout.bin
+  trip__sf_125c_1.32v [pass] exit=0 duration=1.957s  trip__sf_125c_1.32v/stdout.bin
+  trip__ss_-40c_1.08v [pass] exit=0 duration=1.949s  trip__ss_-40c_1.08v/stdout.bin
+  trip__ss_-40c_1.20v [pass] exit=0 duration=1.958s  trip__ss_-40c_1.20v/stdout.bin
+  trip__ss_-40c_1.32v [pass] exit=0 duration=1.957s  trip__ss_-40c_1.32v/stdout.bin
+  trip__ss_27c_1.08v [pass] exit=0 duration=1.951s  trip__ss_27c_1.08v/stdout.bin
+  trip__ss_27c_1.20v [pass] exit=0 duration=1.998s  trip__ss_27c_1.20v/stdout.bin
+  trip__ss_27c_1.32v [pass] exit=0 duration=1.954s  trip__ss_27c_1.32v/stdout.bin
+  trip__ss_125c_1.08v [pass] exit=0 duration=1.955s  trip__ss_125c_1.08v/stdout.bin
+  trip__ss_125c_1.20v [pass] exit=0 duration=1.955s  trip__ss_125c_1.20v/stdout.bin
+  trip__ss_125c_1.32v [pass] exit=0 duration=1.961s  trip__ss_125c_1.32v/stdout.bin

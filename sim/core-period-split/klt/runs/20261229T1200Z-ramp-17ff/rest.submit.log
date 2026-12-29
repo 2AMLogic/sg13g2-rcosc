@@ -1,0 +1,39 @@
+klt: batch job klt-sim-733d45e11780 submitting to s3://<bucket>/jobs/klt-sim-733d45e11780
+klt sim: waiting for capacity: job klt-sim-733d45e11780: launch refused [batch_concurrency_cap] -- batch-fleet-provision.sh launch failed (exit 75): error: 21 instance(s) already running + 19 instance(s) in flight from 19 reservation(s) (admitted, not yet in the inventory, 2am#9936) + 27 instance(s) held by 27 other launch(es) with unconfirmed admission, counted here (2am#10327) + 17 instance(s) held by 17 other waiting launch(es), not counted here (2am#10172) + 1 requested exceeds BATCH_MAX_CONCURRENT_INSTANCES=64 (image profile sim: fleet instance cap reached); attempt 1, 2545s of 2700s capacity wait left
+klt sim: waiting for capacity: job klt-sim-733d45e11780: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 336 vCPU already running + 512 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 96 vCPU of it under 3 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 544 vCPU held by 17 other launch(es) with unconfirmed admission, counted here (2am#10327) + 832 vCPU held by 26 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -368 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 2, 2308s of 2700s capacity wait left
+klt sim: waiting for capacity: job klt-sim-733d45e11780: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 368 vCPU already running + 640 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 96 vCPU of it under 3 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 384 vCPU held by 12 other launch(es) with unconfirmed admission, counted here (2am#10327) + 384 vCPU held by 12 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -368 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 3, 2111s of 2700s capacity wait left
+klt: batch job klt-sim-733d45e11780 state=running elapsed=34s instance=i-09062490037c00aac
+mode: decks
+status: pass
+units: 28  passed: 28  errored: 0  timed_out: 0
+engine: ngspice 47
+outdir: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-4/sim/core-period-split/klt/runs/20261229T1200Z-ramp-17ff/tran/rest
+remote: aws-batch-fleet c6i.4xlarge
+  ramp__fs_125c_1.20v [pass] exit=0 duration=33.853s  ramp__fs_125c_1.20v/stdout.bin
+  ramp__fs_125c_1.32v [pass] exit=0 duration=34.213s  ramp__fs_125c_1.32v/stdout.bin
+  ramp__tt_-40c_1.08v [pass] exit=0 duration=34.07s  ramp__tt_-40c_1.08v/stdout.bin
+  ramp__tt_-40c_1.20v [pass] exit=0 duration=34.152s  ramp__tt_-40c_1.20v/stdout.bin
+  ramp__tt_-40c_1.32v [pass] exit=0 duration=34.239s  ramp__tt_-40c_1.32v/stdout.bin
+  ramp__tt_27c_1.08v [pass] exit=0 duration=33.966s  ramp__tt_27c_1.08v/stdout.bin
+  ramp__tt_27c_1.20v [pass] exit=0 duration=34.036s  ramp__tt_27c_1.20v/stdout.bin
+  ramp__tt_27c_1.32v [pass] exit=0 duration=33.978s  ramp__tt_27c_1.32v/stdout.bin
+  ramp__sf_-40c_1.08v [pass] exit=0 duration=33.961s  ramp__sf_-40c_1.08v/stdout.bin
+  ramp__sf_-40c_1.20v [pass] exit=0 duration=33.932s  ramp__sf_-40c_1.20v/stdout.bin
+  ramp__sf_-40c_1.32v [pass] exit=0 duration=34.193s  ramp__sf_-40c_1.32v/stdout.bin
+  ramp__sf_27c_1.08v [pass] exit=0 duration=33.663s  ramp__sf_27c_1.08v/stdout.bin
+  ramp__sf_27c_1.20v [pass] exit=0 duration=33.893s  ramp__sf_27c_1.20v/stdout.bin
+  ramp__tt_125c_1.08v [pass] exit=0 duration=33.162s  ramp__tt_125c_1.08v/stdout.bin
+  ramp__tt_125c_1.20v [pass] exit=0 duration=33.682s  ramp__tt_125c_1.20v/stdout.bin
+  ramp__tt_125c_1.32v [pass] exit=0 duration=33.926s  ramp__tt_125c_1.32v/stdout.bin
+  ramp__sf_125c_1.08v [pass] exit=0 duration=33.673s  ramp__sf_125c_1.08v/stdout.bin
+  ramp__sf_125c_1.20v [pass] exit=0 duration=33.916s  ramp__sf_125c_1.20v/stdout.bin
+  ramp__sf_125c_1.32v [pass] exit=0 duration=34.239s  ramp__sf_125c_1.32v/stdout.bin
+  ramp__sf_27c_1.32v [pass] exit=0 duration=34.569s  ramp__sf_27c_1.32v/stdout.bin
+  ramp__ss_-40c_1.08v [pass] exit=0 duration=33.971s  ramp__ss_-40c_1.08v/stdout.bin
+  ramp__ss_-40c_1.20v [pass] exit=0 duration=34.277s  ramp__ss_-40c_1.20v/stdout.bin
+  ramp__ss_-40c_1.32v [pass] exit=0 duration=34.582s  ramp__ss_-40c_1.32v/stdout.bin
+  ramp__ss_27c_1.08v [pass] exit=0 duration=34.38s  ramp__ss_27c_1.08v/stdout.bin
+  fine__fs_-40c_1.08v [pass] exit=0 duration=69.233s  fine__fs_-40c_1.08v/stdout.bin
+  fine__fs_27c_1.08v [pass] exit=0 duration=68.261s  fine__fs_27c_1.08v/stdout.bin
+  fine__ss_-40c_1.08v [pass] exit=0 duration=68.534s  fine__ss_-40c_1.08v/stdout.bin
+  fine__ss_27c_1.08v [pass] exit=0 duration=68.554s  fine__ss_27c_1.08v/stdout.bin
