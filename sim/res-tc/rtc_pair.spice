@@ -1,0 +1,10 @@
+* #3 compensated timing resistor (decision record 0007)
+.subckt rtc_pair a b bn mm=1
+XR1 a n1 bn rppd w=1u l=23.72u b=0 mm_ok={mm}
+XR2 n1 n2 bn rppd w=1u l=23.72u b=0 mm_ok={mm}
+XR3 n2 n3 bn rppd w=1u l=23.72u b=0 mm_ok={mm}
+XR4 n3 n4 bn rppd w=1u l=23.72u b=0 mm_ok={mm}
+XR5 n4 n5 bn rppd w=1u l=23.72u b=0 mm_ok={mm}
+XR6 n5 n6 bn rppd w=1u l=23.72u b=0 mm_ok={mm}
+XR7 n6 b bn rhigh w=2u l=3.85u b=0 mm_ok={mm}
+.ends rtc_pair

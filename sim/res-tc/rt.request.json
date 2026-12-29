@@ -1,0 +1,162 @@
+{
+  "netlist": "rt.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerRES.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "res_bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          }
+        ]
+      },
+      {
+        "name": "res_typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      },
+      {
+        "name": "res_wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      -40,
+      -25,
+      -10,
+      0,
+      15,
+      25,
+      40,
+      55,
+      70,
+      85,
+      100,
+      115,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vdmy 0 1 1"
+  },
+  "measurements": [
+    {
+      "name": "i_rppd_w0p5_n20",
+      "spice": ".meas dc i_rppd_w0p5_n20 find i(v_rppd_w0p5_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rppd_w0p5_n80",
+      "spice": ".meas dc i_rppd_w0p5_n80 find i(v_rppd_w0p5_n80) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rppd_w1_n20",
+      "spice": ".meas dc i_rppd_w1_n20 find i(v_rppd_w1_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rppd_w1_n80",
+      "spice": ".meas dc i_rppd_w1_n80 find i(v_rppd_w1_n80) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rppd_w2_n20",
+      "spice": ".meas dc i_rppd_w2_n20 find i(v_rppd_w2_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rppd_w2_n80",
+      "spice": ".meas dc i_rppd_w2_n80 find i(v_rppd_w2_n80) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rhigh_w0p5_n20",
+      "spice": ".meas dc i_rhigh_w0p5_n20 find i(v_rhigh_w0p5_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rhigh_w0p5_n80",
+      "spice": ".meas dc i_rhigh_w0p5_n80 find i(v_rhigh_w0p5_n80) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rhigh_w1_n20",
+      "spice": ".meas dc i_rhigh_w1_n20 find i(v_rhigh_w1_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rhigh_w1_n80",
+      "spice": ".meas dc i_rhigh_w1_n80 find i(v_rhigh_w1_n80) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rhigh_w2_n20",
+      "spice": ".meas dc i_rhigh_w2_n20 find i(v_rhigh_w2_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rhigh_w2_n80",
+      "spice": ".meas dc i_rhigh_w2_n80 find i(v_rhigh_w2_n80) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rsil_w0p5_n20",
+      "spice": ".meas dc i_rsil_w0p5_n20 find i(v_rsil_w0p5_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rsil_w0p5_n80",
+      "spice": ".meas dc i_rsil_w0p5_n80 find i(v_rsil_w0p5_n80) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rsil_w1_n20",
+      "spice": ".meas dc i_rsil_w1_n20 find i(v_rsil_w1_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rsil_w1_n80",
+      "spice": ".meas dc i_rsil_w1_n80 find i(v_rsil_w1_n80) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rsil_w2_n20",
+      "spice": ".meas dc i_rsil_w2_n20 find i(v_rsil_w2_n20) at=0",
+      "unit": "A"
+    },
+    {
+      "name": "i_rsil_w2_n80",
+      "spice": ".meas dc i_rsil_w2_n80 find i(v_rsil_w2_n80) at=0",
+      "unit": "A"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set num_threads=1",
+      "set measureprec=10",
+      "set numdgt=10"
+    ],
+    "keep_artifacts": true,
+    "timeout_s": 60
+  }
+}

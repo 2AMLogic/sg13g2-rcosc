@@ -1,0 +1,51 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "decks": [
+    {
+      "id": "ramp__ff_-40c_1.08v",
+      "deck": "decks/ramp0/ramp__ff_-40c_1.08v.spice",
+      "timeout_s": 400
+    },
+    {
+      "id": "ramp__ff_-40c_1.20v",
+      "deck": "decks/ramp0/ramp__ff_-40c_1.20v.spice",
+      "timeout_s": 400
+    },
+    {
+      "id": "ramp__ff_-40c_1.32v",
+      "deck": "decks/ramp0/ramp__ff_-40c_1.32v.spice",
+      "timeout_s": 400
+    },
+    {
+      "id": "ramp__ff_27c_1.08v",
+      "deck": "decks/ramp0/ramp__ff_27c_1.08v.spice",
+      "timeout_s": 400
+    },
+    {
+      "id": "ramp__ff_27c_1.20v",
+      "deck": "decks/ramp0/ramp__ff_27c_1.20v.spice",
+      "timeout_s": 400
+    },
+    {
+      "id": "ramp__ff_27c_1.32v",
+      "deck": "decks/ramp0/ramp__ff_27c_1.32v.spice",
+      "timeout_s": 400
+    },
+    {
+      "id": "ramp__ff_125c_1.08v",
+      "deck": "decks/ramp0/ramp__ff_125c_1.08v.spice",
+      "timeout_s": 400
+    },
+    {
+      "id": "ramp__ff_125c_1.20v",
+      "deck": "decks/ramp0/ramp__ff_125c_1.20v.spice",
+      "timeout_s": 400
+    }
+  ],
+  "options": {
+    "timeout_s": 400
+  }
+}

@@ -9,7 +9,9 @@ number; the issue in the last column supplies the evidence, and a later decision
 record sets it. A row marked `PROPOSED` has a number that is a design aim and is
 not ratified.
 
-No row has been shown to be met. Nothing is designed yet.
+No row has been shown to be met under the extracted-netlist grading conditions.
+The available schematic results characterize parts of the design (see CT,
+Stage).
 
 ## Rows
 

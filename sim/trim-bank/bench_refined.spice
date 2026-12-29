@@ -1,0 +1,592 @@
+* #5 trim bank bench: ideal comparators with a fixed delay, estimated resistor
+.param vdd_val=1.2
+.param code=128
+.param tdel=2.5e-09
+.param rdrv=200
+.param rdel='3606.98'
+.param rlat=200
+.option cshunt=1e-17
+.option reltol=1e-5 abstol=1e-13 vntol=1e-9 chgtol=1e-16
+.include ../../design/netlist/rcosc_trim.spice
+Vdd vdd 0 {vdd_val}
+Btc0 tc0 0 V = {floor(code/16) > 0 ? v(vdd) : 0}
+Btc1 tc1 0 V = {floor(code/16) > 1 ? v(vdd) : 0}
+Btc2 tc2 0 V = {floor(code/16) > 2 ? v(vdd) : 0}
+Btc3 tc3 0 V = {floor(code/16) > 3 ? v(vdd) : 0}
+Btc4 tc4 0 V = {floor(code/16) > 4 ? v(vdd) : 0}
+Btc5 tc5 0 V = {floor(code/16) > 5 ? v(vdd) : 0}
+Btc6 tc6 0 V = {floor(code/16) > 6 ? v(vdd) : 0}
+Btc7 tc7 0 V = {floor(code/16) > 7 ? v(vdd) : 0}
+Btc8 tc8 0 V = {floor(code/16) > 8 ? v(vdd) : 0}
+Btc9 tc9 0 V = {floor(code/16) > 9 ? v(vdd) : 0}
+Btc10 tc10 0 V = {floor(code/16) > 10 ? v(vdd) : 0}
+Btc11 tc11 0 V = {floor(code/16) > 11 ? v(vdd) : 0}
+Btc12 tc12 0 V = {floor(code/16) > 12 ? v(vdd) : 0}
+Btc13 tc13 0 V = {floor(code/16) > 13 ? v(vdd) : 0}
+Btc14 tc14 0 V = {floor(code/16) > 14 ? v(vdd) : 0}
+Btc15 tc15 0 V = {floor(code/16) > 15 ? v(vdd) : 0}
+Btc16 tc16 0 V = {floor(code/16) > 16 ? v(vdd) : 0}
+Btc17 tc17 0 V = {floor(code/16) > 17 ? v(vdd) : 0}
+Btc18 tc18 0 V = {floor(code/16) > 18 ? v(vdd) : 0}
+Btc19 tc19 0 V = {floor(code/16) > 19 ? v(vdd) : 0}
+Btc20 tc20 0 V = {floor(code/16) > 20 ? v(vdd) : 0}
+Btc21 tc21 0 V = {floor(code/16) > 21 ? v(vdd) : 0}
+Btc22 tc22 0 V = {floor(code/16) > 22 ? v(vdd) : 0}
+Btc23 tc23 0 V = {floor(code/16) > 23 ? v(vdd) : 0}
+Btc24 tc24 0 V = {floor(code/16) > 24 ? v(vdd) : 0}
+Btc25 tc25 0 V = {floor(code/16) > 25 ? v(vdd) : 0}
+Btc26 tc26 0 V = {floor(code/16) > 26 ? v(vdd) : 0}
+Btc27 tc27 0 V = {floor(code/16) > 27 ? v(vdd) : 0}
+Btc28 tc28 0 V = {floor(code/16) > 28 ? v(vdd) : 0}
+Btc29 tc29 0 V = {floor(code/16) > 29 ? v(vdd) : 0}
+Btc30 tc30 0 V = {floor(code/16) > 30 ? v(vdd) : 0}
+Btf0 tf0 0 V = {code - 16*floor(code/16) > 0 ? v(vdd) : 0}
+Btf1 tf1 0 V = {code - 16*floor(code/16) > 1 ? v(vdd) : 0}
+Btf2 tf2 0 V = {code - 16*floor(code/16) > 2 ? v(vdd) : 0}
+Btf3 tf3 0 V = {code - 16*floor(code/16) > 3 ? v(vdd) : 0}
+Btf4 tf4 0 V = {code - 16*floor(code/16) > 4 ? v(vdd) : 0}
+Btf5 tf5 0 V = {code - 16*floor(code/16) > 5 ? v(vdd) : 0}
+Btf6 tf6 0 V = {code - 16*floor(code/16) > 6 ? v(vdd) : 0}
+Btf7 tf7 0 V = {code - 16*floor(code/16) > 7 ? v(vdd) : 0}
+Btf8 tf8 0 V = {code - 16*floor(code/16) > 8 ? v(vdd) : 0}
+Btf9 tf9 0 V = {code - 16*floor(code/16) > 9 ? v(vdd) : 0}
+Btf10 tf10 0 V = {code - 16*floor(code/16) > 10 ? v(vdd) : 0}
+Btf11 tf11 0 V = {code - 16*floor(code/16) > 11 ? v(vdd) : 0}
+Btf12 tf12 0 V = {code - 16*floor(code/16) > 12 ? v(vdd) : 0}
+Btf13 tf13 0 V = {code - 16*floor(code/16) > 13 ? v(vdd) : 0}
+Btf14 tf14 0 V = {code - 16*floor(code/16) > 14 ? v(vdd) : 0}
+Xt vc 0 tc0 tc1 tc2 tc3 tc4 tc5 tc6 tc7 tc8 tc9 tc10 tc11 tc12 tc13 tc14 tc15 tc16 tc17 tc18 tc19 tc20 tc21 tc22 tc23 tc24 tc25 tc26 tc27 tc28 tc29 tc30 tf0 tf1 tf2 tf3 tf4 tf5 tf6 tf7 tf8 tf9 tf10 tf11 tf12 tf13 tf14 rcosc_trim
+* fixed timing capacitance and the parasitic allowances
+XCF vc 0 cap_cmim w=3e-05 l=6.55e-06 m=1
+Cpar vc 0 5e-14
+Cpn_nc0_0 xt.nc0_0 0 2.7e-16
+Cpn_nc0_1 xt.nc0_1 0 2.7e-16
+Cpn_nc0_2 xt.nc0_2 0 2.7e-16
+Cpn_nc0_3 xt.nc0_3 0 2.7e-16
+Cpn_nc0_4 xt.nc0_4 0 2.7e-16
+Cpn_nc0_5 xt.nc0_5 0 2.7e-16
+Cpn_nc0_6 xt.nc0_6 0 2.7e-16
+Cpn_nc0_7 xt.nc0_7 0 2.7e-16
+Cpn_nc0_8 xt.nc0_8 0 2.7e-16
+Cpn_nc0_9 xt.nc0_9 0 2.7e-16
+Cpn_nc0_10 xt.nc0_10 0 2.7e-16
+Cpn_nc0_11 xt.nc0_11 0 2.7e-16
+Cpn_nc0_12 xt.nc0_12 0 2.7e-16
+Cpn_nc0_13 xt.nc0_13 0 2.7e-16
+Cpn_nc0_14 xt.nc0_14 0 2.7e-16
+Cpn_nc0_15 xt.nc0_15 0 2.7e-16
+Cpn_nc1_0 xt.nc1_0 0 2.7e-16
+Cpn_nc1_1 xt.nc1_1 0 2.7e-16
+Cpn_nc1_2 xt.nc1_2 0 2.7e-16
+Cpn_nc1_3 xt.nc1_3 0 2.7e-16
+Cpn_nc1_4 xt.nc1_4 0 2.7e-16
+Cpn_nc1_5 xt.nc1_5 0 2.7e-16
+Cpn_nc1_6 xt.nc1_6 0 2.7e-16
+Cpn_nc1_7 xt.nc1_7 0 2.7e-16
+Cpn_nc1_8 xt.nc1_8 0 2.7e-16
+Cpn_nc1_9 xt.nc1_9 0 2.7e-16
+Cpn_nc1_10 xt.nc1_10 0 2.7e-16
+Cpn_nc1_11 xt.nc1_11 0 2.7e-16
+Cpn_nc1_12 xt.nc1_12 0 2.7e-16
+Cpn_nc1_13 xt.nc1_13 0 2.7e-16
+Cpn_nc1_14 xt.nc1_14 0 2.7e-16
+Cpn_nc1_15 xt.nc1_15 0 2.7e-16
+Cpn_nc2_0 xt.nc2_0 0 2.7e-16
+Cpn_nc2_1 xt.nc2_1 0 2.7e-16
+Cpn_nc2_2 xt.nc2_2 0 2.7e-16
+Cpn_nc2_3 xt.nc2_3 0 2.7e-16
+Cpn_nc2_4 xt.nc2_4 0 2.7e-16
+Cpn_nc2_5 xt.nc2_5 0 2.7e-16
+Cpn_nc2_6 xt.nc2_6 0 2.7e-16
+Cpn_nc2_7 xt.nc2_7 0 2.7e-16
+Cpn_nc2_8 xt.nc2_8 0 2.7e-16
+Cpn_nc2_9 xt.nc2_9 0 2.7e-16
+Cpn_nc2_10 xt.nc2_10 0 2.7e-16
+Cpn_nc2_11 xt.nc2_11 0 2.7e-16
+Cpn_nc2_12 xt.nc2_12 0 2.7e-16
+Cpn_nc2_13 xt.nc2_13 0 2.7e-16
+Cpn_nc2_14 xt.nc2_14 0 2.7e-16
+Cpn_nc2_15 xt.nc2_15 0 2.7e-16
+Cpn_nc3_0 xt.nc3_0 0 2.7e-16
+Cpn_nc3_1 xt.nc3_1 0 2.7e-16
+Cpn_nc3_2 xt.nc3_2 0 2.7e-16
+Cpn_nc3_3 xt.nc3_3 0 2.7e-16
+Cpn_nc3_4 xt.nc3_4 0 2.7e-16
+Cpn_nc3_5 xt.nc3_5 0 2.7e-16
+Cpn_nc3_6 xt.nc3_6 0 2.7e-16
+Cpn_nc3_7 xt.nc3_7 0 2.7e-16
+Cpn_nc3_8 xt.nc3_8 0 2.7e-16
+Cpn_nc3_9 xt.nc3_9 0 2.7e-16
+Cpn_nc3_10 xt.nc3_10 0 2.7e-16
+Cpn_nc3_11 xt.nc3_11 0 2.7e-16
+Cpn_nc3_12 xt.nc3_12 0 2.7e-16
+Cpn_nc3_13 xt.nc3_13 0 2.7e-16
+Cpn_nc3_14 xt.nc3_14 0 2.7e-16
+Cpn_nc3_15 xt.nc3_15 0 2.7e-16
+Cpn_nc4_0 xt.nc4_0 0 2.7e-16
+Cpn_nc4_1 xt.nc4_1 0 2.7e-16
+Cpn_nc4_2 xt.nc4_2 0 2.7e-16
+Cpn_nc4_3 xt.nc4_3 0 2.7e-16
+Cpn_nc4_4 xt.nc4_4 0 2.7e-16
+Cpn_nc4_5 xt.nc4_5 0 2.7e-16
+Cpn_nc4_6 xt.nc4_6 0 2.7e-16
+Cpn_nc4_7 xt.nc4_7 0 2.7e-16
+Cpn_nc4_8 xt.nc4_8 0 2.7e-16
+Cpn_nc4_9 xt.nc4_9 0 2.7e-16
+Cpn_nc4_10 xt.nc4_10 0 2.7e-16
+Cpn_nc4_11 xt.nc4_11 0 2.7e-16
+Cpn_nc4_12 xt.nc4_12 0 2.7e-16
+Cpn_nc4_13 xt.nc4_13 0 2.7e-16
+Cpn_nc4_14 xt.nc4_14 0 2.7e-16
+Cpn_nc4_15 xt.nc4_15 0 2.7e-16
+Cpn_nc5_0 xt.nc5_0 0 2.7e-16
+Cpn_nc5_1 xt.nc5_1 0 2.7e-16
+Cpn_nc5_2 xt.nc5_2 0 2.7e-16
+Cpn_nc5_3 xt.nc5_3 0 2.7e-16
+Cpn_nc5_4 xt.nc5_4 0 2.7e-16
+Cpn_nc5_5 xt.nc5_5 0 2.7e-16
+Cpn_nc5_6 xt.nc5_6 0 2.7e-16
+Cpn_nc5_7 xt.nc5_7 0 2.7e-16
+Cpn_nc5_8 xt.nc5_8 0 2.7e-16
+Cpn_nc5_9 xt.nc5_9 0 2.7e-16
+Cpn_nc5_10 xt.nc5_10 0 2.7e-16
+Cpn_nc5_11 xt.nc5_11 0 2.7e-16
+Cpn_nc5_12 xt.nc5_12 0 2.7e-16
+Cpn_nc5_13 xt.nc5_13 0 2.7e-16
+Cpn_nc5_14 xt.nc5_14 0 2.7e-16
+Cpn_nc5_15 xt.nc5_15 0 2.7e-16
+Cpn_nc6_0 xt.nc6_0 0 2.7e-16
+Cpn_nc6_1 xt.nc6_1 0 2.7e-16
+Cpn_nc6_2 xt.nc6_2 0 2.7e-16
+Cpn_nc6_3 xt.nc6_3 0 2.7e-16
+Cpn_nc6_4 xt.nc6_4 0 2.7e-16
+Cpn_nc6_5 xt.nc6_5 0 2.7e-16
+Cpn_nc6_6 xt.nc6_6 0 2.7e-16
+Cpn_nc6_7 xt.nc6_7 0 2.7e-16
+Cpn_nc6_8 xt.nc6_8 0 2.7e-16
+Cpn_nc6_9 xt.nc6_9 0 2.7e-16
+Cpn_nc6_10 xt.nc6_10 0 2.7e-16
+Cpn_nc6_11 xt.nc6_11 0 2.7e-16
+Cpn_nc6_12 xt.nc6_12 0 2.7e-16
+Cpn_nc6_13 xt.nc6_13 0 2.7e-16
+Cpn_nc6_14 xt.nc6_14 0 2.7e-16
+Cpn_nc6_15 xt.nc6_15 0 2.7e-16
+Cpn_nc7_0 xt.nc7_0 0 2.7e-16
+Cpn_nc7_1 xt.nc7_1 0 2.7e-16
+Cpn_nc7_2 xt.nc7_2 0 2.7e-16
+Cpn_nc7_3 xt.nc7_3 0 2.7e-16
+Cpn_nc7_4 xt.nc7_4 0 2.7e-16
+Cpn_nc7_5 xt.nc7_5 0 2.7e-16
+Cpn_nc7_6 xt.nc7_6 0 2.7e-16
+Cpn_nc7_7 xt.nc7_7 0 2.7e-16
+Cpn_nc7_8 xt.nc7_8 0 2.7e-16
+Cpn_nc7_9 xt.nc7_9 0 2.7e-16
+Cpn_nc7_10 xt.nc7_10 0 2.7e-16
+Cpn_nc7_11 xt.nc7_11 0 2.7e-16
+Cpn_nc7_12 xt.nc7_12 0 2.7e-16
+Cpn_nc7_13 xt.nc7_13 0 2.7e-16
+Cpn_nc7_14 xt.nc7_14 0 2.7e-16
+Cpn_nc7_15 xt.nc7_15 0 2.7e-16
+Cpn_nc8_0 xt.nc8_0 0 2.7e-16
+Cpn_nc8_1 xt.nc8_1 0 2.7e-16
+Cpn_nc8_2 xt.nc8_2 0 2.7e-16
+Cpn_nc8_3 xt.nc8_3 0 2.7e-16
+Cpn_nc8_4 xt.nc8_4 0 2.7e-16
+Cpn_nc8_5 xt.nc8_5 0 2.7e-16
+Cpn_nc8_6 xt.nc8_6 0 2.7e-16
+Cpn_nc8_7 xt.nc8_7 0 2.7e-16
+Cpn_nc8_8 xt.nc8_8 0 2.7e-16
+Cpn_nc8_9 xt.nc8_9 0 2.7e-16
+Cpn_nc8_10 xt.nc8_10 0 2.7e-16
+Cpn_nc8_11 xt.nc8_11 0 2.7e-16
+Cpn_nc8_12 xt.nc8_12 0 2.7e-16
+Cpn_nc8_13 xt.nc8_13 0 2.7e-16
+Cpn_nc8_14 xt.nc8_14 0 2.7e-16
+Cpn_nc8_15 xt.nc8_15 0 2.7e-16
+Cpn_nc9_0 xt.nc9_0 0 2.7e-16
+Cpn_nc9_1 xt.nc9_1 0 2.7e-16
+Cpn_nc9_2 xt.nc9_2 0 2.7e-16
+Cpn_nc9_3 xt.nc9_3 0 2.7e-16
+Cpn_nc9_4 xt.nc9_4 0 2.7e-16
+Cpn_nc9_5 xt.nc9_5 0 2.7e-16
+Cpn_nc9_6 xt.nc9_6 0 2.7e-16
+Cpn_nc9_7 xt.nc9_7 0 2.7e-16
+Cpn_nc9_8 xt.nc9_8 0 2.7e-16
+Cpn_nc9_9 xt.nc9_9 0 2.7e-16
+Cpn_nc9_10 xt.nc9_10 0 2.7e-16
+Cpn_nc9_11 xt.nc9_11 0 2.7e-16
+Cpn_nc9_12 xt.nc9_12 0 2.7e-16
+Cpn_nc9_13 xt.nc9_13 0 2.7e-16
+Cpn_nc9_14 xt.nc9_14 0 2.7e-16
+Cpn_nc9_15 xt.nc9_15 0 2.7e-16
+Cpn_nc10_0 xt.nc10_0 0 2.7e-16
+Cpn_nc10_1 xt.nc10_1 0 2.7e-16
+Cpn_nc10_2 xt.nc10_2 0 2.7e-16
+Cpn_nc10_3 xt.nc10_3 0 2.7e-16
+Cpn_nc10_4 xt.nc10_4 0 2.7e-16
+Cpn_nc10_5 xt.nc10_5 0 2.7e-16
+Cpn_nc10_6 xt.nc10_6 0 2.7e-16
+Cpn_nc10_7 xt.nc10_7 0 2.7e-16
+Cpn_nc10_8 xt.nc10_8 0 2.7e-16
+Cpn_nc10_9 xt.nc10_9 0 2.7e-16
+Cpn_nc10_10 xt.nc10_10 0 2.7e-16
+Cpn_nc10_11 xt.nc10_11 0 2.7e-16
+Cpn_nc10_12 xt.nc10_12 0 2.7e-16
+Cpn_nc10_13 xt.nc10_13 0 2.7e-16
+Cpn_nc10_14 xt.nc10_14 0 2.7e-16
+Cpn_nc10_15 xt.nc10_15 0 2.7e-16
+Cpn_nc11_0 xt.nc11_0 0 2.7e-16
+Cpn_nc11_1 xt.nc11_1 0 2.7e-16
+Cpn_nc11_2 xt.nc11_2 0 2.7e-16
+Cpn_nc11_3 xt.nc11_3 0 2.7e-16
+Cpn_nc11_4 xt.nc11_4 0 2.7e-16
+Cpn_nc11_5 xt.nc11_5 0 2.7e-16
+Cpn_nc11_6 xt.nc11_6 0 2.7e-16
+Cpn_nc11_7 xt.nc11_7 0 2.7e-16
+Cpn_nc11_8 xt.nc11_8 0 2.7e-16
+Cpn_nc11_9 xt.nc11_9 0 2.7e-16
+Cpn_nc11_10 xt.nc11_10 0 2.7e-16
+Cpn_nc11_11 xt.nc11_11 0 2.7e-16
+Cpn_nc11_12 xt.nc11_12 0 2.7e-16
+Cpn_nc11_13 xt.nc11_13 0 2.7e-16
+Cpn_nc11_14 xt.nc11_14 0 2.7e-16
+Cpn_nc11_15 xt.nc11_15 0 2.7e-16
+Cpn_nc12_0 xt.nc12_0 0 2.7e-16
+Cpn_nc12_1 xt.nc12_1 0 2.7e-16
+Cpn_nc12_2 xt.nc12_2 0 2.7e-16
+Cpn_nc12_3 xt.nc12_3 0 2.7e-16
+Cpn_nc12_4 xt.nc12_4 0 2.7e-16
+Cpn_nc12_5 xt.nc12_5 0 2.7e-16
+Cpn_nc12_6 xt.nc12_6 0 2.7e-16
+Cpn_nc12_7 xt.nc12_7 0 2.7e-16
+Cpn_nc12_8 xt.nc12_8 0 2.7e-16
+Cpn_nc12_9 xt.nc12_9 0 2.7e-16
+Cpn_nc12_10 xt.nc12_10 0 2.7e-16
+Cpn_nc12_11 xt.nc12_11 0 2.7e-16
+Cpn_nc12_12 xt.nc12_12 0 2.7e-16
+Cpn_nc12_13 xt.nc12_13 0 2.7e-16
+Cpn_nc12_14 xt.nc12_14 0 2.7e-16
+Cpn_nc12_15 xt.nc12_15 0 2.7e-16
+Cpn_nc13_0 xt.nc13_0 0 2.7e-16
+Cpn_nc13_1 xt.nc13_1 0 2.7e-16
+Cpn_nc13_2 xt.nc13_2 0 2.7e-16
+Cpn_nc13_3 xt.nc13_3 0 2.7e-16
+Cpn_nc13_4 xt.nc13_4 0 2.7e-16
+Cpn_nc13_5 xt.nc13_5 0 2.7e-16
+Cpn_nc13_6 xt.nc13_6 0 2.7e-16
+Cpn_nc13_7 xt.nc13_7 0 2.7e-16
+Cpn_nc13_8 xt.nc13_8 0 2.7e-16
+Cpn_nc13_9 xt.nc13_9 0 2.7e-16
+Cpn_nc13_10 xt.nc13_10 0 2.7e-16
+Cpn_nc13_11 xt.nc13_11 0 2.7e-16
+Cpn_nc13_12 xt.nc13_12 0 2.7e-16
+Cpn_nc13_13 xt.nc13_13 0 2.7e-16
+Cpn_nc13_14 xt.nc13_14 0 2.7e-16
+Cpn_nc13_15 xt.nc13_15 0 2.7e-16
+Cpn_nc14_0 xt.nc14_0 0 2.7e-16
+Cpn_nc14_1 xt.nc14_1 0 2.7e-16
+Cpn_nc14_2 xt.nc14_2 0 2.7e-16
+Cpn_nc14_3 xt.nc14_3 0 2.7e-16
+Cpn_nc14_4 xt.nc14_4 0 2.7e-16
+Cpn_nc14_5 xt.nc14_5 0 2.7e-16
+Cpn_nc14_6 xt.nc14_6 0 2.7e-16
+Cpn_nc14_7 xt.nc14_7 0 2.7e-16
+Cpn_nc14_8 xt.nc14_8 0 2.7e-16
+Cpn_nc14_9 xt.nc14_9 0 2.7e-16
+Cpn_nc14_10 xt.nc14_10 0 2.7e-16
+Cpn_nc14_11 xt.nc14_11 0 2.7e-16
+Cpn_nc14_12 xt.nc14_12 0 2.7e-16
+Cpn_nc14_13 xt.nc14_13 0 2.7e-16
+Cpn_nc14_14 xt.nc14_14 0 2.7e-16
+Cpn_nc14_15 xt.nc14_15 0 2.7e-16
+Cpn_nc15_0 xt.nc15_0 0 2.7e-16
+Cpn_nc15_1 xt.nc15_1 0 2.7e-16
+Cpn_nc15_2 xt.nc15_2 0 2.7e-16
+Cpn_nc15_3 xt.nc15_3 0 2.7e-16
+Cpn_nc15_4 xt.nc15_4 0 2.7e-16
+Cpn_nc15_5 xt.nc15_5 0 2.7e-16
+Cpn_nc15_6 xt.nc15_6 0 2.7e-16
+Cpn_nc15_7 xt.nc15_7 0 2.7e-16
+Cpn_nc15_8 xt.nc15_8 0 2.7e-16
+Cpn_nc15_9 xt.nc15_9 0 2.7e-16
+Cpn_nc15_10 xt.nc15_10 0 2.7e-16
+Cpn_nc15_11 xt.nc15_11 0 2.7e-16
+Cpn_nc15_12 xt.nc15_12 0 2.7e-16
+Cpn_nc15_13 xt.nc15_13 0 2.7e-16
+Cpn_nc15_14 xt.nc15_14 0 2.7e-16
+Cpn_nc15_15 xt.nc15_15 0 2.7e-16
+Cpn_nc16_0 xt.nc16_0 0 2.7e-16
+Cpn_nc16_1 xt.nc16_1 0 2.7e-16
+Cpn_nc16_2 xt.nc16_2 0 2.7e-16
+Cpn_nc16_3 xt.nc16_3 0 2.7e-16
+Cpn_nc16_4 xt.nc16_4 0 2.7e-16
+Cpn_nc16_5 xt.nc16_5 0 2.7e-16
+Cpn_nc16_6 xt.nc16_6 0 2.7e-16
+Cpn_nc16_7 xt.nc16_7 0 2.7e-16
+Cpn_nc16_8 xt.nc16_8 0 2.7e-16
+Cpn_nc16_9 xt.nc16_9 0 2.7e-16
+Cpn_nc16_10 xt.nc16_10 0 2.7e-16
+Cpn_nc16_11 xt.nc16_11 0 2.7e-16
+Cpn_nc16_12 xt.nc16_12 0 2.7e-16
+Cpn_nc16_13 xt.nc16_13 0 2.7e-16
+Cpn_nc16_14 xt.nc16_14 0 2.7e-16
+Cpn_nc16_15 xt.nc16_15 0 2.7e-16
+Cpn_nc17_0 xt.nc17_0 0 2.7e-16
+Cpn_nc17_1 xt.nc17_1 0 2.7e-16
+Cpn_nc17_2 xt.nc17_2 0 2.7e-16
+Cpn_nc17_3 xt.nc17_3 0 2.7e-16
+Cpn_nc17_4 xt.nc17_4 0 2.7e-16
+Cpn_nc17_5 xt.nc17_5 0 2.7e-16
+Cpn_nc17_6 xt.nc17_6 0 2.7e-16
+Cpn_nc17_7 xt.nc17_7 0 2.7e-16
+Cpn_nc17_8 xt.nc17_8 0 2.7e-16
+Cpn_nc17_9 xt.nc17_9 0 2.7e-16
+Cpn_nc17_10 xt.nc17_10 0 2.7e-16
+Cpn_nc17_11 xt.nc17_11 0 2.7e-16
+Cpn_nc17_12 xt.nc17_12 0 2.7e-16
+Cpn_nc17_13 xt.nc17_13 0 2.7e-16
+Cpn_nc17_14 xt.nc17_14 0 2.7e-16
+Cpn_nc17_15 xt.nc17_15 0 2.7e-16
+Cpn_nc18_0 xt.nc18_0 0 2.7e-16
+Cpn_nc18_1 xt.nc18_1 0 2.7e-16
+Cpn_nc18_2 xt.nc18_2 0 2.7e-16
+Cpn_nc18_3 xt.nc18_3 0 2.7e-16
+Cpn_nc18_4 xt.nc18_4 0 2.7e-16
+Cpn_nc18_5 xt.nc18_5 0 2.7e-16
+Cpn_nc18_6 xt.nc18_6 0 2.7e-16
+Cpn_nc18_7 xt.nc18_7 0 2.7e-16
+Cpn_nc18_8 xt.nc18_8 0 2.7e-16
+Cpn_nc18_9 xt.nc18_9 0 2.7e-16
+Cpn_nc18_10 xt.nc18_10 0 2.7e-16
+Cpn_nc18_11 xt.nc18_11 0 2.7e-16
+Cpn_nc18_12 xt.nc18_12 0 2.7e-16
+Cpn_nc18_13 xt.nc18_13 0 2.7e-16
+Cpn_nc18_14 xt.nc18_14 0 2.7e-16
+Cpn_nc18_15 xt.nc18_15 0 2.7e-16
+Cpn_nc19_0 xt.nc19_0 0 2.7e-16
+Cpn_nc19_1 xt.nc19_1 0 2.7e-16
+Cpn_nc19_2 xt.nc19_2 0 2.7e-16
+Cpn_nc19_3 xt.nc19_3 0 2.7e-16
+Cpn_nc19_4 xt.nc19_4 0 2.7e-16
+Cpn_nc19_5 xt.nc19_5 0 2.7e-16
+Cpn_nc19_6 xt.nc19_6 0 2.7e-16
+Cpn_nc19_7 xt.nc19_7 0 2.7e-16
+Cpn_nc19_8 xt.nc19_8 0 2.7e-16
+Cpn_nc19_9 xt.nc19_9 0 2.7e-16
+Cpn_nc19_10 xt.nc19_10 0 2.7e-16
+Cpn_nc19_11 xt.nc19_11 0 2.7e-16
+Cpn_nc19_12 xt.nc19_12 0 2.7e-16
+Cpn_nc19_13 xt.nc19_13 0 2.7e-16
+Cpn_nc19_14 xt.nc19_14 0 2.7e-16
+Cpn_nc19_15 xt.nc19_15 0 2.7e-16
+Cpn_nc20_0 xt.nc20_0 0 2.7e-16
+Cpn_nc20_1 xt.nc20_1 0 2.7e-16
+Cpn_nc20_2 xt.nc20_2 0 2.7e-16
+Cpn_nc20_3 xt.nc20_3 0 2.7e-16
+Cpn_nc20_4 xt.nc20_4 0 2.7e-16
+Cpn_nc20_5 xt.nc20_5 0 2.7e-16
+Cpn_nc20_6 xt.nc20_6 0 2.7e-16
+Cpn_nc20_7 xt.nc20_7 0 2.7e-16
+Cpn_nc20_8 xt.nc20_8 0 2.7e-16
+Cpn_nc20_9 xt.nc20_9 0 2.7e-16
+Cpn_nc20_10 xt.nc20_10 0 2.7e-16
+Cpn_nc20_11 xt.nc20_11 0 2.7e-16
+Cpn_nc20_12 xt.nc20_12 0 2.7e-16
+Cpn_nc20_13 xt.nc20_13 0 2.7e-16
+Cpn_nc20_14 xt.nc20_14 0 2.7e-16
+Cpn_nc20_15 xt.nc20_15 0 2.7e-16
+Cpn_nc21_0 xt.nc21_0 0 2.7e-16
+Cpn_nc21_1 xt.nc21_1 0 2.7e-16
+Cpn_nc21_2 xt.nc21_2 0 2.7e-16
+Cpn_nc21_3 xt.nc21_3 0 2.7e-16
+Cpn_nc21_4 xt.nc21_4 0 2.7e-16
+Cpn_nc21_5 xt.nc21_5 0 2.7e-16
+Cpn_nc21_6 xt.nc21_6 0 2.7e-16
+Cpn_nc21_7 xt.nc21_7 0 2.7e-16
+Cpn_nc21_8 xt.nc21_8 0 2.7e-16
+Cpn_nc21_9 xt.nc21_9 0 2.7e-16
+Cpn_nc21_10 xt.nc21_10 0 2.7e-16
+Cpn_nc21_11 xt.nc21_11 0 2.7e-16
+Cpn_nc21_12 xt.nc21_12 0 2.7e-16
+Cpn_nc21_13 xt.nc21_13 0 2.7e-16
+Cpn_nc21_14 xt.nc21_14 0 2.7e-16
+Cpn_nc21_15 xt.nc21_15 0 2.7e-16
+Cpn_nc22_0 xt.nc22_0 0 2.7e-16
+Cpn_nc22_1 xt.nc22_1 0 2.7e-16
+Cpn_nc22_2 xt.nc22_2 0 2.7e-16
+Cpn_nc22_3 xt.nc22_3 0 2.7e-16
+Cpn_nc22_4 xt.nc22_4 0 2.7e-16
+Cpn_nc22_5 xt.nc22_5 0 2.7e-16
+Cpn_nc22_6 xt.nc22_6 0 2.7e-16
+Cpn_nc22_7 xt.nc22_7 0 2.7e-16
+Cpn_nc22_8 xt.nc22_8 0 2.7e-16
+Cpn_nc22_9 xt.nc22_9 0 2.7e-16
+Cpn_nc22_10 xt.nc22_10 0 2.7e-16
+Cpn_nc22_11 xt.nc22_11 0 2.7e-16
+Cpn_nc22_12 xt.nc22_12 0 2.7e-16
+Cpn_nc22_13 xt.nc22_13 0 2.7e-16
+Cpn_nc22_14 xt.nc22_14 0 2.7e-16
+Cpn_nc22_15 xt.nc22_15 0 2.7e-16
+Cpn_nc23_0 xt.nc23_0 0 2.7e-16
+Cpn_nc23_1 xt.nc23_1 0 2.7e-16
+Cpn_nc23_2 xt.nc23_2 0 2.7e-16
+Cpn_nc23_3 xt.nc23_3 0 2.7e-16
+Cpn_nc23_4 xt.nc23_4 0 2.7e-16
+Cpn_nc23_5 xt.nc23_5 0 2.7e-16
+Cpn_nc23_6 xt.nc23_6 0 2.7e-16
+Cpn_nc23_7 xt.nc23_7 0 2.7e-16
+Cpn_nc23_8 xt.nc23_8 0 2.7e-16
+Cpn_nc23_9 xt.nc23_9 0 2.7e-16
+Cpn_nc23_10 xt.nc23_10 0 2.7e-16
+Cpn_nc23_11 xt.nc23_11 0 2.7e-16
+Cpn_nc23_12 xt.nc23_12 0 2.7e-16
+Cpn_nc23_13 xt.nc23_13 0 2.7e-16
+Cpn_nc23_14 xt.nc23_14 0 2.7e-16
+Cpn_nc23_15 xt.nc23_15 0 2.7e-16
+Cpn_nc24_0 xt.nc24_0 0 2.7e-16
+Cpn_nc24_1 xt.nc24_1 0 2.7e-16
+Cpn_nc24_2 xt.nc24_2 0 2.7e-16
+Cpn_nc24_3 xt.nc24_3 0 2.7e-16
+Cpn_nc24_4 xt.nc24_4 0 2.7e-16
+Cpn_nc24_5 xt.nc24_5 0 2.7e-16
+Cpn_nc24_6 xt.nc24_6 0 2.7e-16
+Cpn_nc24_7 xt.nc24_7 0 2.7e-16
+Cpn_nc24_8 xt.nc24_8 0 2.7e-16
+Cpn_nc24_9 xt.nc24_9 0 2.7e-16
+Cpn_nc24_10 xt.nc24_10 0 2.7e-16
+Cpn_nc24_11 xt.nc24_11 0 2.7e-16
+Cpn_nc24_12 xt.nc24_12 0 2.7e-16
+Cpn_nc24_13 xt.nc24_13 0 2.7e-16
+Cpn_nc24_14 xt.nc24_14 0 2.7e-16
+Cpn_nc24_15 xt.nc24_15 0 2.7e-16
+Cpn_nc25_0 xt.nc25_0 0 2.7e-16
+Cpn_nc25_1 xt.nc25_1 0 2.7e-16
+Cpn_nc25_2 xt.nc25_2 0 2.7e-16
+Cpn_nc25_3 xt.nc25_3 0 2.7e-16
+Cpn_nc25_4 xt.nc25_4 0 2.7e-16
+Cpn_nc25_5 xt.nc25_5 0 2.7e-16
+Cpn_nc25_6 xt.nc25_6 0 2.7e-16
+Cpn_nc25_7 xt.nc25_7 0 2.7e-16
+Cpn_nc25_8 xt.nc25_8 0 2.7e-16
+Cpn_nc25_9 xt.nc25_9 0 2.7e-16
+Cpn_nc25_10 xt.nc25_10 0 2.7e-16
+Cpn_nc25_11 xt.nc25_11 0 2.7e-16
+Cpn_nc25_12 xt.nc25_12 0 2.7e-16
+Cpn_nc25_13 xt.nc25_13 0 2.7e-16
+Cpn_nc25_14 xt.nc25_14 0 2.7e-16
+Cpn_nc25_15 xt.nc25_15 0 2.7e-16
+Cpn_nc26_0 xt.nc26_0 0 2.7e-16
+Cpn_nc26_1 xt.nc26_1 0 2.7e-16
+Cpn_nc26_2 xt.nc26_2 0 2.7e-16
+Cpn_nc26_3 xt.nc26_3 0 2.7e-16
+Cpn_nc26_4 xt.nc26_4 0 2.7e-16
+Cpn_nc26_5 xt.nc26_5 0 2.7e-16
+Cpn_nc26_6 xt.nc26_6 0 2.7e-16
+Cpn_nc26_7 xt.nc26_7 0 2.7e-16
+Cpn_nc26_8 xt.nc26_8 0 2.7e-16
+Cpn_nc26_9 xt.nc26_9 0 2.7e-16
+Cpn_nc26_10 xt.nc26_10 0 2.7e-16
+Cpn_nc26_11 xt.nc26_11 0 2.7e-16
+Cpn_nc26_12 xt.nc26_12 0 2.7e-16
+Cpn_nc26_13 xt.nc26_13 0 2.7e-16
+Cpn_nc26_14 xt.nc26_14 0 2.7e-16
+Cpn_nc26_15 xt.nc26_15 0 2.7e-16
+Cpn_nc27_0 xt.nc27_0 0 2.7e-16
+Cpn_nc27_1 xt.nc27_1 0 2.7e-16
+Cpn_nc27_2 xt.nc27_2 0 2.7e-16
+Cpn_nc27_3 xt.nc27_3 0 2.7e-16
+Cpn_nc27_4 xt.nc27_4 0 2.7e-16
+Cpn_nc27_5 xt.nc27_5 0 2.7e-16
+Cpn_nc27_6 xt.nc27_6 0 2.7e-16
+Cpn_nc27_7 xt.nc27_7 0 2.7e-16
+Cpn_nc27_8 xt.nc27_8 0 2.7e-16
+Cpn_nc27_9 xt.nc27_9 0 2.7e-16
+Cpn_nc27_10 xt.nc27_10 0 2.7e-16
+Cpn_nc27_11 xt.nc27_11 0 2.7e-16
+Cpn_nc27_12 xt.nc27_12 0 2.7e-16
+Cpn_nc27_13 xt.nc27_13 0 2.7e-16
+Cpn_nc27_14 xt.nc27_14 0 2.7e-16
+Cpn_nc27_15 xt.nc27_15 0 2.7e-16
+Cpn_nc28_0 xt.nc28_0 0 2.7e-16
+Cpn_nc28_1 xt.nc28_1 0 2.7e-16
+Cpn_nc28_2 xt.nc28_2 0 2.7e-16
+Cpn_nc28_3 xt.nc28_3 0 2.7e-16
+Cpn_nc28_4 xt.nc28_4 0 2.7e-16
+Cpn_nc28_5 xt.nc28_5 0 2.7e-16
+Cpn_nc28_6 xt.nc28_6 0 2.7e-16
+Cpn_nc28_7 xt.nc28_7 0 2.7e-16
+Cpn_nc28_8 xt.nc28_8 0 2.7e-16
+Cpn_nc28_9 xt.nc28_9 0 2.7e-16
+Cpn_nc28_10 xt.nc28_10 0 2.7e-16
+Cpn_nc28_11 xt.nc28_11 0 2.7e-16
+Cpn_nc28_12 xt.nc28_12 0 2.7e-16
+Cpn_nc28_13 xt.nc28_13 0 2.7e-16
+Cpn_nc28_14 xt.nc28_14 0 2.7e-16
+Cpn_nc28_15 xt.nc28_15 0 2.7e-16
+Cpn_nc29_0 xt.nc29_0 0 2.7e-16
+Cpn_nc29_1 xt.nc29_1 0 2.7e-16
+Cpn_nc29_2 xt.nc29_2 0 2.7e-16
+Cpn_nc29_3 xt.nc29_3 0 2.7e-16
+Cpn_nc29_4 xt.nc29_4 0 2.7e-16
+Cpn_nc29_5 xt.nc29_5 0 2.7e-16
+Cpn_nc29_6 xt.nc29_6 0 2.7e-16
+Cpn_nc29_7 xt.nc29_7 0 2.7e-16
+Cpn_nc29_8 xt.nc29_8 0 2.7e-16
+Cpn_nc29_9 xt.nc29_9 0 2.7e-16
+Cpn_nc29_10 xt.nc29_10 0 2.7e-16
+Cpn_nc29_11 xt.nc29_11 0 2.7e-16
+Cpn_nc29_12 xt.nc29_12 0 2.7e-16
+Cpn_nc29_13 xt.nc29_13 0 2.7e-16
+Cpn_nc29_14 xt.nc29_14 0 2.7e-16
+Cpn_nc29_15 xt.nc29_15 0 2.7e-16
+Cpn_nc30_0 xt.nc30_0 0 2.7e-16
+Cpn_nc30_1 xt.nc30_1 0 2.7e-16
+Cpn_nc30_2 xt.nc30_2 0 2.7e-16
+Cpn_nc30_3 xt.nc30_3 0 2.7e-16
+Cpn_nc30_4 xt.nc30_4 0 2.7e-16
+Cpn_nc30_5 xt.nc30_5 0 2.7e-16
+Cpn_nc30_6 xt.nc30_6 0 2.7e-16
+Cpn_nc30_7 xt.nc30_7 0 2.7e-16
+Cpn_nc30_8 xt.nc30_8 0 2.7e-16
+Cpn_nc30_9 xt.nc30_9 0 2.7e-16
+Cpn_nc30_10 xt.nc30_10 0 2.7e-16
+Cpn_nc30_11 xt.nc30_11 0 2.7e-16
+Cpn_nc30_12 xt.nc30_12 0 2.7e-16
+Cpn_nc30_13 xt.nc30_13 0 2.7e-16
+Cpn_nc30_14 xt.nc30_14 0 2.7e-16
+Cpn_nc30_15 xt.nc30_15 0 2.7e-16
+Cpn_nf0 xt.nf0 0 2.7e-16
+Cpn_nf1 xt.nf1 0 2.7e-16
+Cpn_nf2 xt.nf2 0 2.7e-16
+Cpn_nf3 xt.nf3 0 2.7e-16
+Cpn_nf4 xt.nf4 0 2.7e-16
+Cpn_nf5 xt.nf5 0 2.7e-16
+Cpn_nf6 xt.nf6 0 2.7e-16
+Cpn_nf7 xt.nf7 0 2.7e-16
+Cpn_nf8 xt.nf8 0 2.7e-16
+Cpn_nf9 xt.nf9 0 2.7e-16
+Cpn_nf10 xt.nf10 0 2.7e-16
+Cpn_nf11 xt.nf11 0 2.7e-16
+Cpn_nf12 xt.nf12 0 2.7e-16
+Cpn_nf13 xt.nf13 0 2.7e-16
+Cpn_nf14 xt.nf14 0 2.7e-16
+* timing resistor and driver resistance (both estimates)
+Bdrv drv 0 V = {v(q)}
+Rdrv drv dr {rdrv}
+XRT dr vc 0 rppd w=0.5u l=78u m=1 b=0
+* comparators: ideal, 20 mV softness, thresholds at 1/3 and 2/3 VDD
+Bch xh 0 V = {v(vdd)/2*(1+tanh((v(vc)-2*v(vdd)/3)/20m))}
+Bcl xl 0 V = {v(vdd)/2*(1-tanh((v(vc)-v(vdd)/3)/20m))}
+* the fixed delay: an RC whose 50 % crossing is tdel after the comparator step
+Rh xh xhd {rdel}
+Ch xhd 0 1p
+Rl xl xld {rdel}
+Cl xld 0 1p
+* SR latch: two cross-coupled NOR gates, each a 200 ps pole (a hard behavioural
+* latch has no dynamics and drives ngspice to a tiny timestep)
+Bq 0 q I = {(v(vdd)/2*(1-tanh((v(xhd)+v(qb)-v(vdd)/2)/2m)) - v(q))/rlat}
+Cq q 0 1p
+Bqb 0 qb I = {(v(vdd)/2*(1-tanh((v(xld)+v(q)-v(vdd)/2)/2m)) - v(qb))/rlat}
+Cqb qb 0 1p
+
+.save v(vc) v(q) v(qb) v(xhd) v(xld) v(dr)

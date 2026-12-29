@@ -1,0 +1,114 @@
+{
+  "netlist": "volt.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerRES.lib"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "res_typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      -40,
+      25,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vsw 0 1.32 0.01"
+  },
+  "measurements": [
+    {
+      "name": "i_pair_0",
+      "spice": ".meas dc i_pair_0 find i(v_pair) at=0.01",
+      "unit": "A"
+    },
+    {
+      "name": "i_high_0",
+      "spice": ".meas dc i_high_0 find i(v_high) at=0.01",
+      "unit": "A"
+    },
+    {
+      "name": "i_pair_1",
+      "spice": ".meas dc i_pair_1 find i(v_pair) at=0.1",
+      "unit": "A"
+    },
+    {
+      "name": "i_high_1",
+      "spice": ".meas dc i_high_1 find i(v_high) at=0.1",
+      "unit": "A"
+    },
+    {
+      "name": "i_pair_2",
+      "spice": ".meas dc i_pair_2 find i(v_pair) at=0.3",
+      "unit": "A"
+    },
+    {
+      "name": "i_high_2",
+      "spice": ".meas dc i_high_2 find i(v_high) at=0.3",
+      "unit": "A"
+    },
+    {
+      "name": "i_pair_3",
+      "spice": ".meas dc i_pair_3 find i(v_pair) at=0.6",
+      "unit": "A"
+    },
+    {
+      "name": "i_high_3",
+      "spice": ".meas dc i_high_3 find i(v_high) at=0.6",
+      "unit": "A"
+    },
+    {
+      "name": "i_pair_4",
+      "spice": ".meas dc i_pair_4 find i(v_pair) at=0.9",
+      "unit": "A"
+    },
+    {
+      "name": "i_high_4",
+      "spice": ".meas dc i_high_4 find i(v_high) at=0.9",
+      "unit": "A"
+    },
+    {
+      "name": "i_pair_5",
+      "spice": ".meas dc i_pair_5 find i(v_pair) at=1.2",
+      "unit": "A"
+    },
+    {
+      "name": "i_high_5",
+      "spice": ".meas dc i_high_5 find i(v_high) at=1.2",
+      "unit": "A"
+    },
+    {
+      "name": "i_pair_6",
+      "spice": ".meas dc i_pair_6 find i(v_pair) at=1.32",
+      "unit": "A"
+    },
+    {
+      "name": "i_high_6",
+      "spice": ".meas dc i_high_6 find i(v_high) at=1.32",
+      "unit": "A"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set num_threads=1",
+      "set measureprec=10",
+      "set numdgt=10"
+    ],
+    "keep_artifacts": true,
+    "timeout_s": 60
+  }
+}

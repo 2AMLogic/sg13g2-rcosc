@@ -1,0 +1,236 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "decks": [
+    {
+      "id": "extracted__tt_-40c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__tt_-40c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__tt_-40c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__tt_27c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__tt_27c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__tt_27c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__tt_125c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__tt_125c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__tt_125c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__tt_125c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_-40c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_-40c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_-40c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_27c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_27c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_27c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_125c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_125c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ff_125c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ff_125c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_-40c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_-40c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_-40c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_27c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_27c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_27c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_125c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_125c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__ss_125c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__ss_125c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_-40c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_-40c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_-40c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_27c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_27c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_27c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_125c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_125c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__fs_125c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__fs_125c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_-40c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_-40c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_-40c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_-40c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_-40c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_-40c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_27c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_27c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_27c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_27c_1.32v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_125c_1.08v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_125c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_125c_1.20v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_125c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "extracted__sf_125c_1.32v",
+      "deck": "extracted-17ff/decks/extracted/extracted__sf_125c_1.32v.spice",
+      "timeout_s": 1800
+    }
+  ],
+  "options": {
+    "timeout_s": 1800
+  }
+}

@@ -1,7 +1,13 @@
 # spec
 
-Specification and decision records.
+[`target-spec.md`](target-spec.md) gives the targets and how they are graded.
+The status line of each [decision record](decision-records/) gives its
+ratification status.
 
-- [`target-spec.md`](target-spec.md): the bounds and how they are graded.
-- [`decision-records/`](decision-records/): why. The status line of each file
-  says whether it is ratified.
+| Record | Title | Status |
+|---|---|---|
+| [0001](decision-records/0001-initial-target-spec.md) | Initial target specification | RATIFIED for rows 1, 2 and 4 only |
+| [0002](decision-records/0002-oscillator-core-and-delay-budget.md) | Oscillator core: ratiometric two-comparator RC relaxation, sized so the comparator latency stays a minority of the period | proposed |
+| [0005](decision-records/0005-trim-bank.md) | Trim bank: a thermometer-coded capacitor bank switched to ground | proposed |
+| [0006](decision-records/0006-enable-startup-and-standby-definitions.md) | Definitions for enable, startup, short pulse, duty and standby | proposed |
+| [0007](decision-records/0007-timing-resistor-series-pair.md) | Timing resistor: a series pair of rppd and rhigh | proposed |

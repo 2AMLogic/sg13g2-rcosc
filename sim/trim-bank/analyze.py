@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Grade the #5 trim-bank runs and write `records/<id>/` (record 0005).
+
+    python3 sim/trim-bank/analyze.py sweep WORK     # grade the code sweeps, write the
+                                                    # calibration windows (cal_predictions.json)
+    python3 sim/trim-bank/analyze.py cal WORK       # calibrated code per corner (calibration.json)
+                                                    # and the Monte Carlo codes (mc_codes.json)
+    python3 sim/trim-bank/analyze.py final WORK     # supply error, mismatch, the record
+
+WORK is one run's directory. It holds the `klt sim` outdirs/reports (the hold
+runs under `WORK/hold`) and every intermediate, so one run cannot label
+another's measurements.
+"""
+
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+F_TARGET = 16e6
+PERIODS = 20           # between RISE=10 and RISE=30
+STEP_LIMIT = 0.005
+CODES = 256
+MC_SAMPLES = 30
+NEEDED = ("th_a", "th_b", "tl_a", "tl_b", "vc_min", "vc_max")
+MOS = ("tt", "ff", "ss", "fs", "sf")
+PASSIVE = ("typ", "bcs", "wcs")
+R_SHEET = {"typ": 260.0, "bcs": 234.0, "wcs": 286.0}
+C_SCALE = {"typ": 1.0, "bcs": 0.9, "wcs": 1.1}
+
+
+def load(work: Path, name: str) -> dict:
+    """A batch-set member writes `<name>/report.json`; `--report-out` a flat file."""
+    member = work / name / "report.json"
+    return json.loads((member if member.exists() else work / f"{name}.report.json").read_text())
+
+
+def rows(report: dict) -> list[dict]:
+    """One row per unit: corner, code, supply, measurements."""
+    out = []
+    for c in report["corners"]:
+        proc = c.get("process", "")
+        params = c.get("params", {})
+        meas = {m["name"]: m.get("value") for m in c.get("measurements", [])}
+        out.append({"corner": tuple(proc.split("-")) if "-" in proc else (proc, "typ", "typ"),
+                    "code": int(params["code"]), "vdd": float(params.get("vdd_val", 1.2)),
+                    "status": c.get("status"), "m": meas,
+                    "mc": (c.get("monte_carlo") or {}).get("sample_index")})
+    return out
+
+
+def freq(r: dict) -> float:
+    """Frequency from the 2/3 VDD crossings, with the 1/3 VDD crossings as a check."""
+    a, b = r["m"]["th_a"], r["m"]["th_b"]
+    return PERIODS / (b - a)
+
+
+def freq_low(r: dict) -> float:
+    return PERIODS / (r["m"]["tl_b"] - r["m"]["tl_a"])
+
+
+def usable(r: dict) -> bool:
+    """Passed, with every measurement present and the periods positive."""
+    m = r["m"]
+    return (r["status"] == "pass" and all(m.get(k) is not None for k in NEEDED)
+            and m["th_b"] > m["th_a"] and m["tl_b"] > m["tl_a"])
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def corner_name(c) -> str:
+    return "-".join(c)
+
+
+def grade_sweep(report: dict) -> dict:
+    """Per corner: f(code), the steps, and the verdicts."""
+    by = {}
+    for r in rows(report):
+        codes = by.setdefault(corner_name(r["corner"]), {})
+        if usable(r):
+            codes[r["code"]] = r
+    out = {}
+    for corner, codes in by.items():
+        fs = {n: freq(r) for n, r in codes.items()}
+        steps = {n: (fs[n] - fs[n + 1]) / fs[n] for n in sorted(fs) if n + 1 in fs}
+        complete = sorted(codes) == list(range(CODES))
+        out[corner] = {
+            "f": fs, "steps": steps,
+            "codes_simulated": sorted(codes),
+            "complete": complete,
+            "all_same_direction": complete and all(s > 0 for s in steps.values()),
+            "max_step": max(steps.values(), default=None),
+            "min_step": min(steps.values(), default=None),
+            "zero_steps": [n for n, s in steps.items() if s == 0],
+            "over_limit": [n for n, s in steps.items() if not (0 < s <= STEP_LIMIT)],
+            "f_check_max_rel": max((abs(freq(r) - freq_low(r)) / freq(r) for r in codes.values()),
+                                   default=None),
+            "worst_vc": (min((r["m"]["vc_min"] for r in codes.values()), default=None),
+                         max((r["m"]["vc_max"] for r in codes.values()), default=None)),
+        }
+    return out
+
+
+def pct(x):
+    return None if x is None else 100 * x
+
+
+def summarise(main: dict, refined: dict) -> dict:
+    summary = {}
+    for corner, g in main.items():
+        rg = refined.get(corner, {})
+        fs, rfs, rsteps = g["f"], rg.get("f", {}), rg.get("steps", {})
+        checks = [x for x in (g["f_check_max_rel"], rg.get("f_check_max_rel")) if x is not None]
+        summary[corner] = {
+            "complete": g["complete"] and rg.get("complete", False),
+            "f_min_mhz": min(fs.values()) / 1e6 if fs else None,
+            "f_max_mhz": max(fs.values()) / 1e6 if fs else None,
+            "monotone": g["all_same_direction"] and rg.get("all_same_direction", False),
+            "max_step_pct": pct(g["max_step"]), "min_step_pct": pct(g["min_step"]),
+            "max_step_refined_pct": pct(rg.get("max_step")),
+            "zero_steps": sorted(set(g["zero_steps"]) | set(rg.get("zero_steps", []))),
+            "over_limit": sorted(set(g["over_limit"]) | set(rg.get("over_limit", []))),
+            # relative to the step, so undefined (and listed above) where it is zero
+            "step_max_abs_diff_pct_of_step": pct(max(
+                (abs(s - rsteps[n]) / abs(s) for n, s in g["steps"].items() if s and n in rsteps),
+                default=None)),
+            "f_max_abs_diff_pct": pct(max(
+                (abs(f - rfs[n]) / f for n, f in fs.items() if n in rfs), default=None)),
+            "crossing_check_max_pct": pct(max(checks, default=None)),
+        }
+    return summary
+
+
+def cmd_sweep(work: Path) -> None:
+    main = grade_sweep(load(work, "sweep"))
+    summary = summarise(main, grade_sweep(load(work, "sweep_refined")))
+    (work / "sweep_grades.json").write_text(json.dumps({"main": summary}, indent=1) + "\n")
+    for c, s in summary.items():
+        print(c, json.dumps(s))
+    (work / "cal_predictions.json").unlink(missing_ok=True)
+    bad = [c for c in ("tt-typ-typ", "ff-bcs-bcs", "ss-wcs-wcs")
+           if not main.get(c, {}).get("complete")]
+    if bad:
+        raise SystemExit(f"sweep incomplete at {bad}: no calibration windows written")
+    # calibration windows: T(code, corner) = s (T_typ(code) - b) + b, b fitted from the
+    # two extreme corners whose s is known from the libraries
+    typ = main["tt-typ-typ"]["f"]
+    b = []
+    for corner, s in (("ff-bcs-bcs", 0.81), ("ss-wcs-wcs", 1.21)):
+        other = main[corner]["f"]
+        b += [(1 / other[n] - s / typ[n]) / (1 - s) for n in typ]
+    b = sorted(b)[len(b) // 2]
+    pred = []
+    for mos in MOS:
+        for res in PASSIVE:
+            for cap in PASSIVE:
+                s = R_SHEET[res] / 260.0 * C_SCALE[cap]
+                t = {n: s * (1 / typ[n] - b) + b for n in typ}
+                best = min(t, key=lambda n: abs(t[n] - 1 / F_TARGET))
+                pred.append({"corner": [mos, res, cap], "code": best,
+                             "codes": [n for n in range(max(0, best - 8), min(CODES, best + 9))]})
+    (work / "cal_predictions.json").write_text(json.dumps(pred, indent=1) + "\n")
+    print("fitted fixed delay b = %.4f ns" % (b * 1e9))
+    for p in pred:
+        print(corner_name(p["corner"]), p["code"])
+
+
+def cmd_cal(work: Path) -> None:
+    """The code per corner, accepted only with a measured bracket of the target."""
+    by = {}
+    for r in rows(load(work, "cal")):
+        if usable(r) and r["vdd"] == 1.2:
+            by.setdefault(corner_name(r["corner"]), {})[r["code"]] = r
+    windows = {corner_name(p["corner"]): p["codes"]
+               for p in json.loads((work / "cal_predictions.json").read_text())}
+    for name in ("calibration.json", "mc_codes.json"):
+        (work / name).unlink(missing_ok=True)
+    cal, retry, unresolved = [], [], []
+    for mos in MOS:
+        for res in PASSIVE:
+            for cap in PASSIVE:
+                name = f"{mos}-{res}-{cap}"
+                fs = {n: freq(r) for n, r in by.get(name, {}).items()}
+                best = min(fs, key=lambda n: abs(fs[n] - F_TARGET)) if fs else None
+                codes = windows[name]
+                if not (best is not None and best - 1 in fs and best + 1 in fs
+                        and fs[best - 1] >= F_TARGET >= fs[best + 1]):
+                    unresolved.append(name)
+                    codes = list(range(max(0, min(codes) - 8), min(CODES, max(codes) + 9)))
+                    retry.append({"corner": [mos, res, cap], "codes": codes})
+                    continue
+                retry.append({"corner": [mos, res, cap], "codes": codes})
+                cal.append({"corner": [mos, res, cap], "code": best,
+                            "f_mhz": fs[best] / 1e6,
+                            "residual_pct": 100 * (fs[best] - F_TARGET) / F_TARGET,
+                            "residual_mhz": (fs[best] - F_TARGET) / 1e6,
+                            "spare_low": best, "spare_high": CODES - 1 - best,
+                            "window": [min(fs), max(fs)],
+                            "f_lo_mhz": fs[min(fs)] / 1e6, "f_hi_mhz": fs[max(fs)] / 1e6,
+                            "f_prev_mhz": fs[best - 1] / 1e6,
+                            "f_next_mhz": fs[best + 1] / 1e6,
+                            "step_pct_here": 100 * (fs[best - 1] - fs[best]) / fs[best - 1]})
+    if unresolved:
+        (work / "cal_predictions.json").write_text(json.dumps(retry, indent=1) + "\n")
+        raise SystemExit(f"no measured bracket of the target at {unresolved}: windows widened in "
+                         "cal_predictions.json; rerun `make_requests.py cal` and the cal job "
+                         "(a corner still unresolved over codes 0 to 255 is out of range)")
+    (work / "calibration.json").write_text(json.dumps(cal, indent=1) + "\n")
+    for c in cal:
+        print(corner_name(c["corner"]), c["code"], "%.4f MHz" % c["f_mhz"])
+    nom = next(c for c in cal if c["corner"] == ["tt", "typ", "typ"])
+    centre = 16 * max(1, (nom["code"] + 8) // 16)   # the segment boundary nearest the code
+    codes = [centre - 2, centre - 1, centre, centre + 1]
+    (work / "mc_codes.json").write_text(json.dumps(codes) + "\n")
+    print("monte carlo codes:", *codes)
+
+
+def held(report: dict, expected: dict, name: str) -> list[dict]:
+    """The report's rows, only if they are exactly the usable units expected.
+
+    `expected` maps (corner, supply) to the code held there."""
+    got = rows(report)
+    keys = [(corner_name(r["corner"]), r["vdd"]) for r in got]
+    if sorted(set(keys)) != sorted(expected):
+        raise SystemExit(f"{name}: corners/supplies differ from the calibration")
+    for key, r in zip(keys, got):
+        if r["code"] != expected[key]:
+            raise SystemExit(f"{name}: {key} ran code {r['code']}, calibration holds {expected[key]}")
+        if not usable(r):
+            raise SystemExit(f"{name}: {key} failed or is missing a measurement")
+    return got
+
+
+def stats(xs):
+    n = len(xs)
+    mu = sum(xs) / n
+    return {"n": n, "mean": mu, "stddev": (sum((x - mu) ** 2 for x in xs) / (n - 1)) ** 0.5,
+            "min": min(xs), "max": max(xs)}
+
+
+def cmd_final(work: Path) -> None:
+    cal = json.loads((work / "calibration.json").read_text())
+    record = {"calibration": cal}
+    # --- supply error, real against ideal switches ---
+    supply = {}
+    for tag in ("real", "ideal"):
+        by = {}
+        for vdd in (1.08, 1.2, 1.32):
+            name = f"supply_{tag}_{vdd:.2f}v"
+            expected = {(corner_name(c["corner"]), vdd): c["code"] for c in cal}
+            got = held(load(work / "hold", name), expected, name)
+            if len(got) != len(expected):
+                raise SystemExit(f"{name}: duplicate units")
+            for r in got:
+                by.setdefault(corner_name(r["corner"]), {})[r["vdd"]] = freq(r)
+        supply[tag] = by
+    rows_out = []
+    for c in cal:
+        name = corner_name(c["corner"])
+        real, ideal = supply["real"][name], supply["ideal"][name]
+        err = {tag: {v: (f[v] / f[1.2] - 1) * 100 for v in (1.08, 1.32)}
+               for tag, f in (("real", real), ("ideal", ideal))}
+        span = {tag: err[tag][1.32] - err[tag][1.08] for tag in err}
+        rows_out.append({"corner": c["corner"], "code": c["code"],
+                         "f_real_mhz": {v: real[v] / 1e6 for v in real},
+                         "f_ideal_mhz": {v: ideal[v] / 1e6 for v in ideal},
+                         "err_real_pct": err["real"], "err_ideal_pct": err["ideal"],
+                         "span_real_pct": span["real"], "span_ideal_pct": span["ideal"],
+                         "switch_share_pct": 100 * (span["real"] - span["ideal"]) / span["real"]
+                         if span["real"] else None})
+    record["supply"] = rows_out
+    # --- mismatch at the segment boundary ---
+    mc = {}
+    for tag in ("mismatch", "control"):
+        mc[tag] = {}
+        for code in json.loads((work / "mc_codes.json").read_text()):
+            name = f"mc_{tag}_{code}"
+            got = held(load(work / "hold", name), {("tt-typ-typ", 1.2): code}, name)
+            samples = {r["mc"] for r in got}
+            if len(got) != MC_SAMPLES or len(samples) != MC_SAMPLES or None in samples:
+                raise SystemExit(f"{name}: expected {MC_SAMPLES} distinct samples")
+            for r in got:
+                mc[tag].setdefault(r["mc"], {})[code] = r
+        if len(mc[tag]) != MC_SAMPLES:
+            raise SystemExit(f"mc_{tag}: sample indices differ between codes")
+    mc_out = {"per_sample": {}, "probes": {}}
+    for tag, samples in mc.items():
+        fs, probes = [], {"r_kohm": [], "c_ff": [], "ron_kohm": []}
+        steps_rev, steps_over = [], []
+        for k in sorted(samples):
+            codes = samples[k]
+            f = {n: freq(r) for n, r in codes.items()}
+            steps = {n: (f[n] - f[n + 1]) / f[n] for n in sorted(f) if n + 1 in f}
+            fs.append(f)
+            steps_rev += [k] if any(s <= 0 for s in steps.values()) else []
+            steps_over += [k] if any(s > STEP_LIMIT for s in steps.values()) else []
+            r0 = next(iter(codes.values()))["m"]
+            probes["r_kohm"].append(1.2 / abs(r0["i_rp"]) / 1e3)
+            probes["c_ff"].append(10e-9 * 100e-9 / (r0["v_c2"] - r0["v_c1"]) * 1e15)
+            probes["ron_kohm"].append(0.1 / abs(r0["i_sw"]) / 1e3)
+            mc_out["per_sample"].setdefault(tag, []).append(
+                {"sample": k, "f_mhz": {n: f[n] / 1e6 for n in sorted(f)},
+                 "steps_pct": {n: 100 * s for n, s in steps.items()},
+                 "r_kohm": probes["r_kohm"][-1], "c_ff": probes["c_ff"][-1],
+                 "ron_kohm": probes["ron_kohm"][-1]})
+        mc_out[tag] = {
+            "n": len(fs),
+            "f_stddev_pct": {n: 100 * stats([f[n] for f in fs])["stddev"] / sum(f[n] for f in fs) * len(fs)
+                             for n in fs[0]},
+            "f_mean_mhz": {n: sum(f[n] for f in fs) / len(fs) / 1e6 for n in fs[0]},
+            "steps_reversed_samples": steps_rev, "steps_over_limit_samples": steps_over,
+            "probes": {k: stats(v) for k, v in probes.items()},
+        }
+    record["mismatch"] = mc_out
+    (work / "final_grades.json").write_text(json.dumps(record, indent=1) + "\n")
+    for r in rows_out:
+        print(corner_name(r["corner"]), r["code"], "span real %.3f %% ideal %.3f %% switch share %.2f %%" % (
+            r["span_real_pct"], r["span_ideal_pct"], r["switch_share_pct"]))
+    for tag in ("mismatch", "control"):
+        s = mc_out[tag]
+        print(tag, "n", s["n"], "reversed", s["steps_reversed_samples"], "over", s["steps_over_limit_samples"])
+        print("  f stddev %", {n: round(v, 4) for n, v in s["f_stddev_pct"].items()})
+        print("  probes", {k: (round(v["mean"], 4), round(v["stddev"], 5)) for k, v in s["probes"].items()})
+
+
+if __name__ == "__main__":
+    {"sweep": cmd_sweep, "cal": cmd_cal, "final": cmd_final}[sys.argv[1]](Path(sys.argv[2]))

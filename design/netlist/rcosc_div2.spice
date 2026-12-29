@@ -1,0 +1,42 @@
+** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-6/design/rcosc_div2.sch
+.subckt rcosc_div2 vdd vss eni enb clk out
+*.iopin vdd
+*.iopin vss
+*.ipin eni
+*.ipin enb
+*.ipin clk
+*.opin out
+XMPCKB clkb clk vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNCKB clkb clk vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPCKP clkp clkb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNCKP clkp clkb vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMNT1 qb clkb m1 vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPT1 qb clkp m1 vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMPM_0 m_s0 m1 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNM_0 m2 m1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPM_1 m2 enb m_s0 vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNM_1 m2 enb vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPMFB mfb m2 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNMFB mfb m2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMNT2 mfb clkp m1 vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPT2 mfb clkb m1 vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNT3 m2 clkp s1 vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPT3 m2 clkb s1 vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMPS_0 s_s0 s1 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNS_0 q s1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPS_1 q enb s_s0 vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNS_1 q enb vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPQB qb q vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNQB qb q vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMNT4 qb_fb clkb s1 vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPT4 qb_fb clkp s1 vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMPSFB qb_fb q vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNSFB qb_fb q vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPO_0 y eni vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNO_0 o_s0 eni vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XMPO_1 y q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNO_1 y q o_s0 vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XMPOUT out y vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMNOUT out y vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+.ends

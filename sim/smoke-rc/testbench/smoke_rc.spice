@@ -1,0 +1,9 @@
+* Smoke bench: one rppd charges one cap_cmim; one sg13_lv_nmos holds it in
+* reset until t = 5 ns. A plumbing check, not a sizing of the oscillator.
+Vdd vdd 0 {vdd_val}
+Vrst rst 0 PULSE({vdd_val} 0 5n 0.1n 0.1n 1u 2u)
+XR vdd out 0 rppd w=0.5u l=50u
+XC out 0 cap_cmim w=20u l=20u
+XM out rst 0 0 sg13_lv_nmos w=10u l=0.13u
+* crosses zero when out reaches 1 - 1/e of the supply
+Bth th 0 V = v(out) - 0.6321205588*v(vdd)

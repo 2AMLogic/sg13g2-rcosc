@@ -1,0 +1,10 @@
+* #3 voltage dependence: end-to-end voltage sweep and end-to-substrate offset
+.include rtc_pair.spice
+Vsw s 0 0
+B_pair h_pair 0 V=v(s)
+V_pair h_pair p 0
+Xpair p 0 0 rtc_pair
+V_off o 0 0.6
+B_high h_high o V=v(s)*0.5
+V_high h_high q 0
+Xhigh q o 0 rtc_pair

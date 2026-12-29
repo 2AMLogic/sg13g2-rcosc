@@ -1,0 +1,236 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "decks": [
+    {
+      "id": "trip__ff_-40c_1.08v",
+      "deck": "decks/trip/trip__ff_-40c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ff_-40c_1.20v",
+      "deck": "decks/trip/trip__ff_-40c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ff_-40c_1.32v",
+      "deck": "decks/trip/trip__ff_-40c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ff_27c_1.08v",
+      "deck": "decks/trip/trip__ff_27c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ff_27c_1.20v",
+      "deck": "decks/trip/trip__ff_27c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ff_27c_1.32v",
+      "deck": "decks/trip/trip__ff_27c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ff_125c_1.08v",
+      "deck": "decks/trip/trip__ff_125c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ff_125c_1.20v",
+      "deck": "decks/trip/trip__ff_125c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ff_125c_1.32v",
+      "deck": "decks/trip/trip__ff_125c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_-40c_1.08v",
+      "deck": "decks/trip/trip__fs_-40c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_-40c_1.20v",
+      "deck": "decks/trip/trip__fs_-40c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_-40c_1.32v",
+      "deck": "decks/trip/trip__fs_-40c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_27c_1.08v",
+      "deck": "decks/trip/trip__fs_27c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_27c_1.20v",
+      "deck": "decks/trip/trip__fs_27c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_27c_1.32v",
+      "deck": "decks/trip/trip__fs_27c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_125c_1.08v",
+      "deck": "decks/trip/trip__fs_125c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_125c_1.20v",
+      "deck": "decks/trip/trip__fs_125c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__fs_125c_1.32v",
+      "deck": "decks/trip/trip__fs_125c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_-40c_1.08v",
+      "deck": "decks/trip/trip__tt_-40c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_-40c_1.20v",
+      "deck": "decks/trip/trip__tt_-40c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_-40c_1.32v",
+      "deck": "decks/trip/trip__tt_-40c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_27c_1.08v",
+      "deck": "decks/trip/trip__tt_27c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_27c_1.20v",
+      "deck": "decks/trip/trip__tt_27c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_27c_1.32v",
+      "deck": "decks/trip/trip__tt_27c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_125c_1.08v",
+      "deck": "decks/trip/trip__tt_125c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_125c_1.20v",
+      "deck": "decks/trip/trip__tt_125c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__tt_125c_1.32v",
+      "deck": "decks/trip/trip__tt_125c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_-40c_1.08v",
+      "deck": "decks/trip/trip__sf_-40c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_-40c_1.20v",
+      "deck": "decks/trip/trip__sf_-40c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_-40c_1.32v",
+      "deck": "decks/trip/trip__sf_-40c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_27c_1.08v",
+      "deck": "decks/trip/trip__sf_27c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_27c_1.20v",
+      "deck": "decks/trip/trip__sf_27c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_27c_1.32v",
+      "deck": "decks/trip/trip__sf_27c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_125c_1.08v",
+      "deck": "decks/trip/trip__sf_125c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_125c_1.20v",
+      "deck": "decks/trip/trip__sf_125c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__sf_125c_1.32v",
+      "deck": "decks/trip/trip__sf_125c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_-40c_1.08v",
+      "deck": "decks/trip/trip__ss_-40c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_-40c_1.20v",
+      "deck": "decks/trip/trip__ss_-40c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_-40c_1.32v",
+      "deck": "decks/trip/trip__ss_-40c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_27c_1.08v",
+      "deck": "decks/trip/trip__ss_27c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_27c_1.20v",
+      "deck": "decks/trip/trip__ss_27c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_27c_1.32v",
+      "deck": "decks/trip/trip__ss_27c_1.32v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_125c_1.08v",
+      "deck": "decks/trip/trip__ss_125c_1.08v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_125c_1.20v",
+      "deck": "decks/trip/trip__ss_125c_1.20v.spice",
+      "timeout_s": 70
+    },
+    {
+      "id": "trip__ss_125c_1.32v",
+      "deck": "decks/trip/trip__ss_125c_1.32v.spice",
+      "timeout_s": 70
+    }
+  ],
+  "options": {
+    "timeout_s": 70
+  }
+}

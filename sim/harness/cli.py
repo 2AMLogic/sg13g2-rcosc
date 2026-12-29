@@ -117,6 +117,16 @@ def _resolve_pdk() -> Pdk | None:
         return None
 
 
+def _models_ok(pdk, corners) -> bool:
+    """Every needed model file and section exists, else print why."""
+    try:
+        pdk.check_models(corners)
+    except PdkConfigError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return False
+    return True
+
+
 def _select_corners(args: argparse.Namespace, tb) -> list[Corner] | None:
     """Resolve the run's corner selection, or print why not and return None.
 
@@ -277,7 +287,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         return 2
 
     pdk = _resolve_pdk()
-    if pdk is None:
+    if pdk is None or not _models_ok(pdk, corners):
         return 1
 
     pre = _toolchain_preflight(pdk, args.allow_toolchain_drift)
@@ -493,7 +503,7 @@ def cmd_selftest(args: argparse.Namespace) -> int:
         return 2
 
     pdk = _resolve_pdk()
-    if pdk is None:
+    if pdk is None or not _models_ok(pdk, normal):
         return 1
 
     # Same pin preflight as `run`, before any workspace or grid launch.

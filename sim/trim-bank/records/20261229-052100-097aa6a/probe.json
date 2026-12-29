@@ -1,0 +1,268 @@
+{
+ "environment": {
+  "engine": "ngspice",
+  "engine_version": "47",
+  "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+  "engine_build": {
+   "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+   "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+   "probe": "ok",
+   "reason": null
+  },
+  "ngspice_init": {
+   "source": "request",
+   "lines": [
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "sha256": "sha256:cdd98f0d1d4895d9554d8ac455a599feec08cedff28d3aa8dbe295b778a6d08e"
+  },
+  "models_lib": {
+   "path": null,
+   "scope": "external"
+  },
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "models_lib_sha256_scope": "local",
+  "netlist_sha256": "55562bc52b915071f59d38402ca9a04a4dad3993c4100f33686804508dc1190e",
+  "netlist_sha256_scope": "staged",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench.spice",
+    "scope": "repo",
+    "sha256": "55562bc52b915071f59d38402ca9a04a4dad3993c4100f33686804508dc1190e"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "f7817af0a939e33e3133b6027e721e92bc6272dca94239c43c17436f534ba62b"
+   }
+  ],
+  "max_workers": 1,
+  "netlist_identity": "sha256:eb7615fc12b45eb8b7b3cdcf0d22eb766265e1ecd69165dadd055d53a3269445",
+  "osdi_preload": [
+   {
+    "name": "psp103.osdi",
+    "path": null,
+    "scope": "external",
+    "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+   },
+   {
+    "name": "psp103_nqs.osdi",
+    "path": null,
+    "scope": "external",
+    "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+   },
+   {
+    "name": "r3_cmc.osdi",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+   }
+  ],
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_host": "local",
+  "backend": {
+   "resolved": "local",
+   "source": "flag",
+   "requested": "local"
+  }
+ },
+ "corners": [
+  {
+   "process": "tt-typ-typ",
+   "params": {
+    "code": 128,
+    "vdd_val": 1.2
+   },
+   "status": "pass",
+   "runtime_s": 43.814,
+   "measurements": [
+    {
+     "name": "th_a",
+     "value": 5.3184350898e-07,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "th_b",
+     "value": 1.8472882732e-06,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "tl_a",
+     "value": 6.3510490807e-07,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "tl_b",
+     "value": 1.9504902694e-06,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vc_min",
+     "value": 0.37179443643,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vc_max",
+     "value": 0.82710713636,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ]
+  },
+  {
+   "process": "ff-bcs-bcs",
+   "params": {
+    "code": 128,
+    "vdd_val": 1.2
+   },
+   "status": "pass",
+   "runtime_s": 72.672,
+   "measurements": [
+    {
+     "name": "th_a",
+     "value": 3.9781649901e-07,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "th_b",
+     "value": 1.5125842954e-06,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "tl_a",
+     "value": 5.4163215708e-07,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "tl_b",
+     "value": 1.6563793809e-06,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vc_min",
+     "value": 0.36688250498,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vc_max",
+     "value": 0.83179033811,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ]
+  },
+  {
+   "process": "ss-wcs-wcs",
+   "params": {
+    "code": 128,
+    "vdd_val": 1.2
+   },
+   "status": "pass",
+   "runtime_s": 84.882,
+   "measurements": [
+    {
+     "name": "th_a",
+     "value": 5.4325586888e-07,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "th_b",
+     "value": 2.0775242318e-06,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "tl_a",
+     "value": 7.3975605248e-07,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "tl_b",
+     "value": 2.2739589732e-06,
+     "unit": "s",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vc_min",
+     "value": 0.37569844621,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    },
+    {
+     "name": "vc_max",
+     "value": 0.82345223663,
+     "unit": "V",
+     "status": "pass",
+     "margin": null
+    }
+   ],
+   "diagnostics": [
+    {
+     "severity": "info",
+     "code": "dc_homotopy_recovery",
+     "recovered_via": "dynamic_gmin_stepping",
+     "message": "DC operating point recovered via dynamic gmin stepping"
+    }
+   ]
+  }
+ ]
+}

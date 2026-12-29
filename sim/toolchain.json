@@ -1,0 +1,14 @@
+{
+  "_comment": [
+    "Checked by the harness before any simulation; see harness/toolchain.py.",
+    "pdk_version 0.3.0 (exact): the IHP-Open-PDK release provisioned on the workers",
+    "and pinned by the sg13g2-sar-adc sibling. Upstream also tags v.0.4.0, which",
+    "would need a private install; moving to it is a deliberate re-pin, because",
+    "records taken on different device models are not comparable.",
+    "ngspice_min_major 46 (floor): OSDI-capable engine needed for PSP103 / r3_cmc;",
+    "46 is the oldest major the sibling canaries have confirmed."
+  ],
+  "pdk_version": "0.3.0",
+  "ngspice_min_major": 46,
+  "python_min": "3.10"
+}

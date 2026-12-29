@@ -2,6 +2,8 @@
 
 GENERIC CORE:
 
+- SG13G2 wiring: a corner is one ``.lib`` section each for MOS, resistor and
+  capacitor (:data:`FAMILIES`).
 - The classic five-corner MOS process sweep (``tt``, ``ff``, ``ss``, ``fs``,
   ``sf``) most open PDKs ship a ``.lib`` section for, registered below as the
   default ``CORNER_SETS["mos"]``. ``CORNER_SETS["tt"]`` is the reduced,
@@ -51,7 +53,7 @@ DEFAULT_NOMINAL_SUPPLY_V: float = 1.2  # draft; see the README target table
 #: generated deck (see runner.compose_deck). The generic core sweeps only
 #: "mos" by default; a block adds families (and per-corner sections for them)
 #: as it needs them.
-FAMILIES: tuple[str, ...] = ("mos",)
+FAMILIES: tuple[str, ...] = ("mos", "res", "cap")
 
 
 @dataclass(frozen=True)
@@ -64,23 +66,45 @@ class Corner:
     description: str = ""
 
 
-#: The classic five MOS corners. Section names match FAMILIES = ("mos",);
-#: most open PDKs use exactly these strings as their `.lib` section names --
-#: if this PDK's model library uses different ones, edit the tuples below
-#: rather than the surrounding mechanics.
+#: The SG13G2 ``.lib`` section suffixes per family. Each family lives in its own
+#: library file (``sim/pdk.json``: ``model_lib`` / ``res_lib`` / ``cap_lib``).
+MOS_PROCESSES: tuple[str, ...] = ("tt", "ff", "ss", "fs", "sf")
+PASSIVE_PROCESSES: tuple[str, ...] = ("typ", "bcs", "wcs")
+
+
+def _sections(mos: str, res: str = "typ", cap: str = "typ") -> tuple[str, ...]:
+    return (f"mos_{mos}", f"res_{res}", f"cap_{cap}")
+
+
+#: The five MOS corners, with resistor and capacitor held typical.
 CORNERS: dict[str, Corner] = {
-    "tt": Corner("tt", ("tt",), "typical NMOS / typical PMOS"),
-    "ff": Corner("ff", ("ff",), "fast NMOS / fast PMOS"),
-    "ss": Corner("ss", ("ss",), "slow NMOS / slow PMOS"),
-    "fs": Corner("fs", ("fs",), "fast NMOS / slow PMOS"),
-    "sf": Corner("sf", ("sf",), "slow NMOS / fast PMOS"),
+    "tt": Corner("tt", _sections("tt"), "typical NMOS / PMOS, typical R and C"),
+    "ff": Corner("ff", _sections("ff"), "fast NMOS / fast PMOS, typical R and C"),
+    "ss": Corner("ss", _sections("ss"), "slow NMOS / slow PMOS, typical R and C"),
+    "fs": Corner("fs", _sections("fs"), "fast NMOS / slow PMOS, typical R and C"),
+    "sf": Corner("sf", _sections("sf"), "slow NMOS / fast PMOS, typical R and C"),
 }
+
+#: Every MOS x resistor x capacitor combination, named ``<mos>-<res>-<cap>``
+#: (e.g. ``ss-wcs-bcs``). ``bcs`` is low sheet resistance / low capacitance,
+#: ``wcs`` high.
+JOINT_CORNER_NAMES: tuple[str, ...] = tuple(
+    "-".join(combo)
+    for combo in itertools.product(MOS_PROCESSES, PASSIVE_PROCESSES, PASSIVE_PROCESSES)
+)
+for _name in JOINT_CORNER_NAMES:
+    _mos, _res, _cap = _name.split("-")
+    CORNERS[_name] = Corner(
+        _name, _sections(_mos, _res, _cap), f"mos_{_mos} / res_{_res} / cap_{_cap}"
+    )
 
 CORNER_SETS: dict[str, tuple[str, ...]] = {
     # Minimum bar for a quick smoke run. Not a valid evidence matrix on its own.
     "tt": ("tt",),
     # The five classic MOS corners -- the default.
     "mos": ("tt", "ff", "ss", "fs", "sf"),
+    # All 45 joint MOS / resistor / capacitor corners.
+    "joint": JOINT_CORNER_NAMES,
 }
 DEFAULT_CORNER_SET = "mos"
 

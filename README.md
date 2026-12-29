@@ -12,7 +12,7 @@ to charge a capacitor, and a digital trim word corrects the frequency.
 
 ```
 Area (measured, post-layout): not yet measured
-Design stage: spec
+Design stage: schematic-sim
 ```
 
 <!-- The two fields above are correct as they stand for a repo where nothing is
@@ -31,15 +31,20 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Specification phase, with the oscillator core chosen and simulated at the
+schematic level** (decision record 0002, issue #4). Nothing has been taped out
+and nothing has been measured on silicon.
 
 **Not here yet, and not being built yet:**
 
-- **Everything.** There is no schematic, netlist, layout or simulation result in
-  this repo. Two sibling designs exist on other processes
-  ([gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) and [sky130-rcosc](https://github.com/2AMLogic/sky130-rcosc)); neither one's sizes or numbers
-  carry over.
+- **A full layout, DRC/LVS and a ratified accuracy figure.** The repo has a
+  schematic core ([design/](design/)) and simulations of the
+  [core](sim/core-period-split/) and [trim bank](sim/trim-bank/). The
+  [hand-drawn layout](layout/timing_node/) covers the timing node. Two sibling
+  designs exist on other processes
+  ([gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) and
+  [sky130-rcosc](https://github.com/2AMLogic/sky130-rcosc)); neither one's sizes
+  or numbers carry over.
 - **Trim storage.** The trim word arrives on input pins. There is no fuse or
   memory.
 - **Correction while running.** The block does not lock to an outside timing
@@ -78,10 +83,17 @@ test conditions and pass rules. Reasons and sources are in
 | 10 | Standby supply current | OPEN | — | OPEN |
 | 11 | Area | OPEN | — | OPEN |
 
-No row has been shown to be met: nothing is designed yet. `OPEN` means there is
-no ratified number; `PROPOSED` marks a design aim that is not ratified. The
-supply tolerance is that of a regulated 1.2 V core rail, not a wide input range.
-In particular, no frequency accuracy is offered yet.
+No row has been shown to be met under the spec's extracted-netlist grading
+conditions. `OPEN` means there is no ratified number. `PROPOSED` marks a design
+aim that awaits ratification. The supply tolerance is for a regulated 1.2 V
+core rail. Frequency accuracy remains open.
+
+[Decision record 0002](spec/decision-records/0002-oscillator-core-and-delay-budget.md)
+reports 58 µA at `mos_tt`, 27 °C and 1.20 V, and 40 to 109 µA across five MOS
+corners at 1.08, 1.20 and 1.32 V and −40, 27 and 125 °C (`res_typ` and
+`cap_typ`). The core-only simulation uses the schematic netlist with its
+reference divider, 17.37 fF of extracted timing-node capacitance and a 20 fF
+output load. Row 9 remains `OPEN`.
 
 Ratification needs a separate EE reviewer and a separate market reviewer,
 neither the author of the PR or of the design, who read centrally pinned

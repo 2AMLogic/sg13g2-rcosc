@@ -1,0 +1,18 @@
+* Period split of the rcosc core (issue #4).
+* DUT: design/rcosc_core.spice (rcosc_core, instantiated once). The
+* timing-node parasitic allowance Cpar and the 20 fF pin load are
+* testbench elements; the core itself has no ideal parts.
+Vdd vdd 0 {vdd_val}
+XDUT vdd 0 out cap rcosc_core
+Cpar cap 0 {cpar}
+CL out 0 20f
+* Replica core for the static trip points: same subckt, same supply
+* value from its own source so the DUT current stays clean; its timing
+* node is driven by vc and swept in DC before the transient.
+Vr vddr 0 {vdd_val}
+Vc capr 0 {vc}
+XREP vddr 0 outr capr rcosc_core
+* Measurement aids (testbench only)
+Bdd dd 0 V = v(xdut.drv) - 0.5*v(vdd)
+Bo o 0 V = v(out) - 0.5*v(vdd)
+Br r 0 V = v(xrep.q) - 0.5*v(vddr)

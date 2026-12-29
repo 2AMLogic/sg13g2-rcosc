@@ -1,0 +1,156 @@
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+
+Error: Finding the operating point for transient simulation failed 
+
+doAnalyses: TRAN:  Timestep too small; initial timepoint: trouble with node "xdut.nb"
+
+
+tran simulation(s) aborted
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: DC:  Timestep too small;  vc = 0.2: trouble with node "xdut.nb"
+
+
+dc simulation(s) aborted
+Error: scale vector time, frequency or dc has no data.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: DC:  Timestep too small;  vc = 1: trouble with node "xdut.nb"
+
+
+dc simulation(s) aborted
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time, frequency or dc has no data.
+Error: scale vector time has no data.
+
+Error: measure  iq_avg  avg(TRIG) : out of interval
+ meas tran iq_avg avg i(vdd) from=0.000000e+00 to=0.000000e+00 failed!
+
+Error: scale vector time, frequency or dc has no data.
+ meas tran vh_dc find v(xdut.vh) at=1.1u failed!
+
+Error: scale vector time, frequency or dc has no data.
+ meas tran vl_dc find v(xdut.vl) at=1.1u failed!
+
+Error: scale vector time, frequency or dc has no data.
+ meas tran nb_dc find v(xdut.nb) at=1.1u failed!
+
+Error: scale vector time has no data.
+
+Error: measure  vcap_max  max(TRIG) : out of interval
+ meas tran vcap_max max v(cap) from=600n to=1.2u failed!
+
+Error: scale vector time has no data.
+
+Error: measure  vcap_min  min(TRIG) : out of interval
+ meas tran vcap_min min v(cap) from=600n to=1.2u failed!
+
+Warning from checkvalid: vector vtrip_h is not available or has zero length.
+Error: RHS "vtrip_h" invalid
+Warning from checkvalid: vector vtrip_l is not available or has zero length.
+Error: RHS "vtrip_l" invalid
+Warning from checkvalid: vector iq_avg is not available or has zero length.
+Error: RHS "-iq_avg" invalid
+Warning from checkvalid: vector m_vtrip_h_v is not available or has zero length.
+Warning from checkvalid: vector m_vtrip_l_v is not available or has zero length.
+Warning from checkvalid: vector m_iq_avg_a is not available or has zero length.
+Error: incomplete or empty netlist
+       or no ".plot", ".print", or ".fourier" lines in batch mode;
+no simulations run!
