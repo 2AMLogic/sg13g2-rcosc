@@ -56,20 +56,20 @@ RISE_A, RISE_B = 10, 30   # 20 periods
 TSTOP = 3.2e-6
 
 
-HALF = 0.5   # the code parameter arrives one ulp off some integers (ngspice's alterparam)
+def thermometer(code_expr: str = "code", high_expr: str = "v(vdd)") -> str:
+    """Drive the thermometer lines from a code parameter or node voltage.
 
-
-def thermometer() -> str:
-    """The 46 lines from `code`, compared at half-integers so an ulp in `code` cannot flip one.
-
-    `alterparam code=3` in ngspice-47 gives 3 + 4.4e-16, so `code - 16*floor(code/16) > 3`
-    was true and unit 3 closed one code early at codes 3, 6 and 7 (record
-    20261229-192200-8cdba93)."""
+    Half-integer thresholds tolerate small errors on either side of an integer.
+    For example, ngspice-47's `alterparam code=3` previously closed fine unit 3
+    early because the parameter arrived slightly above 3 (record 20261229-192200-8cdba93).
+    """
+    blocks = f"floor(({code_expr}+0.5)/{BLOCK})"
+    remainder = f"{code_expr} - {BLOCK}*{blocks}"
     lines = []
     for k in range(NCOARSE):
-        lines.append(f"Btc{k} tc{k} 0 V = {{floor((code+{HALF})/{BLOCK}) > {k} ? v(vdd) : 0}}")
+        lines.append(f"Btc{k} tc{k} 0 V = {{{blocks} > {k} ? {high_expr} : 0}}")
     for j in range(NFINE):
-        lines.append(f"Btf{j} tf{j} 0 V = {{code - {BLOCK}*floor((code+{HALF})/{BLOCK}) > {j}+{HALF} ? v(vdd) : 0}}")
+        lines.append(f"Btf{j} tf{j} 0 V = {{{remainder} > {j}+0.5 ? {high_expr} : 0}}")
     return "\n".join(lines)
 
 

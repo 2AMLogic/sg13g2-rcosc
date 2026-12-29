@@ -195,16 +195,16 @@ drawing: the boundary probe at nine corners, the code-128 probe and the
 fleet submissions), `20261229-110300-0a1562c` (the first transient
 shard, 96 units at the fastest corner: every step positive, largest
 0.2513 %, the five boundaries in it within 5 % of their neighbouring fine
-steps) and `20261229-192200-8cdba93` (the second transient shard, ff / bcs / bcs
-codes 0 to 127 and tt / typ / typ 192 to 255, where the bench's decoder
-closed one unit too many at codes 3, 6 and 7, an ngspice `alterparam` ulp
-against a whole-integer threshold, fixed and bounded to those three codes;
-the refined sweep's 96-unit shard killed at the fleet's 3600 s ceiling, so
-that sweep runs as 24 shards of 32; and a fleet whose admission ledger,
-over-reserved by the holds of finished jobs, admitted one of 31 resubmitted
-shards in 64 minutes). **No verdict over every code, span, supply or
-mismatch is claimed yet.** This record stays `proposed` until a later
-record shows them.
+steps). The second transient shard (record `20261229-192200-8cdba93`) brings
+coverage to ff / bcs / bcs codes 0 to 127 and tt / typ / typ 192 to 255.
+At the fastest corner the bench's decoder closed one extra fine unit at
+codes 3, 6 and 7. The fix was verified against the ngspice `alterparam`
+rounding error, which affected only those three codes. The same record
+documents the 3600 s fleet timeout on a 96-unit refined shard. The refined
+sweep now runs as 24 shards of 32. The fleet admitted one of 31 resubmitted
+shards in 64 minutes while finished jobs still held reservations.
+**No verdict over every code, span, supply or mismatch is claimed yet.**
+This record stays `proposed` until a later record shows them.
 
 ## Stand-ins and limits
 

@@ -194,27 +194,56 @@ class TrimGrader(unittest.TestCase):
         save = req.deck(1.2, mc=True).splitlines()[-1]
         self.assertIn("i(vrp) i(vsp)", save)
 
-    @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
-    def test_the_thermometer_lines_survive_alterparam_s_ulp(self):
-        """`alterparam code=3` gives 3 + 4.4e-16 in ngspice-47: a whole-integer threshold
-        closed unit 3 one code early at codes 3, 6 and 7 (record 20261229-192200-8cdba93)."""
-        req = load_script("make_requests")
-        codes = [2, 3, 4, 5, 6, 7, 8, 15, 16, 17, 31, 32, 127, 128, 255]
-        deck = "\n".join(["* thermometer lines only", ".param vdd_val=1.2", ".param code=128", "Vdd vdd 0 {vdd_val}",
-                          req.thermometer(), ".control",
-                          f"foreach c {' '.join(map(str, codes))}", "  alterparam code=$c", "  reset", "  op",
-                          "  echo code=$c", f"  print {' '.join(f'tc{k}' for k in range(req.NCOARSE))} "
-                          f"{' '.join(f'tf{j}' for j in range(req.NFINE))}", "end", "quit", ".endc", ".end"])
+
+@unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
+class TrimDecoder(unittest.TestCase):
+    def setUp(self):
+        self.req = load_script("make_requests")
+
+    def assert_thermometer(self, codes, circuit, change_code):
+        coarse = [f"tc{k}" for k in range(self.req.NCOARSE)]
+        fine = [f"tf{j}" for j in range(self.req.NFINE)]
+        pins = coarse + fine
+        deck = "\n".join([
+            "* thermometer lines only", ".param vdd_val=1.2", *circuit,
+            ".control", "set numdgt=12", f"foreach c {' '.join(map(str, codes))}",
+            *change_code, "op", "echo code=$c", f"print {' '.join(pins)}",
+            "end", "quit", ".endc", ".end", "",
+        ])
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "decoder.cir"
-            path.write_text(deck + "\n")
+            path.write_text(deck)
             run = subprocess.run(["ngspice", "-b", str(path)], cwd=td, capture_output=True, text=True, timeout=120)
-        text = run.stdout + run.stderr
-        blocks = dict(re.findall(r"^code=(\d+)\n(.*?)(?=^code=|\Z)", text, flags=re.M | re.S))
-        self.assertEqual(sorted(map(int, blocks)), sorted(codes), text[-2000:])
-        for c in codes:
-            on = set(re.findall(r"\b((?:tf|tc)\d+) = 1\.2", blocks[str(c)]))
-            self.assertEqual(on, {f"tf{j}" for j in range(c % req.BLOCK)} | {f"tc{k}" for k in range(c // req.BLOCK)}, c)
+        output = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 0, output[-2000:])
+        blocks = dict(re.findall(r"^code=(\d+)\n(.*?)(?=^code=|\Z)", output, flags=re.M | re.S))
+        self.assertEqual(sorted(map(int, blocks)), sorted(codes), output[-2000:])
+        for code in codes:
+            coarse_on, fine_on = divmod(code, self.req.BLOCK)
+            on = set(coarse[:coarse_on] + fine[:fine_on])
+            actual = {pin: float(voltage) for pin, voltage in
+                      re.findall(r"^(t[cf]\d+)\s*=\s*(\S+)", blocks[str(code)], flags=re.M)}
+            self.assertEqual(actual.keys(), set(pins), f"code {code}")
+            for pin in pins:
+                self.assertEqual(actual[pin], 1.2 if pin in on else 0, f"code {code}, {pin}")
+
+    def test_the_thermometer_lines_survive_alterparam_s_ulp(self):
+        """Whole-integer thresholds close an extra unit at codes 3, 6 and 7 in ngspice-47."""
+        codes = [2, 3, 4, 5, 6, 7, 8, 15, 16, 17, 31, 32, 127, 128, 255]
+        circuit = [".param code=128", "Vdd vdd 0 {vdd_val}", self.req.thermometer()]
+        self.assert_thermometer(codes, circuit, ["alterparam code=$c", "reset"])
+
+    def test_the_ac_thermometer_lines_survive_code_voltage_error(self):
+        ac = load_script("ac_step")
+        circuit = [line for line in ac.deck("tt", "typ").splitlines()
+                   if line.startswith(("Vcode ", "Btc", "Btf"))]
+        # A positive error can close a fine switch early. A negative error
+        # at a segment boundary can select the preceding coarse block.
+        for offset in (-1e-4, 1e-4):
+            with self.subTest(offset=offset):
+                self.assert_thermometer(ac.CODES, circuit, [
+                    f"let probe_code = $c {offset:+g}", "alter Vcode = $&probe_code",
+                ])
 
 
 if __name__ == "__main__":

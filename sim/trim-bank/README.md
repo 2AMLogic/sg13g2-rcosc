@@ -84,12 +84,13 @@ reads that, or a flat `<name>.report.json`, untouched. Intermediates
 in `$WORK`. If `analyze.py cal` finds no measured bracket of 16 MHz it widens
 that window: rerun the two `cal` steps.
 
-The thermometer lines are driven from `code` at half-integer thresholds: in
-ngspice-47 `alterparam code=3` gives 3 + 4.4e-16, and against a whole-integer
-threshold that closed unit 3 one code early at codes 3, 6 and 7 (record
-`20261229-192200-8cdba93`; the test runs the lines through ngspice). The
-bank has one switch per unit (511), so a unit takes 209 to 254 s at the
-default step: the sweep is 768 units, about 50 core-hours, and the refined
-sweep two to three times that. The deck's `.save` keeps six vectors
+The transient bench and AC probe share half-integer thresholds for the
+thermometer lines. In ngspice-47 `alterparam code=3` gives 3 + 4.4e-16, and
+the old thresholds closed one extra fine unit at each of codes 3, 6 and 7
+(record `20261229-192200-8cdba93`). The regression tests exercise both
+code inputs through ngspice. The bank has one switch per unit (511), so a
+unit takes 209 to 254 s at the default step. The 768-unit sweep takes
+about 50 core-hours, and the refined sweep takes two to three times as
+long. The deck's `.save` keeps six vectors
 (`options.save_mode: netlist`), so a run is a few MB, not the 1 GB of a
 `save all`.

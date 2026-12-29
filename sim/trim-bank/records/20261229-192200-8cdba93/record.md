@@ -82,7 +82,9 @@ codes 192 to 255 show no anomaly, as the enumeration predicts.
 
 The AC probe (`ac_step.py`) drives the code as a node voltage through
 `alter Vcode`, not `alterparam`, and samples none of codes 3, 6, 7, so it
-neither showed nor carried the defect.
+neither showed nor carried the defect. It now shares the half-integer
+thresholds with the transient bench. The ngspice regression exercises all
+65 AC probe codes with small voltage offsets above and below each integer.
 
 ### The fix
 
@@ -99,10 +101,10 @@ thresholds. The three decks are regenerated (`bench.spice`
 `bench_mc.spice`
 `babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed`;
 `ideal_trim.spice` and both request files are unchanged, so the recorded
-maps still resume). Only the 46 B-source lines differ; at every code but 3,
-6 and 7 the lines evaluate as before, so the 224 units collected so far
-stand as measurements of the codes they were labelled, and units at codes
-3, 6 and 7 must be re-run on the new decks before any verdict is graded.
+maps still resume). Only the 46 B-source lines differ in those decks. Of
+the 192 collected default-sweep units, 189 stand as measurements of their
+labelled codes. The units at codes 3, 6 and 7 at the fastest corner must
+be re-run on the new decks before any verdict is graded.
 
 ### The shard's steps away from the defect
 
