@@ -81,21 +81,31 @@ def partial_swings(x, vdd, lo, hi) -> int:
     return count
 
 
+def window_edges(w: Wave, level: float, start: float, end: float):
+    """Interpolate across both window boundaries, then keep crossings inside."""
+    lo, hi = w.span(start, end)
+    edges = crossings(w.t, w.v("out"), level, lo, min(hi + 1, len(w.t)))
+    return tuple([t for t in times if start <= t <= end] for times in edges)
+
+
+def good_cycle(w: Wave, vdd: float, a: float, b: float, mean: float) -> bool:
+    lo, hi = w.span(a, b)
+    out = w.v("out")[lo:hi]
+    return bool(out and abs((b - a) / mean - 1) <= BAND
+                and max(out) >= 0.9 * vdd and min(out) <= 0.1 * vdd)
+
+
 def segment(w: Wave, vdd: float, t0: float, t1: float) -> dict:
     """Startup and short-pulse grading of one enabled segment [t0, t1]."""
     out = w.v("out")
     lo, hi = w.span(t0, t1)
-    rises, falls = crossings(w.t, out, vdd / 2, lo, hi)
+    rises, falls = window_edges(w, vdd / 2, t0, t1)
     n = len(rises) - 1
     seg = {"cycles": max(n, 0), "starts": False, "pass": False}
     if n < 15:
         return seg
     t_final = (rises[-1] - rises[-11]) / 10
-    good = []
-    for a, b in zip(rises, rises[1:]):
-        i, j = w.span(a, b)
-        good.append(abs((b - a) / t_final - 1) <= BAND
-                    and max(out[i:j]) >= 0.9 * vdd and min(out[i:j]) <= 0.1 * vdd)
+    good = [good_cycle(w, vdd, a, b, t_final) for a, b in zip(rises, rises[1:])]
     bad = [k for k, ok in enumerate(good) if not ok]
     first = bad[-1] + 1 if bad else 0
     edges = sorted(rises + falls)
@@ -107,9 +117,9 @@ def segment(w: Wave, vdd: float, t0: float, t1: float) -> dict:
         bad_cycles=len(bad),
         min_pulse_ns=min(widths) * 1e9,
         min_pulse_frac=min(widths) / t_final,
-        partial_swings=partial_swings(out, vdd, w.span(t0, t1)[0], hi),
+        partial_swings=partial_swings(out, vdd, lo, hi),
     )
-    if n - first >= 10:
+    if n - first - 1 >= 10:
         startup = rises[first + 1] - t0
         seg.update(starts=True, startup_ns=startup * 1e9,
                    **{"pass": startup <= STARTUP_LIMIT})
@@ -119,18 +129,18 @@ def segment(w: Wave, vdd: float, t0: float, t1: float) -> dict:
 
 
 def duty(w: Wave, vdd: float, t1: float) -> dict:
-    lo, hi = w.span(t1 - 1e-6, t1)
-    rises, falls = crossings(w.t, w.v("out"), vdd / 2, lo, hi)
+    rises, falls = window_edges(w, vdd / 2, t1 - 1e-6, t1)
     values = []
     for a, b in zip(rises, rises[1:]):
         fall = falls[bisect.bisect_right(falls, a)]
         values.append(100 * (fall - a) / (b - a))
-    return {"cycles": len(values), "min_pct": min(values), "max_pct": max(values)}
+    return {"cycles": len(values), "per_cycle_pct": values,
+            "min_pct": min(values, default=None), "max_pct": max(values, default=None)}
 
 
-def state_errors(w: Wave, vdd: float, time: float) -> dict:
+def state_errors(w: Wave, vdd: float, time: float, state=rq.STATE) -> dict:
     wrong = {}
-    for block in rq.STATE.values():
+    for block in state.values():
         for node, level in block.items():
             value = w.at(node, time)
             if abs(value - level * vdd) > STATE_TOL * vdd:
@@ -138,10 +148,11 @@ def state_errors(w: Wave, vdd: float, time: float) -> dict:
     return wrong
 
 
-def grade_start(w: Wave, vdd: float) -> dict:
+def grade_start(w: Wave, vdd: float, *, state=rq.STATE, bias_prefix="",
+                end_time=rq.T_END_START) -> dict:
     half = rq.EDGE / 2
     enables = [rq.T_EN + half] + [t + rq.T_LOW + half for t in rq.SHORT]
-    ends = rq.SHORT + [rq.T_END_START]
+    ends = [t + half for t in rq.SHORT] + [end_time]
     segments = [segment(w, vdd, a, b) for a, b in zip(enables, ends)]
     # the output just before each short disable, and the pulse the disable cuts
     out = w.v("out")
@@ -160,27 +171,22 @@ def grade_start(w: Wave, vdd: float) -> dict:
         "short": segments[1:],
         "duty": duty(w, vdd, ends[0]),
         "disable_cuts": cut,
-        "state_long": state_errors(w, vdd, 0.0),
-        "state_short": [state_errors(w, vdd, t + rq.T_LOW) for t in rq.SHORT],
+        "state_long": state_errors(w, vdd, 0.0, state),
+        "state_short": [state_errors(w, vdd, t + rq.T_LOW, state) for t in rq.SHORT],
         "idd_disabled_op_a": -idd[0],
-        "bias_op_v": {"pbias": w.at("pbias", 0.0), "nbias": w.at("nbias", 0.0)},
+        "bias_op_v": {n: w.at(bias_prefix + n, 0.0) for n in ("pbias", "nbias")},
     }
 
 
-def grade_ramp(w: Wave, vdd: float) -> dict:
-    out = w.v("out")
-    lo, hi = w.span(rq.RAMP + 3e-6 - 1.5e-6, rq.T_END_RAMP)
-    rises, _ = crossings(w.t, out, vdd / 2, lo, hi)
-    result = {"pbias_end_v": w.v("pbias")[-1], "nbias_end_v": w.v("nbias")[-1],
-              "oscillates": False}
+def grade_ramp(w: Wave, vdd: float, *, bias_prefix="") -> dict:
+    rises, _ = window_edges(w, vdd / 2, rq.T_END_RAMP - 1.5e-6, rq.T_END_RAMP)
+    result = {n + "_end_v": w.v(bias_prefix + n)[-1] for n in ("pbias", "nbias")}
+    result["oscillates"] = False
     if len(rises) > 10:
         last = rises[-11:]
         mean = (last[-1] - last[0]) / 10
-        ok = True
-        for a, b in zip(last, last[1:]):
-            i, j = w.span(a, b)
-            ok &= (abs((b - a) / mean - 1) <= BAND
-                   and max(out[i:j]) >= 0.9 * vdd and min(out[i:j]) <= 0.1 * vdd)
+        ok = (rq.T_END_RAMP - last[-1] <= (1 + BAND) * mean
+              and all(good_cycle(w, vdd, a, b, mean) for a, b in zip(last, last[1:])))
         result.update(oscillates=ok, f_mhz=1e-6 / mean)
     return result
 

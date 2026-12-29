@@ -4,9 +4,8 @@ xschem schematics on `sg13g2` and the netlists `klt netlist` makes from them.
 `design/netlist.sh` regenerates both sets of netlists described below and
 `design/netlist.sh --check` reports netlist drift.
 
-The core's four-pin `rcosc_core_bias` cell supplies its comparators. The
-seven-pin `rcosc_bias` block handles enable and startup for issue #6. Both
-netlists can appear in the same simulation deck.
+The standalone core uses the four-pin `rcosc_core_bias`. The integrated
+oscillator uses the seven-pin `rcosc_bias` for enable, startup and comparator bias.
 
 ## Oscillator core sheets
 
@@ -76,9 +75,41 @@ bias cell named `rcosc_bias`. Sizing lives in one place
 (`SIZING` in `gen_rcosc.py`); the sheets, the symbol pin order and the
 netlist are rebuilt together.
 
+## Integrated oscillator
+
+`rcosc_enabled.sch` is the five-pin top sheet. Its generated netlist
+`netlist/rcosc_enabled.spice` includes all three child cells. Instantiate
+`Xosc vdd 0 en out cap rcosc_enabled` and attach the timing-node allowance
+and output load to the two pins. The top, its clamped comparators, and the
+standalone core share the device tables and drawing code in `gen_rcosc.py`.
+Record 0006 gives the direct-output choice, R/C dimensions and test conditions.
+
+With EN low, each node in the following table has a path to its declared
+level. H and L denote VDD and VSS. Names are relative to `Xosc`, except
+for its external pins. For each simulated point the startup bench compares
+the long-disabled operating point and four samples after running, just before
+re-enable, to these levels with the record's 0.1 × VDD tolerance.
+
+| Nodes | Disabled level | Drive path |
+|---|---|---|
+| `en`, `eni`, `enb` | L, L, H | Input source and the two enable inverters |
+| `nbias`, `pbias`, bias-cell `xb.rs` | L, H, L | Disable clamps on both diode nodes and the source resistor to VSS |
+| `xb.st`, `xb.st_p` | L, H | NMOS disable clamp and weak always-on PMOS respectively |
+| `vh`, `vl`, `vbot` | H, H, H | PMOS pull-ups charge both tap capacitors and the switched end of the ladder. The NMOS footer opens. |
+| High comparator `xch.tn`, `xch.oa`, `xch.ob`, and `oh` | H, H, H, L | PMOS clamps and the inverting second stage |
+| Low comparator `xcl.tp`, `xcl.ob`, and `ol` | L, L, H | NMOS tail and mirror-node clamps plus a PMOS output clamp |
+| `q`, `qb`, NAND stack nodes `n1`, `n2` | L, H, L, L | Low `oh` resets the latch, `qb` grounds `n1`, and a dedicated NMOS discharges `n2`. |
+| `d1`, `drv`, `cap` | H, L, L | Driver inverters, timing resistor to low `drv`, and direct discharge of the timing MIM and pin capacitance |
+| `o1`, `out` | H, L | Two CMOS inverters drive the output load. |
+
+The direct supply pins and grounded resistor bodies are tied to their rails.
+The recording procedure and per-node evidence are under
+[`sim/enable-startup/`](../sim/enable-startup/).
+
 ## Enable, startup and divider sheets (issue #6)
 
-These still use a stand-in core; they do not yet instantiate the #4 core above.
+The earlier stand-in experiment used the following sheets and the divider.
+The integrated oscillator reuses its enable and startup bias cell.
 
 | Schematic | Contents |
 |---|---|
@@ -95,7 +126,7 @@ The core's interface to the rest is `eni enb pbias nbias` in and `vc clk` out.
 The 50 fF parasitic allowance on `vc` is in the simulation deck, not in the
 schematic.
 
-### State while disabled
+### Stand-in state while disabled
 
 Every node or element that can hold state with `EN` low. 1 means VDD, 0 means
 ground; `xb`, `xc`, `xd` are the bias, core and divider instances. The evidence
@@ -113,7 +144,7 @@ have no feedback and are not listed.
 | latch and driver | `xc.lob` 0, `xc.lo` 1, `xc.rst` 0, `xc.q` 1, `xc.qb` 0, `xc.db` 1, `xc.d` 0, `clk` 0 | `enb` forces the set input, `x_h` clamp and `enb` hold reset low; `eni` gates the driver |
 | divider | `xd.clkb` 1, `xd.clkp` 0, `xd.m1` 1, `xd.m2` 0, `xd.mfb` 1, `xd.s1` 1, `xd.q` 0, `xd.qb` 1, `xd.qb_fb` 1, `xd.y` 1, `out` 0 | `enb` resets both NOR stages; `clk` is low so the master is transparent; `eni` gates the output |
 
-### Known limits
+### Stand-in limits
 
 - `EN` is asynchronous: disabling while the output is high cuts that pulse
   short.
