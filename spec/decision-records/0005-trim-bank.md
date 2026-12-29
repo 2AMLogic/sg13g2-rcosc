@@ -15,17 +15,18 @@ flight; every number below is from the runs named, or is marked estimated.
 
 **Capacitor trim, fully thermometer-coded, switched to ground by NMOS.**
 
-- Unit: one `cap_cmim`, 1.35 × 1.35 µm (2.7 fF at `cap_typ`), the smallest
-  MIM above the DRC minimum (1.14 µm wide, 1.3 µm²) that keeps the largest
-  step under 0.5 % at the fastest corner (sizing below).
+- Unit: one `cap_cmim`, 1.35 × 1.35 µm: 2.95 fF at `cap_typ` (2.73 fF area
+  plus 0.22 fF perimeter, PDK v0.3.0), just above the DRC minimum (1.14 µm
+  wide, 1.3 µm²).
 - 511 units in 46 switches: 15 fine units, one switch each, and 31 coarse
   blocks of 16 units, one switch per block. 16 units per block is the block
   size that minimises switches for 256 codes (`512/B + B − 2`).
 - Each unit hangs from the timing node `vc`; its other plate is the trim
   node, and one NMOS (0.5 × 0.13 µm) ties the trim node to ground. A closed
-  switch adds the unit; an open one leaves the trim node floating, so by
-  arithmetic the timing node sees about the switch's drain junction either
-  way and the step is the unit.
+  switch adds the whole unit. An open one leaves the unit in series with the
+  trim node's capacitance (switch junction and allowance), which `vc` still
+  sees, so a step is smaller than the unit and differs between fine and
+  coarse nodes (see "Known failure at the segment boundary").
 - Code `N` closes the first `N` units: fine unit `j` at `N mod 16 > j`,
   block `k` at `N div 16 > k`. More code is more capacitance and a lower
   frequency. A 9-bit word addresses codes 0 to 511; a 256-code sweep
@@ -44,25 +45,43 @@ found the bank switches, not parasitic C, carrying the supply error. The
 arithmetic here is worse than on gf180: a 0.4 % step of a 40 kΩ timing
 resistor is 160 Ω, far below any SG13G2 switch at 1.2 V (kΩ), so a
 resistor segment could not be smaller than its own switch. With a
-capacitor bank the switch sits in series with 2.7 fF, a 10 ps time constant
-against a 60 ns period; by arithmetic the switch changes the step by under
-0.1 % and its supply dependence by far less (the supply runs below are
-made to measure it).
+capacitor bank the switch sits in series with a few fF, a time constant of
+tens of ps against a 60 ns period. Its effect on the step and on the supply
+error is not yet measured (the supply runs below are made for that).
 
 ### Why thermometer, not binary
 
 A binary bank steps backwards at a carry when the sum of the lower bits
- outweighs the next bit by less than the switch and parasitic error (both
-siblings, every measured curve). A thermometer bank adds one identical unit
-per code, so every step has the same sign by construction, and random
-mismatch of the units changes a step's size, not its sign. The cost is 511
+outweighs the next bit by less than the switch and parasitic error (both
+siblings, every measured curve). Within a segment a thermometer bank adds one
+identical switched unit per code, so the step keeps its sign. The cost is 511
 unit capacitors and a decoder; the decoder is not part of this record (the
 runs drive the 46 thermometer lines from the code parameter).
 
-The 15 fine units against a 16-unit block leave 15 segment boundaries
-(code 16k − 1 → 16k) where 15 fine switches open as one block closes.
-That step is `16·C_block/16 − 15·C_fine/15` units and is where mismatch can
-act; it is where the Monte Carlo runs are made.
+**Monotonicity is not guaranteed by construction at the segment boundaries**
+(code 16k − 1 → 16k). There 15 fine switches open as one 16-unit block
+closes, so the step is the difference between the block's effective
+capacitance and the 15 fine units'. Under independent unit mismatch it
+carries the spread of 31 units against a nominal step of about one, and the
+systematic difference in node loading adds to it. The Monte Carlo runs are
+made there.
+
+### Known failure at the segment boundary
+
+A small-signal probe of the bank alone (`sim/trim-bank/ac_step.py`; tt,
+`cap_typ`, 25 °C, 0.6 V on `vc`, with the trim-node allowances) gives:
+
+| Step | Capacitance | Period, by arithmetic (39.7 kΩ) |
+|---|---|---|
+| fine (0 → 1, 16 → 17) | 2.33 fF | 128 ps |
+| boundary (15 → 16) | 7.91 fF | 435 ps |
+
+The boundary step is 3.4 fine steps, about **0.9 % at the typical corner,
+above the 0.5 % limit**. This is an estimate from one AC bias point, not the
+transient verdict, but the bank as drawn is not expected to meet the step row.
+A block's trim node carries one junction and 16 units, so it hides less of its
+units than a fine node does. Evening out the two node loadings is a design
+change to be made under #5 before this record can be ratified.
 
 ## Span needed, and the bits that follow
 
@@ -82,21 +101,16 @@ are in units of the typical period `T` = 62.5 ns (16 MHz).
 
 So the bank must span `f(0)/f(255)` ≥ 1.73 with 16 MHz centred.
 
-**Step against span.** Each code adds the same period ΔT = 2 ln 2 · R · C_u,
-and the step is largest where the period is shortest: at code 0 of the
-fastest corner. With the fixed delay `b` (5 ns here) the 0.5 % limit gives
-ΔT ≤ 0.005 · (0.81 (T(0) − b) + b), so `T(255) ≤ 2.03 T(0) − 1.9 ns`. A
-256-code bank therefore spans at most `f(0)/f(255)` = 2.03 with every step
-under the limit. With the unit at 1.35 µm and the fixed capacitor below,
-the single-point probe at code 128 (record 0001) gives 65.7 ns typical,
-55.7 ns fastest and 76.7 ns slowest; with the nominal step (151 ps at the
-typical corner, from the unit and the measured resistor) that puts `T(0)`
-at 46 ns and `T(255)` at 85 ns (21.5 and 11.8 MHz, +34 % / −26 % around
-16 MHz at the typical corner), by arithmetic. On the same arithmetic the
-three corners calibrate at about 107, 184 and 50, leaving 71 codes at the
-fast end and 50 at the slow end before the table's margins and about 30
-and 23 after them. The 31 blocks leave room for 9 bits (511 codes) at the
-same unit if the layout margin proves larger than stated.
+**Step against span.** The average code adds 2.68 fF (15 fine steps and one
+boundary step per 16 codes), 147 ps at the typical corner. With the
+single-point probe at code 128 (record 0001: 65.7 ns typical, 55.7 ns
+fastest, 76.7 ns slowest) arithmetic puts the typical `T(0)` at 47 ns and
+`T(255)` at 84 ns (21.3 and 11.8 MHz, a ratio of 1.80 against the 1.73
+needed). The three corners calibrate at about 106, 185 and 48. The fine step
+alone is about 0.33 % of the shortest fastest-corner period, but the boundary
+step is over the limit (above), so **no step margin is claimed**. The 31
+blocks leave room for 9 bits (511 codes) at the same unit if the layout
+margin proves larger than stated.
 
 ## Sizing
 
@@ -107,7 +121,7 @@ same unit if the layout margin proves larger than stated.
 | Comparator delay | 2.5 ns per crossing, RC 50 % crossing | estimated: inside #4's measured 1.3 to 4.6 ns |
 | Thresholds | 2/3 and 1/3 VDD | the #4 core's divider, exact here |
 | Fixed capacitance `C_fix` | `cap_cmim` 30 × 10.5 µm, 472 fF | sized here; the probe at code 128 reads 65.7 ns typical (record 0001), and a smaller value would move the fastest corner's code past 255 |
-| Unit `C_u` | `cap_cmim` 1.35 × 1.35 µm, 2.7 fF | sized here from the step limit |
+| Unit `C_u` | `cap_cmim` 1.35 × 1.35 µm, 2.95 fF at `cap_typ` | just above the DRC minimum; the step limit is not met at segment boundaries |
 | Timing-node allowance | 50 fF on `vc` | the #6 decks' value "until #4 extracts it"; #4's PR extracts 17.4 fF for its node without the bank |
 | Trim-node allowance | 10 % of a unit per unit: 0.27 fF on each fine trim node, 4.3 fF on each block trim node | estimate: the MIM lower-plate parasitic is not in the PDK model and nothing is extracted; replaced by extraction |
 
@@ -118,9 +132,9 @@ timing node's fixed capacitance.
 ## Bench (schematic stage)
 
 `sim/trim-bank/`: the bank with its real switches and the real `rppd`,
-`cap_cmim` and `sg13_lv_nmos` models, driven by ideal comparators (2 mV
+`cap_cmim` and `sg13_lv_nmos` models, driven by ideal comparators (20 mV
 softness) whose 50 % crossing is exact at 2/3 and 1/3 VDD, an RC delay, a
-behavioural SR latch (two NOR gates, each a 50 ps pole) and an ideal driver
+behavioural SR latch (two NOR gates, each a 200 ps pole) and an ideal driver
 behind the 200 Ω. The thermometer lines are driven from `code`. Every deck
 carries the two allowances. This is not the #4 core: the runs must be
 repeated on the merged core, whose delay is neither fixed nor exact.
@@ -134,7 +148,8 @@ corner enters only through the switches (ff has the lowest on-resistance).
 
 Measurements: the 2/3 VDD rising crossings of `vc`, 20 periods from the
 10th to the 30th; the 1/3 VDD crossings as a check. Maximum step 0.1 ns;
-`reltol` 1e-4. The refined deck: 0.05 ns, `reltol` 1e-5.
+`reltol` 1e-4. The refined deck: 0.05 ns, `reltol` 1e-5, over the same
+units (every code), so the solver verdict covers every adjacent pair.
 
 ## Results
 

@@ -1,6 +1,10 @@
 """The #5 trim bank: unit count, switches and the code-to-lines mapping."""
 
+import contextlib
 import importlib.util
+import io
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -42,6 +46,96 @@ class TrimBank(unittest.TestCase):
         side = float(gen.UNIT.rstrip("u"))
         self.assertGreaterEqual(side, 1.14)        # MIM minimum width
         self.assertGreaterEqual(side * side, 1.3)  # MIM minimum area, um2
+
+
+def load_script(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"sim/trim-bank/{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def row(corner, code, f, vdd=1.2, sample=None):
+    """A unit as klt reports it; `monte_carlo` is null outside a sampled run."""
+    values = {"th_a": 1e-6, "th_b": 1e-6 + 20 / f, "tl_a": 1.1e-6, "tl_b": 1.1e-6 + 20 / f,
+              "vc_min": 0.4, "vc_max": 0.8}
+    return {"process": corner, "params": {"code": code, "vdd_val": vdd}, "status": "pass",
+            "monte_carlo": None if sample is None else {"sample_index": sample},
+            "measurements": [{"name": k, "value": v} for k, v in values.items()]}
+
+
+class TrimGrader(unittest.TestCase):
+    def setUp(self):
+        self.an = load_script("analyze")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.work = Path(tmp.name)
+
+    def put(self, rel, corners):
+        path = self.work / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"corners": corners}))
+
+    def test_reads_batch_set_members_and_both_kinds_of_row(self):
+        self.put("sweep/report.json", [row("tt-typ-typ", 0, 16e6)])
+        self.put("cal.report.json", [row("tt-typ-typ", 0, 16e6, sample=3)])
+        self.assertIsNone(self.an.rows(self.an.load(self.work, "sweep"))[0]["mc"])
+        self.assertEqual(self.an.rows(self.an.load(self.work, "cal"))[0]["mc"], 3)
+
+    def test_full_refined_run_is_complete_and_a_zero_step_is_reported(self):
+        corners = [row("tt-typ-typ", n, 20e6 - 1e4 * max(n, 1)) for n in range(256)]
+        g = self.an.grade_sweep({"corners": corners})
+        s = self.an.summarise(g, g)["tt-typ-typ"]
+        self.assertTrue(s["complete"])
+        self.assertFalse(s["monotone"])
+        self.assertEqual(s["zero_steps"], [0])
+
+    def test_refined_request_covers_every_code(self):
+        def codes(name):
+            req = json.loads((ROOT / f"sim/trim-bank/{name}.request.json").read_text())
+            return [(u["process"]["name"], u["params"]["code"]) for u in req["corners"]["units"]]
+        self.assertEqual(codes("sweep_refined"), codes("sweep"))
+
+    def predictions(self):
+        return [{"corner": [m, r, c], "codes": list(range(92, 109))}
+                for m in self.an.MOS for r in self.an.PASSIVE for c in self.an.PASSIVE]
+
+    def calibrate(self, skip=(), centre=100):
+        pred = self.predictions()
+        (self.work / "cal_predictions.json").write_text(json.dumps(pred))
+        self.put("cal.report.json", [
+            row("-".join(p["corner"]), n, 16e6 - 2e4 * (n - centre))
+            for p in pred for n in p["codes"] if n not in skip])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.an.cmd_cal(self.work)
+
+    def test_calibration_needs_a_measured_bracket(self):
+        for kwargs in ({"skip": (100,)}, {"centre": 120}):
+            with self.assertRaises(SystemExit):
+                self.calibrate(**kwargs)
+            self.assertFalse((self.work / "calibration.json").exists())
+            widened = json.loads((self.work / "cal_predictions.json").read_text())
+            self.assertEqual(widened[0]["codes"], list(range(84, 117)))
+        self.calibrate()
+        cal = json.loads((self.work / "calibration.json").read_text())
+        self.assertEqual({c["code"] for c in cal}, {100})
+
+    def test_another_code_or_corner_is_not_published_as_held(self):
+        expected = {("tt-typ-typ", 1.08): 107}
+        self.an.held({"corners": [row("tt-typ-typ", 107, 16e6, vdd=1.08)]}, expected, "x")
+        for bad in (row("tt-typ-typ", 91, 16e6, vdd=1.08), row("tt-typ-typ", 107, 16e6),
+                    row("ff-bcs-bcs", 107, 16e6, vdd=1.08)):
+            with self.assertRaises(SystemExit):
+                self.an.held({"corners": [bad]}, expected, "x")
+
+    def test_decks(self):
+        req = load_script("make_requests")
+        ideal = req.deck(1.2, ideal=True)
+        self.assertIn("tf14 rcosc_trim_ideal", ideal)
+        self.assertIn(".subckt rcosc_trim_ideal", req.ideal_bank())
+        self.assertNotIn("v(vdd)", req.ideal_bank())
+        save = req.deck(1.2, mc=True).splitlines()[-1]
+        self.assertIn("i(vrp) i(vsp)", save)
 
 
 if __name__ == "__main__":

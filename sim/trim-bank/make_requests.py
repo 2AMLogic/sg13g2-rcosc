@@ -2,9 +2,12 @@
 """Write the decks and `klt sim` requests of the #5 trim-bank runs (record 0005).
 
     python3 sim/trim-bank/make_requests.py            # decks and round-1 requests
-    python3 sim/trim-bank/make_requests.py cal        # calibration windows (after the sweep)
-    python3 sim/trim-bank/make_requests.py hold cal/  # supply and Monte Carlo runs at the
+    python3 sim/trim-bank/make_requests.py cal WORK   # calibration windows (after the sweep)
+    python3 sim/trim-bank/make_requests.py hold WORK  # supply and Monte Carlo runs at the
                                                      # calibrated codes (after `cal`)
+
+WORK is the run directory `analyze.py` writes its intermediates to, so that a
+request can only be built from the calibration of the run it belongs to.
 
 The bench is an ideal-comparator RC relaxation oscillator (record 0005): the
 #5 trim bank with real switches, the #4 core's timing resistor as an estimate,
@@ -81,12 +84,12 @@ Vgp gp 0 {{vdd_val}}
 XMP sp gp 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1"""
 
 
-def deck(vdd: float, bank: str = BANK, mc: bool = False, refined: bool = False) -> str:
-    mc_save = " v(vrp) v(cp) v(sp)" if mc else ""
+def deck(vdd: float, ideal: bool = False, mc: bool = False, refined: bool = False) -> str:
+    bank = "ideal_trim.spice" if ideal else BANK
+    subckt = "rcosc_trim_ideal" if ideal else "rcosc_trim"
+    mc_save = " v(vrp) v(cp) v(sp) i(vrp) i(vsp)" if mc else ""
     solver = (".option reltol=1e-5 abstol=1e-13 vntol=1e-9 chgtol=1e-16"
               if refined else ".option reltol=1e-4 abstol=1e-12 vntol=1e-8 chgtol=1e-15")
-    level = LEVEL[vdd]
-    lo = level / 2
     body = f"""* #5 trim bank bench: ideal comparators with a fixed delay, estimated resistor
 .param vdd_val={vdd}
 .param code=128
@@ -99,7 +102,7 @@ def deck(vdd: float, bank: str = BANK, mc: bool = False, refined: bool = False) 
 .include {bank}
 Vdd vdd 0 {{vdd_val}}
 {thermometer()}
-Xt vc 0 {' '.join(f'tc{k}' for k in range(NCOARSE))} {' '.join(f'tf{j}' for j in range(NFINE))} rcosc_trim
+Xt vc 0 {' '.join(f'tc{k}' for k in range(NCOARSE))} {' '.join(f'tf{j}' for j in range(NFINE))} {subckt}
 * fixed timing capacitance and the parasitic allowances
 XCF vc 0 cap_cmim w={CFIX_W:.6g} l={CFIX_L:.6g} m=1
 {allowances()}
@@ -107,7 +110,7 @@ XCF vc 0 cap_cmim w={CFIX_W:.6g} l={CFIX_L:.6g} m=1
 Bdrv drv 0 V = {{v(q)}}
 Rdrv drv dr {{rdrv}}
 XRT dr vc 0 rppd w={R_TIM[0]} l={R_TIM[1]} m=1 b=0
-* comparators: ideal, 2 mV softness, thresholds at 1/3 and 2/3 VDD
+* comparators: ideal, 20 mV softness, thresholds at 1/3 and 2/3 VDD
 Bch xh 0 V = {{v(vdd)/2*(1+tanh((v(vc)-2*v(vdd)/3)/20m))}}
 Bcl xl 0 V = {{v(vdd)/2*(1-tanh((v(vc)-v(vdd)/3)/20m))}}
 * the fixed delay: an RC whose 50 % crossing is tdel after the comparator step
@@ -115,7 +118,7 @@ Rh xh xhd {{rdel}}
 Ch xhd 0 1p
 Rl xl xld {{rdel}}
 Cl xld 0 1p
-* SR latch: two cross-coupled NOR gates, each a 50 ps pole (a hard behavioural
+* SR latch: two cross-coupled NOR gates, each a 200 ps pole (a hard behavioural
 * latch has no dynamics and drives ngspice to a tiny timestep)
 Bq 0 q I = {{(v(vdd)/2*(1-tanh((v(xhd)+v(qb)-v(vdd)/2)/2m)) - v(q))/rlat}}
 Cq q 0 1p
@@ -138,7 +141,7 @@ def ideal_bank() -> str:
             line = line.replace("rcosc_trim", "rcosc_trim_ideal", 1)
         if line.startswith("XMN"):
             name, drain, gate, *_ = line.split()
-            out.append(f"B{name[1:]} {drain} 0 I = {{v({drain})*(v({gate}) > v(vdd)/2 ? 1 : 1n)}}")
+            out.append(f"B{name[1:]} {drain} 0 I = {{v({drain})*(v({gate}) > {{vdd_val/2}} ? 1 : 1n)}}")
         else:
             out.append(line)
     return "\n".join(out) + "\n"
@@ -210,29 +213,23 @@ def main() -> None:
         extremes = [("tt", "typ", "typ"), ("ff", "bcs", "bcs"), ("ss", "wcs", "wcs")]
         points = [unit(*c, code, 1.2) for c in extremes for code in range(CODES)]
         write("sweep", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
-        fine = [u for u in points if u["params"]["code"] < 8 or 144 <= u["params"]["code"] < 176]
-        write("sweep_refined", request("bench_refined.spice", fine, 0.05e-9, meas_cards(1.2)))
-    if what in ("all", "cal"):
-        cal = json.loads((HERE / "cal_predictions.json").read_text())
+        # the solver verdict is over every adjacent pair, so the tighter run is too
+        write("sweep_refined", request("bench_refined.spice", points, 0.05e-9, meas_cards(1.2)))
+    if what == "cal":
+        cal = json.loads((Path(sys.argv[2]) / "cal_predictions.json").read_text())
         points = [unit(*p["corner"], code, 1.2) for p in cal for code in p["codes"]]
         write("cal", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
-    if what in ("all", "hold"):
-        cal = json.loads((HERE / "calibration.json").read_text())
+    if what == "hold":
+        work = Path(sys.argv[2])
+        cal = json.loads((work / "calibration.json").read_text())
+        (HERE / "bench_ideal.spice").write_text(deck(1.2, ideal=True))  # vdd_val is per unit
         for vdd in LEVEL:
             (HERE / f"bench_{vdd:.2f}v.spice").write_text(deck(vdd))
-        for tag in ("real", "ideal"):
-            points = []
-            for vdd in LEVEL:
-                if tag == "ideal":
-                    (HERE / "bench_ideal.spice").write_text(deck(vdd, bank="ideal_trim.spice"))
-                for row in cal:
-                    points += [unit(*row["corner"], row["code"], vdd)]
-            for vdd in LEVEL:
+            points = [unit(*row["corner"], row["code"], vdd) for row in cal]
+            for tag, netlist in (("real", f"bench_{vdd:.2f}v.spice"), ("ideal", "bench_ideal.spice")):
                 write(f"supply_{tag}_{vdd:.2f}v",
-                      request(f"bench_{vdd:.2f}v.spice" if tag == "real" else "bench_ideal.spice",
-                              [u for u in points if u["params"]["vdd_val"] == vdd],
-                              0.1e-9, meas_cards(vdd)))
-        mc = json.loads((HERE / "mc_codes.json").read_text())
+                      request(netlist, points, 0.1e-9, meas_cards(vdd)))
+        mc = json.loads((work / "mc_codes.json").read_text())
         for tag, mm in (("mismatch", True), ("control", False)):
             for code in mc:
                 write(f"mc_{tag}_{code}",

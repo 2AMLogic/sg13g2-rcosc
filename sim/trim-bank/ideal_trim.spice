@@ -66,7 +66,7 @@ XCC0_12 vc nc0 cap_cmim w=1.35u l=1.35u m=1
 XCC0_13 vc nc0 cap_cmim w=1.35u l=1.35u m=1
 XCC0_14 vc nc0 cap_cmim w=1.35u l=1.35u m=1
 XCC0_15 vc nc0 cap_cmim w=1.35u l=1.35u m=1
-BMNC0 nc0 0 I = {v(nc0)*(v(tc0) > v(vdd)/2 ? 1 : 1n)}
+BMNC0 nc0 0 I = {v(nc0)*(v(tc0) > {vdd_val/2} ? 1 : 1n)}
 XCC1_0 vc nc1 cap_cmim w=1.35u l=1.35u m=1
 XCC1_1 vc nc1 cap_cmim w=1.35u l=1.35u m=1
 XCC1_2 vc nc1 cap_cmim w=1.35u l=1.35u m=1
@@ -83,7 +83,7 @@ XCC1_12 vc nc1 cap_cmim w=1.35u l=1.35u m=1
 XCC1_13 vc nc1 cap_cmim w=1.35u l=1.35u m=1
 XCC1_14 vc nc1 cap_cmim w=1.35u l=1.35u m=1
 XCC1_15 vc nc1 cap_cmim w=1.35u l=1.35u m=1
-BMNC1 nc1 0 I = {v(nc1)*(v(tc1) > v(vdd)/2 ? 1 : 1n)}
+BMNC1 nc1 0 I = {v(nc1)*(v(tc1) > {vdd_val/2} ? 1 : 1n)}
 XCC2_0 vc nc2 cap_cmim w=1.35u l=1.35u m=1
 XCC2_1 vc nc2 cap_cmim w=1.35u l=1.35u m=1
 XCC2_2 vc nc2 cap_cmim w=1.35u l=1.35u m=1
@@ -100,7 +100,7 @@ XCC2_12 vc nc2 cap_cmim w=1.35u l=1.35u m=1
 XCC2_13 vc nc2 cap_cmim w=1.35u l=1.35u m=1
 XCC2_14 vc nc2 cap_cmim w=1.35u l=1.35u m=1
 XCC2_15 vc nc2 cap_cmim w=1.35u l=1.35u m=1
-BMNC2 nc2 0 I = {v(nc2)*(v(tc2) > v(vdd)/2 ? 1 : 1n)}
+BMNC2 nc2 0 I = {v(nc2)*(v(tc2) > {vdd_val/2} ? 1 : 1n)}
 XCC3_0 vc nc3 cap_cmim w=1.35u l=1.35u m=1
 XCC3_1 vc nc3 cap_cmim w=1.35u l=1.35u m=1
 XCC3_2 vc nc3 cap_cmim w=1.35u l=1.35u m=1
@@ -117,7 +117,7 @@ XCC3_12 vc nc3 cap_cmim w=1.35u l=1.35u m=1
 XCC3_13 vc nc3 cap_cmim w=1.35u l=1.35u m=1
 XCC3_14 vc nc3 cap_cmim w=1.35u l=1.35u m=1
 XCC3_15 vc nc3 cap_cmim w=1.35u l=1.35u m=1
-BMNC3 nc3 0 I = {v(nc3)*(v(tc3) > v(vdd)/2 ? 1 : 1n)}
+BMNC3 nc3 0 I = {v(nc3)*(v(tc3) > {vdd_val/2} ? 1 : 1n)}
 XCC4_0 vc nc4 cap_cmim w=1.35u l=1.35u m=1
 XCC4_1 vc nc4 cap_cmim w=1.35u l=1.35u m=1
 XCC4_2 vc nc4 cap_cmim w=1.35u l=1.35u m=1
@@ -134,7 +134,7 @@ XCC4_12 vc nc4 cap_cmim w=1.35u l=1.35u m=1
 XCC4_13 vc nc4 cap_cmim w=1.35u l=1.35u m=1
 XCC4_14 vc nc4 cap_cmim w=1.35u l=1.35u m=1
 XCC4_15 vc nc4 cap_cmim w=1.35u l=1.35u m=1
-BMNC4 nc4 0 I = {v(nc4)*(v(tc4) > v(vdd)/2 ? 1 : 1n)}
+BMNC4 nc4 0 I = {v(nc4)*(v(tc4) > {vdd_val/2} ? 1 : 1n)}
 XCC5_0 vc nc5 cap_cmim w=1.35u l=1.35u m=1
 XCC5_1 vc nc5 cap_cmim w=1.35u l=1.35u m=1
 XCC5_2 vc nc5 cap_cmim w=1.35u l=1.35u m=1
@@ -151,7 +151,7 @@ XCC5_12 vc nc5 cap_cmim w=1.35u l=1.35u m=1
 XCC5_13 vc nc5 cap_cmim w=1.35u l=1.35u m=1
 XCC5_14 vc nc5 cap_cmim w=1.35u l=1.35u m=1
 XCC5_15 vc nc5 cap_cmim w=1.35u l=1.35u m=1
-BMNC5 nc5 0 I = {v(nc5)*(v(tc5) > v(vdd)/2 ? 1 : 1n)}
+BMNC5 nc5 0 I = {v(nc5)*(v(tc5) > {vdd_val/2} ? 1 : 1n)}
 XCC6_0 vc nc6 cap_cmim w=1.35u l=1.35u m=1
 XCC6_1 vc nc6 cap_cmim w=1.35u l=1.35u m=1
 XCC6_2 vc nc6 cap_cmim w=1.35u l=1.35u m=1
@@ -168,7 +168,7 @@ XCC6_12 vc nc6 cap_cmim w=1.35u l=1.35u m=1
 XCC6_13 vc nc6 cap_cmim w=1.35u l=1.35u m=1
 XCC6_14 vc nc6 cap_cmim w=1.35u l=1.35u m=1
 XCC6_15 vc nc6 cap_cmim w=1.35u l=1.35u m=1
-BMNC6 nc6 0 I = {v(nc6)*(v(tc6) > v(vdd)/2 ? 1 : 1n)}
+BMNC6 nc6 0 I = {v(nc6)*(v(tc6) > {vdd_val/2} ? 1 : 1n)}
 XCC7_0 vc nc7 cap_cmim w=1.35u l=1.35u m=1
 XCC7_1 vc nc7 cap_cmim w=1.35u l=1.35u m=1
 XCC7_2 vc nc7 cap_cmim w=1.35u l=1.35u m=1
@@ -185,7 +185,7 @@ XCC7_12 vc nc7 cap_cmim w=1.35u l=1.35u m=1
 XCC7_13 vc nc7 cap_cmim w=1.35u l=1.35u m=1
 XCC7_14 vc nc7 cap_cmim w=1.35u l=1.35u m=1
 XCC7_15 vc nc7 cap_cmim w=1.35u l=1.35u m=1
-BMNC7 nc7 0 I = {v(nc7)*(v(tc7) > v(vdd)/2 ? 1 : 1n)}
+BMNC7 nc7 0 I = {v(nc7)*(v(tc7) > {vdd_val/2} ? 1 : 1n)}
 XCC8_0 vc nc8 cap_cmim w=1.35u l=1.35u m=1
 XCC8_1 vc nc8 cap_cmim w=1.35u l=1.35u m=1
 XCC8_2 vc nc8 cap_cmim w=1.35u l=1.35u m=1
@@ -202,7 +202,7 @@ XCC8_12 vc nc8 cap_cmim w=1.35u l=1.35u m=1
 XCC8_13 vc nc8 cap_cmim w=1.35u l=1.35u m=1
 XCC8_14 vc nc8 cap_cmim w=1.35u l=1.35u m=1
 XCC8_15 vc nc8 cap_cmim w=1.35u l=1.35u m=1
-BMNC8 nc8 0 I = {v(nc8)*(v(tc8) > v(vdd)/2 ? 1 : 1n)}
+BMNC8 nc8 0 I = {v(nc8)*(v(tc8) > {vdd_val/2} ? 1 : 1n)}
 XCC9_0 vc nc9 cap_cmim w=1.35u l=1.35u m=1
 XCC9_1 vc nc9 cap_cmim w=1.35u l=1.35u m=1
 XCC9_2 vc nc9 cap_cmim w=1.35u l=1.35u m=1
@@ -219,7 +219,7 @@ XCC9_12 vc nc9 cap_cmim w=1.35u l=1.35u m=1
 XCC9_13 vc nc9 cap_cmim w=1.35u l=1.35u m=1
 XCC9_14 vc nc9 cap_cmim w=1.35u l=1.35u m=1
 XCC9_15 vc nc9 cap_cmim w=1.35u l=1.35u m=1
-BMNC9 nc9 0 I = {v(nc9)*(v(tc9) > v(vdd)/2 ? 1 : 1n)}
+BMNC9 nc9 0 I = {v(nc9)*(v(tc9) > {vdd_val/2} ? 1 : 1n)}
 XCC10_0 vc nc10 cap_cmim w=1.35u l=1.35u m=1
 XCC10_1 vc nc10 cap_cmim w=1.35u l=1.35u m=1
 XCC10_2 vc nc10 cap_cmim w=1.35u l=1.35u m=1
@@ -236,7 +236,7 @@ XCC10_12 vc nc10 cap_cmim w=1.35u l=1.35u m=1
 XCC10_13 vc nc10 cap_cmim w=1.35u l=1.35u m=1
 XCC10_14 vc nc10 cap_cmim w=1.35u l=1.35u m=1
 XCC10_15 vc nc10 cap_cmim w=1.35u l=1.35u m=1
-BMNC10 nc10 0 I = {v(nc10)*(v(tc10) > v(vdd)/2 ? 1 : 1n)}
+BMNC10 nc10 0 I = {v(nc10)*(v(tc10) > {vdd_val/2} ? 1 : 1n)}
 XCC11_0 vc nc11 cap_cmim w=1.35u l=1.35u m=1
 XCC11_1 vc nc11 cap_cmim w=1.35u l=1.35u m=1
 XCC11_2 vc nc11 cap_cmim w=1.35u l=1.35u m=1
@@ -253,7 +253,7 @@ XCC11_12 vc nc11 cap_cmim w=1.35u l=1.35u m=1
 XCC11_13 vc nc11 cap_cmim w=1.35u l=1.35u m=1
 XCC11_14 vc nc11 cap_cmim w=1.35u l=1.35u m=1
 XCC11_15 vc nc11 cap_cmim w=1.35u l=1.35u m=1
-BMNC11 nc11 0 I = {v(nc11)*(v(tc11) > v(vdd)/2 ? 1 : 1n)}
+BMNC11 nc11 0 I = {v(nc11)*(v(tc11) > {vdd_val/2} ? 1 : 1n)}
 XCC12_0 vc nc12 cap_cmim w=1.35u l=1.35u m=1
 XCC12_1 vc nc12 cap_cmim w=1.35u l=1.35u m=1
 XCC12_2 vc nc12 cap_cmim w=1.35u l=1.35u m=1
@@ -270,7 +270,7 @@ XCC12_12 vc nc12 cap_cmim w=1.35u l=1.35u m=1
 XCC12_13 vc nc12 cap_cmim w=1.35u l=1.35u m=1
 XCC12_14 vc nc12 cap_cmim w=1.35u l=1.35u m=1
 XCC12_15 vc nc12 cap_cmim w=1.35u l=1.35u m=1
-BMNC12 nc12 0 I = {v(nc12)*(v(tc12) > v(vdd)/2 ? 1 : 1n)}
+BMNC12 nc12 0 I = {v(nc12)*(v(tc12) > {vdd_val/2} ? 1 : 1n)}
 XCC13_0 vc nc13 cap_cmim w=1.35u l=1.35u m=1
 XCC13_1 vc nc13 cap_cmim w=1.35u l=1.35u m=1
 XCC13_2 vc nc13 cap_cmim w=1.35u l=1.35u m=1
@@ -287,7 +287,7 @@ XCC13_12 vc nc13 cap_cmim w=1.35u l=1.35u m=1
 XCC13_13 vc nc13 cap_cmim w=1.35u l=1.35u m=1
 XCC13_14 vc nc13 cap_cmim w=1.35u l=1.35u m=1
 XCC13_15 vc nc13 cap_cmim w=1.35u l=1.35u m=1
-BMNC13 nc13 0 I = {v(nc13)*(v(tc13) > v(vdd)/2 ? 1 : 1n)}
+BMNC13 nc13 0 I = {v(nc13)*(v(tc13) > {vdd_val/2} ? 1 : 1n)}
 XCC14_0 vc nc14 cap_cmim w=1.35u l=1.35u m=1
 XCC14_1 vc nc14 cap_cmim w=1.35u l=1.35u m=1
 XCC14_2 vc nc14 cap_cmim w=1.35u l=1.35u m=1
@@ -304,7 +304,7 @@ XCC14_12 vc nc14 cap_cmim w=1.35u l=1.35u m=1
 XCC14_13 vc nc14 cap_cmim w=1.35u l=1.35u m=1
 XCC14_14 vc nc14 cap_cmim w=1.35u l=1.35u m=1
 XCC14_15 vc nc14 cap_cmim w=1.35u l=1.35u m=1
-BMNC14 nc14 0 I = {v(nc14)*(v(tc14) > v(vdd)/2 ? 1 : 1n)}
+BMNC14 nc14 0 I = {v(nc14)*(v(tc14) > {vdd_val/2} ? 1 : 1n)}
 XCC15_0 vc nc15 cap_cmim w=1.35u l=1.35u m=1
 XCC15_1 vc nc15 cap_cmim w=1.35u l=1.35u m=1
 XCC15_2 vc nc15 cap_cmim w=1.35u l=1.35u m=1
@@ -321,7 +321,7 @@ XCC15_12 vc nc15 cap_cmim w=1.35u l=1.35u m=1
 XCC15_13 vc nc15 cap_cmim w=1.35u l=1.35u m=1
 XCC15_14 vc nc15 cap_cmim w=1.35u l=1.35u m=1
 XCC15_15 vc nc15 cap_cmim w=1.35u l=1.35u m=1
-BMNC15 nc15 0 I = {v(nc15)*(v(tc15) > v(vdd)/2 ? 1 : 1n)}
+BMNC15 nc15 0 I = {v(nc15)*(v(tc15) > {vdd_val/2} ? 1 : 1n)}
 XCC16_0 vc nc16 cap_cmim w=1.35u l=1.35u m=1
 XCC16_1 vc nc16 cap_cmim w=1.35u l=1.35u m=1
 XCC16_2 vc nc16 cap_cmim w=1.35u l=1.35u m=1
@@ -338,7 +338,7 @@ XCC16_12 vc nc16 cap_cmim w=1.35u l=1.35u m=1
 XCC16_13 vc nc16 cap_cmim w=1.35u l=1.35u m=1
 XCC16_14 vc nc16 cap_cmim w=1.35u l=1.35u m=1
 XCC16_15 vc nc16 cap_cmim w=1.35u l=1.35u m=1
-BMNC16 nc16 0 I = {v(nc16)*(v(tc16) > v(vdd)/2 ? 1 : 1n)}
+BMNC16 nc16 0 I = {v(nc16)*(v(tc16) > {vdd_val/2} ? 1 : 1n)}
 XCC17_0 vc nc17 cap_cmim w=1.35u l=1.35u m=1
 XCC17_1 vc nc17 cap_cmim w=1.35u l=1.35u m=1
 XCC17_2 vc nc17 cap_cmim w=1.35u l=1.35u m=1
@@ -355,7 +355,7 @@ XCC17_12 vc nc17 cap_cmim w=1.35u l=1.35u m=1
 XCC17_13 vc nc17 cap_cmim w=1.35u l=1.35u m=1
 XCC17_14 vc nc17 cap_cmim w=1.35u l=1.35u m=1
 XCC17_15 vc nc17 cap_cmim w=1.35u l=1.35u m=1
-BMNC17 nc17 0 I = {v(nc17)*(v(tc17) > v(vdd)/2 ? 1 : 1n)}
+BMNC17 nc17 0 I = {v(nc17)*(v(tc17) > {vdd_val/2} ? 1 : 1n)}
 XCC18_0 vc nc18 cap_cmim w=1.35u l=1.35u m=1
 XCC18_1 vc nc18 cap_cmim w=1.35u l=1.35u m=1
 XCC18_2 vc nc18 cap_cmim w=1.35u l=1.35u m=1
@@ -372,7 +372,7 @@ XCC18_12 vc nc18 cap_cmim w=1.35u l=1.35u m=1
 XCC18_13 vc nc18 cap_cmim w=1.35u l=1.35u m=1
 XCC18_14 vc nc18 cap_cmim w=1.35u l=1.35u m=1
 XCC18_15 vc nc18 cap_cmim w=1.35u l=1.35u m=1
-BMNC18 nc18 0 I = {v(nc18)*(v(tc18) > v(vdd)/2 ? 1 : 1n)}
+BMNC18 nc18 0 I = {v(nc18)*(v(tc18) > {vdd_val/2} ? 1 : 1n)}
 XCC19_0 vc nc19 cap_cmim w=1.35u l=1.35u m=1
 XCC19_1 vc nc19 cap_cmim w=1.35u l=1.35u m=1
 XCC19_2 vc nc19 cap_cmim w=1.35u l=1.35u m=1
@@ -389,7 +389,7 @@ XCC19_12 vc nc19 cap_cmim w=1.35u l=1.35u m=1
 XCC19_13 vc nc19 cap_cmim w=1.35u l=1.35u m=1
 XCC19_14 vc nc19 cap_cmim w=1.35u l=1.35u m=1
 XCC19_15 vc nc19 cap_cmim w=1.35u l=1.35u m=1
-BMNC19 nc19 0 I = {v(nc19)*(v(tc19) > v(vdd)/2 ? 1 : 1n)}
+BMNC19 nc19 0 I = {v(nc19)*(v(tc19) > {vdd_val/2} ? 1 : 1n)}
 XCC20_0 vc nc20 cap_cmim w=1.35u l=1.35u m=1
 XCC20_1 vc nc20 cap_cmim w=1.35u l=1.35u m=1
 XCC20_2 vc nc20 cap_cmim w=1.35u l=1.35u m=1
@@ -406,7 +406,7 @@ XCC20_12 vc nc20 cap_cmim w=1.35u l=1.35u m=1
 XCC20_13 vc nc20 cap_cmim w=1.35u l=1.35u m=1
 XCC20_14 vc nc20 cap_cmim w=1.35u l=1.35u m=1
 XCC20_15 vc nc20 cap_cmim w=1.35u l=1.35u m=1
-BMNC20 nc20 0 I = {v(nc20)*(v(tc20) > v(vdd)/2 ? 1 : 1n)}
+BMNC20 nc20 0 I = {v(nc20)*(v(tc20) > {vdd_val/2} ? 1 : 1n)}
 XCC21_0 vc nc21 cap_cmim w=1.35u l=1.35u m=1
 XCC21_1 vc nc21 cap_cmim w=1.35u l=1.35u m=1
 XCC21_2 vc nc21 cap_cmim w=1.35u l=1.35u m=1
@@ -423,7 +423,7 @@ XCC21_12 vc nc21 cap_cmim w=1.35u l=1.35u m=1
 XCC21_13 vc nc21 cap_cmim w=1.35u l=1.35u m=1
 XCC21_14 vc nc21 cap_cmim w=1.35u l=1.35u m=1
 XCC21_15 vc nc21 cap_cmim w=1.35u l=1.35u m=1
-BMNC21 nc21 0 I = {v(nc21)*(v(tc21) > v(vdd)/2 ? 1 : 1n)}
+BMNC21 nc21 0 I = {v(nc21)*(v(tc21) > {vdd_val/2} ? 1 : 1n)}
 XCC22_0 vc nc22 cap_cmim w=1.35u l=1.35u m=1
 XCC22_1 vc nc22 cap_cmim w=1.35u l=1.35u m=1
 XCC22_2 vc nc22 cap_cmim w=1.35u l=1.35u m=1
@@ -440,7 +440,7 @@ XCC22_12 vc nc22 cap_cmim w=1.35u l=1.35u m=1
 XCC22_13 vc nc22 cap_cmim w=1.35u l=1.35u m=1
 XCC22_14 vc nc22 cap_cmim w=1.35u l=1.35u m=1
 XCC22_15 vc nc22 cap_cmim w=1.35u l=1.35u m=1
-BMNC22 nc22 0 I = {v(nc22)*(v(tc22) > v(vdd)/2 ? 1 : 1n)}
+BMNC22 nc22 0 I = {v(nc22)*(v(tc22) > {vdd_val/2} ? 1 : 1n)}
 XCC23_0 vc nc23 cap_cmim w=1.35u l=1.35u m=1
 XCC23_1 vc nc23 cap_cmim w=1.35u l=1.35u m=1
 XCC23_2 vc nc23 cap_cmim w=1.35u l=1.35u m=1
@@ -457,7 +457,7 @@ XCC23_12 vc nc23 cap_cmim w=1.35u l=1.35u m=1
 XCC23_13 vc nc23 cap_cmim w=1.35u l=1.35u m=1
 XCC23_14 vc nc23 cap_cmim w=1.35u l=1.35u m=1
 XCC23_15 vc nc23 cap_cmim w=1.35u l=1.35u m=1
-BMNC23 nc23 0 I = {v(nc23)*(v(tc23) > v(vdd)/2 ? 1 : 1n)}
+BMNC23 nc23 0 I = {v(nc23)*(v(tc23) > {vdd_val/2} ? 1 : 1n)}
 XCC24_0 vc nc24 cap_cmim w=1.35u l=1.35u m=1
 XCC24_1 vc nc24 cap_cmim w=1.35u l=1.35u m=1
 XCC24_2 vc nc24 cap_cmim w=1.35u l=1.35u m=1
@@ -474,7 +474,7 @@ XCC24_12 vc nc24 cap_cmim w=1.35u l=1.35u m=1
 XCC24_13 vc nc24 cap_cmim w=1.35u l=1.35u m=1
 XCC24_14 vc nc24 cap_cmim w=1.35u l=1.35u m=1
 XCC24_15 vc nc24 cap_cmim w=1.35u l=1.35u m=1
-BMNC24 nc24 0 I = {v(nc24)*(v(tc24) > v(vdd)/2 ? 1 : 1n)}
+BMNC24 nc24 0 I = {v(nc24)*(v(tc24) > {vdd_val/2} ? 1 : 1n)}
 XCC25_0 vc nc25 cap_cmim w=1.35u l=1.35u m=1
 XCC25_1 vc nc25 cap_cmim w=1.35u l=1.35u m=1
 XCC25_2 vc nc25 cap_cmim w=1.35u l=1.35u m=1
@@ -491,7 +491,7 @@ XCC25_12 vc nc25 cap_cmim w=1.35u l=1.35u m=1
 XCC25_13 vc nc25 cap_cmim w=1.35u l=1.35u m=1
 XCC25_14 vc nc25 cap_cmim w=1.35u l=1.35u m=1
 XCC25_15 vc nc25 cap_cmim w=1.35u l=1.35u m=1
-BMNC25 nc25 0 I = {v(nc25)*(v(tc25) > v(vdd)/2 ? 1 : 1n)}
+BMNC25 nc25 0 I = {v(nc25)*(v(tc25) > {vdd_val/2} ? 1 : 1n)}
 XCC26_0 vc nc26 cap_cmim w=1.35u l=1.35u m=1
 XCC26_1 vc nc26 cap_cmim w=1.35u l=1.35u m=1
 XCC26_2 vc nc26 cap_cmim w=1.35u l=1.35u m=1
@@ -508,7 +508,7 @@ XCC26_12 vc nc26 cap_cmim w=1.35u l=1.35u m=1
 XCC26_13 vc nc26 cap_cmim w=1.35u l=1.35u m=1
 XCC26_14 vc nc26 cap_cmim w=1.35u l=1.35u m=1
 XCC26_15 vc nc26 cap_cmim w=1.35u l=1.35u m=1
-BMNC26 nc26 0 I = {v(nc26)*(v(tc26) > v(vdd)/2 ? 1 : 1n)}
+BMNC26 nc26 0 I = {v(nc26)*(v(tc26) > {vdd_val/2} ? 1 : 1n)}
 XCC27_0 vc nc27 cap_cmim w=1.35u l=1.35u m=1
 XCC27_1 vc nc27 cap_cmim w=1.35u l=1.35u m=1
 XCC27_2 vc nc27 cap_cmim w=1.35u l=1.35u m=1
@@ -525,7 +525,7 @@ XCC27_12 vc nc27 cap_cmim w=1.35u l=1.35u m=1
 XCC27_13 vc nc27 cap_cmim w=1.35u l=1.35u m=1
 XCC27_14 vc nc27 cap_cmim w=1.35u l=1.35u m=1
 XCC27_15 vc nc27 cap_cmim w=1.35u l=1.35u m=1
-BMNC27 nc27 0 I = {v(nc27)*(v(tc27) > v(vdd)/2 ? 1 : 1n)}
+BMNC27 nc27 0 I = {v(nc27)*(v(tc27) > {vdd_val/2} ? 1 : 1n)}
 XCC28_0 vc nc28 cap_cmim w=1.35u l=1.35u m=1
 XCC28_1 vc nc28 cap_cmim w=1.35u l=1.35u m=1
 XCC28_2 vc nc28 cap_cmim w=1.35u l=1.35u m=1
@@ -542,7 +542,7 @@ XCC28_12 vc nc28 cap_cmim w=1.35u l=1.35u m=1
 XCC28_13 vc nc28 cap_cmim w=1.35u l=1.35u m=1
 XCC28_14 vc nc28 cap_cmim w=1.35u l=1.35u m=1
 XCC28_15 vc nc28 cap_cmim w=1.35u l=1.35u m=1
-BMNC28 nc28 0 I = {v(nc28)*(v(tc28) > v(vdd)/2 ? 1 : 1n)}
+BMNC28 nc28 0 I = {v(nc28)*(v(tc28) > {vdd_val/2} ? 1 : 1n)}
 XCC29_0 vc nc29 cap_cmim w=1.35u l=1.35u m=1
 XCC29_1 vc nc29 cap_cmim w=1.35u l=1.35u m=1
 XCC29_2 vc nc29 cap_cmim w=1.35u l=1.35u m=1
@@ -559,7 +559,7 @@ XCC29_12 vc nc29 cap_cmim w=1.35u l=1.35u m=1
 XCC29_13 vc nc29 cap_cmim w=1.35u l=1.35u m=1
 XCC29_14 vc nc29 cap_cmim w=1.35u l=1.35u m=1
 XCC29_15 vc nc29 cap_cmim w=1.35u l=1.35u m=1
-BMNC29 nc29 0 I = {v(nc29)*(v(tc29) > v(vdd)/2 ? 1 : 1n)}
+BMNC29 nc29 0 I = {v(nc29)*(v(tc29) > {vdd_val/2} ? 1 : 1n)}
 XCC30_0 vc nc30 cap_cmim w=1.35u l=1.35u m=1
 XCC30_1 vc nc30 cap_cmim w=1.35u l=1.35u m=1
 XCC30_2 vc nc30 cap_cmim w=1.35u l=1.35u m=1
@@ -576,35 +576,35 @@ XCC30_12 vc nc30 cap_cmim w=1.35u l=1.35u m=1
 XCC30_13 vc nc30 cap_cmim w=1.35u l=1.35u m=1
 XCC30_14 vc nc30 cap_cmim w=1.35u l=1.35u m=1
 XCC30_15 vc nc30 cap_cmim w=1.35u l=1.35u m=1
-BMNC30 nc30 0 I = {v(nc30)*(v(tc30) > v(vdd)/2 ? 1 : 1n)}
+BMNC30 nc30 0 I = {v(nc30)*(v(tc30) > {vdd_val/2} ? 1 : 1n)}
 XCF0 vc nf0 cap_cmim w=1.35u l=1.35u m=1
-BMNF0 nf0 0 I = {v(nf0)*(v(tf0) > v(vdd)/2 ? 1 : 1n)}
+BMNF0 nf0 0 I = {v(nf0)*(v(tf0) > {vdd_val/2} ? 1 : 1n)}
 XCF1 vc nf1 cap_cmim w=1.35u l=1.35u m=1
-BMNF1 nf1 0 I = {v(nf1)*(v(tf1) > v(vdd)/2 ? 1 : 1n)}
+BMNF1 nf1 0 I = {v(nf1)*(v(tf1) > {vdd_val/2} ? 1 : 1n)}
 XCF2 vc nf2 cap_cmim w=1.35u l=1.35u m=1
-BMNF2 nf2 0 I = {v(nf2)*(v(tf2) > v(vdd)/2 ? 1 : 1n)}
+BMNF2 nf2 0 I = {v(nf2)*(v(tf2) > {vdd_val/2} ? 1 : 1n)}
 XCF3 vc nf3 cap_cmim w=1.35u l=1.35u m=1
-BMNF3 nf3 0 I = {v(nf3)*(v(tf3) > v(vdd)/2 ? 1 : 1n)}
+BMNF3 nf3 0 I = {v(nf3)*(v(tf3) > {vdd_val/2} ? 1 : 1n)}
 XCF4 vc nf4 cap_cmim w=1.35u l=1.35u m=1
-BMNF4 nf4 0 I = {v(nf4)*(v(tf4) > v(vdd)/2 ? 1 : 1n)}
+BMNF4 nf4 0 I = {v(nf4)*(v(tf4) > {vdd_val/2} ? 1 : 1n)}
 XCF5 vc nf5 cap_cmim w=1.35u l=1.35u m=1
-BMNF5 nf5 0 I = {v(nf5)*(v(tf5) > v(vdd)/2 ? 1 : 1n)}
+BMNF5 nf5 0 I = {v(nf5)*(v(tf5) > {vdd_val/2} ? 1 : 1n)}
 XCF6 vc nf6 cap_cmim w=1.35u l=1.35u m=1
-BMNF6 nf6 0 I = {v(nf6)*(v(tf6) > v(vdd)/2 ? 1 : 1n)}
+BMNF6 nf6 0 I = {v(nf6)*(v(tf6) > {vdd_val/2} ? 1 : 1n)}
 XCF7 vc nf7 cap_cmim w=1.35u l=1.35u m=1
-BMNF7 nf7 0 I = {v(nf7)*(v(tf7) > v(vdd)/2 ? 1 : 1n)}
+BMNF7 nf7 0 I = {v(nf7)*(v(tf7) > {vdd_val/2} ? 1 : 1n)}
 XCF8 vc nf8 cap_cmim w=1.35u l=1.35u m=1
-BMNF8 nf8 0 I = {v(nf8)*(v(tf8) > v(vdd)/2 ? 1 : 1n)}
+BMNF8 nf8 0 I = {v(nf8)*(v(tf8) > {vdd_val/2} ? 1 : 1n)}
 XCF9 vc nf9 cap_cmim w=1.35u l=1.35u m=1
-BMNF9 nf9 0 I = {v(nf9)*(v(tf9) > v(vdd)/2 ? 1 : 1n)}
+BMNF9 nf9 0 I = {v(nf9)*(v(tf9) > {vdd_val/2} ? 1 : 1n)}
 XCF10 vc nf10 cap_cmim w=1.35u l=1.35u m=1
-BMNF10 nf10 0 I = {v(nf10)*(v(tf10) > v(vdd)/2 ? 1 : 1n)}
+BMNF10 nf10 0 I = {v(nf10)*(v(tf10) > {vdd_val/2} ? 1 : 1n)}
 XCF11 vc nf11 cap_cmim w=1.35u l=1.35u m=1
-BMNF11 nf11 0 I = {v(nf11)*(v(tf11) > v(vdd)/2 ? 1 : 1n)}
+BMNF11 nf11 0 I = {v(nf11)*(v(tf11) > {vdd_val/2} ? 1 : 1n)}
 XCF12 vc nf12 cap_cmim w=1.35u l=1.35u m=1
-BMNF12 nf12 0 I = {v(nf12)*(v(tf12) > v(vdd)/2 ? 1 : 1n)}
+BMNF12 nf12 0 I = {v(nf12)*(v(tf12) > {vdd_val/2} ? 1 : 1n)}
 XCF13 vc nf13 cap_cmim w=1.35u l=1.35u m=1
-BMNF13 nf13 0 I = {v(nf13)*(v(tf13) > v(vdd)/2 ? 1 : 1n)}
+BMNF13 nf13 0 I = {v(nf13)*(v(tf13) > {vdd_val/2} ? 1 : 1n)}
 XCF14 vc nf14 cap_cmim w=1.35u l=1.35u m=1
-BMNF14 nf14 0 I = {v(nf14)*(v(tf14) > v(vdd)/2 ? 1 : 1n)}
+BMNF14 nf14 0 I = {v(nf14)*(v(tf14) > {vdd_val/2} ? 1 : 1n)}
 .ends

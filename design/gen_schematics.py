@@ -18,9 +18,9 @@ N_PINS = [(20, -30), (-20, 0), (20, 30), (20, 0)]  # D G S B
 P_PINS = [(20, 30), (-20, 0), (20, -30), (20, 0)]  # D G S B
 TWO_PINS = [(0, -30), (0, 30)]
 
-# trim bank: the unit MIM is 1.35 x 1.35 um (2.7 fF), sized in record 0005 so
-# that the largest step stays under 0.5 % at the fastest corner; 16 units
-# per coarse block give 511 units in 46 switches
+# trim bank: the unit MIM is 1.35 x 1.35 um (2.95 fF at cap_typ, record 0005);
+# 16 units per coarse block give 511 units in 46 switches. Record 0005 reports
+# that the segment-boundary step is above the 0.5 % limit as drawn
 BLOCK = 16
 NFINE = BLOCK - 1
 NCOARSE = 31
