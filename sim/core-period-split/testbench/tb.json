@@ -28,6 +28,8 @@
     "meas dc vtrip_l when v(r)=0 rise=1",
     "set vtl = $&vtrip_l",
     "setplot tran1",
+    "let vtrip_h = $vth",
+    "let vtrip_l = $vtl",
     "meas tran t_rr1 when v(dd)=0 rise=1",
     "meas tran t_rr2 when v(dd)=0 rise=2",
     "meas tran t_rr3 when v(dd)=0 rise=3",

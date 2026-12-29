@@ -5,6 +5,7 @@ generators."""
 from __future__ import annotations
 
 import importlib.util
+import json
 import shutil
 import subprocess
 import sys
@@ -25,6 +26,25 @@ def _load(name: str, path: Path):
 
 
 analyze = _load("cps_analyze", EXP / "analyze.py")
+
+NOMINAL = "extracted__tt_27c_1.20v"
+FLEET_RUN = EXP / "klt" / "runs" / "20261228T213103Z-extracted"
+
+
+def _full_cycles() -> dict[str, float]:
+    v = {}
+    for k in range(1, 17):
+        t0 = k * 60.0e-9
+        v.update({f"t_rr{k}": t0, f"t_h{k}": t0 + 28e-9, f"t_rf{k}": t0 + 30e-9,
+                  f"t_l{k}": t0 + 57e-9})
+    v.update(vtrip_h=0.79, vtrip_l=0.41, iq_avg=-5.8e-5, vh_dc=0.8, vl_dc=0.4, nb_dc=0.28,
+             vcap_max=0.81, vcap_min=0.39)
+    return v
+
+
+def _make_record(run: Path, record: Path, *extra: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(EXP / "make_record.py"), str(run), str(record),
+                           "--title", "t", "--netlist-sha", "0", *extra], capture_output=True, text=True)
 
 
 def _log(values: dict[str, float]) -> str:
@@ -77,6 +97,21 @@ class ParseAndSplit(unittest.TestCase):
             broken = {k: x for k, x in v.items() if k != name}
             self.assertIsNone(analyze.split(broken, 8)["t_rc_s"], name)
 
+    def test_split_does_not_let_a_later_rise_fill_a_missing_one(self):
+        v = _full_cycles()
+        self.assertAlmostEqual(analyze.split(v, 8)["period_s"], 60.0e-9, places=15)
+        for k in range(8, 13):
+            broken = {n: x for n, x in v.items() if n != f"t_rr{k}"}
+            self.assertIsNone(analyze.split(broken, 8)["period_s"], k)
+        # a rise outside the window does not matter
+        del v["t_rr2"]
+        self.assertAlmostEqual(analyze.split(v, 8)["period_s"], 60.0e-9, places=15)
+
+    def test_split_requires_every_cycle_of_the_averaging_window(self):
+        for name in ("t_h11", "t_rf10", "t_l9"):
+            broken = {n: x for n, x in _full_cycles().items() if n != name}
+            self.assertIsNone(analyze.split(broken, 8)["period_s"], name)
+
     def test_find_logs_reads_klt_units_and_flat_logs_only(self):
         with tempfile.TemporaryDirectory() as td:
             run = Path(td)
@@ -87,6 +122,37 @@ class ParseAndSplit(unittest.TestCase):
             (run / "README.md").write_text("")
             ids = sorted(i for i, _ in analyze.find_logs(run))
             self.assertEqual(ids, ["base__tt_27c_1.20v", "refined__ss_-40c_1.08v"])
+
+
+class RecordCoverage(unittest.TestCase):
+    """A record states what was collected out of what was asked for."""
+
+    def test_an_uncollected_run_is_an_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            run, record = Path(td) / "run", Path(td) / "record.md"
+            run.mkdir()
+            (run / "batch-receipt.json").write_text(json.dumps({"deck_inputs": {NOMINAL: "0"}}))
+            self.assertNotEqual(_make_record(run, record).returncode, 0)
+            self.assertFalse(record.exists())
+
+    def test_units_without_a_log_are_listed_as_not_collected(self):
+        with tempfile.TemporaryDirectory() as td:
+            run, record = Path(td) / "run", Path(td) / "record.md"
+            (run / NOMINAL).mkdir(parents=True)
+            shutil.copy(FLEET_RUN / NOMINAL / "stdout.bin", run / NOMINAL / "stdout.bin")
+            rc = _make_record(run, record, "--report", str(FLEET_RUN / "report.json"))
+            self.assertEqual(rc.returncode, 0, rc.stderr)
+            text = record.read_text()
+            self.assertIn("partial (1 of 45 points characterized; 0 not simulated; 44 not collected)", text)
+            self.assertIn("`extracted__ff_27c_1.20v`", text.split("## Not collected")[1])
+
+
+class Testbench(unittest.TestCase):
+    def test_trip_points_are_exported_into_the_transient_plot(self):
+        steps = json.loads((EXP / "testbench" / "tb.json").read_text())["analyses"]
+        after = steps[steps.index("setplot tran1") + 1:]
+        self.assertIn("let vtrip_h = $vth", after)
+        self.assertIn("let vtrip_l = $vtl", after)
 
 
 class TimingNodeExtraction(unittest.TestCase):

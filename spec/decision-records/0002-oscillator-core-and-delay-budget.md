@@ -28,7 +28,7 @@ only.
 | Thresholds | `vh = 2/3 VDD`, `vl = 1/3 VDD` from three equal `rhigh` segments: exactly ratiometric (DC-swept, ratio 2.000001 at 1.0 to 1.4 V) | Trip points set by device ratios and `Vth`; `Vth` does not scale with VDD | Ratiometric (same divider, two taps) |
 | Delay per crossing | One comparator latency plus latch and drive: 1.3 to 3.0 ns (high), 2.5 to 4.6 ns (low), measured below | Gate delays only, a few 100 ps (estimated: two minimum-length inverters at 1.2 V) | One comparator latency, the same as A but the pair works at both 0.4 V and 0.8 V common mode, so one side is starved or a rail-to-rail pair is needed |
 | Delay's share of the period | 7.3 to 11.4 % over the 41 measured grid points | under 1 % (estimated) | 7 to 11 % (estimated from A) |
-| Supply error at fixed RC, from the thresholds | none by construction (the measured residue is the comparators' static offset, below) | estimated −10 % / +12 % over 1.08 to 1.32 V for a ±0.1 V hysteresis window: the trip-point slope of a 6T trigger was DC-simulated at 0.47 V per V of supply (0.590 / 0.645 / 0.703 V at 1.08 / 1.20 / 1.32 V), and the two log terms of the RC time move with the window-to-supply ratio | none by construction |
+| Supply error at fixed RC, from the thresholds | none by construction (the residue is in the comparators, not the thresholds; see below) | estimated −10 % / +12 % over 1.08 to 1.32 V for a ±0.1 V hysteresis window: the trip-point slope of a 6T trigger was DC-simulated at 0.47 V per V of supply (0.590 / 0.645 / 0.703 V at 1.08 / 1.20 / 1.32 V), and the two log terms of the RC time move with the window-to-supply ratio | none by construction |
 | Supply current | 44 to 109 µA over the grid (58 µA at tt, 27 °C, 1.2 V), of which 42 µA is DC: two 10 µA tails, two 10 µA bias branches, 1.7 µA divider | estimated 15 to 25 µA: the RC path (about 8 µA) and the trigger's switching | estimated 35 to 50 µA: one tail, one bias branch, divider, RC path |
 | Complexity | 4 cells, 39 device instances in the netlist (bias 4, divider 5, comparators 7 + 5, latch 8, drive 4, R and C 2, buffer 4) | 1 trigger (6 to 8 devices), 1 buffer, R, C | 1 comparator, 1 reference switch (2 transmission gates), 1 latch, drive: about 25 devices |
 | Meets "delay small, constant or self-cancelling"? | small: yes; constant: no (it falls 1.4× from 1.08 V to 1.32 V) | small enough to be negligible; but the thresholds are not ratiometric, which is a larger error than the delay it avoids | same delay as A with a worse input stage |
@@ -151,25 +151,36 @@ with the conditions above (schematic, 20 fF on `out`, no trim bank).
 | 125 °C | 15 % | 18 % | 19 % | 26 % | 29 % |
 
 The RC time carries the rest. The four unavailable spans lack their 1.08 V
-point (see "Gaps"). The RC time's share is
-not the timing network: `R_tim` and the divider are linear (DC-swept, no
-voltage coefficient), and the RC time changes only because the
-comparators' **static trip points move relative to the taps**. Measured
+point (see "Gaps"). The RC time's change is not from the values of `R_tim`
+or the divider, which are linear (DC-swept, no voltage coefficient). Each RC
+interval starts at a drive edge, so it includes both of these, and this
+record does not separate them:
+
+- where the comparators' **static trip points** sit relative to the taps
+  (measured in DC, below);
+- where the timing node starts, after the previous crossing's overshoot or
+  undershoot, which the delay causes. At tt/27 °C the high overshoot past
+  `vtrip_h` (`vcap_max − vtrip_h`) falls from 22.0 to 17.8 mV and the low
+  undershoot from 35.7 to 34.1 mV between 1.08 and 1.32 V.
+
+Measured
 `vtrip_h − vh`: −1.0 mV at tt/27 °C/1.08 V, −8.7 mV at 1.20 V, −17.4 mV at
 1.32 V, −50.2 mV at tt/125 °C/1.20 V, −126.6 mV at ff/125 °C/1.32 V (the
 closest to the tap anywhere on the grid is +0.3 mV, at sf/−40 °C/1.08 V
 and ss/−40 °C/1.20 V); `vtrip_l − vl` stays at +8.7 to +25.3 mV. The static window is 0.98 of the tap window at ss/−40 °C and
 0.66 at ff/125 °C/1.32 V, and the two log terms shorten the RC time with
-it: that is the temperature span above, and the low comparator's delay is
+it, in the direction of the temperature span above (the share of that span
+it accounts for was not measured). The low comparator's delay is
 the larger half of the latency (3.6 against 2.1 ns at the nominal point).
 
 So the chosen core makes the delay **small** (7 to 11 % of the period) and
 the timing network **ratiometric**, but does not make the comparator
-**constant**: its static offset, not its latency, is the largest term in the
-grid, and the latency's own direct supply share is 15 to 44 % over the 11
-available corner and temperature spans. The delay also acts
-through the overshoot and undershoot it leaves on the timing node, so its
-total share is larger than the direct one (not measured separately).
+**constant**. The latency's direct supply share is 15 to 44 % over the 11
+available corner and temperature spans; the rest is in the RC time. The
+static trip points move by tens of mV over the grid and are taken to be the
+largest contributor, but that is an inference: no run isolates them from the
+delay's overshoot and undershoot, which also act through the RC time, so the
+latency's total share is larger than the direct one by an unmeasured amount.
 
 ## Numerical check
 
@@ -214,8 +225,8 @@ pair was run locally before the limit was written down; the 1.08 and
   of the node (17.4 fF) and the extracted devices' areas, nothing more.
 - Follow-up (not in this record): a second stage whose trip point tracks
   the first stage's balance level (replica-referenced, or a latching
-  comparator) to remove the static offset; until then the frequency error
-  with a held code is dominated by that offset, and issue #1 should read
+  comparator) to remove the static offset, preceded by a run that separates
+  the offset's share from the overshoot's; until then issue #1 should read
   the spans above as the current core's, not as bounds.
 - Extracted-vs-schematic: 17.4 fF of interconnect on a 1.07 pF node is
   1.6 %; the sibling's 30 % slow-down came from a timing network an order

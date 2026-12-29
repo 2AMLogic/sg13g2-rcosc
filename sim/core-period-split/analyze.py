@@ -54,22 +54,36 @@ def first_after(lst: list[float], t: float) -> float | None:
     return next((x for x in lst if x > t + 1e-12), None)
 
 
+NO_ROW = ("period_s", "freq_hz", "period_cycle_s", "t_rc_s", "t_delay_s", "t_dh_s", "t_dl_s",
+          "residual_s", "iq_a", "vtrip_h_v", "vtrip_l_v", "vh_dc_v", "vl_dc_v", "nb_dc_v",
+          "vcap_max_v", "vcap_min_v")
+SCALARS = ("iq_avg", "vtrip_h", "vtrip_l", "vh_dc", "vl_dc", "nb_dc", "vcap_max", "vcap_min")
+
+
 def split(d: dict[str, float], cycle: int) -> dict[str, float]:
-    rr, rf = series(d, "t_rr"), series(d, "t_rf")
-    th, tl = series(d, "t_h"), series(d, "t_l")
-    # Every event of the cycle must lie, in order, between two consecutive
-    # drive rises: a crossing borrowed from the next cycle is a missing one.
-    tr = th_ = tf = tl_ = trn = None
-    if len(rr) >= cycle + 4:
-        tr, trn = rr[cycle - 1], rr[cycle]
-        tf = first_after(rf, tr)
-        th_ = first_after(th, tr)
-        tl_ = first_after(tl, tf) if tf is not None else None
-    if None in (th_, tf, tl_) or not tr < th_ < tf < tl_ < trn:
-        return {k: None for k in ("period_s", "freq_hz", "period_cycle_s", "t_rc_s", "t_delay_s", "t_dh_s",
-                                  "t_dl_s", "residual_s", "iq_a", "vtrip_h_v", "vtrip_l_v", "vh_dc_v", "vl_dc_v",
-                                  "nb_dc_v", "vcap_max_v", "vcap_min_v")}
-    period_avg = (rr[cycle + 3] - rr[cycle - 1]) / 4
+    """One row for `cycle`, or every value `None` if the point is incomplete.
+
+    Drive rises are looked up by their own numbers (`t_rr{cycle}` to
+    `t_rr{cycle + 4}`): a missing one must not let a later rise slide into
+    its place, which would average five periods as four. Each of the four
+    cycles of the window must hold its crossings, in order.
+    """
+    rr = [d.get(f"t_rr{k}") for k in range(cycle, cycle + 5)]
+    rf, th, tl = series(d, "t_rf"), series(d, "t_h"), series(d, "t_l")
+    incomplete = dict.fromkeys(NO_ROW)
+    if None in rr or any(k not in d for k in SCALARS):
+        return incomplete
+    events = []
+    for start, end in zip(rr, rr[1:]):
+        # A crossing borrowed from the next cycle is a missing one.
+        tf_k, th_k = first_after(rf, start), first_after(th, start)
+        tl_k = first_after(tl, tf_k) if tf_k is not None else None
+        if None in (th_k, tf_k, tl_k) or not start < th_k < tf_k < tl_k < end:
+            return incomplete
+        events.append((th_k, tf_k, tl_k))
+    tr, trn = rr[0], rr[1]
+    th_, tf, tl_ = events[0]
+    period_avg = (rr[4] - rr[0]) / 4
     t_rc = (th_ - tr) + (tl_ - tf)
     t_d = (tf - th_) + (trn - tl_)
     return {
@@ -112,6 +126,26 @@ def find_logs(run: Path) -> list[tuple[str, Path]]:
     return out
 
 
+def expected_units(run: Path, report: Path | None = None) -> set[str]:
+    """Deck ids the run was asked to produce, logs or no logs.
+
+    From the klt report (`units`) when one is given or present, else the
+    batch receipt (`deck_inputs`: submitted, possibly never collected). A
+    local run has neither; its `<deck id>.spice` files are what it was
+    asked to run.
+    """
+    ids: set[str] = set()
+    report = report or next((p for p in [run / "report.json"] if p.is_file()), None)
+    receipt = run / "batch-receipt.json"
+    if report:
+        ids = {u["id"] for u in json.loads(report.read_text()).get("units", [])}
+    if not ids and receipt.is_file():
+        ids = set(json.loads(receipt.read_text()).get("deck_inputs", {}))
+    if not ids:
+        ids = {p.stem for p in run.rglob("*.spice") if ID_RE.match(p.stem)}
+    return ids
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("run", type=Path)
@@ -122,9 +156,6 @@ def main() -> int:
     for deck_id, path in find_logs(args.run):
         m = ID_RE.match(deck_id)
         d = parse_log(path.read_text(errors="replace"))
-        if "t_rr12" not in d or "iq_avg" not in d or "vtrip_h" not in d:
-            rows.append({"id": deck_id, "status": "incomplete"})
-            continue
         r = split(d, args.cycle)
         if any(v is None for v in r.values()):
             rows.append({"id": deck_id, "status": "incomplete"})

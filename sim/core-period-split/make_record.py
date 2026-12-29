@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analyze import find_logs, parse_log, split, series  # noqa: E402
+from analyze import expected_units, find_logs, parse_log, split  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
@@ -39,19 +39,28 @@ def main() -> int:
     if args.record.exists():
         print(f"refusing to overwrite {args.record}", file=sys.stderr)
         return 1
+    if args.report and not args.report.is_file():
+        print(f"no such report: {args.report}", file=sys.stderr)
+        return 1
+    logs = find_logs(args.run)
+    if not logs:
+        print(f"no unit logs under {args.run}: the run is empty or was not collected", file=sys.stderr)
+        return 1
+    expected = expected_units(args.run, args.report)
+    collected = {deck_id for deck_id, _ in logs}
+    if expected and collected - expected:
+        print(f"logs for units the run did not ask for: {', '.join(sorted(collected - expected))}", file=sys.stderr)
+        return 1
+    missing = sorted(expected - collected)
     rows, incomplete = [], []
-    for deck_id, path in find_logs(args.run):
-        d = parse_log(path.read_text(errors="replace"))
-        if "t_rr12" not in d or "iq_avg" not in d or "vtrip_h" not in d:
-            incomplete.append(deck_id)
-            continue
-        r = split(d, args.cycle)
+    for deck_id, path in logs:
+        r = split(parse_log(path.read_text(errors="replace")), args.cycle)
         if any(v is None for v in r.values()):
             incomplete.append(deck_id)
             continue
         rows.append((deck_id, r))
     env = []
-    if args.report and args.report.exists():
+    if args.report:
         rep = json.loads(args.report.read_text())
         e = rep.get("environment", {})
         rem = e.get("remote", {}) or {}
@@ -71,8 +80,13 @@ def main() -> int:
         for cand in args.run.rglob(deck_id + ".spice"):
             deck_shas[deck_id] = hashlib.sha256(cand.read_bytes()).hexdigest()
             break
+    total = len(rows) + len(incomplete) + len(missing)
+    status = f"characterized ({len(rows)} points; {len(incomplete)} not simulated)"
+    if missing:
+        status = (f"partial ({len(rows)} of {total} points characterized; {len(incomplete)} not simulated; "
+                  f"{len(missing)} not collected)")
     lines = [f"# {args.record.stem}", "",
-             f"**Status**: characterized ({len(rows)} points; {len(incomplete)} not simulated)", "",
+             f"**Status**: {status}", "",
              f"**Experiment**: core-period-split, cycle {args.cycle}", "",
              f"**Written (UTC)**: {dt.datetime.now(dt.timezone.utc).isoformat()}", "",
              "**Claim**: no accuracy claim. Period of the rcosc core split into timing-network time and "
@@ -115,10 +129,14 @@ def main() -> int:
                   ", ".join(f"`{i}`" for i in incomplete) + " — a required measurement or a "
                   "crossing of the measured cycle is missing; see the unit's `stderr.bin` and `stdout.bin`. "
                   "No figure is quoted for these points.", ""]
+    if missing:
+        lines += ["## Not collected", "",
+                  ", ".join(f"`{i}`" for i in missing) + " — asked for by the run, but no log is under "
+                  "the run directory. Nothing is known about these points.", ""]
     if args.notes:
         lines += ["## Notes", "", args.notes, ""]
     args.record.write_text("\n".join(lines))
-    print(f"wrote {args.record} ({len(rows)} rows, {len(incomplete)} not simulated)")
+    print(f"wrote {args.record} ({len(rows)} rows, {len(incomplete)} not simulated, {len(missing)} not collected)")
     return 0
 
 
