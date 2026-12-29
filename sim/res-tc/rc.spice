@@ -1,0 +1,11 @@
+* #3 RC time: a step charges cap_cmim (1 pF) through the resistor
+.param rsh_rppd=260
+.param rsh_rhigh=1360
+.include rtc_pair.spice
+Vin in 0 PULSE(0 1.2 1n 0.05n 0.05n 1u 2u)
+Xpair in out 0 rtc_pair
+Xc out 0 cap_cmim w=25.8u l=25.8u
+Cpar out 0 50f
+Xref in ref 0 rppd w=0.5u l=78u
+Xcref ref 0 cap_cmim w=25.8u l=25.8u
+Cpref ref 0 50f
