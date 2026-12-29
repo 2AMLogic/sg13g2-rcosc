@@ -160,3 +160,9 @@ would require another experiment.
 This amendment precedes the integrated evidence runs. Schematic sizing and
 solver probes, including the nominal enable sequence and the previously
 troublesome cold `sf` ramp, were used in design bring-up.
+
+The first hot standby transient at `reltol=5e-3` stopped at 154 ns on an
+active edge before the disable. For both standby points use Gear with
+`reltol=1e-3 trtol=1 chgtol=1e-17 itl4=100`, retaining the 0.5 µs maximum
+step and `gmin=abstol=1e-15`. Only a completed 1 ms disable can supply the
+nine current and output windows.

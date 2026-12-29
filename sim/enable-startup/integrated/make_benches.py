@@ -40,6 +40,8 @@ Cload out 0 20f
 
 def write(name, request):
     request["backend"] = "batch" if name in ("start", "ramp") else "local"
+    if request["backend"] == "batch":
+        request["batch"] = {"max_units_per_job": 5, "max_concurrent_jobs": 3}
     (HERE / f"{name}.request.json").write_text(json.dumps(request, indent=2) + "\n")
 
 
@@ -63,11 +65,11 @@ def main():
                 ".meas tran nbias_end find v(xosc.nbias) at=12.9u", "V"))):
         write(name, rq.request(f"{name}.spice", *GRID, f"0.1n {stop:.7g} 0 0.1n",
                                [measurement], {"waveforms": True, "save_mode": "netlist",
-                                               "timeout_s": 1200}))
+                                               "timeout_s": 600}))
 
     enable = rq.pwl(points[:3] + [(rq.STANDBY_OFF - rq.EDGE, VDD), (rq.STANDBY_OFF, 0)])
     (HERE / "standby.spice").write_text(deck("standby", VDD, enable,
-                                             ".option method=gear reltol=5e-3"))
+                                             ".option method=gear reltol=1e-3 trtol=1 chgtol=1e-17 itl4=100"))
     for name in ("standby_hot", "standby_typ"):
         # Identical corners, current windows, tight leakage tolerances and end time.
         write(name, json.loads((HERE.parent / f"{name}.request.json").read_text()))

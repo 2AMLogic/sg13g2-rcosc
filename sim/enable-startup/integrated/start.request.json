@@ -113,9 +113,13 @@
       "set measureprec=10"
     ],
     "keep_artifacts": true,
-    "timeout_s": 1200,
+    "timeout_s": 600,
     "waveforms": true,
     "save_mode": "netlist"
   },
-  "backend": "batch"
+  "backend": "batch",
+  "batch": {
+    "max_units_per_job": 5,
+    "max_concurrent_jobs": 3
+  }
 }
