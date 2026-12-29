@@ -149,15 +149,15 @@ def state_errors(w: Wave, vdd: float, time: float, state=rq.STATE) -> dict:
 
 
 def grade_start(w: Wave, vdd: float, *, state=rq.STATE, bias_prefix="",
-                end_time=rq.T_END_START) -> dict:
+                end_time=rq.T_END_START, disables=rq.SHORT) -> dict:
     half = rq.EDGE / 2
-    enables = [rq.T_EN + half] + [t + rq.T_LOW + half for t in rq.SHORT]
-    ends = [t + half for t in rq.SHORT] + [end_time]
+    enables = [rq.T_EN + half] + [t + rq.T_LOW + half for t in disables]
+    ends = [t + half for t in disables] + [end_time]
     segments = [segment(w, vdd, a, b) for a, b in zip(enables, ends)]
     # the output just before each short disable, and the pulse the disable cuts
     out = w.v("out")
     cut = []
-    for t in rq.SHORT:
+    for t in disables:
         high = w.at("out", t) > vdd / 2
         lo, hi = w.span(t - 0.5e-6, t + 3 * rq.EDGE + 2e-9)
         rises, falls = crossings(w.t, out, vdd / 2, lo, hi)
@@ -172,7 +172,7 @@ def grade_start(w: Wave, vdd: float, *, state=rq.STATE, bias_prefix="",
         "duty": duty(w, vdd, ends[0]),
         "disable_cuts": cut,
         "state_long": state_errors(w, vdd, 0.0, state),
-        "state_short": [state_errors(w, vdd, t + rq.T_LOW, state) for t in rq.SHORT],
+        "state_short": [state_errors(w, vdd, t + rq.T_LOW, state) for t in disables],
         "idd_disabled_op_a": -idd[0],
         "bias_op_v": {n: w.at(bias_prefix + n, 0.0) for n in ("pbias", "nbias")},
     }

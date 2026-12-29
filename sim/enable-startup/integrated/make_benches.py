@@ -22,7 +22,12 @@ STATE = {
                         "xosc.d1": 1, "xosc.drv": 0, "cap": 0, "xosc.o1": 1, "out": 0},
 }
 VDD = "{vdd_val}"
-END_START = rq.T_END_START + rq.EDGE / 2  # 1.5 us from the final EN 50% crossing
+# Measure each phase offset from the preceding re-enable. An absolute-time
+# offset k*16 ns would give identical intervals after deterministic reset.
+SHORT = [rq.T_FIRST_DISABLE]
+for phase in range(1, 4):
+    SHORT.append(SHORT[-1] + rq.SPACING + phase * rq.PHASE_STEP)
+END_START = SHORT[-1] + rq.T_LOW + rq.EDGE / 2 + rq.T_AFTER
 
 
 def deck(name, supply, enable, extra):
@@ -51,7 +56,7 @@ def main():
     nodes = [node for block in STATE.values() for node in block]
     save = ".save i(vdd) v(vdd) v(en) " + " ".join(f"v({n})" for n in nodes)
     points = [(0, 0), (rq.T_EN, 0), (rq.T_EN + rq.EDGE, VDD)]
-    for t in rq.SHORT:
+    for t in SHORT:
         points.extend([(t, VDD), (t + rq.EDGE, 0), (t + rq.T_LOW, 0),
                        (t + rq.T_LOW + rq.EDGE, VDD)])
     solver = ".option method=gear " + rq.GRID_SOLVER.removeprefix(".option ")

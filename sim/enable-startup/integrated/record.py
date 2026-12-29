@@ -30,8 +30,9 @@ def grade_wave(name, path, vdd):
     if name == "ramp":
         row = grade.grade_ramp(w, vdd, bias_prefix="xosc.")
         return row, row["oscillates"]
-    row = grade.grade_start(w, vdd, state=bench.STATE, bias_prefix="xosc.", end_time=end)
-    times = [0.0] + [t + bench.rq.T_LOW for t in bench.rq.SHORT]
+    row = grade.grade_start(w, vdd, state=bench.STATE, bias_prefix="xosc.",
+                            end_time=end, disables=bench.SHORT)
+    times = [0.0] + [t + bench.rq.T_LOW for t in bench.SHORT]
     row["disabled_samples_v"] = {
         node: [w.at(node, t) for t in times] for group in bench.STATE.values() for node in group
     }

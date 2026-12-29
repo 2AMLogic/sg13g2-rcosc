@@ -3,7 +3,7 @@
 .option cshunt=1e-17
 .include ../../../design/netlist/rcosc_enabled.spice
 Vdd vdd 0 {vdd_val}
-Ven en 0 PWL(0 0 1e-07 0 1.01e-07 {vdd_val} 2.1e-06 {vdd_val} 2.101e-06 0 2.12e-06 0 2.121e-06 {vdd_val} 3.636e-06 {vdd_val} 3.637e-06 0 3.656e-06 0 3.657e-06 {vdd_val} 5.172e-06 {vdd_val} 5.173e-06 0 5.192e-06 0 5.193e-06 {vdd_val} 6.708e-06 {vdd_val} 6.709e-06 0 6.728e-06 0 6.729e-06 {vdd_val})
+Ven en 0 PWL(0 0 1e-07 0 1.01e-07 {vdd_val} 2.1e-06 {vdd_val} 2.101e-06 0 2.12e-06 0 2.121e-06 {vdd_val} 3.636e-06 {vdd_val} 3.637e-06 0 3.656e-06 0 3.657e-06 {vdd_val} 5.188e-06 {vdd_val} 5.189e-06 0 5.208e-06 0 5.209e-06 {vdd_val} 6.756e-06 {vdd_val} 6.757e-06 0 6.776e-06 0 6.777e-06 {vdd_val})
 Xosc vdd 0 en out cap rcosc_enabled
 Cpar cap 0 17.37f
 Cload out 0 20f

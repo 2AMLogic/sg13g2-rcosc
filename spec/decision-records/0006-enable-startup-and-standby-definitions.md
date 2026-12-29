@@ -166,3 +166,10 @@ active edge before the disable. For both standby points use Gear with
 `reltol=1e-3 trtol=1 chgtol=1e-17 itl4=100`, retaining the 0.5 µs maximum
 step and `gmin=abstol=1e-15`. Only a completed 1 ms disable can supply the
 nine current and output windows.
+
+In the first nominal integrated run, the original absolute-time schedule
+placed the last three disables at nearly identical phases following reset.
+For the phase test, measure each offset from the preceding re-enable. The
+first disable follows 2 µs of operation. The next three follow 1.5 µs plus
+16, 32 and 48 ns of enabled time respectively. Each disable is still 20 ns
+between EN half-supply crossings. The final segment lasts 1.5 µs.
