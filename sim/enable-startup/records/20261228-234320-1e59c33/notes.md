@@ -28,8 +28,9 @@ points were run at 0.25 ns only, and a solver fault that did not produce a
 visible runt would not have been noticed. The repeat on the #4 core should use
 a maximum step of 0.1 ns or less from the start.
 
-The `ramp` failure at `sf`, −40 °C, 1.32 V was **not** resolved: the 0.05 ns
-rerun hit its time limit. The bias nodes there had come up
+The `ramp` failure at `sf`, −40 °C, 1.32 V was **not** resolved: local reruns at
+0.05 ns (trapezoidal) and 0.1 ns (Gear) both hit their time limits. The bias
+nodes there had come up
 (`nbias` 0.45 V), so the failure is in the oscillation rule, not in bias
 startup.
 
