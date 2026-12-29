@@ -8,8 +8,9 @@ spec row: the trim-step and trim-range rows keep the draft README wording,
 and this record supplies evidence for them at schematic stage. The span it
 derives is offered to issue #1 for the range row.
 
-Written after the design and the benches, while the fleet runs were in
-flight; every number below is from the runs named, or is marked estimated.
+Revised on 2026-12-29 under #5 after the segment-boundary probe (one
+switch per unit, `C_fix` re-sized). Written while the fleet runs were
+queued; every number below is from the runs named, or is marked estimated.
 
 ## Decision
 
@@ -18,20 +19,23 @@ flight; every number below is from the runs named, or is marked estimated.
 - Unit: one `cap_cmim`, 1.35 × 1.35 µm: 2.95 fF at `cap_typ` (2.73 fF area
   plus 0.22 fF perimeter, PDK v0.3.0), just above the DRC minimum (1.14 µm
   wide, 1.3 µm²).
-- 511 units in 46 switches: 15 fine units, one switch each, and 31 coarse
-  blocks of 16 units, one switch per block. 16 units per block is the block
-  size that minimises switches for 256 codes (`512/B + B − 2`).
-- Each unit hangs from the timing node `vc`; its other plate is the trim
-  node, and one NMOS (0.5 × 0.13 µm) ties the trim node to ground. A closed
-  switch adds the whole unit. An open one leaves the unit in series with the
-  trim node's capacitance (switch junction and allowance), which `vc` still
-  sees, so a step is smaller than the unit and differs between fine and
-  coarse nodes (see "Known failure at the segment boundary").
+- 511 identical unit cells on 46 thermometer lines: 15 fine units and 31
+  coarse blocks of 16 units. 16 units per block is the block size that
+  minimises lines for 256 codes (`512/B + B − 2`).
+- A unit cell is one MIM from `vc` to its own trim node and one NMOS
+  (0.5 × 0.13 µm) from that node to ground: **one switch per unit**. A
+  block's 16 switches share one gate line. A closed switch adds the whole
+  unit; an open one leaves the unit in series with its trim node's
+  capacitance (switch junction and allowance), which `vc` still sees. The
+  step is smaller than the unit, and because every trim node is loaded the
+  same way it is the same at every code (see "The segment boundary").
 - Code `N` closes the first `N` units: fine unit `j` at `N mod 16 > j`,
   block `k` at `N div 16 > k`. More code is more capacitance and a lower
   frequency. A 9-bit word addresses codes 0 to 511; a 256-code sweep
   (codes 0 to 255) is what the runs below cover, so this record sizes for
-  256 codes and names the 9-bit headroom as unused.
+  256 codes and names the 9-bit headroom as unused. The 256 units above
+  code 255 are always open in those runs and load `vc` with their series
+  capacitance (about 160 fF of the 318 fF the bank shows at code 0).
 
 Netlist `design/netlist/rcosc_trim.spice` (sha256 in the record under
 `sim/trim-bank/records/`), ports `vc vss tc0..tc30 tf0..tf14`.
@@ -58,30 +62,40 @@ identical switched unit per code, so the step keeps its sign. The cost is 511
 unit capacitors and a decoder; the decoder is not part of this record (the
 runs drive the 46 thermometer lines from the code parameter).
 
-**Monotonicity is not guaranteed by construction at the segment boundaries**
-(code 16k − 1 → 16k). There 15 fine switches open as one 16-unit block
-closes, so the step is the difference between the block's effective
-capacitance and the 15 fine units'. Under independent unit mismatch it
-carries the spread of 31 units against a nominal step of about one, and the
-systematic difference in node loading adds to it. The Monte Carlo runs are
-made there.
+**Monotonicity at the segment boundary** (code 16k − 1 → 16k) is by
+construction as drawn since the change below: 15 fine switches open as one
+16-unit block closes, and because a block is 16 unit cells identical to the
+fine cells, its step is 16 fine steps and the boundary step is one. Under
+independent unit mismatch the boundary carries the spread of 31 cells
+against a nominal step of one; the Monte Carlo runs are made there.
 
-### Known failure at the segment boundary
+### The segment boundary: one switch per block failed, one per unit does not
 
-A small-signal probe of the bank alone (`sim/trim-bank/ac_step.py`; tt,
-`cap_typ`, 25 °C, 0.6 V on `vc`, with the trim-node allowances) gives:
+The first drawing (PR #14) gave each block one switch on a shared trim
+node. A block's node carried one junction for 16 units, a fine node one
+junction for one unit, so the block hid less of its units: `ac_step.py`
+(record `20261229-081902-69b3a34`, tt, `cap_typ`, 25 °C) measured a fine
+step of 2.33 fF and a 15 → 16 step of 7.91 fF, 3.4 fine steps, about 0.9 %
+of the period. Equalising the two loadings with a capacitor on each block
+node would be a tuning: one fF of error on that node moves the boundary
+step by a quarter of a fine step, and the allowance it would be tuned
+against is an estimate until extraction. Giving every unit its own switch
+and node removes the difference instead.
 
-| Step | Capacitance | Period, by arithmetic (39.7 kΩ) |
-|---|---|---|
-| fine (0 → 1, 16 → 17) | 2.33 fF | 128 ps |
-| boundary (15 → 16) | 7.91 fF | 435 ps |
+With one switch per unit, `ac_step.py` over the 50 codes that hold every
+fine step next to every segment boundary of the 256-code range, at every
+MOS corner against every capacitor corner (record `20261229-095348-0a1562c`), gives:
 
-The boundary step is 3.4 fine steps, about **0.9 % at the typical corner,
-above the 0.5 % limit**. This is an estimate from one AC bias point, not the
-transient verdict, but the bank as drawn is not expected to meet the step row.
-A block's trim node carries one junction and 16 units, so it hides less of its
-units than a fine node does. Evening out the two node loadings is a design
-change to be made under #5 before this record can be ratified.
+| Corner (MOS / C) | Fine step, fF | Boundary steps, fF | Worst boundary ÷ fine |
+|---|---|---|---|
+| tt / typ | 2.327 | 2.326 to 2.327 | 1.0000 |
+| ff / bcs | 2.072 | 2.072 | 1.0000 |
+| ss / wcs | 2.582 | 2.582 | 1.0000 |
+| all nine | 2.060 to 2.595 | 2.060 to 2.595 | 1.00003 |
+
+Every boundary step equals the fine step to within 3 × 10⁻⁵ at every
+corner. This is still a small-signal estimate at one bias point, not the
+transient verdict; the transient sweeps are (see Results).
 
 ## Span needed, and the bits that follow
 
@@ -101,16 +115,22 @@ are in units of the typical period `T` = 62.5 ns (16 MHz).
 
 So the bank must span `f(0)/f(255)` ≥ 1.73 with 16 MHz centred.
 
-**Step against span.** The average code adds 2.68 fF (15 fine steps and one
-boundary step per 16 codes), 147 ps at the typical corner. With the
-single-point probe at code 128 (record 0001: 65.7 ns typical, 55.7 ns
-fastest, 76.7 ns slowest) arithmetic puts the typical `T(0)` at 47 ns and
-`T(255)` at 84 ns (21.3 and 11.8 MHz, a ratio of 1.80 against the 1.73
-needed). The three corners calibrate at about 106, 185 and 48. The fine step
-alone is about 0.33 % of the shortest fastest-corner period, but the boundary
-step is over the limit (above), so **no step margin is claimed**. The 31
-blocks leave room for 9 bits (511 codes) at the same unit if the layout
-margin proves larger than stated.
+**Step against span.** Every code now adds one fine step, 2.33 fF at the
+typical corner: 128 ps on the 39.7 kΩ resistor, 0.20 % of the 63.1 ns the
+probe measures at code 128. The step is a fixed capacitance on a growing
+node, so it is largest at code 0 and the fast corners (about 0.26 %) and
+smallest at code 255 and the slow ones (about 0.17 %), by arithmetic from the
+`ac_step.py` capacitances. The bank adds 593 fF from code 0 to 255 at
+`cap_typ` (527 at `cap_bcs`, 660 at `cap_wcs`) and shows 318 fF at code 0,
+where the earlier drawing with one switch per block showed 145 fF. The fixed
+capacitance was re-sized for that (`C_fix` 300 fF in the table below) so that
+16 MHz stays near the middle of the codes. The single-point probe at code
+128 (record `20261229-095348-0a1562c`) reads 15.84 MHz typical, 18.56 fastest and 13.66
+slowest; with the AC steps that puts the three corners at about codes 123,
+211 and 60 by arithmetic, inside codes 1 to 254 with 44 or more to spare.
+**No step or span verdict is claimed until the sweeps run.** The 31 blocks
+leave room for 9 bits (511 codes) at the same unit if the layout margin
+proves larger than stated.
 
 ## Sizing
 
@@ -120,14 +140,15 @@ margin proves larger than stated.
 | Driver resistance | 200 Ω | estimated: #4's push-pull, 0.5 % of `R_tim` |
 | Comparator delay | 2.5 ns per crossing, RC 50 % crossing | estimated: inside #4's measured 1.3 to 4.6 ns |
 | Thresholds | 2/3 and 1/3 VDD | the #4 core's divider, exact here |
-| Fixed capacitance `C_fix` | `cap_cmim` 30 × 10.5 µm, 472 fF | sized here; the probe at code 128 reads 65.7 ns typical (record 0001), and a smaller value would move the fastest corner's code past 255 |
-| Unit `C_u` | `cap_cmim` 1.35 × 1.35 µm, 2.95 fF at `cap_typ` | just above the DRC minimum; the step limit is not met at segment boundaries |
+| Fixed capacitance `C_fix` | `cap_cmim` 30 × 6.55 µm, about 300 fF | sized here for the one-switch-per-unit bank: the probe at code 128 reads 15.84 MHz typical (record `20261229-095348-0a1562c`), and 16 MHz falls near code 123 typical; the earlier 472 fF put the slow corner at code 0 once the bank showed 318 fF at code 0 |
+| Unit `C_u` | `cap_cmim` 1.35 × 1.35 µm, 2.95 fF at `cap_typ` | just above the DRC minimum; every step is 2.06 to 2.59 fF over the corners, the same at a boundary as within a segment |
 | Timing-node allowance | 50 fF on `vc` | the #6 decks' value "until #4 extracts it"; #4's PR extracts 17.4 fF for its node without the bank |
-| Trim-node allowance | 10 % of a unit per unit: 0.27 fF on each fine trim node, 4.3 fF on each block trim node | estimate: the MIM lower-plate parasitic is not in the PDK model and nothing is extracted; replaced by extraction |
+| Trim-node allowance | 10 % of a unit per unit: 0.27 fF on each of the 511 trim nodes | estimate: the MIM lower-plate parasitic is not in the PDK model and nothing is extracted; replaced by extraction. The same on every node, so it scales every step together |
 
-The switches' drain junctions (46 × about 1.5 fF at 0.5 µm width) are in
-the device models and are not part of the allowance; they are part of the
-timing node's fixed capacitance.
+The switches' drain junctions (511 × about 0.5 fF at 0.5 µm width, one per
+trim node) are in the device models and are not part of the allowance. In
+series with its unit, each loads `vc` with about 0.62 fF when open, which is
+the 318 fF the bank shows at code 0.
 
 ## Bench (schematic stage)
 
@@ -149,15 +170,20 @@ corner enters only through the switches (ff has the lowest on-resistance).
 Measurements: the 2/3 VDD rising crossings of `vc`, 20 periods from the
 10th to the 30th; the 1/3 VDD crossings as a check. Maximum step 0.1 ns;
 `reltol` 1e-4. The refined deck: 0.05 ns, `reltol` 1e-5, over the same
-units (every code), so the solver verdict covers every adjacent pair.
+units (every code), so the solver verdict covers every adjacent pair. One
+unit takes 209 to 254 s at the default step on the dispatch worker with
+511 switches, three to five times the one-switch-per-block bank; the
+refined request's timeout is 2400 s.
 
 ## Results
 
-`sim/trim-bank/records/20261229-052100-097aa6a/record.md`. At the time of
-writing it holds one local single-point probe (code 128, three corners) and
-the fleet jobs that had not yet been given capacity; **no step, span,
-supply or mismatch verdict is claimed yet**. This record stays `proposed`
-until a later record shows them.
+Records under `sim/trim-bank/records/`: `20261229-052100-097aa6a` (the
+first drawing, one switch per block) and `20261229-095348-0a1562c` (this drawing: the
+boundary probe at nine corners, the code-128 probe and the fleet
+submissions). **No transient step, span, supply or mismatch verdict is
+claimed yet**: the fleet runs were queued at the fleet's instance cap when
+`20261229-095348-0a1562c` was written. This record stays `proposed` until a later record
+shows them.
 
 ## Stand-ins and limits
 

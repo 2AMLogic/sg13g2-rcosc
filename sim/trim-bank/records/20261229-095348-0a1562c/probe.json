@@ -1,0 +1,91 @@
+{
+ "backend": "local",
+ "request": "one unit per corner, code 128, 25 C, 1.2 V",
+ "netlist_sha256": "1f9873b976d034b70c2154e28d739b6e6c44cb949bdc61c9e8d8aa97aca90769",
+ "engine_version": "47",
+ "klt_version": "0.10.15.dev961+ged0128f4ade4",
+ "pdk": "fetched:0.3.0",
+ "corners": [
+  {
+   "process": "tt-typ-typ",
+   "sections": [
+    "mos_tt",
+    "res_typ",
+    "cap_typ"
+   ],
+   "params": {
+    "code": 128,
+    "vdd_val": 1.2
+   },
+   "status": "pass",
+   "runtime_s": 208.92,
+   "f_mhz": 15.841776083321172,
+   "f_low_mhz": 15.84417548668227,
+   "measurements": {
+    "th_a": 4.5076246633e-07,
+    "th_b": 1.713247171e-06,
+    "tl_a": 6.1328504384e-07,
+    "tl_b": 1.8755785609e-06,
+    "vc_min": 0.37066075452,
+    "vc_max": 0.82843933268
+   },
+   "diagnostics": [
+    "dc_homotopy_recovery"
+   ]
+  },
+  {
+   "process": "ff-bcs-bcs",
+   "sections": [
+    "mos_ff",
+    "res_bcs",
+    "cap_bcs"
+   ],
+   "params": {
+    "code": 128,
+    "vdd_val": 1.2
+   },
+   "status": "pass",
+   "runtime_s": 226.525,
+   "f_mhz": 18.55805769334218,
+   "f_low_mhz": 18.560511973483,
+   "measurements": {
+    "th_a": 3.8794941005e-07,
+    "th_b": 1.4656483983e-06,
+    "tl_a": 5.2720127086e-07,
+    "tl_b": 1.6047577536e-06,
+    "vc_min": 0.36576571751,
+    "vc_max": 0.83312941251
+   },
+   "diagnostics": [
+    "dc_homotopy_recovery"
+   ]
+  },
+  {
+   "process": "ss-wcs-wcs",
+   "sections": [
+    "mos_ss",
+    "res_wcs",
+    "cap_wcs"
+   ],
+   "params": {
+    "code": 128,
+    "vdd_val": 1.2
+   },
+   "status": "pass",
+   "runtime_s": 253.665,
+   "f_mhz": 13.660283639861479,
+   "f_low_mhz": 13.661826913328186,
+   "measurements": {
+    "th_a": 5.9125860449e-07,
+    "th_b": 2.0553570469e-06,
+    "tl_a": 7.0587036954e-07,
+    "tl_b": 2.1698034238e-06,
+    "vc_min": 0.37456591301,
+    "vc_max": 0.82472910212
+   },
+   "diagnostics": [
+    "dc_homotopy_recovery"
+   ]
+  }
+ ]
+}
