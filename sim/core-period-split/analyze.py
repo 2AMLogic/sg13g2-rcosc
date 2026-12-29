@@ -122,7 +122,6 @@ def main() -> int:
     for deck_id, path in find_logs(args.run):
         m = ID_RE.match(deck_id)
         d = parse_log(path.read_text(errors="replace"))
-        needed = ("t_rr12", "t_rf", "t_h", "t_l", "iq_avg", "vtrip_h", "vtrip_l")
         if "t_rr12" not in d or "iq_avg" not in d or "vtrip_h" not in d:
             rows.append({"id": deck_id, "status": "incomplete"})
             continue

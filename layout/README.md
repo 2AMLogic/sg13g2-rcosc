@@ -22,7 +22,7 @@ it proves the tool and deck load, and is not a signoff of anything.
 
 `timing_node/` holds the timing node of the oscillator core and what hangs
 on it, drawn by `make_timing_node.py`, and one `klt extract --parasitics`
-of the `cap` net (15.3 fF, 33 Ohm) that replaces the schematic testbench's
+of the `cap` net (17.4 fF, 33.8 Ohm) that replaces the schematic testbench's
 parasitic allowance. See `timing_node/README.md`. The pinned `klt`
 (`toolchain.json`) ran it at commit `06e558f0…` (klt 0.10.14); `extract`
 is the command to add to `klt_required_commands` when a `layout/` runner
