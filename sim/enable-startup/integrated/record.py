@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Grade integrated klt reports. Missing coverage is recorded and exits nonzero."""
+import datetime
+import itertools
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import make_benches as bench
+import analyze as grade
+
+HERE = bench.HERE
+DUT = (HERE / bench.NETLIST).resolve()
+GRID = set(itertools.product(*bench.GRID))
+EXPECTED = {"start": GRID, "ramp": GRID, "standby_hot": {("ff", 125, 1.32)},
+            "standby_typ": {("tt", 27, 1.2)}}
+
+
+def grade_wave(name, path, vdd):
+    w = grade.Wave(path)
+    end = bench.END_START if name == "start" else bench.rq.T_END_RAMP
+    if w.t[0] != 0 or not math.isclose(w.t[-1], end, rel_tol=1e-9):
+        raise ValueError(f"{path}: waveform does not cover the complete transient")
+    if any(not (0 < b - a <= 0.10001e-9) for a, b in zip(w.t, w.t[1:])):
+        raise ValueError(f"{path}: missing samples or step exceeds 0.1 ns")
+    if not math.isclose(w.v("vdd")[-1], vdd, abs_tol=1e-6):
+        raise ValueError(f"{path}: final supply differs from the reported corner")
+    if name == "ramp":
+        row = grade.grade_ramp(w, vdd, bias_prefix="xosc.")
+        return row, row["oscillates"]
+    row = grade.grade_start(w, vdd, state=bench.STATE, bias_prefix="xosc.", end_time=end)
+    times = [0.0] + [t + bench.rq.T_LOW for t in bench.rq.SHORT]
+    row["disabled_samples_v"] = {
+        node: [w.at(node, t) for t in times] for group in bench.STATE.values() for node in group
+    }
+    passed = (all(s["pass"] and s["pulse_pass"] for s in [row["long"], *row["short"]])
+              and not row["state_long"] and not any(row["state_short"])
+              and row["duty"]["cycles"] > 0)
+    return row, passed
+
+
+def collect(work):
+    rows, runs, problems = [], {}, []
+    for name, expected in EXPECTED.items():
+        seen = set()
+        path = work / f"{name}.report.json"
+        if not path.exists():
+            problems.append(f"{name}: missing report")
+            continue
+        report = json.loads(path.read_text())
+        env, prov = report["environment"], report["provenance"]
+        deck = HERE / ("standby.spice" if name.startswith("standby") else f"{name}.spice")
+        hashes = {f["sha256"] for f in env["netlist_closure"]}
+        if hashes != {grade.sha(DUT), grade.sha(deck)}:
+            raise ValueError(f"{path}: netlist or bench hash differs from this checkout")
+        runs[name] = {"backend": env["backend"]["resolved"], "engine": env["engine"],
+                      "engine_version": env["engine_version"], "pdk": prov["pdk"],
+                      "klt": prov["klt_version"], "jobs": grade.job_ids(env),
+                      "deck_sha256": grade.sha(deck), "report_sha256": grade.sha(path)}
+        if runs[name]["backend"] == "batch":
+            remote = env.get("remote") or {}
+            jobs = remote.get("fleet", [remote])
+            workers = [(job.get("worker_environment") or {}).get("pdk") or {} for job in jobs]
+            versions = set()
+            for worker in workers:
+                version = (worker.get("install") or {}).get("version") or worker.get("stamp_text")
+                if worker.get("stamp_scope") == "executed" and version:
+                    versions.add(version.removeprefix("store:"))
+                else:
+                    versions.add("unverified")
+            runs[name]["worker_pdks"] = workers
+            runs[name]["pdk"] = {"source": "batch workers", "version": ", ".join(sorted(versions))}
+            if versions != {prov["pdk"]["version"].removeprefix("fetched:")}:
+                problems.append(f"{name}: worker PDK differs from or cannot confirm the requested pin")
+        for corner in report["corners"]:
+            key = grade.point_key(corner)
+            if key not in expected or key in seen:
+                raise ValueError(f"{path}: unexpected or duplicate point {key}")
+            seen.add(key)
+            label = f"{name} {key}"
+            if corner["status"] != "pass" or corner.get("engine_exit_code") != 0:
+                problems.append(f"{label}: simulator {corner['status']}")
+                continue
+            artifacts = corner["artifacts"]
+            # Verify the actual library selections in the per-corner deck.
+            circuit = Path(artifacts["deck"])
+            sections = [line.split()[-1] for line in circuit.read_text().splitlines()
+                        if line.lower().startswith(".lib ")]
+            if sections != [f"mos_{key[0]}", "res_typ", "cap_typ"]:
+                raise ValueError(f"{circuit}: unexpected sections {sections}")
+            if name.startswith("standby"):
+                row = grade.standby({"corners": [corner]})
+                passed = row["settled"]
+            else:
+                row, passed = grade_wave(name, Path(artifacts["waveform"]), key[2])
+            if name == "start" and key == ("tt", 27, 1.2):
+                passed &= 15.2 <= row["long"].get("f_final_mhz", 0) <= 16.8
+            rows.append({"run": name, "mos": key[0], "temp_c": key[1], "vdd": key[2],
+                         "corner_deck_sha256": grade.sha(circuit), "pass": passed, **row})
+            if not passed:
+                problems.append(f"{label}: measurement rule failed")
+        if expected - seen:
+            problems.append(f"{name}: {len(expected - seen)} of {len(expected)} corners missing")
+    return rows, runs, problems
+
+
+def render(rows, runs, problems):
+    lines = ["# Integrated oscillator measurements", "",
+             "Schematic stage, 17.37 fF on the timing pin, 20 fF on the output, "
+             "typical resistors and capacitors, no trim bank. Record 0006 defines the "
+             "tests. The 16 MHz nominal sizing centre is a design target.", "",
+             f"Integrated netlist SHA-256 `{grade.sha(DUT)}`.", "",
+             "| Run | Graded / requested | Passing | Backend | ngspice | PDK |",
+             "|---|---:|---:|---|---|---|"]
+    for name, expected in EXPECTED.items():
+        group = [row for row in rows if row["run"] == name]
+        info = runs.get(name, {})
+        lines.append(f"| {name} | {len(group)} / {len(expected)} | "
+                     f"{sum(row['pass'] for row in group)} | {info.get('backend', '—')} | "
+                     f"{info.get('engine_version', '—')} | {info.get('pdk', {}).get('version', '—')} |")
+    if problems:
+        lines += ["", "## Outstanding verification", ""] + [f"- {p}" for p in problems]
+    lines += ["", "## Startup and steady duty", "",
+              "| MOS | °C | VDD | MHz | Long startup (ns) | Worst short (ns) | "
+              "Min pulse / period | Partial swings | Min duty (%) | Max duty (%) |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for row in rows:
+        if row["run"] != "start":
+            continue
+        segs = [row["long"], *row["short"]]
+        worst = (f"{max(s['startup_ns'] for s in row['short']):.2f}"
+                 if all(s["starts"] for s in row["short"]) else "non-start")
+        duty = row["duty"]
+        duty_span = (f"{duty['min_pct']:.3f} | {duty['max_pct']:.3f}"
+                     if duty["cycles"] else "— | —")
+        lines.append(f"| {row['mos']} | {row['temp_c']} | {row['vdd']} | "
+                     f"{segs[0].get('f_final_mhz', math.nan):.4f} | "
+                     f"{segs[0].get('startup_ns', math.nan):.2f} | {worst} | "
+                     f"{min(s.get('min_pulse_frac', 0) for s in segs):.4f} | "
+                     f"{sum(s.get('partial_swings', 0) for s in segs)} | "
+                     f"{duty_span} |")
+    lines += ["", "## Ramp", "",
+              "| MOS | °C | VDD | Final pbias (V) | Final nbias (V) | MHz | Good cycles |",
+              "|---|---:|---:|---:|---:|---:|---|"]
+    for row in rows:
+        if row["run"] == "ramp":
+            lines.append(f"| {row['mos']} | {row['temp_c']} | {row['vdd']} | "
+                         f"{row['pbias_end_v']:.4f} | {row['nbias_end_v']:.4f} | "
+                         f"{row.get('f_mhz', math.nan):.4f} | {row['oscillates']} |")
+    lines += ["", "## Standby", "",
+              "| MOS | °C | VDD | Last-window current (nA) | Maximum OUT (µV) | Settled |",
+              "|---|---:|---:|---:|---:|---|"]
+    for row in rows:
+        if row["run"].startswith("standby"):
+            lines.append(f"| {row['mos']} | {row['temp_c']} | {row['vdd']} | "
+                         f"{1e9 * row['idd_a']:.3f} | {1e6 * row['vout_max_windows_v'][-1]:.5g} | "
+                         f"{row['settled']} |")
+    lines += ["", "`points.json` holds each segment, every steady-window duty, disabled-node "
+              "samples (OP, then four short disables), the ramp results, all nine standby windows "
+              "and run provenance."]
+    return "\n".join(lines) + "\n"
+
+
+def main(work):
+    rows, runs, problems = collect(work)
+    commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, text=True).strip()
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")
+    out = HERE.parent / "records" / f"{stamp}-{commit}"
+    out.mkdir(exist_ok=False)
+    payload = {"stage": "schematic", "netlist_sha256": grade.sha(DUT), "parasitic_ff": 17.37,
+               "load_ff": 20, "res": "res_typ", "cap": "cap_typ", "trim": "none",
+               "disabled_levels": bench.STATE, "runs": runs, "points": rows, "problems": problems}
+    (out / "points.json").write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
+    (out / "record.md").write_text(render(rows, runs, problems))
+    print(out)
+    return int(bool(problems))
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1])))

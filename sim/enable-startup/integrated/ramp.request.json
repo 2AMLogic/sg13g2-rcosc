@@ -120,6 +120,7 @@
   "backend": "batch",
   "batch": {
     "max_units_per_job": 5,
-    "max_concurrent_jobs": 3
+    "max_concurrent_jobs": 3,
+    "capacity_wait_s": 600
   }
 }

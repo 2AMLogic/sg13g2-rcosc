@@ -15,6 +15,7 @@ STATE = {
     "enable and bias": {"xosc.eni": 0, "xosc.enb": 1, "xosc.pbias": 1, "xosc.nbias": 0,
                         "xosc.xb.rs": 0, "xosc.xb.st": 0, "xosc.xb.st_p": 1},
     "ladder": {"xosc.vbot": 1, "xosc.vl": 1, "xosc.vh": 1},
+    "MIM plates": {"xosc.xxcdh.1": 1, "xosc.xxcdl.1": 1, "xosc.xxct.1": 0},
     "comparators": {"xosc.xch.tn": 1, "xosc.xch.oa": 1, "xosc.xch.ob": 1, "xosc.oh": 0,
                     "xosc.xcl.tp": 0, "xosc.xcl.ob": 0, "xosc.ol": 1},
     "latch and drive": {"xosc.q": 0, "xosc.qb": 1, "xosc.n1": 0, "xosc.n2": 0,
@@ -41,7 +42,8 @@ Cload out 0 20f
 def write(name, request):
     request["backend"] = "batch" if name in ("start", "ramp") else "local"
     if request["backend"] == "batch":
-        request["batch"] = {"max_units_per_job": 5, "max_concurrent_jobs": 3}
+        request["batch"] = {"max_units_per_job": 5, "max_concurrent_jobs": 3,
+                            "capacity_wait_s": 600}
     (HERE / f"{name}.request.json").write_text(json.dumps(request, indent=2) + "\n")
 
 

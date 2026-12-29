@@ -1,6 +1,37 @@
 # Enable, startup, duty and standby runs (#6)
 
 Rules: [decision record 0006](../../spec/decision-records/0006-enable-startup-and-standby-definitions.md).
+## Integrated #4 core
+
+The five-pin DUT is `design/netlist/rcosc_enabled.spice`. The bench connects EN,
+17.37 fF on the timing pin, and 20 fF on the direct output. `start` and `ramp`
+each request the 45 MOS/temperature/supply points with typical R/C and fixed
+untrimmed sizing. Standby uses two single-point requests. The generated request
+files select the batch fleet for the grids. Run from the repository root with
+`PDK_ROOT` pointing at the installed 0.3.0 PDK and `WORK` at a fresh results
+directory.
+
+```sh
+python3 design/gen_rcosc.py
+design/netlist.sh --check
+cd sim/enable-startup/integrated
+python3 make_benches.py
+mkdir -p "$WORK"
+for run in start ramp standby_hot standby_typ; do
+  klt sim "$run.request.json" -o "$WORK/$run" \
+    --report-out "$WORK/$run.report.json"
+done
+python3 record.py "$WORK"
+```
+
+Keep the per-corner waveform and deck artifacts reachable at the paths in each
+report. The grader writes an append-only record under `../records/` and returns
+nonzero for missing corners, failed state or pulse checks, a non-start, an
+out-of-centre nominal frequency, or unsettled standby. A partial record shows
+the measured and outstanding coverage separately.
+
+## Stand-in experiment (PR #12)
+
 Schematic stage, **stand-in core**: these results do not close #6.
 
 | File | What it is |
@@ -31,9 +62,6 @@ python3 analyze.py $WORK
 
 The first record is under `records/`; read its `notes.md` with it. ngspice is
 fragile on this circuit at a 0.25 ns step: use 0.1 ns or less next time.
-
-To repeat on the #4 core, give it the stand-in's ports and swap the include and
-instance lines in `make_requests.py` (and the core's state nodes).
 
 Waveforms are not committed (about 1 GB per full set); `points.json` holds
 every graded number.

@@ -96,6 +96,7 @@ re-enable, to these levels with the record's 0.1 × VDD tolerance.
 | `nbias`, `pbias`, bias-cell `xb.rs` | L, H, L | Disable clamps on both diode nodes and the source resistor to VSS |
 | `xb.st`, `xb.st_p` | L, H | NMOS disable clamp and weak always-on PMOS respectively |
 | `vh`, `vl`, `vbot` | H, H, H | PMOS pull-ups charge both tap capacitors and the switched end of the ladder. The NMOS footer opens. |
+| MIM internal plates `xxcdh.1`, `xxcdl.1`, `xxct.1` | H, H, L | Each plate connects through the PDK model’s 55 mΩ series resistance to its clamped schematic pin. |
 | High comparator `xch.tn`, `xch.oa`, `xch.ob`, and `oh` | H, H, H, L | PMOS clamps and the inverting second stage |
 | Low comparator `xcl.tp`, `xcl.ob`, and `ol` | L, L, H | NMOS tail and mirror-node clamps plus a PMOS output clamp |
 | `q`, `qb`, NAND stack nodes `n1`, `n2` | L, H, L, L | Low `oh` resets the latch, `qb` grounds `n1`, and a dedicated NMOS discharges `n2`. |

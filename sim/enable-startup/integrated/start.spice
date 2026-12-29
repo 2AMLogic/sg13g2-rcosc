@@ -8,4 +8,4 @@ Xosc vdd 0 en out cap rcosc_enabled
 Cpar cap 0 17.37f
 Cload out 0 20f
 .option method=gear abstol=1e-11 vntol=1e-5 chgtol=1e-15
-.save i(vdd) v(vdd) v(en) v(xosc.eni) v(xosc.enb) v(xosc.pbias) v(xosc.nbias) v(xosc.xb.rs) v(xosc.xb.st) v(xosc.xb.st_p) v(xosc.vbot) v(xosc.vl) v(xosc.vh) v(xosc.xch.tn) v(xosc.xch.oa) v(xosc.xch.ob) v(xosc.oh) v(xosc.xcl.tp) v(xosc.xcl.ob) v(xosc.ol) v(xosc.q) v(xosc.qb) v(xosc.n1) v(xosc.n2) v(xosc.d1) v(xosc.drv) v(cap) v(xosc.o1) v(out)
+.save i(vdd) v(vdd) v(en) v(xosc.eni) v(xosc.enb) v(xosc.pbias) v(xosc.nbias) v(xosc.xb.rs) v(xosc.xb.st) v(xosc.xb.st_p) v(xosc.vbot) v(xosc.vl) v(xosc.vh) v(xosc.xxcdh.1) v(xosc.xxcdl.1) v(xosc.xxct.1) v(xosc.xch.tn) v(xosc.xch.oa) v(xosc.xch.ob) v(xosc.oh) v(xosc.xcl.tp) v(xosc.xcl.ob) v(xosc.ol) v(xosc.q) v(xosc.qb) v(xosc.n1) v(xosc.n2) v(xosc.d1) v(xosc.drv) v(cap) v(xosc.o1) v(out)
