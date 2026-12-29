@@ -81,6 +81,31 @@ def row(corner, code, f, vdd=1.2, sample=None):
             "measurements": [{"name": k, "value": v} for k, v in values.items()]}
 
 
+class AcStep(unittest.TestCase):
+    def setUp(self):
+        self.ac = load_script("ac_step")
+
+    def caps(self, odd_step=None, size=1.0):
+        """Unit steps everywhere, except `size` for the step from `odd_step`."""
+        return {n: n + ((size - 1) if odd_step is not None and n > odd_step else 0)
+                for n in self.ac.CODES}
+
+    def test_a_short_or_reversed_boundary_is_the_worst(self):
+        for size in (0.5, -1.0):
+            w = self.ac.grade(self.caps(79, size))["worst_boundary"]
+            self.assertEqual(w["code"], 80)
+            self.assertAlmostEqual(w["ratio"], size)
+            self.assertAlmostEqual(w["deviation"], size - 1)
+
+    def test_every_boundary_has_a_fine_step_on_each_side(self):
+        for b in self.ac.BOUNDARIES:
+            self.assertTrue({b - 2, b - 1, b, b + 1} <= set(self.ac.CODES))
+
+    def test_deck_covers_every_mos_corner_at_the_stated_temperature(self):
+        self.assertEqual(set(self.ac.MOS), {"tt", "ff", "ss", "fs", "sf"})
+        self.assertIn("\n.temp 25\n", self.ac.deck("fs", "typ"))
+
+
 class TrimGrader(unittest.TestCase):
     def setUp(self):
         self.an = load_script("analyze")
