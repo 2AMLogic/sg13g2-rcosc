@@ -31,11 +31,14 @@ import re
 import sys
 from pathlib import Path
 
+from split_decks import check_pair
+
 MEAS_RE = re.compile(r"^\s*(\w+)\s*=\s*([-+]?[0-9.]+(?:[eE][-+]?[0-9]+)?)", re.M)
 ID_RE = re.compile(r"^(?P<variant>[a-z]+)__(?P<mos>[a-z]+)_(?P<temp>-?\d+)c_(?P<vdd>[0-9.]+)v$")
 
 
 def parse_log(text: str) -> dict[str, float]:
+    check_pair(text)
     out: dict[str, float] = {}
     for m in MEAS_RE.finditer(text):
         try:
@@ -106,6 +109,42 @@ def split(d: dict[str, float], cycle: int) -> dict[str, float | None]:
     }
 
 
+def report_units(report: dict) -> dict[str, dict]:
+    units = {}
+    for unit in report["units"]:
+        if unit["id"] in units:
+            raise ValueError(f"duplicate unit in report: {unit['id']}")
+        units[unit["id"]] = unit
+    if len(units) != report.get("unit_count", len(units)):
+        raise ValueError("report unit count differs from its unit list")
+    return units
+
+
+def unit_result(log: Path, deck_id: str) -> dict | None:
+    """Read a klt unit's own execution result, if present."""
+    path = log.with_name("unit.json")
+    if not path.is_file():
+        return None
+    result = json.loads(path.read_text())["result"]
+    if result["id"] != deck_id or result["deck"] != deck_id + ".spice":
+        raise ValueError(f"{path} does not describe {deck_id}")
+    return result
+
+
+def grade_log(deck_id: str, content: bytes, cycle: int, *results: dict | None) -> dict:
+    """A failure in either copy of the execution result overrides stdout."""
+    for result in results:
+        if result is None:
+            continue
+        status = result.get("status")
+        code = result.get("exit_code")
+        timed_out = result.get("timed_out")
+        if status != "pass" or code != 0 or timed_out is not False:
+            reason = f"status={status}, exit_code={code}, timed_out={timed_out}"
+            return {"id": deck_id, "status": "failed", "reason": reason}
+    return result_row(deck_id, parse_log(content.decode(errors="replace")), cycle)
+
+
 def result_row(deck_id: str, measurements: dict[str, float], cycle: int) -> dict:
     values = split(measurements, cycle)
     residual = values["residual_s"]
@@ -170,19 +209,24 @@ def main() -> int:
     args = ap.parse_args()
     try:
         logs = find_logs(args.run)
-    except ValueError as exc:
+        report = args.run / "report.json"
+        units = report_units(json.loads(report.read_text())) if report.exists() else None
+        rows = []
+        for deck_id, path in logs:
+            row = grade_log(deck_id, path.read_bytes(), args.cycle,
+                            units[deck_id] if units is not None else None, unit_result(path, deck_id))
+            rows.append(row)
+            if row["status"] == "failed":
+                print(f"{deck_id}: {row['reason']}", file=sys.stderr)
+    except (OSError, KeyError, TypeError, ValueError) as exc:
         print(exc, file=sys.stderr)
         return 1
-    rows = []
-    for deck_id, path in logs:
-        measurements = parse_log(path.read_text(errors="replace"))
-        rows.append(result_row(deck_id, measurements, args.cycle))
-    measured = [r for r in rows if r["status"] != "incomplete"]
+    measured = [r for r in rows if r["status"] not in ("failed", "incomplete")]
     measured.sort(key=lambda r: (r["variant"], r["mos"], r["temp_c"], r["vdd_v"]))
     print("\n".join(result_table(measured)))
     if args.out:
         args.out.write_text(json.dumps({"cycle": args.cycle, "rows": rows}, indent=2) + "\n")
-    return 0 if measured and all(r["status"] == "ok" for r in measured) else 1
+    return 0 if measured and all(r["status"] in ("ok", "incomplete") for r in rows) else 1
 
 
 if __name__ == "__main__":

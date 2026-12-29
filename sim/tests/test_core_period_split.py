@@ -4,9 +4,11 @@ generators."""
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -19,6 +21,13 @@ from unittest import mock
 SIM = Path(__file__).resolve().parent.parent
 ROOT = SIM.parent
 EXP = SIM / "core-period-split"
+sys.path[:0] = [str(EXP), str(SIM)]
+
+import analyze
+import make_record
+import split_decks
+from harness.corners import CORNERS, FAMILIES
+from tests.test_pdk_wiring import NO_NGSPICE, NO_PDK, PDK, _fake_pdk
 
 
 def _load(name: str, path: Path):
@@ -27,9 +36,6 @@ def _load(name: str, path: Path):
     spec.loader.exec_module(mod)
     return mod
 
-
-analyze = _load("cps_analyze", EXP / "analyze.py")
-make_record = _load("cps_record", EXP / "make_record.py")
 
 NOMINAL = "extracted__tt_27c_1.20v"
 FLEET_RUN = EXP / "klt" / "runs" / "20261228T213103Z-extracted"
@@ -139,6 +145,59 @@ class ParseAndSplit(unittest.TestCase):
             self.assertEqual(ids, ["base__tt_27c_1.20v", "refined__ss_-40c_1.08v"])
 
 
+class SplitDeckProvenance(unittest.TestCase):
+    def setUp(self):
+        self.deck = (FLEET_RUN / NOMINAL / (NOMINAL + ".spice")).read_text()
+        self.source = hashlib.sha256(self.deck.encode()).hexdigest()
+        self.trip = f"rcosc_trip {self.source}\nvtrip_h = 7.90000e-01\nvtrip_l = 4.10000e-01\n"
+        self.tran = f"rcosc_tran {self.source} 0.79 0.41\n" + _log(_full_cycles())
+
+    def test_split_decks_echo_the_source_and_the_used_thresholds(self):
+        trip = split_decks.split_deck(self.deck, "trip")
+        self.assertIn(f"echo rcosc_trip {self.source}", trip)
+        self.assertNotIn("tran 0.05n", trip)
+        self.assertNotIn("let vtrip_h", trip)
+        tran = split_decks.split_deck(self.deck, "tran", self.trip)
+        self.assertIn("set vth = 7.90000e-01", tran)
+        self.assertIn("set vtl = 4.10000e-01", tran)
+        self.assertIn(f"echo rcosc_tran {self.source} $vth $vtl", tran)
+        self.assertNotIn("meas dc", tran)
+        measurements = analyze.parse_log(self.trip + self.tran)
+        self.assertEqual(analyze.result_row(NOMINAL, measurements, 8)["status"], "ok")
+
+    def test_foreign_or_unmarked_trip_log_cannot_create_a_transient(self):
+        with tempfile.TemporaryDirectory() as td:
+            folder = Path(td)
+            trip_log, tran = folder / "trip.log", folder / "tran.spice"
+            deck = folder / "deck.spice"
+            for changed in (self.deck.replace("mos_tt", "mos_ff"),
+                            self.deck.replace(".temp 27.0", ".temp 125.0"),
+                            self.deck.replace("vdd_val=1.2", "vdd_val=1.32"),
+                            self.deck.replace("l=78u", "l=70u")):
+                with self.subTest(change=changed[:100]):
+                    self.assertNotEqual(changed, self.deck)
+                    deck.write_text(changed)
+                    trip_log.write_text(self.trip)
+                    rc = subprocess.run([sys.executable, str(EXP / "split_decks.py"), "tran",
+                                         str(deck), str(tran), "--trip-log", str(trip_log)],
+                                        capture_output=True, text=True)
+                    self.assertNotEqual(rc.returncode, 0)
+                    self.assertIn("same source deck", rc.stderr)
+                    self.assertFalse(tran.exists())
+        for bad in (self.trip.split("\n", 1)[1], self.trip + self.trip,
+                    self.trip.replace("7.90000e-01", "0.79;quit")):
+            with self.assertRaises(ValueError):
+                split_decks.split_deck(self.deck, "tran", bad)
+
+    def test_mixed_logs_are_rejected_even_with_valid_crossings(self):
+        for bad in (self.trip.replace(self.source, "f" * 64), self.trip.replace("7.90000", "7.80000"),
+                    self.trip + self.trip, ""):
+            with self.assertRaises(ValueError):
+                analyze.parse_log(bad + self.tran)
+        with self.assertRaises(ValueError):
+            analyze.parse_log(self.trip)
+
+
 class RecordCoverage(unittest.TestCase):
     """A record states what was collected out of what was asked for."""
 
@@ -149,6 +208,63 @@ class RecordCoverage(unittest.TestCase):
             (run / "batch-receipt.json").write_text(json.dumps({"deck_inputs": {NOMINAL: "0"}}))
             self.assertNotEqual(_make_record(run, record).returncode, 0)
             self.assertFalse(record.exists())
+
+    def test_failed_unit_with_complete_stdout_is_excluded(self):
+        for failure in ({"status": "error", "exit_code": 1}, {"status": "error"},
+                        {"exit_code": 1}, {"timed_out": True}):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as td:
+                run, record = Path(td) / "run", Path(td) / "record.md"
+                shutil.copytree(FLEET_RUN / NOMINAL, run / NOMINAL)
+                unit = run / NOMINAL / "unit.json"
+                data = json.loads(unit.read_text())
+                data["result"].update(failure)
+                unit.write_text(json.dumps(data))
+                rc = _make_record(run, record)
+                self.assertEqual(rc.returncode, 0, rc.stderr)
+                self.assertIn("0 of 1 points characterized", record.read_text())
+                self.assertNotIn("| 16.0145 |", record.read_text())
+                for key, value in failure.items():
+                    self.assertIn(f"{key}={value}", record.read_text())
+
+    def test_report_failure_overrides_complete_stdout_in_a_mixed_job(self):
+        other = "extracted__ff_27c_1.20v"
+        with tempfile.TemporaryDirectory() as td:
+            run, record = Path(td) / "run", Path(td) / "record.md"
+            for point in (NOMINAL, other):
+                shutil.copytree(FLEET_RUN / point, run / point)
+            report = json.loads((FLEET_RUN / "report.json").read_text())
+            unit = next(u for u in report["units"] if u["id"] == NOMINAL)
+            unit.update(status="error", exit_code=1)
+            (run / "report.json").write_text(json.dumps(report))
+            rc = _make_record(run, record)
+            self.assertEqual(rc.returncode, 0, rc.stderr)
+            text = record.read_text()
+            self.assertIn("1 of 45 points characterized", text)
+            self.assertIn(f"`{NOMINAL}` — status=error, exit_code=1", text)
+            self.assertNotIn("| 16.0145 |", text)
+            self.assertIn("| 17.2201 |", text)
+            rc = subprocess.run([sys.executable, str(EXP / "analyze.py"), str(run)],
+                                capture_output=True, text=True)
+            self.assertNotEqual(rc.returncode, 0)
+            self.assertIn("exit_code=1", rc.stderr)
+            self.assertNotIn("| 16.0145 |", rc.stdout)
+            self.assertIn("| 17.2201 |", rc.stdout)
+
+    def test_fleet_report_requires_the_pinned_executed_pdk(self):
+        with tempfile.TemporaryDirectory() as td:
+            run, record = Path(td) / "run", Path(td) / "record.md"
+            shutil.copytree(FLEET_RUN / NOMINAL, run / NOMINAL)
+            for changes in ({"install": {"version": "0.4.0"}}, {"version": "0.4.0"},
+                            {"stamp_text": "store:0.4.0"}, {"stamp_scope": "image"},
+                            {"install": {}, "stamp_text": None}):
+                with self.subTest(changes=changes):
+                    report = json.loads((FLEET_RUN / "report.json").read_text())
+                    report["environment"]["remote"]["worker_environment"]["pdk"].update(changes)
+                    (run / "report.json").write_text(json.dumps(report))
+                    rc = _make_record(run, record)
+                    self.assertNotEqual(rc.returncode, 0)
+                    self.assertIn("worker PDK", rc.stderr)
+                    self.assertFalse(record.exists())
 
     def test_units_without_a_log_are_listed_as_not_collected(self):
         with tempfile.TemporaryDirectory() as td:
@@ -182,6 +298,7 @@ class RecordCoverage(unittest.TestCase):
             rc = _make_record(run, record)
             self.assertEqual(rc.returncode, 0, rc.stderr)
             self.assertIn("1 of 45 points characterized", record.read_text())
+            self.assertIn("worker PDK unverified", record.read_text())
 
             shutil.copy(LOCAL_RUN / deck.name, deck)
             wrong = Path(td) / "wrong.md"
@@ -258,6 +375,19 @@ class RecordCoverage(unittest.TestCase):
 
 
 class Testbench(unittest.TestCase):
+    def test_builder_refuses_drift_before_writing_a_request_or_decks(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            pdk = _fake_pdk(root / "pdk", version="0.4.0")
+            out = root / "out"
+            rc = subprocess.run([sys.executable, str(EXP / "build_decks.py"), "--points", "tt/27/1.2",
+                                 "--out", str(out), "--request", str(out / "request.json"), "--fleet-paths"],
+                                env={**os.environ, "SG13G2_PDK_PATH": str(pdk.path)},
+                                capture_output=True, text=True)
+            self.assertNotEqual(rc.returncode, 0)
+            self.assertIn("pinned 0.3.0, found 0.4.0", rc.stderr)
+            self.assertFalse(out.exists())
+
     def test_trip_points_are_exported_into_the_transient_plot(self):
         steps = json.loads((EXP / "testbench" / "tb.json").read_text())["analyses"]
         after = steps[steps.index("setplot tran1") + 1:]
@@ -288,7 +418,7 @@ class DesignBuildProducts(unittest.TestCase):
             gen.main()
             for name in ("rcosc_core.sch", "rcosc_core.sym"):
                 self.assertEqual((tmp / name).read_text(), (ROOT / "design" / name).read_text(), name)
-            for cell in ("rcosc_bias", "rcosc_refdiv", "rcosc_cmp_n", "rcosc_cmp_p"):
+            for cell in ("rcosc_core_bias", "rcosc_refdiv", "rcosc_cmp_n", "rcosc_cmp_p"):
                 for ext in (".sch", ".sym"):
                     self.assertEqual((tmp / "cells" / f"{cell}{ext}").read_text(),
                                      (ROOT / "design" / "cells" / f"{cell}{ext}").read_text(), cell + ext)
@@ -306,6 +436,39 @@ class DesignBuildProducts(unittest.TestCase):
             self.assertTrue(line.startswith(("X", ".subckt", ".ends")), line)
         self.assertNotIn(".control", netlist)
         self.assertIn("XXRt drv cap 0 rppd w=0.5u l=78u", netlist)
+
+    def test_core_and_enable_bias_have_distinct_subcircuits(self):
+        core = (ROOT / "design" / "rcosc_core.spice").read_text()
+        enable = (ROOT / "design" / "netlist" / "rcosc_bias.spice").read_text()
+        names = [line.lower().split()[1] for line in (core + "\n" + enable).splitlines()
+                 if line.lower().startswith(".subckt ")]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertIn("XB vdd vss nb nbp rcosc_core_bias", core)
+        self.assertIn(".subckt rcosc_core_bias vdd vss nb nbp", core)
+        self.assertIn(".subckt rcosc_bias vdd vss en eni enb pbias nbias", enable)
+
+    @unittest.skipIf(PDK is None, NO_PDK)
+    @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
+    def test_core_and_enable_bias_share_an_operating_point_in_either_order(self):
+        core = (ROOT / "design" / "rcosc_core.spice").read_text()
+        enable = (ROOT / "design" / "netlist" / "rcosc_bias.spice").read_text()
+        models = [f'.lib "{PDK.lib_for(family)}" {section}'
+                  for family, section in zip(FAMILIES, CORNERS["tt"].sections)]
+        preload = [f"pre_osdi {path}" for path in PDK.osdi_paths]
+        with tempfile.TemporaryDirectory() as td:
+            deck = Path(td) / "op.spice"
+            for blocks in ((core, enable), (enable, core)):
+                deck.write_text("\n".join([
+                    "* Core and enable bias", *models, *blocks,
+                    "Vdd vdd 0 1.2", "Ven en 0 1.2",
+                    "Xcore vdd 0 out cap rcosc_core",
+                    "Xenable vdd 0 en eni enb pbias nbias rcosc_bias",
+                    ".control", *preload, "op", "print v(xcore.nb) v(eni)", ".endc", ".end", "",
+                ]))
+                rc = subprocess.run(["ngspice", "-b", str(deck)], cwd=td, capture_output=True, text=True)
+                self.assertEqual(rc.returncode, 0, rc.stderr)
+                self.assertIn("v(xcore.nb) =", rc.stdout)
+                self.assertIn("v(eni) =", rc.stdout)
 
 
 if __name__ == "__main__":

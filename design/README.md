@@ -4,9 +4,9 @@ xschem schematics on `sg13g2` and the netlists `klt netlist` makes from them.
 `design/netlist.sh` regenerates both sets of netlists described below and
 `design/netlist.sh --check` reports netlist drift.
 
-The two sets each define a subcircuit called `rcosc_bias`, with different
-circuits (`cells/rcosc_bias.sch` for the core, `rcosc_bias.sch` for #6), so one
-simulation deck cannot include netlists from both.
+The core's four-pin `rcosc_core_bias` cell supplies its comparators. The
+seven-pin `rcosc_bias` block handles enable and startup for issue #6. Both
+netlists can appear in the same simulation deck.
 
 ## Oscillator core sheets
 
@@ -42,7 +42,7 @@ the RC interval. See decision record 0002 and `sim/core-period-split/`.
 
 | Cell | Contents | Pins |
 |---|---|---|
-| `rcosc_bias` | `rppd` 88 kOhm into an NMOS diode (`nb`, 10 uA at 1.2 V); an NMOS copy feeds a PMOS diode (`nbp`); 10u/0.5u devices | `vdd vss nb nbp` |
+| `rcosc_core_bias` | `rppd` 88 kOhm into an NMOS diode (`nb`, 10 uA at 1.2 V); an NMOS copy feeds a PMOS diode (`nbp`); 10u/0.5u devices | `vdd vss nb nbp` |
 | `rcosc_refdiv` | three equal `rhigh` segments (0.5 x 88 um, 239 kOhm) and a 2.4 pF `cap_cmim` (40 x 40 um) on each tap | `vdd vss vh vl` |
 | `rcosc_cmp_n` | NMOS input pair 4/0.5, PMOS mirror load 2/1, NMOS tail 10/1, inverter 1.5n/0.5p; the moving input is on the diode side | `vdd vss in ref nb out` |
 | `rcosc_cmp_p` | PMOS input pair 4/0.5, NMOS mirror load 2/1, PMOS tail 10/1; the first stage drives the latch directly | `vdd vss in ref nbp out` |
@@ -53,10 +53,10 @@ and the testbenches can attach to it. The core has no ideal parts: the
 timing-node parasitic allowance and the 20 fF pin load are testbench
 elements.
 
-Netlist `design/rcosc_core.spice` (sha256 `8d538c457083a6cdf1666fe4fd63fffa5d9a0a74505fc52e930d04358e30c0b2`):
+Netlist `design/rcosc_core.spice` (sha256 `8952569fa89d8da50afc7628b97242d03fc4a4c4cc05d328dd403a6bd2d6144e`):
 
 ```
-XB  vdd vss nb nbp rcosc_bias
+XB  vdd vss nb nbp rcosc_core_bias
 XR  vdd vss vh vl rcosc_refdiv
 XCH vdd vss cap vh nb oh rcosc_cmp_n      high comparator: oh low when cap > vh
 XCL vdd vss cap vl nbp ol rcosc_cmp_p     low comparator:  ol low when cap < vl
@@ -71,8 +71,8 @@ buffer: o1 = inv(q); out = inv(o1)
 `sym_path` comments) and `--pdk` / `--pdk-root` (a fixed PDK variant in the
 provenance header), so the committed file does not depend on the checkout
 location or on whether `$PDK` is exported. Earlier records cite sha256
-`e99c15a3…`: the same circuit, differing from this file in comment lines
-only. Sizing lives in one place
+`e99c15a3…`: the same circuit with earlier path comments and the internal
+bias cell named `rcosc_bias`. Sizing lives in one place
 (`SIZING` in `gen_rcosc.py`); the sheets, the symbol pin order and the
 netlist are rebuilt together.
 

@@ -18,7 +18,7 @@ timing-node parasitic allowance is a testbench element (sim/), never a
 schematic one.
 
 Hierarchy (see design/README.md for the net table):
-    rcosc_bias     R into an NMOS diode, PMOS diode fed by an NMOS copy
+    rcosc_core_bias R into an NMOS diode, PMOS diode fed by an NMOS copy
     rcosc_refdiv   three equal rhigh segments: vh = 2/3 vdd, vl = 1/3 vdd
     rcosc_cmp_n    NMOS-input pair, PMOS mirror load, inverter (high threshold)
     rcosc_cmp_p    PMOS-input pair, NMOS mirror load, first stage only (low)
@@ -172,7 +172,7 @@ def write_symbol(cell: str, pins: list[str], pin_pos: dict[str, tuple], box: tup
 #: Pin coordinates of each cell symbol (xschem units, relative to the
 #: instance origin). Left pins at x = -100, right pins at x = +100.
 CELL_PINS = {
-    "rcosc_bias": {"vdd": (-100, -40), "vss": (-100, 40), "nb": (100, 40), "nbp": (100, -40)},
+    "rcosc_core_bias": {"vdd": (-100, -40), "vss": (-100, 40), "nb": (100, 40), "nbp": (100, -40)},
     "rcosc_refdiv": {"vdd": (-100, -40), "vss": (-100, 40), "vh": (100, -40), "vl": (100, 40)},
     "rcosc_cmp_n": {"vdd": (-100, -60), "vss": (-100, -20), "in": (-100, 20), "ref": (-100, 60),
                     "nb": (100, 60), "out": (100, -20)},
@@ -180,7 +180,7 @@ CELL_PINS = {
                     "nbp": (100, 60), "out": (100, -20)},
     "rcosc_core": {"vdd": (-100, -40), "vss": (-100, 40), "out": (100, -40), "cap": (100, 40)},
 }
-CELL_BOX = {"rcosc_bias": (-100, -60, 100, 60), "rcosc_refdiv": (-100, -60, 100, 60),
+CELL_BOX = {"rcosc_core_bias": (-100, -60, 100, 60), "rcosc_refdiv": (-100, -60, 100, 60),
             "rcosc_cmp_n": (-100, -80, 100, 80), "rcosc_cmp_p": (-100, -80, 100, 80),
             "rcosc_core": (-100, -60, 100, 60)}
 
@@ -196,8 +196,9 @@ def gen_bias() -> None:
     w.pin("opin", "nb", 200, -400)
     w.pin("opin", "nbp", 400, -400)
     w.pin("iopin", "vss", 600, -400)
-    w.write(CELLS / "rcosc_bias.sch")
-    write_symbol("rcosc_bias", ["vdd", "vss", "nb", "nbp"], CELL_PINS["rcosc_bias"], CELL_BOX["rcosc_bias"])
+    w.write(CELLS / "rcosc_core_bias.sch")
+    write_symbol("rcosc_core_bias", ["vdd", "vss", "nb", "nbp"],
+                 CELL_PINS["rcosc_core_bias"], CELL_BOX["rcosc_core_bias"])
 
 
 def gen_refdiv() -> None:
@@ -290,7 +291,8 @@ def gen_core() -> None:
     s = SIZING
     w = Sch()
     # cells
-    w.cell("rcosc_bias", "XB", {"vdd": "vdd", "vss": "vss", "nb": "nb", "nbp": "nbp"}, CELL_PINS["rcosc_bias"], 0, 0)
+    w.cell("rcosc_core_bias", "XB", {"vdd": "vdd", "vss": "vss", "nb": "nb", "nbp": "nbp"},
+           CELL_PINS["rcosc_core_bias"], 0, 0)
     w.cell("rcosc_refdiv", "XR", {"vdd": "vdd", "vss": "vss", "vh": "vh", "vl": "vl"}, CELL_PINS["rcosc_refdiv"], 400, 0)
     w.cell("rcosc_cmp_n", "XCH", {"vdd": "vdd", "vss": "vss", "in": "cap", "ref": "vh", "nb": "nb", "out": "oh"},
            CELL_PINS["rcosc_cmp_n"], 0, 400)

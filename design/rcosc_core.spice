@@ -5,7 +5,7 @@
 *.iopin vss
 *.opin out
 *.iopin cap
-XB vdd vss nb nbp rcosc_bias
+XB vdd vss nb nbp rcosc_core_bias
 XR vdd vss vh vl rcosc_refdiv
 XCH vdd vss cap vh nb oh rcosc_cmp_n
 XCL vdd vss cap vl nbp ol rcosc_cmp_p
@@ -29,10 +29,10 @@ XXMo2p out o1 vdd vdd sg13_lv_pmos w=8u l=0.13u ng=1 m=1
 XXMo2n out o1 vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
 .ends
 
-* expanding   symbol:  rcosc_bias.sym # of pins=4
-** sym_path: design/cells/rcosc_bias.sym
-** sch_path: design/cells/rcosc_bias.sch
-.subckt rcosc_bias vdd vss nb nbp
+* expanding   symbol:  rcosc_core_bias.sym # of pins=4
+** sym_path: design/cells/rcosc_core_bias.sym
+** sch_path: design/cells/rcosc_core_bias.sch
+.subckt rcosc_core_bias vdd vss nb nbp
 *.ipin vdd
 *.opin nb
 *.opin nbp

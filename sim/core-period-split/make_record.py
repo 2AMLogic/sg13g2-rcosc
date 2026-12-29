@@ -21,8 +21,37 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analyze import ID_RE, RESIDUAL_LIMIT_PS, find_logs, parse_log, result_row, result_table  # noqa: E402
+EXP = Path(__file__).resolve().parent
+sys.path[:0] = [str(EXP), str(EXP.parent)]
+from analyze import (ID_RE, RESIDUAL_LIMIT_PS, find_logs, grade_log, report_units,  # noqa: E402
+                     result_table, unit_result)
+from harness import toolchain  # noqa: E402
+
+
+def check_worker_pdk(report: dict) -> str | None:
+    """Use the worker's executed model revision, not the submitting host's."""
+    remote = report.get("environment", {}).get("remote")
+    if not remote and report.get("backend") != "batch":
+        return None
+    worker = (remote or {}).get("worker_environment") or {}
+    pdk = worker.get("pdk") or {}
+    if pdk.get("models_staged") or pdk.get("stamp_scope") != "executed":
+        raise ValueError("worker PDK stamp does not describe the executed models")
+    install = pdk.get("install") or {}
+    versions = {v for v in (pdk.get("version"), install.get("version")) if v}
+    stamp = pdk.get("stamp_text") or ""
+    if stamp.startswith("store:"):
+        versions.add(stamp.removeprefix("store:"))
+    if not versions:
+        raise ValueError("missing executed worker PDK revision")
+    pins = toolchain.load_pins(EXP.parent)
+    for version in sorted(versions):
+        drift = toolchain.pdk_drift(version, pins)
+        if drift:
+            raise ValueError(f"worker PDK: {drift}")
+    if len(versions) != 1:
+        raise ValueError("conflicting worker PDK revisions")
+    return versions.pop()
 
 
 def receipt_digest(deck_id: str, deck_sha: str) -> str:
@@ -40,20 +69,16 @@ def receipt_digest(deck_id: str, deck_sha: str) -> str:
     return hashlib.sha256(json.dumps(key, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def collected_deck_sha(run: Path, deck_id: str, log: Path, candidates: list[Path]) -> str:
+def collected_deck_sha(run: Path, deck_id: str, log: Path, candidates: list[Path], unit: dict | None) -> str:
     if log.parent not in (run, run / deck_id):
         raise ValueError(f"{log} belongs to a nested run; select its run directory")
     beside_log = log.with_name(deck_id + ".spice")
-    unit_file = log.with_name("unit.json")
-    if log.parent == run / deck_id and unit_file.is_file():
+    if unit is not None:
         # klt captures the executed deck alongside stdout. A separate decks/
         # tree may also contain the original local input, with different paths.
-        result = json.loads(unit_file.read_text())["result"]
-        if result["id"] != deck_id or result["deck"] != beside_log.name:
-            raise ValueError(f"{unit_file} does not describe {deck_id}")
         digest = hashlib.sha256(beside_log.read_bytes()).hexdigest()
-        if digest != result["deck_sha256"]:
-            raise ValueError(f"{beside_log} differs from the deck recorded in {unit_file}")
+        if digest != unit["deck_sha256"]:
+            raise ValueError(f"{beside_log} differs from the deck recorded in {log.with_name('unit.json')}")
         return digest
     if not candidates:
         raise ValueError(f"no deck for {deck_id} under {run}")
@@ -65,7 +90,7 @@ def collected_deck_sha(run: Path, deck_id: str, log: Path, candidates: list[Path
     return hashlib.sha256(deck.read_bytes()).hexdigest()
 
 
-def collect(run: Path, report_path: Path | None):
+def collect(run: Path, report_path: Path | None, cycle: int = 8):
     """Bind each log to its deck and reconcile coverage before writing a record."""
     logs = find_logs(run)
     if not logs:
@@ -76,19 +101,15 @@ def collect(run: Path, report_path: Path | None):
             decks[deck.stem].append(deck)
 
     local_report = run / "report.json"
-    report = None
+    report = worker_version = None
     units = {}
     if report_path is not None or local_report.exists():
         report = json.loads((report_path or local_report).read_text())
         if report_path and local_report.exists() and not report_path.samefile(local_report):
             if report != json.loads(local_report.read_text()):
                 raise ValueError(f"{report_path} conflicts with the run's {local_report}")
-        for unit in report["units"]:
-            if unit["id"] in units:
-                raise ValueError(f"duplicate unit in report: {unit['id']}")
-            units[unit["id"]] = unit
-        if len(units) != report.get("unit_count", len(units)):
-            raise ValueError("report unit count differs from its unit list")
+        units = report_units(report)
+        worker_version = check_worker_pdk(report)
 
     receipt_file = run / "batch-receipt.json"
     receipt = json.loads(receipt_file.read_text()) if receipt_file.exists() else None
@@ -109,7 +130,8 @@ def collect(run: Path, report_path: Path | None):
     for deck_id, log in logs:
         if deck_id not in expected:
             raise ValueError(f"unexpected unit {deck_id} under {run}")
-        deck_sha = collected_deck_sha(run, deck_id, log, decks[deck_id])
+        unit = unit_result(log, deck_id)
+        deck_sha = collected_deck_sha(run, deck_id, log, decks[deck_id], unit)
         if report is not None and deck_sha != units[deck_id]["deck_sha256"]:
             raise ValueError(f"deck hash mismatch for {deck_id} against report")
         if report is None and receipt is not None:
@@ -119,8 +141,9 @@ def collect(run: Path, report_path: Path | None):
         stdout_sha = units.get(deck_id, {}).get("stdout_sha256")
         if stdout_sha and hashlib.sha256(content).hexdigest() != stdout_sha:
             raise ValueError(f"log hash mismatch for {deck_id} against report")
-        collected[deck_id] = (parse_log(content.decode(errors="replace")), deck_sha)
-    return collected, sorted(expected - collected.keys()), report
+        row = grade_log(deck_id, content, cycle, units.get(deck_id), unit)
+        collected[deck_id] = (row, deck_sha)
+    return collected, sorted(expected - collected.keys()), report, worker_version
 
 
 def main() -> int:
@@ -134,13 +157,13 @@ def main() -> int:
     ap.add_argument("--notes", default="")
     args = ap.parse_args()
     try:
-        collected, missing, rep = collect(args.run, args.report)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+        collected, missing, rep, worker_version = collect(args.run, args.report, args.cycle)
+    except (OSError, ValueError, KeyError, TypeError, toolchain.PinsError) as exc:
         print(f"cannot record {args.run}: {exc}", file=sys.stderr)
         return 1
-    results = [result_row(deck_id, measurements, args.cycle)
-               for deck_id, (measurements, _) in collected.items()]
-    rows = [r for r in results if r["status"] != "incomplete"]
+    results = [row for row, _ in collected.values()]
+    rows = [r for r in results if r["status"] in ("ok", "residual_exceeded")]
+    failures = {r["id"]: r["reason"] for r in results if r["status"] == "failed"}
     incomplete = [r["id"] for r in results if r["status"] == "incomplete"]
     exceeded = sum(r["status"] == "residual_exceeded" for r in rows)
     env = []
@@ -157,20 +180,23 @@ def main() -> int:
                        f"{rep.get('passed')} of {rep.get('unit_count')} units passed)")
         if pdk:
             install = pdk.get("install") or {}
-            env.append(f"- **Worker PDK**: {pdk.get('variant')} {pdk.get('version') or install.get('version')} "
+            env.append(f"- **Worker PDK**: {pdk.get('variant')} {worker_version} "
                        f"at `{pdk.get('root')}` (store stamp `{pdk.get('stamp_text')}`, "
-                       f"install sha256 `{install.get('sha256', '')[:16]}…`)")
+                       f"install sha256 `{(install.get('sha256') or '')[:16]}…`)")
         banner = (we.get("simulator") or {}).get("version_banner") or (e.get("engine_build") or {}).get("version_banner") or ""
         ver = next((l.strip("* ") for l in banner.splitlines() if "ngspice-" in l), e.get("engine_version"))
         if ver:
             env.append(f"- **Simulator**: {ver}")
     total = len(collected) + len(missing)
     accepted = len(rows) - exceeded
-    status = f"characterized ({accepted} points; {len(incomplete)} not simulated)"
-    if missing or exceeded:
+    not_simulated = len(incomplete) + len(failures)
+    status = f"characterized ({accepted} points; {not_simulated} not simulated)"
+    if missing or exceeded or failures:
         rejected = f"{exceeded} outside the residual limit; " if exceeded else ""
-        status = (f"partial ({accepted} of {total} points characterized; {rejected}{len(incomplete)} not simulated; "
+        status = (f"partial ({accepted} of {total} points characterized; {rejected}{not_simulated} not simulated; "
                   f"{len(missing)} not collected)")
+    if rep is None and (args.run / "batch-receipt.json").exists():
+        status += " — worker PDK unverified (receipt only)"
     lines = [f"# {args.record.stem}", "",
              f"**Status**: {status}", "",
              f"**Experiment**: core-period-split, cycle {args.cycle}", "",
@@ -195,11 +221,11 @@ def main() -> int:
     rows.sort(key=lambda r: (r["variant"], order.get(r["mos"], 9), r["temp_c"], r["vdd_v"]))
     lines.extend(result_table(rows, include_taps=True))
     lines.append("")
-    if incomplete:
-        lines += ["## Not simulated", "",
-                  ", ".join(f"`{i}`" for i in incomplete) + " — a required measurement or a "
-                  "crossing of the measured cycle is missing; see the unit's `stderr.bin` and `stdout.bin`. "
-                  "No figure is quoted for these points.", ""]
+    if incomplete or failures:
+        lines += ["## Not simulated", ""]
+        lines += [f"- `{i}` — {reason}" for i, reason in sorted(failures.items())]
+        lines += [f"- `{i}` — a required measurement or crossing is missing" for i in incomplete]
+        lines += ["", "See the unit's `stderr.bin` and `stdout.bin`. No figure is quoted for these points.", ""]
     if missing:
         lines += ["## Not collected", "",
                   ", ".join(f"`{i}`" for i in missing) + " — asked for by the run, but no log is under "

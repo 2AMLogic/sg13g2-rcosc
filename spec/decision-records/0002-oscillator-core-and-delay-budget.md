@@ -42,7 +42,8 @@ from the device counts, not a simulation of that core.
 **Core A**: a 555-type ratiometric RC relaxation core on `sg13_lv` devices
 (`design/rcosc_core.spice`, sha256 `e99c15a3…`, netlisted from
 `design/rcosc_core.sch` through `klt netlist --block`; the committed file is
-  now `8d538c45…`, the same circuit with repository-relative path comments).
+  now `8952569f…`, the same circuit with repository-relative path comments
+  and the internal bias cell renamed to `rcosc_core_bias`).
 
 - The timing node `cap` charges toward VDD and discharges toward ground
   through `R_tim` (rppd 0.5 × 78 µm, 39.8 kOhm) from a push-pull drive

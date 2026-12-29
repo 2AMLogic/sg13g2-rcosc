@@ -8,7 +8,7 @@ K {type=subcircuit
 format="@name @pinlist @symname"
 template="name=x1"
 }
-T {rcosc_bias} -90 -100 0 0 0.3 0.3 {}
+T {rcosc_core_bias} -90 -100 0 0 0.3 0.3 {}
 T {@name} -20 80 0 0 0.2 0.2 {}
 L 4 -100 -60 100 -60 {}
 L 4 -100 60 100 60 {}

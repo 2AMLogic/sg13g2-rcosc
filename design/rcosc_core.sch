@@ -4,7 +4,7 @@ K {}
 V {}
 S {}
 E {}
-C {rcosc_bias.sym} 0 0 0 0 {name=XB}
+C {rcosc_core_bias.sym} 0 0 0 0 {name=XB}
 C {devices/lab_pin.sym} -100 -40 0 1 {name=pXB_vdd lab=vdd}
 C {devices/lab_pin.sym} -100 40 0 1 {name=pXB_vss lab=vss}
 C {devices/lab_pin.sym} 100 40 0 1 {name=pXB_nb lab=nb}

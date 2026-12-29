@@ -42,7 +42,7 @@ SIM = EXP.parent
 sys.path.insert(0, str(SIM))
 
 from harness import pdk as pdk_mod  # noqa: E402
-from harness import runner, testbench  # noqa: E402
+from harness import runner, testbench, toolchain  # noqa: E402
 from harness.corners import build_grid, resolve_corners, supply_points  # noqa: E402
 
 DUT = SIM.parent / "design" / "rcosc_core.spice"
@@ -110,6 +110,13 @@ def main() -> int:
 
     tb = testbench.load(EXP / "testbench")
     pdk = pdk_mod.find_pdk(SIM)
+    try:
+        pins = toolchain.load_pins(SIM)
+    except toolchain.PinsError as exc:
+        ap.error(str(exc))
+    drift = toolchain.pdk_drift(pdk.version, pins)
+    if drift:
+        ap.error(str(drift))
     points = parse_points(args.points, tb, pdk)
     out = Path(args.out)
     decks = []

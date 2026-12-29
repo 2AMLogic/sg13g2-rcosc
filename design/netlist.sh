@@ -10,10 +10,7 @@
 #   #4  gen_rcosc.py      -> rcosc_core.sch + cells/*.sch
 #                         -> design/rcosc_core.spice  (the PDK's xschemrc)
 # gen_rcosc.py is not run here: run it after editing its sizing table.
-#
-# Both sets have a different subcircuit called `rcosc_bias`
-# (design/rcosc_bias.sch and design/cells/rcosc_bias.sch), so one simulation
-# deck cannot include netlists from both.
+
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PDK_ROOT="${PDK_ROOT:-$HOME/share/pdk}"

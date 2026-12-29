@@ -10,12 +10,16 @@ run's log as literals; `--option` adds a convergence card.
     python3 split_decks.py trip <deck> <out>
     python3 split_decks.py tran <deck> <out> --trip-log <log> --option klu|nodeset
 
-Concatenating the two units' logs gives the log `analyze.py` reads.
+Concatenate the trip log followed by the transient log. Both runs echo the
+SHA256 of the complete unsplit deck, and the transient echoes the thresholds
+it used. The analyzer checks the pair before accepting any crossings.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import math
 import re
 from pathlib import Path
 
@@ -25,9 +29,51 @@ OPTIONS = {
 }
 DUT_CARDS = ("XDUT ", "Cpar ", "CL ", "Bdd ", "Bo ")
 REPLICA_CARDS = ("Vr ", "Vc ", "XREP ", "Br ")
+TRIP = re.compile(r"^rcosc_trip ([0-9a-f]{64})$", re.M)
+TRAN = re.compile(r"^rcosc_tran ([0-9a-f]{64}) (\S+) (\S+)$", re.M)
 
 
-def split_deck(deck: str, part: str, trip: dict[str, str] | None = None, option: str | None = None) -> str:
+def trip_points(text: str, source: str) -> dict[str, str]:
+    """Only consume a single replica run from this exact circuit and PVT."""
+    if TRIP.findall(text) != [source] or "rcosc_tran " in text:
+        raise ValueError("expected one trip log from the same source deck")
+    points = {}
+    for name in ("vtrip_h", "vtrip_l"):
+        values = re.findall(rf"^[ \t]*{name}[ \t]*=[ \t]*(\S+)[ \t]*$", text, re.M)
+        if len(values) != 1 or not re.fullmatch(r"[+-]?[0-9.]+(?:[eE][+-]?[0-9]+)?", values[0]):
+            raise ValueError(f"expected one numeric {name} in the trip log")
+        points[name] = values[0]
+    high, low = map(float, points.values())
+    if not math.isfinite(high) or not 0 < low < high:
+        raise ValueError("invalid trip points")
+    return points
+
+
+def check_pair(text: str) -> None:
+    """Check concatenated logs, including the actual literals used by ngspice."""
+    if "rcosc_trip " not in text and "rcosc_tran " not in text:
+        if text.count("Circuit:") > 1:
+            raise ValueError("unmarked concatenated logs: regenerate the split decks")
+        return
+    runs = list(TRAN.finditer(text))
+    if len(runs) != 1 or text.count("Circuit:") > 2:
+        raise ValueError("expected one transient log for the trip run")
+    tran = runs[0]
+    source, high, low = tran.groups()
+    points = trip_points(text[:tran.start()], source)
+    # ngspice may echo the same number in decimal instead of scientific notation.
+    actual = float(high), float(low)
+    expected = float(points["vtrip_h"]), float(points["vtrip_l"])
+    if TRIP.search(text, tran.end()) or actual != expected:
+        raise ValueError("transient and trip logs disagree on the source or trip points")
+
+
+def split_deck(deck: str, part: str, trip_log: str | None = None, option: str | None = None) -> str:
+    source = hashlib.sha256(deck.encode()).hexdigest()
+    if part == "tran":
+        if trip_log and trip_log.count("Circuit:") > 1:
+            raise ValueError("expected a single trip run")
+        trip = trip_points(trip_log or "", source)
     drop = DUT_CARDS if part == "trip" else REPLICA_CARDS
     out, control = [], False
     for line in deck.splitlines():
@@ -40,16 +86,19 @@ def split_deck(deck: str, part: str, trip: dict[str, str] | None = None, option:
             if not line.startswith(drop):
                 out.append(line)
             continue
-        is_dc = s.startswith(("dc ", "meas dc ", "set vth", "set vtl", "let m_vtrip", "print m_vtrip"))
-        is_tran = s.startswith(("tran ", "meas tran ", "setplot ", "let m_iq", "print m_iq"))
+        is_dc = s.startswith(("dc ", "meas dc ", "set vth", "set vtl"))
+        is_tran = s.startswith(("tran ", "meas tran ", "setplot ", "let vtrip_", "let m_", "print m_"))
         if part == "trip" and is_tran:
             continue
         if part == "tran" and is_dc:
             continue
         out.append(line)
+        if part == "trip" and s == ".control":
+            out.append(f"  echo rcosc_trip {source}")
         if part == "tran" and s.startswith("tran "):
             out.append(f"  set vth = {trip['vtrip_h']}")
             out.append(f"  set vtl = {trip['vtrip_l']}")
+            out.append(f"  echo rcosc_tran {source} $vth $vtl")
     return "\n".join(out) + "\n"
 
 
@@ -61,11 +110,14 @@ def main() -> int:
     ap.add_argument("--trip-log", type=Path)
     ap.add_argument("--option", choices=sorted(OPTIONS))
     args = ap.parse_args()
-    trip = None
-    if args.part == "tran":
-        text = args.trip_log.read_text(errors="replace")
-        trip = {k: re.search(rf"^{k}\s*=\s*(\S+)", text, re.M).group(1) for k in ("vtrip_h", "vtrip_l")}
-    args.out.write_text(split_deck(args.deck.read_text(), args.part, trip, args.option))
+    if args.part == "tran" and args.trip_log is None:
+        ap.error("tran requires --trip-log")
+    try:
+        deck = args.deck.read_text()
+        trip_log = args.trip_log.read_text(errors="replace") if args.trip_log else None
+        args.out.write_text(split_deck(deck, args.part, trip_log, args.option))
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
     return 0
 
 

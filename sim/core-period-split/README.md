@@ -24,6 +24,8 @@ step halved and reltol/abstol/chgtol tightened tenfold (the numerical
 check); `extracted` with `--cpar-ff` replacing the allowance by the
 extracted capacitance (`layout/timing_node/`). `--points tt/27/1.2,...`
 restricts the grid for single-point probes.
+Before writing a deck or request, the builder checks the installed PDK
+revision against `sim/toolchain.json` using the harness's PDK check.
 
 The manifest measures the first 16 cycles of every crossing
 (`t_rr1…16` and the like); `analyze.py` pairs them by time, never by
@@ -38,13 +40,19 @@ delay measured for the first cycle in that window. If its magnitude exceeds
 and exits nonzero. A record retains the measured values and excludes that
 row from its count of characterized points.
 
+Both the analyzer and the record writer check the per-unit result in
+`report.json` and `unit.json` when available. A unit must report `pass`,
+exit code 0 and no timeout. The record lists failed units and their reasons
+under **Not simulated** and counts the successful points in a partial job.
+
 Pass one run directory to `make_record.py`. Each log needs its corresponding
 deck. For klt units, `unit.json` identifies the executed copy beside the log.
 Local decks can sit beside the logs or under the run's `decks/` directory.
 The writer uses `report.json` in the run directory by default, checks
 collected deck hashes against it, and takes the environment from that same
-report. With only a batch receipt it verifies the submitted input digest
-for the self-contained decks produced by `build_decks.py`. Ambiguous unit
+report. Fleet reports must identify the executed worker PDK revision and
+match the pin. With only a batch receipt the writer verifies the submitted
+input digest and labels the worker PDK unverified. Ambiguous unit
 IDs or a run with no logs are errors. Units without logs appear under
 **Not collected** and the record shows partial coverage.
 
@@ -56,8 +64,14 @@ the run directory are the evidence. Records are append-only under
 `records/`; `runs/` holds single-point local probes with their decks.
 
 `split_decks.py` splits a non-converging point into a trip-point deck
-(replica only) and a transient deck (core only, trip points as literals);
-the two logs concatenated are what `analyze.py` reads.
+(replica only) and a transient deck (core only, trip points as literals).
+Use the same unsplit deck for both commands. The trip run echoes its source
+deck's SHA256, which covers the netlist, model sections, PVT and parameters.
+The helper checks this hash before writing the transient deck. Concatenate
+the complete trip log followed by the transient log as `<deck id>.log`.
+The analyzer checks the matching source hashes and the thresholds echoed
+by the transient before computing the split. Regenerate older split decks
+to include these checks.
 
 Known gap: four points (ss and fs at 1.08 V, -40 and 27 C) fail at the
 operating point in ngspice; see the record.
