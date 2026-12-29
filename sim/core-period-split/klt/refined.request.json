@@ -1,0 +1,26 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "decks": [
+    {
+      "id": "refined__tt_27c_1.08v",
+      "deck": "refined/decks/refined/refined__tt_27c_1.08v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "refined__tt_27c_1.20v",
+      "deck": "refined/decks/refined/refined__tt_27c_1.20v.spice",
+      "timeout_s": 1800
+    },
+    {
+      "id": "refined__tt_27c_1.32v",
+      "deck": "refined/decks/refined/refined__tt_27c_1.32v.spice",
+      "timeout_s": 1800
+    }
+  ],
+  "options": {
+    "timeout_s": 1800
+  }
+}

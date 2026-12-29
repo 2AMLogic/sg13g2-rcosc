@@ -1,0 +1,95 @@
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: DC:  Timestep too small;  vc = 1: trouble with node "xdut.nb"
+
+
+dc simulation(s) aborted
+Error: scale vector time, frequency or dc has no data.
+
+Error: measure  t_l1  when(WHEN) : out of interval
+ meas tran t_l1 when v(cap)=0 fall=1 failed!
+
+
+Error: measure  t_l2  when(WHEN) : out of interval
+ meas tran t_l2 when v(cap)=0 fall=2 failed!
+
+
+Error: measure  t_l3  when(WHEN) : out of interval
+ meas tran t_l3 when v(cap)=0 fall=3 failed!
+
+
+Error: measure  t_l4  when(WHEN) : out of interval
+ meas tran t_l4 when v(cap)=0 fall=4 failed!
+
+
+Error: measure  t_l5  when(WHEN) : out of interval
+ meas tran t_l5 when v(cap)=0 fall=5 failed!
+
+
+Error: measure  t_l6  when(WHEN) : out of interval
+ meas tran t_l6 when v(cap)=0 fall=6 failed!
+
+
+Error: measure  t_l7  when(WHEN) : out of interval
+ meas tran t_l7 when v(cap)=0 fall=7 failed!
+
+
+Error: measure  t_l8  when(WHEN) : out of interval
+ meas tran t_l8 when v(cap)=0 fall=8 failed!
+
+
+Error: measure  t_l9  when(WHEN) : out of interval
+ meas tran t_l9 when v(cap)=0 fall=9 failed!
+
+
+Error: measure  t_l10  when(WHEN) : out of interval
+ meas tran t_l10 when v(cap)=0 fall=10 failed!
+
+
+Error: measure  t_l11  when(WHEN) : out of interval
+ meas tran t_l11 when v(cap)=0 fall=11 failed!
+
+
+Error: measure  t_l12  when(WHEN) : out of interval
+ meas tran t_l12 when v(cap)=0 fall=12 failed!
+
+
+Error: measure  t_l13  when(WHEN) : out of interval
+ meas tran t_l13 when v(cap)=0 fall=13 failed!
+
+
+Error: measure  t_l14  when(WHEN) : out of interval
+ meas tran t_l14 when v(cap)=0 fall=14 failed!
+
+
+Error: measure  t_l15  when(WHEN) : out of interval
+ meas tran t_l15 when v(cap)=0 fall=15 failed!
+
+
+Error: measure  t_l16  when(WHEN) : out of interval
+ meas tran t_l16 when v(cap)=0 fall=16 failed!
+
+Warning from checkvalid: vector vtrip_h is not available or has zero length.
+Error: RHS "vtrip_h" invalid
+Warning from checkvalid: vector vtrip_l is not available or has zero length.
+Error: RHS "vtrip_l" invalid
+Warning from checkvalid: vector m_vtrip_h_v is not available or has zero length.
+Warning from checkvalid: vector m_vtrip_l_v is not available or has zero length.
+Error: incomplete or empty netlist
+       or no ".plot", ".print", or ".fourier" lines in batch mode;
+no simulations run!

@@ -1,6 +1,84 @@
 # design
 
 xschem schematics on `sg13g2` and the netlists `klt netlist` makes from them.
+`design/netlist.sh` regenerates both sets of netlists described below and
+`design/netlist.sh --check` reports netlist drift.
+
+The core's four-pin `rcosc_core_bias` cell supplies its comparators. The
+seven-pin `rcosc_bias` block handles enable and startup for issue #6. Both
+netlists can appear in the same simulation deck.
+
+## Oscillator core sheets
+
+Everything for the core is generated:
+`gen_rcosc.py` writes the five sheets (four cells under `cells/`, each with
+its symbol, and the top sheet `rcosc_core.sch` with `rcosc_core.sym`) from
+one sizing table, and `netlist.sh` netlists the top sheet through
+`klt netlist --block` into the committed `rcosc_core.spice`.
+
+```sh
+python3 design/gen_rcosc.py     # rewrite the sheets after editing SIZING
+./design/netlist.sh             # rewrite all committed netlists, core and #6
+./design/netlist.sh --check     # non-zero if a committed netlist is stale
+```
+
+### Core (issue #4, decision record 0002)
+
+A 555-type ratiometric RC relaxation core on `sg13_lv` devices. The
+timing node `cap` charges toward VDD and discharges toward ground through
+`R_tim` from a push-pull drive. Two comparators compare `cap` with the
+`vh` and `vl` taps of a three-segment `rhigh` divider. A NAND latch holds
+the direction and drives the timing resistor through two inverters.
+
+The ideal tap voltages are `2/3 VDD` and `1/3 VDD`. Instantaneous switching
+at those ratios gives an RC period of `2 R C ln 2`, independent of VDD.
+In the simulated core the comparator trip points move relative to the taps,
+and each RC interval includes recovery from the previous overshoot or
+undershoot. At tt, 27 °C, typical R and C and 14.44 fF timing-node
+parasitic, raising VDD from 1.08 to 1.32 V shortens the RC time from 58.29
+to 55.04 ns. Direct latency accounts for 37% of the period change. The
+sweep measures the combined effect of trip-point motion and recovery within
+the RC interval. See decision record 0002 and `sim/core-period-split/`.
+
+| Cell | Contents | Pins |
+|---|---|---|
+| `rcosc_core_bias` | `rppd` 88 kOhm into an NMOS diode (`nb`, 10 uA at 1.2 V); an NMOS copy feeds a PMOS diode (`nbp`); 10u/0.5u devices | `vdd vss nb nbp` |
+| `rcosc_refdiv` | three equal `rhigh` segments (0.5 x 88 um, 239 kOhm) and a 2.4 pF `cap_cmim` (40 x 40 um) on each tap | `vdd vss vh vl` |
+| `rcosc_cmp_n` | NMOS input pair 4/0.5, PMOS mirror load 2/1, NMOS tail 10/1, inverter 1.5n/0.5p; the moving input is on the diode side | `vdd vss in ref nb out` |
+| `rcosc_cmp_p` | PMOS input pair 4/0.5, NMOS mirror load 2/1, PMOS tail 10/1; the first stage drives the latch directly | `vdd vss in ref nbp out` |
+| `rcosc_core` | the four cells above, the NAND latch (2/1, 0.13 um), the drive (1u/2u then 8n/16p), `R_tim` `rppd` 0.5 x 78 um (39.8 kOhm), `C_tim` `cap_cmim` 25.8 x 25.8 um (1.0 pF), the output buffer (2n/4p then 4n/8p) | `vdd vss out cap` |
+
+The `cap` pin is the timing node, brought out so the trim bank (issue #5)
+and the testbenches can attach to it. The core has no ideal parts: the
+timing-node parasitic allowance and the 20 fF pin load are testbench
+elements.
+
+Netlist `design/rcosc_core.spice` (sha256 `8952569fa89d8da50afc7628b97242d03fc4a4c4cc05d328dd403a6bd2d6144e`):
+
+```
+XB  vdd vss nb nbp rcosc_core_bias
+XR  vdd vss vh vl rcosc_refdiv
+XCH vdd vss cap vh nb oh rcosc_cmp_n      high comparator: oh low when cap > vh
+XCL vdd vss cap vl nbp ol rcosc_cmp_p     low comparator:  ol low when cap < vl
+NAND latch: q = nand(ol, qb); qb = nand(oh, q)
+drive: d1 = inv(q); drv = inv(d1); XRt drv cap rppd; XCt cap vss cap_cmim
+buffer: o1 = inv(q); out = inv(o1)
+```
+
+### Netlist provenance
+
+`netlist.sh` passes `--relative-paths` (repository-relative `sch_path` /
+`sym_path` comments) and `--pdk` / `--pdk-root` (a fixed PDK variant in the
+provenance header), so the committed file does not depend on the checkout
+location or on whether `$PDK` is exported. Earlier records cite sha256
+`e99c15a3…`: the same circuit with earlier path comments and the internal
+bias cell named `rcosc_bias`. Sizing lives in one place
+(`SIZING` in `gen_rcosc.py`); the sheets, the symbol pin order and the
+netlist are rebuilt together.
+
+## Enable, startup and divider sheets (issue #6)
+
+These still use a stand-in core; they do not yet instantiate the #4 core above.
 
 | Schematic | Contents |
 |---|---|
@@ -16,7 +94,7 @@ The core's interface to the rest is `eni enb pbias nbias` in and `vc clk` out.
 The 50 fF parasitic allowance on `vc` is in the simulation deck, not in the
 schematic.
 
-## State while disabled
+### State while disabled
 
 Every node or element that can hold state with `EN` low. 1 means VDD, 0 means
 ground; `xb`, `xc`, `xd` are the bias, core and divider instances. The evidence
@@ -34,7 +112,7 @@ have no feedback and are not listed.
 | latch and driver | `xc.lob` 0, `xc.lo` 1, `xc.rst` 0, `xc.q` 1, `xc.qb` 0, `xc.db` 1, `xc.d` 0, `clk` 0 | `enb` forces the set input, `x_h` clamp and `enb` hold reset low; `eni` gates the driver |
 | divider | `xd.clkb` 1, `xd.clkp` 0, `xd.m1` 1, `xd.m2` 0, `xd.mfb` 1, `xd.s1` 1, `xd.q` 0, `xd.qb` 1, `xd.qb_fb` 1, `xd.y` 1, `out` 0 | `enb` resets both NOR stages; `clk` is low so the master is transparent; `eni` gates the output |
 
-## Known limits
+### Known limits
 
 - `EN` is asynchronous: disabling while the output is high cuts that pulse
   short.

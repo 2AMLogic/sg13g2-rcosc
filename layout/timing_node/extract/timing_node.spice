@@ -1,0 +1,47 @@
+* extracted by klt extract --deck sg13g2
+* parasitic model (--parasitics):
+* - capacitance: net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net
+* - coupling: vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled
+* - resistance: single lumped series resistance per net, counted from the sheet resistance of the net's conductor fragments (poly and the metal stack) only -- contact and via (cut) resistance is not part of the written star or ladder, although a terminal's own contact or via stack sits in series with its leg: each net's `cut_landings[]` lists the landings left out with the deck's per-cut ohms (`null` where it curates none), `unlisted_cut_count` counts the net's other cuts, and `--resistance-graph` prices the landings between conductor roles it models into its terminal-pair matrix (issue #10571). The total is distributed as a star across that net's device terminals (issue #592) -- not a per-segment, distributed RC ladder, *unless* `--distributed-rc` names this net via `--critical-net` (issue #977, Epic #709 Phase 2b): then the net's terminals are ordered along their approximate physical spread and its total R/C is broken into a chain of per-segment resistors (segment length proportional to inter-terminal distance) with a ground capacitor at each terminal node (proportional to its adjacent segment length/2), instead of one star hub -- still an approximation (terminal position is a device-placement proxy, not true per-segment routing geometry), but a strictly finer-grained one than the single-hub star
+* - frequency: quasi-static -- one frequency-independent R and C per net; no skin effect, no distributed transmission-line behavior
+* - substrate tie: 1e+12 ohm to ground -- the substrate is capacitively floating in transient analysis (DC reference only); see --substrate-tie-ohms
+* 1 drawn capacitor ('cap_cmim') written as a fixed-value 'C' card (the deck's nominal area+perimeter value) -- PDK process corners (e.g. mimcap_ff/mimcap_ss) do not apply to it, so schematic-vs-extracted deltas at non-typical corners include a capacitor-corner term; pass --pdk to bind the PDK capacitor subcircuit instead. See docs/cli/extract.md's 'SPICE model binding' section.
+.GLOBAL vsubs
+
+* cell timing_node
+* pin cap
+* pin drv
+* pin ob
+* pin ob2
+* pin tn
+* pin tp
+* pin vdd
+* pin vss
+* pin vss
+* pin vsubs
+.SUBCKT timing_node cap drv ob ob2 tn tp vdd vss vss$1 vsubs
+* device instance $1 r0 *1 2,0.75 nfet
+M$1 ob cap__t0 tn vsubs nfet L=0.5U W=4U AS=2P AD=2P PS=9U PD=9U
+* device instance $2 r0 *1 10,0.565 nfet
+M$2 drv \$7 vss vsubs nfet L=0.13U W=8U AS=4P AD=4P PS=17U PD=17U
+* device instance $3 r0 *1 2,-2.45 pfet
+M$3 ob2 cap__t1 tp \$6 pfet L=0.5U W=4U AS=2P AD=2P PS=9U PD=9U
+* device instance $4 r0 *1 14,4.065 pfet
+M$4 drv \$12 vdd \$16 pfet L=0.13U W=16U AS=8P AD=8P PS=33U PD=33U
+* device instance $5 r0 *1 42.9,80.9 cap_cmim
+C$5 vss$1 cap__t2 1.002588e-12
+* device instance $6 r0 *1 24.25,41 rppd
+X$6 drv cap__t3 vsubs rppd r=40219.0513834 L=78U W=0.5U
+* device instance cap_t0 r0 *1 0,0 
+Rcap_t0 cap__t0 cap 8.10568270471
+* device instance cap_t1 r0 *1 0,0 
+Rcap_t1 cap__t1 cap 8.79952566275
+* device instance cap_t2 r0 *1 0,0 
+Rcap_t2 cap__t2 cap 13.811917212
+* device instance cap_t3 r0 *1 0,0 
+Rcap_t3 cap__t3 cap 3.09657442051
+* device instance cap r0 *1 0,0 
+Ccap cap vsubs 1.7371564e-14
+* device instance vsubs_dctie r0 *1 0,0 
+Rvsubs_dctie vsubs 0 1e+12
+.ENDS timing_node
