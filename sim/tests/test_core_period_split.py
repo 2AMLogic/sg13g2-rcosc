@@ -189,6 +189,19 @@ class SplitDeckProvenance(unittest.TestCase):
             with self.assertRaises(ValueError):
                 split_decks.split_deck(self.deck, "tran", bad)
 
+    def test_ramp_starts_from_zero_and_measures_only_the_settled_window(self):
+        tran = split_decks.split_deck(self.deck, "tran", self.trip, ramp=True)
+        self.assertRegex(tran, r"(?m)^Vdd vdd 0 PWL\(0 0 1e-07 \S+\)$")
+        self.assertRegex(tran, r"(?m)^\s*tran 0\.05n 6\.5e-06 uic$")
+        crossings = [l for l in tran.splitlines() if l.strip().startswith("meas tran t_")]
+        self.assertEqual(len(crossings), 64)
+        self.assertTrue(all(l.endswith(" td=5e-06") for l in crossings))
+        self.assertIn("MAX v(cap) FROM=5e-06 TO=6.5e-06", tran)
+        # The source hash still names the unsplit deck, so the pair check holds.
+        self.assertIn(f"echo rcosc_tran {self.source} $vth $vtl", tran)
+        with self.assertRaisesRegex(ValueError, "nothing matches"):
+            split_decks.ramp_supply(tran)
+
     def test_mixed_logs_are_rejected_even_with_valid_crossings(self):
         for bad in (self.trip.replace(self.source, "f" * 64), self.trip.replace("7.90000", "7.80000"),
                     self.trip + self.trip, ""):

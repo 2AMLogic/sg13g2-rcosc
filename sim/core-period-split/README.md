@@ -73,5 +73,27 @@ The analyzer checks the matching source hashes and the thresholds echoed
 by the transient before computing the split. Regenerate older split decks
 to include these checks.
 
-Known gap: four points (ss and fs at 1.08 V, -40 and 27 C) fail at the
-operating point in ngspice; see the record.
+## Supply-ramp start (all 45 points)
+
+A free-running oscillator has no stable DC operating point, and four
+points (ss and fs at 1.08 V, -40 and 27 C) do not simulate with the
+unsplit deck. `split_decks.py tran --ramp` ramps the supply from 0 V,
+starts the transient from zero (`uic`) and counts crossings from 5 us,
+when the divider taps have settled. `ramp_campaign.py` runs the grid this
+way on the fleet, with the operating-point start beside it as the check:
+
+```sh
+R=sim/core-period-split/klt/runs/<stamp>
+python3 sim/core-period-split/build_decks.py --variants extracted --cpar-ff 17.37 --fleet-paths --out $R
+python3 sim/core-period-split/ramp_campaign.py trip $R
+klt sim $R/trip.request.json --wait-for-capacity 600 -o $R/trip
+python3 sim/core-period-split/ramp_campaign.py tran $R
+klt sim --batch-set $R/ramp?.request.json $R/fine0.request.json $R/op?.request.json \
+    --wait-for-capacity 600 --capacity-retries 3 -o $R/tran
+python3 sim/core-period-split/ramp_campaign.py record $R \
+    sim/core-period-split/records/<stamp>-<slug>.md --netlist-sha <sha256>
+```
+
+`ramp_campaign.py rest $R` repacks uncollected decks into two requests when
+the fleet is too busy for many launches. Each request holds few enough decks that their summed timeouts fit the
+fleet's one-hour job limit.
