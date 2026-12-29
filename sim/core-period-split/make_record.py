@@ -18,12 +18,109 @@ import datetime as dt
 import hashlib
 import json
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analyze import expected_units, find_logs, parse_log, split  # noqa: E402
+from analyze import ID_RE, RESIDUAL_LIMIT_PS, find_logs, parse_log, result_row, result_table  # noqa: E402
 
-HERE = Path(__file__).resolve().parent
+
+def receipt_digest(deck_id: str, deck_sha: str) -> str:
+    """klt deck_inputs digest for the self-contained requests from build_decks.py.
+
+    The receipt covers the input key and worker settings, whereas the report's
+    deck_sha256 covers just the deck bytes.
+    """
+    key = {
+        "engine": "ngspice", "deck": deck_id + ".spice", "deck_sha256": deck_sha,
+        "inputs": {}, "includes": {}, "outputs": [], "timeout_s": 1800.0,
+        "worker": {"models": {"pdk": "ihp-sg13g2"}, "ngspice_binary": None,
+                   "ngspice_init": [], "threads_per_worker": None},
+    }
+    return hashlib.sha256(json.dumps(key, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def collected_deck_sha(run: Path, deck_id: str, log: Path, candidates: list[Path]) -> str:
+    if log.parent not in (run, run / deck_id):
+        raise ValueError(f"{log} belongs to a nested run; select its run directory")
+    beside_log = log.with_name(deck_id + ".spice")
+    unit_file = log.with_name("unit.json")
+    if log.parent == run / deck_id and unit_file.is_file():
+        # klt captures the executed deck alongside stdout. A separate decks/
+        # tree may also contain the original local input, with different paths.
+        result = json.loads(unit_file.read_text())["result"]
+        if result["id"] != deck_id or result["deck"] != beside_log.name:
+            raise ValueError(f"{unit_file} does not describe {deck_id}")
+        digest = hashlib.sha256(beside_log.read_bytes()).hexdigest()
+        if digest != result["deck_sha256"]:
+            raise ValueError(f"{beside_log} differs from the deck recorded in {unit_file}")
+        return digest
+    if not candidates:
+        raise ValueError(f"no deck for {deck_id} under {run}")
+    if len(candidates) > 1:
+        raise ValueError(f"multiple decks for {deck_id}: {', '.join(map(str, candidates))}")
+    deck = candidates[0]
+    if deck != beside_log and not deck.is_relative_to(run / "decks"):
+        raise ValueError(f"{deck} is outside the unit that produced {log}")
+    return hashlib.sha256(deck.read_bytes()).hexdigest()
+
+
+def collect(run: Path, report_path: Path | None):
+    """Bind each log to its deck and reconcile coverage before writing a record."""
+    logs = find_logs(run)
+    if not logs:
+        raise ValueError(f"no unit logs under {run}: the run is empty or was not collected")
+    decks = defaultdict(list)
+    for deck in sorted(run.rglob("*.spice")):
+        if ID_RE.fullmatch(deck.stem):
+            decks[deck.stem].append(deck)
+
+    local_report = run / "report.json"
+    report = None
+    units = {}
+    if report_path is not None or local_report.exists():
+        report = json.loads((report_path or local_report).read_text())
+        if report_path and local_report.exists() and not report_path.samefile(local_report):
+            if report != json.loads(local_report.read_text()):
+                raise ValueError(f"{report_path} conflicts with the run's {local_report}")
+        for unit in report["units"]:
+            if unit["id"] in units:
+                raise ValueError(f"duplicate unit in report: {unit['id']}")
+            units[unit["id"]] = unit
+        if len(units) != report.get("unit_count", len(units)):
+            raise ValueError("report unit count differs from its unit list")
+
+    receipt_file = run / "batch-receipt.json"
+    receipt = json.loads(receipt_file.read_text()) if receipt_file.exists() else None
+    if receipt is not None:
+        expected = set(receipt["deck_inputs"])
+        if len(expected) != receipt.get("unit_count", len(expected)):
+            raise ValueError("batch receipt unit count differs from its inputs")
+        if report is not None:
+            job_id = report["environment"]["remote"]["job_id"]
+            if set(units) != expected or job_id != receipt["job_id"]:
+                raise ValueError("report and batch receipt describe different runs")
+    elif report is not None:
+        expected = set(units)
+    else:
+        expected = set(decks)
+
+    collected = {}
+    for deck_id, log in logs:
+        if deck_id not in expected:
+            raise ValueError(f"unexpected unit {deck_id} under {run}")
+        deck_sha = collected_deck_sha(run, deck_id, log, decks[deck_id])
+        if report is not None and deck_sha != units[deck_id]["deck_sha256"]:
+            raise ValueError(f"deck hash mismatch for {deck_id} against report")
+        if report is None and receipt is not None:
+            if receipt_digest(deck_id, deck_sha) != receipt["deck_inputs"][deck_id]:
+                raise ValueError(f"input hash mismatch for {deck_id} against batch receipt")
+        content = log.read_bytes()
+        stdout_sha = units.get(deck_id, {}).get("stdout_sha256")
+        if stdout_sha and hashlib.sha256(content).hexdigest() != stdout_sha:
+            raise ValueError(f"log hash mismatch for {deck_id} against report")
+        collected[deck_id] = (parse_log(content.decode(errors="replace")), deck_sha)
+    return collected, sorted(expected - collected.keys()), report
 
 
 def main() -> int:
@@ -36,54 +133,43 @@ def main() -> int:
     ap.add_argument("--report", type=Path, default=None)
     ap.add_argument("--notes", default="")
     args = ap.parse_args()
-    if args.record.exists():
-        print(f"refusing to overwrite {args.record}", file=sys.stderr)
+    try:
+        collected, missing, rep = collect(args.run, args.report)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"cannot record {args.run}: {exc}", file=sys.stderr)
         return 1
-    if args.report and not args.report.is_file():
-        print(f"no such report: {args.report}", file=sys.stderr)
-        return 1
-    logs = find_logs(args.run)
-    if not logs:
-        print(f"no unit logs under {args.run}: the run is empty or was not collected", file=sys.stderr)
-        return 1
-    expected = expected_units(args.run, args.report)
-    collected = {deck_id for deck_id, _ in logs}
-    if expected and collected - expected:
-        print(f"logs for units the run did not ask for: {', '.join(sorted(collected - expected))}", file=sys.stderr)
-        return 1
-    missing = sorted(expected - collected)
-    rows, incomplete = [], []
-    for deck_id, path in logs:
-        r = split(parse_log(path.read_text(errors="replace")), args.cycle)
-        if any(v is None for v in r.values()):
-            incomplete.append(deck_id)
-            continue
-        rows.append((deck_id, r))
+    results = [result_row(deck_id, measurements, args.cycle)
+               for deck_id, (measurements, _) in collected.items()]
+    rows = [r for r in results if r["status"] != "incomplete"]
+    incomplete = [r["id"] for r in results if r["status"] == "incomplete"]
+    exceeded = sum(r["status"] == "residual_exceeded" for r in rows)
     env = []
-    if args.report:
-        rep = json.loads(args.report.read_text())
+    if rep is not None:
         e = rep.get("environment", {})
         rem = e.get("remote", {}) or {}
         we = rem.get("worker_environment", {}) or {}
         pdk = we.get("pdk", {}) or {}
-        env.append(f"- **Fleet job**: `{rem.get('job_id')}`, {rem.get('instance_type')} (spot), "
-                   f"runner klt {rem.get('runner_klt_version')}, client klt {rem.get('client_klt_version')}, "
-                   f"{rem.get('elapsed_seconds')} s elapsed, job state `{rem.get('state')}` (exit {rem.get('exit_code')}: "
-                   f"{rep.get('passed')} of {rep.get('unit_count')} units passed)")
-        env.append(f"- **Worker PDK**: {pdk.get('variant')} {pdk.get('version') if 'version' in pdk else (pdk.get('install') or {}).get('version')} "
-                   f"at `{pdk.get('root')}` (store stamp `{pdk.get('stamp_text')}`, install sha256 `{(pdk.get('install') or {}).get('sha256', '')[:16]}…`)")
+        if rem.get("job_id"):
+            capacity = f" ({rem['capacity']})" if rem.get("capacity") else ""
+            env.append(f"- **Fleet job**: `{rem['job_id']}`, {rem.get('instance_type')}{capacity}, "
+                       f"runner klt {rem.get('runner_klt_version')}, client klt {rem.get('client_klt_version')}, "
+                       f"{rem.get('elapsed_seconds')} s elapsed, job state `{rem.get('state')}` (exit {rem.get('exit_code')}: "
+                       f"{rep.get('passed')} of {rep.get('unit_count')} units passed)")
+        if pdk:
+            install = pdk.get("install") or {}
+            env.append(f"- **Worker PDK**: {pdk.get('variant')} {pdk.get('version') or install.get('version')} "
+                       f"at `{pdk.get('root')}` (store stamp `{pdk.get('stamp_text')}`, "
+                       f"install sha256 `{install.get('sha256', '')[:16]}…`)")
         banner = (we.get("simulator") or {}).get("version_banner") or (e.get("engine_build") or {}).get("version_banner") or ""
-        ver = next((l.strip("* ") for l in banner.splitlines() if "ngspice-" in l), e.get("engine_version", "?"))
-        env.append(f"- **Simulator**: {ver}")
-    deck_shas = {}
-    for deck_id, _ in rows:
-        for cand in args.run.rglob(deck_id + ".spice"):
-            deck_shas[deck_id] = hashlib.sha256(cand.read_bytes()).hexdigest()
-            break
-    total = len(rows) + len(incomplete) + len(missing)
-    status = f"characterized ({len(rows)} points; {len(incomplete)} not simulated)"
-    if missing:
-        status = (f"partial ({len(rows)} of {total} points characterized; {len(incomplete)} not simulated; "
+        ver = next((l.strip("* ") for l in banner.splitlines() if "ngspice-" in l), e.get("engine_version"))
+        if ver:
+            env.append(f"- **Simulator**: {ver}")
+    total = len(collected) + len(missing)
+    accepted = len(rows) - exceeded
+    status = f"characterized ({accepted} points; {len(incomplete)} not simulated)"
+    if missing or exceeded:
+        rejected = f"{exceeded} outside the residual limit; " if exceeded else ""
+        status = (f"partial ({accepted} of {total} points characterized; {rejected}{len(incomplete)} not simulated; "
                   f"{len(missing)} not collected)")
     lines = [f"# {args.record.stem}", "",
              f"**Status**: {status}", "",
@@ -97,32 +183,17 @@ def main() -> int:
              "extracted capacitance on the timing node, 20 fF on `out`)", ""]
     if env:
         lines += ["## Environment", ""] + env + [""]
-    if deck_shas:
-        lines += ["## Deck hashes (sha256, per unit)", ""]
-        lines += [f"- `{k}`: `{v}`" for k, v in sorted(deck_shas.items())] + [""]
+    lines += ["## Deck hashes (sha256, per unit)", ""]
+    lines += [f"- `{k}`: `{sha}`" for k, (_, sha) in sorted(collected.items())] + [""]
     lines += ["## Result", "",
               "Variant names the deck: `base` is the manifest as declared (150 fF allowance, 0.05 ns step, default "
-              "tolerances); `extracted` replaces the allowance with the capacitance from `layout/timing_node/`; "
+              "tolerances); `extracted` uses the extracted `cpar` value specified in that unit's deck; "
               "`refined` halves the maximum step and tightens reltol/abstol/chgtol tenfold. RC time and delay per "
-              "decision record 0002; residual = single-cycle period − (RC time + delay).", "",
-              "| variant | MOS | T (C) | VDD (V) | f (MHz) | period (ns) | RC time (ns) | delay (ns) | delay/period | t_dH (ns) | t_dL (ns) | residual (ps) | I_VDD (uA) | vtrip_h (V) | vtrip_l (V) | vh (V) | vl (V) |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "decision record 0002. Residual = four-cycle mean period − (RC time + delay). "
+              f"The absolute residual limit is {RESIDUAL_LIMIT_PS} ps.", ""]
     order = {"ff": 0, "fs": 1, "tt": 2, "sf": 3, "ss": 4}
-    def parse(deck_id):
-        variant, point = deck_id.split("__")
-        mos, t, vv = point.split("_")
-        return variant, mos, t, vv
-
-    def key(item):
-        variant, mos, t, vv = parse(item[0])
-        return (variant, order.get(mos, 9), float(t[:-1]), float(vv[:-1]))
-
-    for deck_id, r in sorted(rows, key=key):
-        variant, mos, t, vv = parse(deck_id)
-        lines.append(f"| {variant} | {mos} | {t[:-1]} | {float(vv[:-1]):.2f} | {r['freq_hz']/1e6:.4f} | {r['period_s']*1e9:.3f} | "
-                     f"{r['t_rc_s']*1e9:.3f} | {r['t_delay_s']*1e9:.3f} | {100*r['t_delay_s']/r['period_s']:.2f} % | "
-                     f"{r['t_dh_s']*1e9:.3f} | {r['t_dl_s']*1e9:.3f} | {r['residual_s']*1e12:.2f} | {r['iq_a']*1e6:.2f} | "
-                     f"{r['vtrip_h_v']:.4f} | {r['vtrip_l_v']:.4f} | {r['vh_dc_v']:.4f} | {r['vl_dc_v']:.4f} |")
+    rows.sort(key=lambda r: (r["variant"], order.get(r["mos"], 9), r["temp_c"], r["vdd_v"]))
+    lines.extend(result_table(rows, include_taps=True))
     lines.append("")
     if incomplete:
         lines += ["## Not simulated", "",
@@ -135,8 +206,13 @@ def main() -> int:
                   "the run directory. Nothing is known about these points.", ""]
     if args.notes:
         lines += ["## Notes", "", args.notes, ""]
-    args.record.write_text("\n".join(lines))
-    print(f"wrote {args.record} ({len(rows)} rows, {len(incomplete)} not simulated, {len(missing)} not collected)")
+    try:
+        with args.record.open("x", encoding="utf-8") as output:
+            output.write("\n".join(lines))
+    except FileExistsError:
+        print(f"refusing to overwrite {args.record}", file=sys.stderr)
+        return 1
+    print(f"wrote {args.record}: {status}")
     return 0
 
 

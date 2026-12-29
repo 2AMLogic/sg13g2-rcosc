@@ -26,13 +26,19 @@ python3 design/gen_rcosc.py     # rewrite the sheets after editing SIZING
 
 A 555-type ratiometric RC relaxation core on `sg13_lv` devices. The
 timing node `cap` charges toward VDD and discharges toward ground through
-`R_tim` from a push-pull drive; two comparators trip when `cap` reaches
-`vh = 2/3 VDD` and `vl = 1/3 VDD`, taps of a three-segment `rhigh`
-divider; a NAND latch holds the direction and drives the timing resistor
-through two inverters. Every threshold scales with the supply, so the RC
-time is `2 R C ln 2` to first order and does not depend on VDD; the
-comparators' latency is the only supply-dependent term (recorded in
-`sim/core-period-split/`).
+`R_tim` from a push-pull drive. Two comparators compare `cap` with the
+`vh` and `vl` taps of a three-segment `rhigh` divider. A NAND latch holds
+the direction and drives the timing resistor through two inverters.
+
+The ideal tap voltages are `2/3 VDD` and `1/3 VDD`. Instantaneous switching
+at those ratios gives an RC period of `2 R C ln 2`, independent of VDD.
+In the simulated core the comparator trip points move relative to the taps,
+and each RC interval includes recovery from the previous overshoot or
+undershoot. At tt, 27 °C, typical R and C and 14.44 fF timing-node
+parasitic, raising VDD from 1.08 to 1.32 V shortens the RC time from 58.29
+to 55.04 ns. Direct latency accounts for 37% of the period change. The
+sweep measures the combined effect of trip-point motion and recovery within
+the RC interval. See decision record 0002 and `sim/core-period-split/`.
 
 | Cell | Contents | Pins |
 |---|---|---|

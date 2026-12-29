@@ -17,9 +17,8 @@ Method (decision record 0002):
     `t_l` the timing node falling through `vtrip_l`.
   * RC time  = (t_h - t_rr) + (t_l - t_rf)
     delay     = (t_rf - t_h) + (t_rr_next - t_l)
-    residual  = period - (RC time + delay), which is zero up to the
-    two independent `.meas` interpolations (the period uses the average
-    over four cycles, the split one cycle).
+    residual  = four-cycle mean period - (RC time + delay for cycle k).
+    An absolute residual above 100 ps exceeds the decision record's limit.
 
     python3 sim/core-period-split/analyze.py <run dir> [--cycle 8] [--out out]
 """
@@ -58,9 +57,10 @@ NO_ROW = ("period_s", "freq_hz", "period_cycle_s", "t_rc_s", "t_delay_s", "t_dh_
           "residual_s", "iq_a", "vtrip_h_v", "vtrip_l_v", "vh_dc_v", "vl_dc_v", "nb_dc_v",
           "vcap_max_v", "vcap_min_v")
 SCALARS = ("iq_avg", "vtrip_h", "vtrip_l", "vh_dc", "vl_dc", "nb_dc", "vcap_max", "vcap_min")
+RESIDUAL_LIMIT_PS = 100
 
 
-def split(d: dict[str, float], cycle: int) -> dict[str, float]:
+def split(d: dict[str, float], cycle: int) -> dict[str, float | None]:
     """One row for `cycle`, or every value `None` if the point is incomplete.
 
     Drive rises are looked up by their own numbers (`t_rr{cycle}` to
@@ -94,7 +94,7 @@ def split(d: dict[str, float], cycle: int) -> dict[str, float]:
         "t_delay_s": t_d,
         "t_dh_s": tf - th_,
         "t_dl_s": trn - tl_,
-        "residual_s": (trn - tr) - (t_rc + t_d),
+        "residual_s": period_avg - (t_rc + t_d),
         "iq_a": -d["iq_avg"],
         "vtrip_h_v": d["vtrip_h"],
         "vtrip_l_v": d["vtrip_l"],
@@ -106,6 +106,40 @@ def split(d: dict[str, float], cycle: int) -> dict[str, float]:
     }
 
 
+def result_row(deck_id: str, measurements: dict[str, float], cycle: int) -> dict:
+    values = split(measurements, cycle)
+    residual = values["residual_s"]
+    if residual is None:
+        return {"id": deck_id, "status": "incomplete"}
+    point = ID_RE.fullmatch(deck_id)
+    return {
+        **values, "id": deck_id, "variant": point["variant"], "mos": point["mos"],
+        "temp_c": float(point["temp"]), "vdd_v": float(point["vdd"]),
+        "status": "residual_exceeded" if abs(residual) > RESIDUAL_LIMIT_PS * 1e-12 else "ok",
+    }
+
+
+def result_table(rows: list[dict], *, include_taps: bool = False) -> list[str]:
+    columns = ["variant", "MOS", "T (C)", "VDD (V)", "f (MHz)", "period (ns)", "RC time (ns)",
+               "delay (ns)", "delay/period", "t_dH (ns)", "t_dL (ns)", "residual (ps)",
+               "I_VDD (uA)", "vtrip_h (V)", "vtrip_l (V)"]
+    if include_taps:
+        columns.extend(["vh (V)", "vl (V)"])
+    columns.append("status")
+    lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
+    for r in rows:
+        cells = [r["variant"], r["mos"], f"{r['temp_c']:g}", f"{r['vdd_v']:.2f}",
+                 f"{r['freq_hz']/1e6:.4f}", f"{r['period_s']*1e9:.3f}", f"{r['t_rc_s']*1e9:.3f}",
+                 f"{r['t_delay_s']*1e9:.3f}", f"{100*r['t_delay_s']/r['period_s']:.2f} %",
+                 f"{r['t_dh_s']*1e9:.3f}", f"{r['t_dl_s']*1e9:.3f}", f"{r['residual_s']*1e12:.2f}",
+                 f"{r['iq_a']*1e6:.2f}", f"{r['vtrip_h_v']:.4f}", f"{r['vtrip_l_v']:.4f}"]
+        if include_taps:
+            cells.extend([f"{r['vh_dc_v']:.4f}", f"{r['vl_dc_v']:.4f}"])
+        cells.append(r["status"])
+        lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
 def find_logs(run: Path) -> list[tuple[str, Path]]:
     """`(deck id, log)` for every unit under a run directory.
 
@@ -114,36 +148,18 @@ def find_logs(run: Path) -> list[tuple[str, Path]]:
     flat directory of `<deck id>.log` files is accepted too. Anything
     whose id is not a deck id is ignored.
     """
-    out = []
+    logs = {}
     for p in sorted(run.rglob("*")):
         if p.suffix not in (".log", ".bin") or not p.is_file():
             continue
         if p.name.startswith("stderr"):
             continue
         deck_id = p.parent.name if p.stem in ("stdout", "ngspice") else p.stem
-        if ID_RE.match(deck_id):
-            out.append((deck_id, p))
-    return out
-
-
-def expected_units(run: Path, report: Path | None = None) -> set[str]:
-    """Deck ids the run was asked to produce, logs or no logs.
-
-    From the klt report (`units`) when one is given or present, else the
-    batch receipt (`deck_inputs`: submitted, possibly never collected). A
-    local run has neither; its `<deck id>.spice` files are what it was
-    asked to run.
-    """
-    ids: set[str] = set()
-    report = report or next((p for p in [run / "report.json"] if p.is_file()), None)
-    receipt = run / "batch-receipt.json"
-    if report:
-        ids = {u["id"] for u in json.loads(report.read_text()).get("units", [])}
-    if not ids and receipt.is_file():
-        ids = set(json.loads(receipt.read_text()).get("deck_inputs", {}))
-    if not ids:
-        ids = {p.stem for p in run.rglob("*.spice") if ID_RE.match(p.stem)}
-    return ids
+        if ID_RE.fullmatch(deck_id):
+            if deck_id in logs:
+                raise ValueError(f"multiple logs for {deck_id}: {logs[deck_id]} and {p}")
+            logs[deck_id] = p
+    return list(logs.items())
 
 
 def main() -> int:
@@ -152,30 +168,21 @@ def main() -> int:
     ap.add_argument("--cycle", type=int, default=8)
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
+    try:
+        logs = find_logs(args.run)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
     rows = []
-    for deck_id, path in find_logs(args.run):
-        m = ID_RE.match(deck_id)
-        d = parse_log(path.read_text(errors="replace"))
-        r = split(d, args.cycle)
-        if any(v is None for v in r.values()):
-            rows.append({"id": deck_id, "status": "incomplete"})
-            continue
-        r.update(id=deck_id, variant=m.group("variant"), mos=m.group("mos"),
-                 temp_c=float(m.group("temp")), vdd_v=float(m.group("vdd")), status="ok")
-        rows.append(r)
-    ok = [r for r in rows if r["status"] == "ok"]
-    lines = ["| variant | MOS | T (C) | VDD (V) | f (MHz) | period (ns) | RC time (ns) | delay (ns) | delay/period | t_dH (ns) | t_dL (ns) | residual (ps) | I_VDD (uA) | vtrip_h (V) | vtrip_l (V) |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    for r in sorted(ok, key=lambda r: (r["variant"], r["mos"], r["temp_c"], r["vdd_v"])):
-        lines.append(f"| {r['variant']} | {r['mos']} | {r['temp_c']:g} | {r['vdd_v']:.2f} | {r['freq_hz']/1e6:.4f} | "
-                     f"{r['period_s']*1e9:.3f} | {r['t_rc_s']*1e9:.3f} | {r['t_delay_s']*1e9:.3f} | "
-                     f"{100*r['t_delay_s']/r['period_s']:.2f} % | {r['t_dh_s']*1e9:.3f} | {r['t_dl_s']*1e9:.3f} | "
-                     f"{r['residual_s']*1e12:.2f} | {r['iq_a']*1e6:.2f} | {r['vtrip_h_v']:.4f} | {r['vtrip_l_v']:.4f} |")
-    text = "\n".join(lines) + "\n"
-    print(text)
+    for deck_id, path in logs:
+        measurements = parse_log(path.read_text(errors="replace"))
+        rows.append(result_row(deck_id, measurements, args.cycle))
+    measured = [r for r in rows if r["status"] != "incomplete"]
+    measured.sort(key=lambda r: (r["variant"], r["mos"], r["temp_c"], r["vdd_v"]))
+    print("\n".join(result_table(measured)))
     if args.out:
         args.out.write_text(json.dumps({"cycle": args.cycle, "rows": rows}, indent=2) + "\n")
-    return 0 if ok else 1
+    return 0 if measured and all(r["status"] == "ok" for r in measured) else 1
 
 
 if __name__ == "__main__":

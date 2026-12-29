@@ -28,7 +28,7 @@ only.
 | Thresholds | `vh = 2/3 VDD`, `vl = 1/3 VDD` from three equal `rhigh` segments: exactly ratiometric (DC-swept, ratio 2.000001 at 1.0 to 1.4 V) | Trip points set by device ratios and `Vth`; `Vth` does not scale with VDD | Ratiometric (same divider, two taps) |
 | Delay per crossing | One comparator latency plus latch and drive: 1.3 to 3.0 ns (high), 2.5 to 4.6 ns (low), measured below | Gate delays only, a few 100 ps (estimated: two minimum-length inverters at 1.2 V) | One comparator latency, the same as A but the pair works at both 0.4 V and 0.8 V common mode, so one side is starved or a rail-to-rail pair is needed |
 | Delay's share of the period | 7.3 to 11.4 % over the 41 measured grid points | under 1 % (estimated) | 7 to 11 % (estimated from A) |
-| Supply error at fixed RC, from the thresholds | none by construction (the residue is in the comparators, not the thresholds; see below) | estimated −10 % / +12 % over 1.08 to 1.32 V for a ±0.1 V hysteresis window: the trip-point slope of a 6T trigger was DC-simulated at 0.47 V per V of supply (0.590 / 0.645 / 0.703 V at 1.08 / 1.20 / 1.32 V), and the two log terms of the RC time move with the window-to-supply ratio | none by construction |
+| Supply error at fixed RC, from the thresholds | zero for ideal switching at the divider taps. The measured trip points move relative to those taps (see Results). | estimated −10 % / +12 % over 1.08 to 1.32 V for a ±0.1 V hysteresis window: the trip-point slope of a 6T trigger was DC-simulated at 0.47 V per V of supply (0.590 / 0.645 / 0.703 V at 1.08 / 1.20 / 1.32 V), and the two log terms of the RC time move with the window-to-supply ratio | zero for ideal switching at the divider taps |
 | Supply current | 44 to 109 µA over the grid (58 µA at tt, 27 °C, 1.2 V), of which 42 µA is DC: two 10 µA tails, two 10 µA bias branches, 1.7 µA divider | estimated 15 to 25 µA: the RC path (about 8 µA) and the trigger's switching | estimated 35 to 50 µA: one tail, one bias branch, divider, RC path |
 | Complexity | 4 cells, 39 device instances in the netlist (bias 4, divider 5, comparators 7 + 5, latch 8, drive 4, R and C 2, buffer 4) | 1 trigger (6 to 8 devices), 1 buffer, R, C | 1 comparator, 1 reference switch (2 transmission gates), 1 latch, drive: about 25 devices |
 | Meets "delay small, constant or self-cancelling"? | small: yes; constant: no (it falls 1.4× from 1.08 V to 1.32 V) | small enough to be negligible; but the thresholds are not ratiometric, which is a larger error than the delay it avoids | same delay as A with a worse input stage |
@@ -52,8 +52,8 @@ from the device counts, not a simulation of that core.
 - `rcosc_refdiv` gives `vh` and `vl`; each tap has a 2.4 pF MIM so the
   comparator's gate-to-source feedforward (the tail node follows the input)
   moves the tap by under 5 mV.
-- `rcosc_cmp_n` (NMOS inputs, common mode 0.8 V) trips at `vh`;
-  `rcosc_cmp_p` (PMOS inputs, common mode 0.4 V) trips at `vl`. The moving
+- `rcosc_cmp_n` (NMOS inputs, common mode 0.8 V) uses `vh` as its reference.
+  `rcosc_cmp_p` (PMOS inputs, common mode 0.4 V) uses `vl`. The moving
   input is on the diode side of each mirror load, so the output responds to
   both directions of approach. This is the orientation gf180-rcosc record
   0017 found fastest and sky130-rcosc uses.
@@ -65,7 +65,7 @@ from the device counts, not a simulation of that core.
   within 10 mV of the static trip point (measured: `oa` = 0.55 V when `cap`
   crosses `vh`, the latch releases 1.3 ns later at `cap` = `vh` + 11 mV).
 
-**Why A**: it is the only core whose thresholds are ratiometric by
+**Why A**: it is the only core whose reference voltages are ratiometric by
 construction and whose delay is a measured minority of the period. B's
 delay is smaller still, but its thresholds carry an estimated −10 %/+12 %
 supply error, four times A's measured span; C saves a comparator but keeps
@@ -84,8 +84,10 @@ include the capacitance only**; the series resistance (under 0.1 % of
 top plate disconnected from `cap`; the figures that used it or its
 predecessor (14.44 fF) remain below and in the records as evidence, each
 about 0.3 % fast against 17.37 fF at the nominal point (16.015 MHz at
-14.44 fF, 15.973 MHz at 17.37 fF). The first sizing ran 12 % slow once the
-150 fF allowance was removed, and `R_tim` was re-centred from 70 to 78 µm.
+14.44 fF, 15.973 MHz at 17.37 fF). At tt, 27 °C and 1.2 V with typical
+R and C, holding `R_tim` at 70 µm and reducing `cpar` from 150 to 17.37 fF
+raises the simulated frequency from 15.79 to 17.62 MHz (+11.5 %).
+Lengthening `R_tim` to 78 µm at 17.37 fF brings it back to 15.97 MHz.
 The switch and comparator-input capacitances are in the device models of
 the schematic simulation and are not part of the allowance. The trim bank
 (issue #5) is not in this core.
@@ -111,12 +113,13 @@ see "Gaps"). For each point the deck:
    `vtrip_h` crossing) + (next drive rise − `vtrip_l` crossing). The
    period is the mean of cycles 8 to 11.
 
-The two parts telescope to the single-cycle period exactly, so the
-`residual` column of the records (single-cycle period − RC time − delay) is
-0.00 ps by construction and checks nothing. The numerical scatter is the
-four-cycle mean period minus the single-cycle split (`period` − RC time −
-delay in the records' tables): −2.3 to +9.0 ps over the 41 points, worst at
-fs/27 °C/1.32 V, against a declared limit of 100 ps. Supply current is the mean of
+The two parts sum to the selected cycle's period. To check how well that
+cycle represents the four-cycle mean, the analyzer subtracts the split
+from the mean and flags an absolute residual above 100 ps. At cycle 8 the
+signed residual ranges from −2.3 to +9.0 ps over the 41 measured points,
+with the largest magnitude at fs/27 °C/1.32 V. The December 28 records
+used the single-cycle period for their original `residual` column, giving
+0.00 ps by construction. Supply current is the mean of
 `i(vdd)` over cycles 8 to 11, replica excluded (it has its own source).
 
 ## Results (schematic netlist, PDK 0.3.0, ngspice 47, R and C typical)

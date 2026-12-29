@@ -5,13 +5,16 @@ generators."""
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
 SIM = Path(__file__).resolve().parent.parent
 ROOT = SIM.parent
@@ -26,9 +29,11 @@ def _load(name: str, path: Path):
 
 
 analyze = _load("cps_analyze", EXP / "analyze.py")
+make_record = _load("cps_record", EXP / "make_record.py")
 
 NOMINAL = "extracted__tt_27c_1.20v"
 FLEET_RUN = EXP / "klt" / "runs" / "20261228T213103Z-extracted"
+LOCAL_RUN = EXP / "runs" / "20261228T235315Z-local-17ff"
 
 
 def _full_cycles() -> dict[str, float]:
@@ -84,6 +89,16 @@ class ParseAndSplit(unittest.TestCase):
         r = analyze.split(v, 1)
         self.assertIsNone(r["period_s"])
 
+    def test_residual_uses_the_signed_difference_from_the_four_cycle_mean(self):
+        for shift, status in ((-800, "residual_exceeded"), (-80, "ok"),
+                              (80, "ok"), (800, "residual_exceeded")):
+            with self.subTest(shift_ps=shift):
+                v = _full_cycles()
+                v["t_rr12"] += shift * 1e-12
+                row = analyze.result_row(NOMINAL, v, 8)
+                self.assertAlmostEqual(row["residual_s"] * 1e12, shift / 4, places=6)
+                self.assertEqual(row["status"], status)
+
     def test_split_rejects_a_crossing_borrowed_from_the_next_cycle(self):
         v = {}
         for k in range(1, 13):
@@ -138,13 +153,108 @@ class RecordCoverage(unittest.TestCase):
     def test_units_without_a_log_are_listed_as_not_collected(self):
         with tempfile.TemporaryDirectory() as td:
             run, record = Path(td) / "run", Path(td) / "record.md"
-            (run / NOMINAL).mkdir(parents=True)
-            shutil.copy(FLEET_RUN / NOMINAL / "stdout.bin", run / NOMINAL / "stdout.bin")
-            rc = _make_record(run, record, "--report", str(FLEET_RUN / "report.json"))
+            shutil.copytree(FLEET_RUN / NOMINAL, run / NOMINAL)
+            shutil.copy(FLEET_RUN / "report.json", run)
+            rc = _make_record(run, record)
             self.assertEqual(rc.returncode, 0, rc.stderr)
             text = record.read_text()
             self.assertIn("partial (1 of 45 points characterized; 0 not simulated; 44 not collected)", text)
             self.assertIn("`extracted__ff_27c_1.20v`", text.split("## Not collected")[1])
+            self.assertIn("**Fleet job**: `klt-sim-e948476c6dd6`", text)
+            self.assertIn("| 16.0145 |", text)
+
+    def test_local_log_and_deck_cannot_be_credited_to_the_fleet(self):
+        with tempfile.TemporaryDirectory() as td:
+            record = Path(td) / "record.md"
+            rc = _make_record(LOCAL_RUN, record, "--report", str(FLEET_RUN / "report.json"))
+            self.assertNotEqual(rc.returncode, 0)
+            self.assertIn(f"deck hash mismatch for {NOMINAL}", rc.stderr)
+            self.assertFalse(record.exists())
+
+    def test_receipt_only_accepts_the_submitted_deck(self):
+        with tempfile.TemporaryDirectory() as td:
+            run, record = Path(td) / "run", Path(td) / "record.md"
+            run.mkdir()
+            deck = run / (NOMINAL + ".spice")
+            shutil.copy(FLEET_RUN / "batch-receipt.json", run)
+            shutil.copy(FLEET_RUN / NOMINAL / deck.name, deck)
+            shutil.copy(FLEET_RUN / NOMINAL / "stdout.bin", run / (NOMINAL + ".log"))
+            rc = _make_record(run, record)
+            self.assertEqual(rc.returncode, 0, rc.stderr)
+            self.assertIn("1 of 45 points characterized", record.read_text())
+
+            shutil.copy(LOCAL_RUN / deck.name, deck)
+            wrong = Path(td) / "wrong.md"
+            rc = _make_record(run, wrong)
+            self.assertNotEqual(rc.returncode, 0)
+            self.assertIn(f"input hash mismatch for {NOMINAL}", rc.stderr)
+            self.assertFalse(wrong.exists())
+
+    def test_ambiguous_logs_or_decks_are_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            record = Path(td) / "record.md"
+            rc = _make_record(EXP / "runs", record)
+            self.assertNotEqual(rc.returncode, 0)
+            self.assertIn(f"multiple logs for {NOMINAL}", rc.stderr)
+            self.assertFalse(record.exists())
+
+            run = Path(td) / "run"
+            shutil.copytree(LOCAL_RUN, run)
+            (run / "decks").mkdir()
+            shutil.copy(FLEET_RUN / NOMINAL / (NOMINAL + ".spice"), run / "decks")
+            rc = _make_record(run, record)
+            self.assertNotEqual(rc.returncode, 0)
+            self.assertIn(f"multiple decks for {NOMINAL}", rc.stderr)
+            self.assertFalse(record.exists())
+
+    def test_log_without_its_deck_cannot_be_published(self):
+        with tempfile.TemporaryDirectory() as td:
+            run, record = Path(td) / "run", Path(td) / "record.md"
+            run.mkdir()
+            shutil.copy(FLEET_RUN / NOMINAL / "stdout.bin", run / (NOMINAL + ".log"))
+            rc = _make_record(run, record, "--report", str(FLEET_RUN / "report.json"))
+            self.assertNotEqual(rc.returncode, 0)
+            self.assertIn(f"no deck for {NOMINAL}", rc.stderr)
+            self.assertFalse(record.exists())
+
+    def test_competing_writer_keeps_its_record(self):
+        with tempfile.TemporaryDirectory() as td:
+            record = Path(td) / "record.md"
+            argv = ["make_record.py", str(LOCAL_RUN), str(record), "--title", "t", "--netlist-sha", "0"]
+            real_open = Path.open
+
+            def competitor_first(path, mode="r", *args, **kwargs):
+                if path == record and mode in ("x", "w"):
+                    with real_open(record, "x") as winner:
+                        winner.write("other writer's complete record")
+                return real_open(path, mode, *args, **kwargs)
+
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(Path, "open", competitor_first):
+                with redirect_stderr(io.StringIO()) as err:
+                    self.assertNotEqual(make_record.main(), 0)
+            self.assertIn("refusing to overwrite", err.getvalue())
+            self.assertEqual(record.read_text(), "other writer's complete record")
+
+    def test_startup_split_is_flagged_in_analysis_and_record(self):
+        point = "extracted__ff_125c_1.32v"
+        with tempfile.TemporaryDirectory() as td:
+            run, record = Path(td) / "run", Path(td) / "record.md"
+            shutil.copytree(FLEET_RUN / point, run / point)
+            result = Path(td) / "rows.json"
+            rc = subprocess.run([sys.executable, str(EXP / "analyze.py"), str(run),
+                                 "--cycle", "1", "--out", str(result)], capture_output=True, text=True)
+            self.assertEqual(rc.returncode, 1, rc.stderr)
+            row, = json.loads(result.read_text())["rows"]
+            self.assertAlmostEqual(row["residual_s"] * 1e12, 1871.0, places=2)
+            self.assertEqual(row["status"], "residual_exceeded")
+            self.assertIn("residual_exceeded", rc.stdout)
+
+            rc = _make_record(run, record, "--cycle", "1")
+            self.assertEqual(rc.returncode, 0, rc.stderr)
+            text = record.read_text()
+            self.assertIn("0 of 1 points characterized; 1 outside the residual limit", text)
+            self.assertIn("| 1871.00 |", text)
+            self.assertIn("| residual_exceeded |", text)
 
 
 class Testbench(unittest.TestCase):

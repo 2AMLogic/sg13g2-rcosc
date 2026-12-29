@@ -32,10 +32,21 @@ or the three cycles after it lack any event, or if any of the five drive
 rises bounding them is missing. A period long enough to need cycle 13 or
 beyond therefore comes back `incomplete`, not wrong.
 
-`make_record.py` reconciles the logs against the units the run was asked
-for (klt report, batch receipt or deck files). A run with no logs is an
-error; units without a log are listed as not collected and the record's
-status says `partial`.
+The signed residual is the four-cycle mean period minus the RC time and
+delay measured for the first cycle in that window. If its magnitude exceeds
+100 ps, the analyzer labels the row `residual_exceeded` in Markdown and JSON
+and exits nonzero. A record retains the measured values and excludes that
+row from its count of characterized points.
+
+Pass one run directory to `make_record.py`. Each log needs its corresponding
+deck. For klt units, `unit.json` identifies the executed copy beside the log.
+Local decks can sit beside the logs or under the run's `decks/` directory.
+The writer uses `report.json` in the run directory by default, checks
+collected deck hashes against it, and takes the environment from that same
+report. With only a batch receipt it verifies the submitted input digest
+for the self-contained decks produced by `build_decks.py`. Ambiguous unit
+IDs or a run with no logs are errors. Units without logs appear under
+**Not collected** and the record shows partial coverage.
 
 The decks go to the batch fleet as a `klt sim` deck-list request; the
 grid is never run as local `ngspice` loops. Each deck carries the
