@@ -1,0 +1,127 @@
+* #5 trim bank bench: ideal comparators with a fixed delay, estimated resistor
+.param vdd_val=1.2
+.param code=128
+.param tdel=2.5e-09
+.param rdrv=200
+.param rdel='3606.98'
+.param rlat=200
+.option cshunt=1e-17
+.option reltol=1e-5 abstol=1e-13 vntol=1e-9 chgtol=1e-16
+.include ../../design/netlist/rcosc_trim.spice
+Vdd vdd 0 {vdd_val}
+Btc0 tc0 0 V = {floor(code/16) > 0 ? v(vdd) : 0}
+Btc1 tc1 0 V = {floor(code/16) > 1 ? v(vdd) : 0}
+Btc2 tc2 0 V = {floor(code/16) > 2 ? v(vdd) : 0}
+Btc3 tc3 0 V = {floor(code/16) > 3 ? v(vdd) : 0}
+Btc4 tc4 0 V = {floor(code/16) > 4 ? v(vdd) : 0}
+Btc5 tc5 0 V = {floor(code/16) > 5 ? v(vdd) : 0}
+Btc6 tc6 0 V = {floor(code/16) > 6 ? v(vdd) : 0}
+Btc7 tc7 0 V = {floor(code/16) > 7 ? v(vdd) : 0}
+Btc8 tc8 0 V = {floor(code/16) > 8 ? v(vdd) : 0}
+Btc9 tc9 0 V = {floor(code/16) > 9 ? v(vdd) : 0}
+Btc10 tc10 0 V = {floor(code/16) > 10 ? v(vdd) : 0}
+Btc11 tc11 0 V = {floor(code/16) > 11 ? v(vdd) : 0}
+Btc12 tc12 0 V = {floor(code/16) > 12 ? v(vdd) : 0}
+Btc13 tc13 0 V = {floor(code/16) > 13 ? v(vdd) : 0}
+Btc14 tc14 0 V = {floor(code/16) > 14 ? v(vdd) : 0}
+Btc15 tc15 0 V = {floor(code/16) > 15 ? v(vdd) : 0}
+Btc16 tc16 0 V = {floor(code/16) > 16 ? v(vdd) : 0}
+Btc17 tc17 0 V = {floor(code/16) > 17 ? v(vdd) : 0}
+Btc18 tc18 0 V = {floor(code/16) > 18 ? v(vdd) : 0}
+Btc19 tc19 0 V = {floor(code/16) > 19 ? v(vdd) : 0}
+Btc20 tc20 0 V = {floor(code/16) > 20 ? v(vdd) : 0}
+Btc21 tc21 0 V = {floor(code/16) > 21 ? v(vdd) : 0}
+Btc22 tc22 0 V = {floor(code/16) > 22 ? v(vdd) : 0}
+Btc23 tc23 0 V = {floor(code/16) > 23 ? v(vdd) : 0}
+Btc24 tc24 0 V = {floor(code/16) > 24 ? v(vdd) : 0}
+Btc25 tc25 0 V = {floor(code/16) > 25 ? v(vdd) : 0}
+Btc26 tc26 0 V = {floor(code/16) > 26 ? v(vdd) : 0}
+Btc27 tc27 0 V = {floor(code/16) > 27 ? v(vdd) : 0}
+Btc28 tc28 0 V = {floor(code/16) > 28 ? v(vdd) : 0}
+Btc29 tc29 0 V = {floor(code/16) > 29 ? v(vdd) : 0}
+Btc30 tc30 0 V = {floor(code/16) > 30 ? v(vdd) : 0}
+Btf0 tf0 0 V = {code - 16*floor(code/16) > 0 ? v(vdd) : 0}
+Btf1 tf1 0 V = {code - 16*floor(code/16) > 1 ? v(vdd) : 0}
+Btf2 tf2 0 V = {code - 16*floor(code/16) > 2 ? v(vdd) : 0}
+Btf3 tf3 0 V = {code - 16*floor(code/16) > 3 ? v(vdd) : 0}
+Btf4 tf4 0 V = {code - 16*floor(code/16) > 4 ? v(vdd) : 0}
+Btf5 tf5 0 V = {code - 16*floor(code/16) > 5 ? v(vdd) : 0}
+Btf6 tf6 0 V = {code - 16*floor(code/16) > 6 ? v(vdd) : 0}
+Btf7 tf7 0 V = {code - 16*floor(code/16) > 7 ? v(vdd) : 0}
+Btf8 tf8 0 V = {code - 16*floor(code/16) > 8 ? v(vdd) : 0}
+Btf9 tf9 0 V = {code - 16*floor(code/16) > 9 ? v(vdd) : 0}
+Btf10 tf10 0 V = {code - 16*floor(code/16) > 10 ? v(vdd) : 0}
+Btf11 tf11 0 V = {code - 16*floor(code/16) > 11 ? v(vdd) : 0}
+Btf12 tf12 0 V = {code - 16*floor(code/16) > 12 ? v(vdd) : 0}
+Btf13 tf13 0 V = {code - 16*floor(code/16) > 13 ? v(vdd) : 0}
+Btf14 tf14 0 V = {code - 16*floor(code/16) > 14 ? v(vdd) : 0}
+Xt vc 0 tc0 tc1 tc2 tc3 tc4 tc5 tc6 tc7 tc8 tc9 tc10 tc11 tc12 tc13 tc14 tc15 tc16 tc17 tc18 tc19 tc20 tc21 tc22 tc23 tc24 tc25 tc26 tc27 tc28 tc29 tc30 tf0 tf1 tf2 tf3 tf4 tf5 tf6 tf7 tf8 tf9 tf10 tf11 tf12 tf13 tf14 rcosc_trim
+* fixed timing capacitance and the parasitic allowances
+XCF vc 0 cap_cmim w=3e-05 l=1.05e-05 m=1
+Cpar vc 0 5e-14
+Cpn0 xt.nc0 0 4.32e-15
+Cpn1 xt.nc1 0 4.32e-15
+Cpn2 xt.nc2 0 4.32e-15
+Cpn3 xt.nc3 0 4.32e-15
+Cpn4 xt.nc4 0 4.32e-15
+Cpn5 xt.nc5 0 4.32e-15
+Cpn6 xt.nc6 0 4.32e-15
+Cpn7 xt.nc7 0 4.32e-15
+Cpn8 xt.nc8 0 4.32e-15
+Cpn9 xt.nc9 0 4.32e-15
+Cpn10 xt.nc10 0 4.32e-15
+Cpn11 xt.nc11 0 4.32e-15
+Cpn12 xt.nc12 0 4.32e-15
+Cpn13 xt.nc13 0 4.32e-15
+Cpn14 xt.nc14 0 4.32e-15
+Cpn15 xt.nc15 0 4.32e-15
+Cpn16 xt.nc16 0 4.32e-15
+Cpn17 xt.nc17 0 4.32e-15
+Cpn18 xt.nc18 0 4.32e-15
+Cpn19 xt.nc19 0 4.32e-15
+Cpn20 xt.nc20 0 4.32e-15
+Cpn21 xt.nc21 0 4.32e-15
+Cpn22 xt.nc22 0 4.32e-15
+Cpn23 xt.nc23 0 4.32e-15
+Cpn24 xt.nc24 0 4.32e-15
+Cpn25 xt.nc25 0 4.32e-15
+Cpn26 xt.nc26 0 4.32e-15
+Cpn27 xt.nc27 0 4.32e-15
+Cpn28 xt.nc28 0 4.32e-15
+Cpn29 xt.nc29 0 4.32e-15
+Cpn30 xt.nc30 0 4.32e-15
+Cpnf0 xt.nf0 0 2.7e-16
+Cpnf1 xt.nf1 0 2.7e-16
+Cpnf2 xt.nf2 0 2.7e-16
+Cpnf3 xt.nf3 0 2.7e-16
+Cpnf4 xt.nf4 0 2.7e-16
+Cpnf5 xt.nf5 0 2.7e-16
+Cpnf6 xt.nf6 0 2.7e-16
+Cpnf7 xt.nf7 0 2.7e-16
+Cpnf8 xt.nf8 0 2.7e-16
+Cpnf9 xt.nf9 0 2.7e-16
+Cpnf10 xt.nf10 0 2.7e-16
+Cpnf11 xt.nf11 0 2.7e-16
+Cpnf12 xt.nf12 0 2.7e-16
+Cpnf13 xt.nf13 0 2.7e-16
+Cpnf14 xt.nf14 0 2.7e-16
+* timing resistor and driver resistance (both estimates)
+Bdrv drv 0 V = {v(q)}
+Rdrv drv dr {rdrv}
+XRT dr vc 0 rppd w=0.5u l=78u m=1 b=0
+* comparators: ideal, 20 mV softness, thresholds at 1/3 and 2/3 VDD
+Bch xh 0 V = {v(vdd)/2*(1+tanh((v(vc)-2*v(vdd)/3)/20m))}
+Bcl xl 0 V = {v(vdd)/2*(1-tanh((v(vc)-v(vdd)/3)/20m))}
+* the fixed delay: an RC whose 50 % crossing is tdel after the comparator step
+Rh xh xhd {rdel}
+Ch xhd 0 1p
+Rl xl xld {rdel}
+Cl xld 0 1p
+* SR latch: two cross-coupled NOR gates, each a 200 ps pole (a hard behavioural
+* latch has no dynamics and drives ngspice to a tiny timestep)
+Bq 0 q I = {(v(vdd)/2*(1-tanh((v(xhd)+v(qb)-v(vdd)/2)/2m)) - v(q))/rlat}
+Cq q 0 1p
+Bqb 0 qb I = {(v(vdd)/2*(1-tanh((v(xld)+v(q)-v(vdd)/2)/2m)) - v(qb))/rlat}
+Cqb qb 0 1p
+
+.save v(vc) v(q) v(qb) v(xhd) v(xld) v(dr)
