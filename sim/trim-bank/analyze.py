@@ -28,6 +28,12 @@ PERIODS = 20           # between RISE=10 and RISE=30
 STEP_LIMIT = 0.005
 CODES = 256
 MC_SAMPLES = 30
+# `bench.spice` and `bench_refined.spice` as submitted before the half-integer
+# decoder: they close one unit too many at these codes (record
+# 20261229-192200-8cdba93).
+ULP_DECKS = ("1f9873b976d034b70c2154e28d739b6e6c44cb949bdc61c9e8d8aa97aca90769",
+             "de72b169144361aa0b9a60a894a4f976f0f14831ebaf1298e802335596d7740f")
+ULP_CODES = (3, 6, 7)
 NEEDED = ("th_a", "th_b", "tl_a", "tl_b", "vc_min", "vc_max")
 MOS = ("tt", "ff", "ss", "fs", "sf")
 PASSIVE = ("typ", "bcs", "wcs")
@@ -78,6 +84,28 @@ def sha(path: Path) -> str:
 
 def corner_name(c) -> str:
     return "-".join(c)
+
+
+def load_sweep(work: Path, name: str) -> dict:
+    """A sweep report with at most one measurement per unit.
+
+    A report of an old deck loses its units at `ULP_CODES`. Where `name` is
+    `sweep`, `sweep_ulp_fix` (the same units on the fixed deck, if it was run)
+    supplies them.
+    """
+    report = load(work, name)
+    old = report.get("environment", {}).get("netlist_sha256") in ULP_DECKS
+    units = [c for c in report["corners"]
+             if not (old and c.get("params", {}).get("code") in ULP_CODES)]
+    fix = f"{name}_ulp_fix"
+    if (work / fix / "report.json").exists() or (work / f"{fix}.report.json").exists():
+        extra = load(work, fix)
+        if not old or extra.get("environment", {}).get("netlist_sha256") in (None, *ULP_DECKS):
+            raise SystemExit(f"{fix} only replaces old-deck units, with fixed-deck ones")
+        if any(c.get("params", {}).get("code") not in ULP_CODES for c in extra["corners"]):
+            raise SystemExit(f"{fix} may hold only codes {ULP_CODES}")
+        units += extra["corners"]
+    return {**report, "corners": units}
 
 
 def grade_sweep(report: dict) -> dict:
@@ -163,8 +191,8 @@ def tables(main: dict, refined: dict) -> dict:
 
 
 def cmd_sweep(work: Path) -> None:
-    main = grade_sweep(load(work, "sweep"))
-    refined = grade_sweep(load(work, "sweep_refined"))
+    main = grade_sweep(load_sweep(work, "sweep"))
+    refined = grade_sweep(load_sweep(work, "sweep_refined"))
     summary = summarise(main, refined)
     (work / "sweep_grades.json").write_text(json.dumps({"main": summary}, indent=1) + "\n")
     (work / "sweep_tables.json").write_text(json.dumps(tables(main, refined), indent=1) + "\n")

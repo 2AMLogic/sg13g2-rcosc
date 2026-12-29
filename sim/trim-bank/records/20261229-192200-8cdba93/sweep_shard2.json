@@ -264,11 +264,25 @@
    "125": 0.20006580734743704,
    "126": 0.19406164449628888
   },
-  "max_step_pct": 0.27011506566358484,
-  "max_step_code": 1,
-  "min_step_pct": 0.1927599817834559,
-  "min_step_code": 122,
-  "f_check_max_rel_pct": 0.01768135593496151
+  "max_step_pct": 0.52325477430815,
+  "max_step_code": 5,
+  "min_step_pct": 0.0,
+  "min_step_code": 3,
+  "f_check_max_rel_pct": 0.01768135593496151,
+  "correctly_decoded": {
+   "excluded_lower_codes": [
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "steps": 122,
+   "max_step_pct": 0.27011506566358484,
+   "max_step_code": 1,
+   "min_step_pct": 0.1927599817834559,
+   "min_step_code": 122
+  }
  },
  "tt-typ-typ": {
   "codes": [
@@ -411,6 +425,14 @@
   "max_step_code": 202,
   "min_step_pct": 0.16072893176496228,
   "min_step_code": 254,
-  "f_check_max_rel_pct": 0.015250403134824135
+  "f_check_max_rel_pct": 0.015250403134824135,
+  "correctly_decoded": {
+   "excluded_lower_codes": [],
+   "steps": 63,
+   "max_step_pct": 0.1859145789671962,
+   "max_step_code": 202,
+   "min_step_pct": 0.16072893176496228,
+   "min_step_code": 254
+  }
  }
 }

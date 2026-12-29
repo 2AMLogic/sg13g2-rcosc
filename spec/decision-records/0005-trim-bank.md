@@ -199,7 +199,10 @@ steps). The second transient shard (record `20261229-192200-8cdba93`) brings
 coverage to ff / bcs / bcs codes 0 to 127 and tt / typ / typ 192 to 255.
 At the fastest corner the bench's decoder closed one extra fine unit at
 codes 3, 6 and 7. The fix was verified against the ngspice `alterparam`
-rounding error, which affected only those three codes. The same record
+rounding error, which affected only those three codes. Jobs submitted
+before the fix are collected from their own revision; the grader drops
+their units at those codes and takes them from a run on the fixed deck, so
+each unit is graded from one measurement. The same record
 documents the 3600 s fleet timeout on a 96-unit refined shard. The refined
 sweep now runs as 24 shards of 32. The fleet admitted one of 31 resubmitted
 shards in 64 minutes while finished jobs still held reservations.

@@ -147,6 +147,30 @@ class TrimGrader(unittest.TestCase):
         self.assertEqual(len(t["default"]["steps_pct"]), 255)
         self.assertAlmostEqual(t["default"]["steps_pct"]["99"], 100 * 4e4 / 19.01e6)
 
+    def test_old_deck_units_at_the_ulp_codes_are_replaced_not_mixed(self):
+        def report(rel, deck, codes, f):
+            self.put(rel, [row("tt-typ-typ", n, f) for n in codes])
+            path = self.work / rel
+            body = json.loads(path.read_text())
+            body["environment"] = {"netlist_sha256": deck}
+            path.write_text(json.dumps(body))
+
+        def graded():
+            return self.an.grade_sweep(self.an.load_sweep(self.work, "sweep"))["tt-typ-typ"]["f"]
+
+        old = self.an.ULP_DECKS[0]
+        report("sweep/report.json", old, range(9), 16e6)
+        self.assertEqual(sorted(graded()), [0, 1, 2, 4, 5, 8])
+        report("sweep_ulp_fix/report.json", "fixed", (3, 6, 7), 15e6)
+        f = graded()
+        self.assertEqual(sorted(f), list(range(9)))
+        self.assertAlmostEqual(f[3], 15e6, delta=1)
+        self.assertAlmostEqual(f[4], 16e6, delta=1)
+        for deck, codes in ((old, (3,)), ("fixed", (4,))):
+            report("sweep_ulp_fix/report.json", deck, codes, 15e6)
+            with self.assertRaises(SystemExit):
+                graded()
+
     def test_refined_request_covers_every_code(self):
         def codes(name):
             req = json.loads((ROOT / f"sim/trim-bank/{name}.request.json").read_text())

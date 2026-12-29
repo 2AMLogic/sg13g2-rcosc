@@ -48,8 +48,9 @@ shard the fastest corner now has codes 0 to 127 contiguous. Data in
 
 ### Graded, it is not monotone: four steps at codes 2 to 8 are double or zero
 
-At ff / bcs / bcs, of the 127 steps from code 0 to 127, 123 are positive
-and between 0.1928 % and 0.2701 %, and four are not:
+At ff / bcs / bcs, the 127 recorded steps from code 0 to 127 run from 0 %
+(3 → 4, 7 → 8) to 0.5233 % (5 → 6). Two are zero and two are about double;
+the other 123 are between 0.1928 % and 0.2701 %. The four that stand out:
 
 | Pair | Step | f at the pair, MHz | Fine units closed, from the deck's DC solution |
 |---|---|---|---|
@@ -100,18 +101,25 @@ thresholds. The three decks are regenerated (`bench.spice`
 `b7517846645be369158235e61f04fc53cf293a18b1fd7811e3d6de9ff093754e`,
 `bench_mc.spice`
 `babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed`;
-`ideal_trim.spice` and both request files are unchanged, so the recorded
-maps still resume). Only the 46 B-source lines differ in those decks. Of
+`ideal_trim.spice` and both request files are unchanged; the recorded maps
+are bound to the old decks). Only the 46 B-source lines differ in those decks. Of
 the 192 collected default-sweep units, 189 stand as measurements of their
 labelled codes. The units at codes 3, 6 and 7 at the fastest corner must
 be re-run on the new decks before any verdict is graded.
 
 ### The shard's steps away from the defect
 
+These are the pairs with both codes decoded correctly. At ff / bcs / bcs that
+leaves out lower codes 2, 3, 5, 6 and 7: the 6 → 7 step looks ordinary
+(0.2580 %), but both its codes were misdecoded.
+
 | Corner, codes | Steps | All positive | Largest | Smallest | 1/3 VDD check | `vc` swing |
 |---|---|---|---|---|---|---|
-| ff / bcs / bcs, 0 to 127 (the four pairs above left out) | 123 | yes | 0.2701 % (1 → 2) | 0.1928 % (122 → 123) | 0.018 % | 0.354 to 0.845 V |
+| ff / bcs / bcs, 0 to 127 (the five pairs above left out) | 122 | yes | 0.2701 % (1 → 2) | 0.1928 % (122 → 123) | 0.018 % | 0.354 to 0.845 V |
 | tt / typ / typ, 192 to 255 | 63 | yes | 0.1859 % (202 → 203) | 0.1607 % (254 → 255) | 0.015 % | 0.374 to 0.825 V |
+
+In `sweep_shard2.json`, `max_step_pct` and `min_step_pct` are over all recorded
+steps; `correctly_decoded` holds the filtered figures and the excluded codes.
 
 The segment boundaries against the mean of the fine step on each side:
 
@@ -207,17 +215,22 @@ for a launch that already holds a reservation), and shards 0, 3, 4 and 5
 `shards/sweep_refined/batch-shards.json` is the 24 × 32 map with its 24 job
 ids (some `submitted`, some `launching`), none seen to start.
 
-The map resumes unchanged (the request files did not move), but the decks it
-points at are the fixed ones: a resumed shard runs its 96 units on the new
-`bench.spice`, and the three units at codes 3, 6 and 7 already collected on
-the old deck are re-run by `make_requests.py`'s sweep over every code or by
-a three-unit request at ff / bcs / bcs. A grader must not mix the two decks
-at those three codes; everywhere else they are the same circuit.
+**These maps do not resume onto the fixed decks.** `klt` fingerprints the
+deck's contents (default map `3161eba162fc` for the deck at `8cdba93`; the
+fixed deck gives another and `--attach` exits 1). Collect the old jobs from
+revision `8cdba93`, then run codes 3, 6 and 7 at all three corners on the
+fixed deck in a separate directory (`make_requests.py ulp_fix`). `analyze.py`
+drops those codes from old-deck reports and takes them from that run. Only the
+ff units at those codes have been collected; the tt and ss ones sit in
+outstanding old-deck jobs. Elsewhere the two decks decode alike.
 
-Resume the default sweep from a copy of its map in its own directory, or
-launch the refined fresh (README: the run block and "Collecting the sweeps
-from recorded shard maps"); both need a fleet that admits launches. A
-`--wait-for-capacity` longer than 600 s only matters once a hold is released.
+Four default groups changed job id from the map of record
+`20261229-110300-0a1562c`, and both ids need a `--job-status` before any
+resume. The refined campaigns (8 × 96 there, 24 × 32 here) are not to be
+resumed; their outstanding jobs need checking, and cancelling, before a fresh
+submission. The id table and commands are in `sim/trim-bank/README.md`; both
+need a fleet that admits launches. A `--wait-for-capacity` longer than 600 s
+only matters once a hold is released.
 
 ## Grader
 

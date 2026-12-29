@@ -230,6 +230,12 @@ def main() -> None:
         write("sweep", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
         # the solver verdict is over every adjacent pair, so the tighter run is too
         write("sweep_refined", request("bench_refined.spice", points, 0.05e-9, meas_cards(1.2)))
+    if what == "ulp_fix":
+        # the units the old decoder got wrong, for a default sweep that was
+        # submitted before the fix (analyze.py `load_sweep`)
+        points = [unit(*c, code, 1.2) for c in (("tt", "typ", "typ"), ("ff", "bcs", "bcs"),
+                                                ("ss", "wcs", "wcs")) for code in (3, 6, 7)]
+        write("sweep_ulp_fix", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
     if what == "cal":
         cal = json.loads((Path(sys.argv[2]) / "cal_predictions.json").read_text())
         points = [unit(*p["corner"], code, 1.2) for p in cal for code in p["codes"]]
