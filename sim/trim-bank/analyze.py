@@ -69,10 +69,11 @@ def rows(report: dict) -> list[dict]:
         proc = c.get("process", "")
         params = c.get("params", {})
         meas = {m["name"]: m.get("value") for m in c.get("measurements", [])}
+        mc = c.get("monte_carlo") or {}
         out.append({"corner": tuple(proc.split("-")) if "-" in proc else (proc, "typ", "typ"),
                     "code": int(params["code"]), "vdd": float(params.get("vdd_val", 1.2)),
                     "status": c.get("status"), "m": meas,
-                    "mc": (c.get("monte_carlo") or {}).get("sample_index")})
+                    "mc": mc.get("sample_index"), "monte_carlo": mc})
     return out
 
 
@@ -116,7 +117,7 @@ def sweep_units(report: dict, label: str, requested: dict) -> dict:
     return units
 
 
-def load_sweep(work: Path, name: str) -> dict:
+def load_sweep(work: Path, name: str, read_report=load) -> dict:
     """A sweep report with at most one measurement per requested unit.
 
     The report must come from this solver setting's deck: the committed one or
@@ -130,7 +131,7 @@ def load_sweep(work: Path, name: str) -> dict:
     fixed_deck = sha(HERE / request["netlist"])
     old_deck = ULP_DECKS[("sweep", "sweep_refined").index(name)]
 
-    report = load(work, name)
+    report = read_report(work, name)
     deck = report.get("environment", {}).get("netlist_sha256")
     if deck not in (fixed_deck, old_deck):
         raise SystemExit(f"{name}: report is from another deck ({deck})")
@@ -140,7 +141,7 @@ def load_sweep(work: Path, name: str) -> dict:
         units = {k: c for k, c in units.items() if k[1] not in ULP_CODES}
     fix = f"{name}_ulp_fix"
     if (work / fix / "report.json").exists() or (work / f"{fix}.report.json").exists():
-        extra = load(work, fix)
+        extra = read_report(work, fix)
         if not old or extra.get("environment", {}).get("netlist_sha256") != fixed_deck:
             raise SystemExit(f"{fix} only replaces old-deck units, with {request['netlist']} ones")
         units.update(sweep_units(extra, fix,
@@ -375,7 +376,41 @@ def paired_probes(tag: str, sample: int, rows_by_code: dict) -> tuple[dict, floa
     return readings, max_spread
 
 
-def final_grades(inputs: Path, hold: Path) -> dict:
+def shared_seeds(tag: str, sample: int, rows_by_code: dict) -> dict:
+    """The klt engine, process and mismatch seeds for this sample across all codes."""
+    seeds = {}
+    for code, row in rows_by_code.items():
+        mc = row["monte_carlo"]
+        where = f"mc_{tag}: sample {sample}, code {code}"
+        if "seed_scope" in mc and mc["seed_scope"] != "shared":
+            raise SystemExit(f"{where}: expected shared seed_scope")
+        for field in ("seed", "process_seed", "mismatch_seed"):
+            value = mc.get(field)
+            if type(value) is not int:
+                raise SystemExit(f"{where}: missing or invalid {field}")
+            if field in seeds and seeds[field] != value:
+                raise SystemExit(f"{where}: conflicting {field} ({value} vs {seeds[field]})")
+            seeds[field] = value
+    return seeds
+
+
+def check_distinct_draws(samples: list[dict], reference_code: int) -> None:
+    """Each mismatch probe signature must identify just one reference draw."""
+    reference = {s["sample"]: s["probes_by_code"][reference_code] for s in samples}
+    for sample in samples:
+        index = sample["sample"]
+        for code, readings in sample["probes_by_code"].items():
+            for other, probes in reference.items():
+                if other != index and all(math.isclose(readings[key], probes[key], rel_tol=MC_PROBE_TOLERANCE)
+                                          for key in MC_PROBES):
+                    raise SystemExit(f"mc_mismatch: sample {index}, code {code}: probes indistinguishable "
+                                     f"from sample {other} at code {reference_code}")
+    for field in ("seed", "mismatch_seed"):
+        if len({s["seeds"][field] for s in samples}) != len(samples):
+            raise SystemExit(f"mc_mismatch: repeated {field} across sample indices")
+
+
+def final_grades(inputs: Path, hold: Path, read_report=load) -> dict:
     cal = json.loads((inputs / "calibration.json").read_text())
     record = {"calibration": cal}
     # --- supply error, real against ideal switches ---
@@ -385,7 +420,7 @@ def final_grades(inputs: Path, hold: Path) -> dict:
         for vdd in HOLD_VDDS:
             name = f"supply_{tag}_{vdd:.2f}v"
             expected = {(corner_name(c["corner"]), vdd): c["code"] for c in cal}
-            got = held(load(hold, name), expected, name)
+            got = held(read_report(hold, name), expected, name)
             if len(got) != len(expected):
                 raise SystemExit(f"{name}: duplicate units")
             for r in got:
@@ -416,7 +451,7 @@ def final_grades(inputs: Path, hold: Path) -> dict:
         by_code = {}
         for code in codes:
             name = f"mc_{tag}_{code}"
-            got = held(load(hold, name), {(corner_name(TYP), 1.2): code}, name)
+            got = held(read_report(hold, name), {(corner_name(TYP), 1.2): code}, name)
             samples = {r["mc"]: r for r in got}
             if (len(got) != MC_SAMPLES or samples.keys() != expected_indices
                     or any(type(index) is not int for index in samples)):
@@ -428,6 +463,7 @@ def final_grades(inputs: Path, hold: Path) -> dict:
         for k in indices:
             sample_rows = {code: samples[k] for code, samples in by_code.items()}
             raw_probes, spread = paired_probes(tag, k, sample_rows)
+            seeds = shared_seeds(tag, k, sample_rows)
             spreads.append(spread)
             f = {n: freq(r) for n, r in sample_rows.items()}
             steps = {n: (f[n] - f[n + 1]) / f[n] for n in codes[:-1]}
@@ -439,10 +475,12 @@ def final_grades(inputs: Path, hold: Path) -> dict:
             probes["c_ff"].append(10e-9 * 100e-9 / (r0["v_c2"] - r0["v_c1"]) * 1e15)
             probes["ron_kohm"].append(0.1 / abs(r0["i_sw"]) / 1e3)
             mc_out["per_sample"].setdefault(tag, []).append(
-                {"sample": k, "f_mhz": {n: f[n] / 1e6 for n in codes},
+                {"sample": k, "seeds": seeds, "f_mhz": {n: f[n] / 1e6 for n in codes},
                  "steps_pct": {n: 100 * s for n, s in steps.items()},
                  "r_kohm": probes["r_kohm"][-1], "c_ff": probes["c_ff"][-1],
                  "ron_kohm": probes["ron_kohm"][-1], "probes_by_code": raw_probes})
+        if tag == "mismatch":
+            check_distinct_draws(mc_out["per_sample"][tag], codes[0])
         mc_out["pairing"]["max_relative_spread"][tag] = max(spreads)
         mc_out[tag] = {
             "n": len(fs),

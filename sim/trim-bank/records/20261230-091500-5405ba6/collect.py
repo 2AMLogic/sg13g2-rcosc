@@ -37,16 +37,11 @@ def job_provenance(job):
 
 def collect(work: Path, record: Path) -> None:
     inputs, hold = work / "calm", work / "hold"
-    final = a.final_grades(inputs, hold)
-    mc_codes = a.load_mc_codes(inputs)
-    reports = {name: a.report_path(work, name) for name in ("sweep", "sweep_refined", "cal", "cal_topup")}
-    hold_names = [f"supply_{tag}_{vdd:.2f}v" for tag in a.SWITCH_MODES for vdd in a.HOLD_VDDS]
-    hold_names += [f"mc_{tag}_{code}" for tag in a.MC_TAGS for code in mc_codes]
-    reports.update({name: a.report_path(hold, name) for name in sorted(hold_names)})
+    provenance = {}
 
-    provenance, measured = {}, {}
-    for name, path in reports.items():
-        raw = path.read_bytes()
+    def read_report(directory: Path, name: str) -> dict:
+        """Grade the same bytes that supply the job list and report digest."""
+        raw = a.report_path(directory, name).read_bytes()
         report = json.loads(raw)
         env = report["environment"]
         remote = env.get("remote") or {}
@@ -60,14 +55,21 @@ def collect(work: Path, record: Path) -> None:
                                             "engine_version")},
             "jobs": [job_provenance(job) for job in jobs],
         }
-        if name in ("cal", "cal_topup"):
-            for row in a.rows(report):
-                measured.setdefault(a.corner_name(row["corner"]), {})[row["code"]] = a.freq(row) / 1e6
+        return report
 
-    tables = (work / "sweep_tables.json", work / "sweep_grades.json", inputs / "cal_predictions.json",
-              inputs / "calibration.json", inputs / "mc_codes.json")
-    outputs = {path.name: path.read_bytes() for path in tables}
+    main = a.grade_sweep(a.load_sweep(work, "sweep", read_report))
+    refined = a.grade_sweep(a.load_sweep(work, "sweep_refined", read_report))
+    measured = {}
+    for name in ("cal", "cal_topup"):
+        for row in a.rows(read_report(work, name)):
+            measured.setdefault(a.corner_name(row["corner"]), {})[row["code"]] = a.freq(row) / 1e6
+    final = a.final_grades(inputs, hold, read_report)
+
+    outputs = {name: (inputs / name).read_bytes()
+               for name in ("cal_predictions.json", "calibration.json", "mc_codes.json")}
     documents = {"provenance.json": provenance,
+                 "sweep_tables.json": a.tables(main, refined),
+                 "sweep_grades.json": {"main": a.summarise(main, refined)},
                  "cal_measured_mhz.json": {corner: dict(sorted(values.items())) for corner, values in measured.items()},
                  "final_grades.json": final}
     outputs.update({name: (json.dumps(data, indent=1, allow_nan=False) + "\n").encode()

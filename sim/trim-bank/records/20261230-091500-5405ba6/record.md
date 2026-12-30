@@ -169,10 +169,10 @@ calibration, and `analyze.py final` checks each report's code against it.
 
 **Pairing is unverified for this run.** Each code was submitted separately.
 The retained grades contain the per-code frequencies and one replica probe
-triple per sample. The original per-code probe readings are needed to verify
-that a sample index represents the same draw at all four codes, including
-across the 127 to 128 boundary. `same_index_steps_pct` preserves the original
-step calculations for inspection. The mismatch step verdict is pending.
+triple per sample. Verifying that a sample index represents the same draw
+at all four codes requires the original per-code probe readings and seed
+metadata. `same_index_steps_pct` preserves the original step calculations
+for inspection. The mismatch step verdict is pending.
 
 Frequency standard deviation across samples: 0.279 to 0.283 %.
 
@@ -188,8 +188,14 @@ They retain the four probe readings at every code. For each sample and probe,
 the range across codes divided by the largest absolute reading must be at
 most `1e-7` (0.1 ppm), with a spread of zero for four zero readings. This
 tolerance allows for solver noise and is well below the percent-scale
-replica variation between samples. The probes check three replica devices.
-Pairing of the other devices relies on the shared seed and identical deck.
+replica variation between samples. At every code, each mismatch sample's
+probe readings must match only its own sample at the lowest code within
+that tolerance. Constant readings are valid for the mismatch-off control.
+At each index the reported ngspice, process and mismatch seeds must agree
+across codes. The grader saves those three seeds alongside the readings
+and requires distinct ngspice and mismatch seeds across mismatch draws.
+The probes check three replica devices. Pairing of the other devices relies
+on the shared seeds and identical deck.
 
 At code 128, the mismatch-off control is 16.010164 MHz and the default TT
 sweep is 15.841776 MHz. The control is 1.063–1.084 % higher across codes
@@ -217,7 +223,9 @@ From `sim/trim-bank`, `make_requests.py cal <this dir>` and
 mismatch requests; their hashes matched `provenance.json` when this was written.
 With the original campaign reports and exact submitted requests available,
 `python3 records/20261230-091500-5405ba6/collect.py _build/ce744b2` rebuilds
-the record and grades pairing directly from the measured probes in the reports.
+the sweep tables and grades from the default and refined reports. The
+collector hashes each report as it reads it for grading, including the
+held-code reports for supply and mismatch.
 
 ## What this record does not show
 

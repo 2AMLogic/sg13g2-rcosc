@@ -264,6 +264,8 @@ class TrimGrader(unittest.TestCase):
                 order = range(30) if code % 2 == 0 else reversed(range(30))
                 for sample in order:
                     unit = row(mc_corner, code, 16e6 - 3e4 * (code - codes[0]), sample=sample)
+                    unit["monte_carlo"].update(seed=100 + sample, process_seed=10,
+                                               mismatch_seed=200 + sample, seed_scope="shared")
                     probes = {"i_rp": -3e-5, "v_c1": 0.06, "v_c2": 0.4, "i_sw": -6e-5}
                     draw = 1 + sample * 0.001 if tag == "mismatch" else 1
                     code_noise = 1 + 1e-9 if code == 129 else 1
@@ -289,6 +291,8 @@ class TrimGrader(unittest.TestCase):
         self.assertEqual([sample["sample"] for sample in samples], list(range(30)))
         spreads = []
         for sample in samples:
+            k = sample["sample"]
+            self.assertEqual(sample["seeds"], {"seed": 100 + k, "process_seed": 10, "mismatch_seed": 200 + k})
             readings = sample["probes_by_code"]
             self.assertEqual(set(readings), {"126", "127", "128", "129"})
             for key in self.an.MC_PROBES:
@@ -298,6 +302,68 @@ class TrimGrader(unittest.TestCase):
         self.assertEqual(measured, max(spreads))
         self.assertGreater(measured, 0)
         self.assertLess(measured, data["pairing"]["relative_tolerance"])
+
+    def test_copied_nominal_control_cannot_verify_mismatch_draws(self):
+        self.mc_campaign(self.work)
+        hold = self.work / "hold"
+        for code in range(126, 130):
+            shutil.copyfile(hold / f"mc_control_{code}/report.json", hold / f"mc_mismatch_{code}/report.json")
+        output = self.work / "final_grades.json"
+        output.write_text("stale grade")
+        with self.assertRaisesRegex(SystemExit, "indistinguishable"):
+            self.an.cmd_final(self.work)
+        self.assertFalse(output.exists())
+
+    def test_two_mismatch_draws_within_probe_tolerance_are_ambiguous(self):
+        self.mc_campaign(self.work)
+        # The two signatures are distinct at the reference code. At code 129
+        # draw 1 is close enough to both reference readings to match either.
+        for code in range(126, 130):
+            path = self.work / f"hold/mc_mismatch_{code}/report.json"
+            report = json.loads(path.read_text())
+            samples = {r["monte_carlo"]["sample_index"]: r for r in report["corners"]}
+            nominal = {m["name"]: m["value"] for m in samples[0]["measurements"]}
+            separation = (0.6 if code == 129 else 1.5) * self.an.MC_PROBE_TOLERANCE
+            for m in samples[1]["measurements"]:
+                if m["name"] in self.an.MC_PROBES:
+                    m["value"] = nominal[m["name"]] * (1 + separation)
+            path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(SystemExit, "sample 1, code 129: probes indistinguishable from sample 0"):
+            self.an.cmd_final(self.work)
+        self.assertFalse((self.work / "final_grades.json").exists())
+
+    def test_pairing_rejects_conflicting_or_missing_per_code_seed_evidence(self):
+        self.mc_campaign(self.work)
+        path = self.work / "hold/mc_mismatch_129/report.json"
+        original = path.read_bytes()
+        for key in ("seed", "mismatch_seed", "process_seed"):
+            for value in (999, None):
+                with self.subTest(key=key, value=value):
+                    report = json.loads(original)
+                    mc = report["corners"][0]["monte_carlo"]
+                    self.assertEqual(mc["sample_index"], 29)
+                    if value is None:
+                        del mc[key]
+                    else:
+                        mc[key] = value
+                    path.write_text(json.dumps(report))
+                    with self.assertRaisesRegex(SystemExit, f"mc_mismatch: sample 29, code 129: .*{key}"):
+                        self.an.cmd_final(self.work)
+                    self.assertFalse((self.work / "final_grades.json").exists())
+
+    def test_mismatch_seed_reuse_cannot_count_as_another_draw(self):
+        for field in ("seed", "mismatch_seed"):
+            with self.subTest(field=field):
+                self.mc_campaign(self.work)
+                for code in range(126, 130):
+                    path = self.work / f"hold/mc_mismatch_{code}/report.json"
+                    report = json.loads(path.read_bytes())
+                    seeds = {r["monte_carlo"]["sample_index"]: r["monte_carlo"] for r in report["corners"]}
+                    seeds[1][field] = seeds[0][field]
+                    path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(SystemExit, f"repeated {field}"):
+                    self.an.cmd_final(self.work)
+                self.assertFalse((self.work / "final_grades.json").exists())
 
     def test_final_grade_rejects_incomplete_or_unpaired_samples_before_writing(self):
         self.mc_campaign(self.work)
@@ -329,16 +395,14 @@ class TrimGrader(unittest.TestCase):
             self.an.cmd_final(self.work)
         self.assertFalse(output.exists())
 
-    def test_record_collector_uses_worker_captures_and_grades_raw_reports(self):
+    def record_campaign(self):
         with mock.patch.dict(sys.modules, analyze=self.an):
             collector = load_script(f"{TRIM_RECORD}/collect")
         inputs = self.work / "calm"
         self.mc_campaign(inputs)
         (inputs / "cal_predictions.json").write_text("[]")
         (inputs / "final_grades.json").write_text('"stale grade"')
-        for name in ("sweep_tables.json", "sweep_grades.json"):
-            (self.work / name).write_text("{}")
-        for name in ("sweep", "sweep_refined", "cal", "cal_topup"):
+        for name in ("cal", "cal_topup"):
             self.put(f"{name}.report.json", [row("tt-typ-typ", 123, 16e6)])
         default = "records/20261230-023500-ce744b2/provenance.json"
         original = json.loads((ROOT / "sim/trim-bank" / default).read_text())[0]
@@ -353,17 +417,41 @@ class TrimGrader(unittest.TestCase):
         ]
         requests = self.work / "requests"
         requests.mkdir()
+        for name in ("sweep", "sweep_refined"):
+            req_path = self.an.HERE / f"{name}.request.json"
+            request = json.loads(req_path.read_bytes())
+            deck = self.an.HERE / request["netlist"]
+            shutil.copy(req_path, requests)
+            shutil.copy(deck, requests)
+            units = []
+            for u in request["corners"]["units"]:
+                code = u["params"]["code"]
+                units.append({**row(u["process"]["name"], code, 20e6 - 3e4 * code),
+                              "temperature_c": u["temperature_c"]})
+            (self.work / f"{name}.report.json").write_text(json.dumps({
+                "corners": units, "environment": {"netlist_sha256": self.an.sha(deck)}}))
         for path in (*self.work.glob("*.report.json"), *self.work.glob("hold/*/report.json")):
             name = path.parent.name if path.name == "report.json" else path.name.removesuffix(".report.json")
             report = json.loads(path.read_text())
             remote = reported_jobs[0] if name == "cal_topup" else {"fleet": reported_jobs}
-            report["environment"] = {"remote": remote}
+            report.setdefault("environment", {})["remote"] = remote
             path.write_text(json.dumps(report))
-            (requests / f"{name}.request.json").write_text("{}")
+            if name not in ("sweep", "sweep_refined"):
+                (requests / f"{name}.request.json").write_text("{}")
         record = self.work / "record"
         record.mkdir()
-        with mock.patch.object(collector.a, "HERE", requests):
-            collector.collect(self.work, record)
+        patch = mock.patch.object(collector.a, "HERE", requests)
+        patch.start()
+        self.addCleanup(patch.stop)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.an.cmd_sweep(self.work)
+        return collector, record, original
+
+    def test_record_collector_uses_worker_captures_and_grades_raw_reports(self):
+        collector, record, original = self.record_campaign()
+        stamp = original["worker_pdk"]
+        diagnostics = original["worker_capture_diagnostics"]
+        collector.collect(self.work, record)
         prov = json.loads((record / "provenance.json").read_text())
         executed, image, absent = prov["sweep"]["jobs"]
         self.assertEqual(executed["worker_pdk"], {**stamp, "stamp_scope": "executed"})
@@ -381,10 +469,34 @@ class TrimGrader(unittest.TestCase):
         report = json.loads(path.read_text())
         report["corners"].pop()
         path.write_text(json.dumps(report))
-        with mock.patch.object(collector.a, "HERE", requests):
-            with self.assertRaisesRegex(SystemExit, "mc_control_129: expected sample indices"):
-                collector.collect(self.work, record)
+        with self.assertRaisesRegex(SystemExit, "mc_control_129: expected sample indices"):
+            collector.collect(self.work, record)
         self.assertEqual({path.name: path.read_bytes() for path in record.iterdir()}, before)
+
+    def test_recollected_sweep_is_graded_from_the_report_being_hashed(self):
+        collector, record, _ = self.record_campaign()
+        corner = "tt-typ-typ"
+        old = json.loads((self.work / "sweep_grades.json").read_text())
+        self.assertTrue(old["main"][corner]["monotone"])
+
+        path = self.work / "sweep.report.json"
+        report = json.loads(path.read_bytes())
+        for unit in report["corners"]:
+            if unit["process"] == corner and unit["params"]["code"] == 128:
+                unit["measurements"] = row(corner, 128, 17e6)["measurements"]
+        path.write_text(json.dumps(report))
+        collector.collect(self.work, record)
+
+        provenance = json.loads((record / "provenance.json").read_bytes())
+        self.assertEqual(provenance["sweep"]["report_sha256"], self.an.sha(path))
+        archived = json.loads((record / "sweep_tables.json").read_bytes())[corner]
+        self.assertAlmostEqual(archived["default"]["f_mhz"]["128"], 17)
+        self.assertLess(archived["default"]["steps_pct"]["127"], 0)
+        self.assertGreater(archived["refined"]["steps_pct"]["127"], 0)
+        grade = json.loads((record / "sweep_grades.json").read_bytes())["main"][corner]
+        self.assertTrue(grade["complete"])
+        self.assertFalse(grade["monotone"])
+        self.assertIn(127, grade["over_limit"])
 
     def test_decks(self):
         req = load_script("make_requests")
