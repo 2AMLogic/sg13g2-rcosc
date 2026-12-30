@@ -52,6 +52,12 @@ PDK_FILES = "libs.tech/ngspice"
 BANK = "../../design/netlist/rcosc_trim.spice"
 MOS = ("tt", "ff", "ss", "fs", "sf")
 PASSIVE = ("typ", "bcs", "wcs")
+# (mos, resistor, capacitor) reference corners of the full sweeps; the grader
+# (analyze.py) imports them, so it waits for exactly what is generated here
+TYP, FAST, SLOW = ("tt", "typ", "typ"), ("ff", "bcs", "bcs"), ("ss", "wcs", "wcs")
+REF_CORNERS = (TYP, FAST, SLOW)
+# the codes the old whole-integer decoder got wrong
+ULP_CODES = (3, 6, 7)
 
 # a crossing at 2/3 VDD; the .meas cards take a literal level, so one deck per supply
 LEVEL = {1.08: 0.72, 1.2: 0.8, 1.32: 0.88}
@@ -230,16 +236,14 @@ def main() -> None:
     (HERE / "bench_mc.spice").write_text(deck(1.2, mc=True))
     (HERE / "ideal_trim.spice").write_text(ideal_bank())
     if what in ("all", "round1"):
-        extremes = [("tt", "typ", "typ"), ("ff", "bcs", "bcs"), ("ss", "wcs", "wcs")]
-        points = [unit(*c, code, 1.2) for c in extremes for code in range(CODES)]
+        points = [unit(*c, code, 1.2) for c in REF_CORNERS for code in range(CODES)]
         write("sweep", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
         # the solver verdict is over every adjacent pair, so the tighter run is too
         write("sweep_refined", request("bench_refined.spice", points, 0.05e-9, meas_cards(1.2)))
     if what == "ulp_fix":
         # the units the old decoder got wrong, for a default sweep that was
         # submitted before the fix (analyze.py `load_sweep`)
-        points = [unit(*c, code, 1.2) for c in (("tt", "typ", "typ"), ("ff", "bcs", "bcs"),
-                                                ("ss", "wcs", "wcs")) for code in (3, 6, 7)]
+        points = [unit(*c, code, 1.2) for c in REF_CORNERS for code in ULP_CODES]
         write("sweep_ulp_fix", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
     if what == "cal":
         cal = json.loads((Path(sys.argv[2]) / "cal_predictions.json").read_text())
@@ -259,7 +263,7 @@ def main() -> None:
         for tag, mm in (("mismatch", True), ("control", False)):
             for code in mc:
                 write(f"mc_{tag}_{code}",
-                      request("bench_mc.spice", [unit("tt", "typ", "typ", code, 1.2, mm)],
+                      request("bench_mc.spice", [unit(*TYP, code, 1.2, mm)],
                               0.1e-9, meas_cards(1.2, mc=True),
                               monte_carlo={"n": 30, "seed": 20251229, "vary": "mismatch",
                                            "seed_scope": "shared"}))
