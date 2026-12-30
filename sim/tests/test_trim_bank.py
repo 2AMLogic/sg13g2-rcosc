@@ -62,8 +62,11 @@ class TrimBank(unittest.TestCase):
         self.assertTrue(all(g in {f"tc{k}" for k in range(gen.NCOARSE)}
                             | {f"tf{j}" for j in range(gen.NFINE)} for g in drains.values()))
         req = load_script("make_requests")
-        self.assertEqual(sorted(drains), sorted(req.unit_nodes()))
-        self.assertEqual(req.allowances().count("Cpn_"), 511)
+        # the cards each bench writes, against the netlist's switch drains
+        ac = load_script("ac_step")
+        for text in (req.allowances(), ac.deck("tt", "typ")):
+            nodes = re.findall(r"^Cpn_\S+ xt\.(\S+) ", text, flags=re.M)
+            self.assertEqual(sorted(nodes), sorted(drains))
 
     def test_unit_is_a_legal_mim(self):
         gen = load_design()
@@ -246,7 +249,7 @@ class TrimGrader(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.an.held({"corners": [bad]}, expected, "x")
 
-    def mc_campaign(self, inputs):
+    def mc_campaign(self, inputs, mc_corner="tt-typ-typ"):
         codes = [126, 127, 128, 129]
         inputs.mkdir(exist_ok=True)
         (inputs / "mc_codes.json").write_text(json.dumps(codes))
@@ -260,7 +263,7 @@ class TrimGrader(unittest.TestCase):
                 # Different report order must still pair by sample index.
                 order = range(30) if code % 2 == 0 else reversed(range(30))
                 for sample in order:
-                    unit = row("tt-typ-typ", code, 16e6 - 3e4 * (code - codes[0]), sample=sample)
+                    unit = row(mc_corner, code, 16e6 - 3e4 * (code - codes[0]), sample=sample)
                     probes = {"i_rp": -3e-5, "v_c1": 0.06, "v_c2": 0.4, "i_sw": -6e-5}
                     draw = 1 + sample * 0.001 if tag == "mismatch" else 1
                     code_noise = 1 + 1e-9 if code == 129 else 1
@@ -268,6 +271,13 @@ class TrimGrader(unittest.TestCase):
                                                 for key, value in probes.items())
                     samples.append(unit)
                 self.put(f"hold/mc_{tag}_{code}/report.json", samples)
+
+    def test_mismatch_grade_uses_the_request_generator_reference_corner(self):
+        with mock.patch("make_requests.TYP", ("ff", "typ", "typ")):
+            analyzer = load_script("analyze")
+        self.mc_campaign(self.work, mc_corner="ff-typ-typ")
+        grade = analyzer.final_grades(self.work, self.work / "hold")
+        self.assertEqual(grade["mismatch"]["pairing"]["status"], "verified")
 
     def test_final_grade_saves_cross_code_readings_and_their_measured_spread(self):
         self.mc_campaign(self.work)

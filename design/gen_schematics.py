@@ -25,6 +25,20 @@ BLOCK = 16
 NFINE = BLOCK - 1
 NCOARSE = 31
 UNIT = "1.35u"
+# control pins, in subcircuit port order; the benches drive the bank by these
+COARSE_PINS = [f"tc{k}" for k in range(NCOARSE)]
+FINE_PINS = [f"tf{j}" for j in range(NFINE)]
+CONTROL_PINS = COARSE_PINS + FINE_PINS
+
+
+def trim_units() -> list[tuple[str, str, str, str]]:
+    """The bank's units as (capacitor, switch, trim node, control pin), in
+    placement order: the coarse blocks, then the fine units. The benches take
+    their per-node parasitics from this list."""
+    coarse = [(f"CC{k}_{u}", f"MNC{k}_{u}", f"nc{k}_{u}", pin)
+              for k, pin in enumerate(COARSE_PINS) for u in range(BLOCK)]
+    fine = [(f"CF{j}", f"MNF{j}", f"nf{j}", pin) for j, pin in enumerate(FINE_PINS)]
+    return coarse + fine
 
 
 class Block:
@@ -179,18 +193,11 @@ def trim() -> Block:
     fine unit j at N % 16 > j, block k at N // 16 > k. More code is more
     timing capacitance, so a lower frequency."""
     ports = [("io", "vc"), ("io", "vss")]
-    ports += [("in", f"tc{k}") for k in range(NCOARSE)]
-    ports += [("in", f"tf{j}") for j in range(NFINE)]
+    ports += [("in", pin) for pin in CONTROL_PINS]
     b = Block("rcosc_trim", ports)
-    for k in range(NCOARSE):
-        for u in range(BLOCK):
-            node = f"nc{k}_{u}"
-            b.add("cap_cmim", f"CC{k}_{u}", ["vc", node], w=UNIT, l=UNIT)
-            b.nmos(f"MNC{k}_{u}", node, f"tc{k}", "vss", "0.5u")
-    for j in range(NFINE):
-        node = f"nf{j}"
-        b.add("cap_cmim", f"CF{j}", ["vc", node], w=UNIT, l=UNIT)
-        b.nmos(f"MNF{j}", node, f"tf{j}", "vss", "0.5u")
+    for cap, switch, node, pin in trim_units():
+        b.add("cap_cmim", cap, ["vc", node], w=UNIT, l=UNIT)
+        b.nmos(switch, node, pin, "vss", "0.5u")
     return b
 
 

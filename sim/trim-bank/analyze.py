@@ -22,6 +22,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from make_requests import FAST, REF_CORNERS, SLOW, TYP, ULP_CODES
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 F_TARGET = 16e6
@@ -41,7 +45,6 @@ SWITCH_MODES = ("real", "ideal")
 # 20261229-192200-8cdba93).
 ULP_DECKS = ("1f9873b976d034b70c2154e28d739b6e6c44cb949bdc61c9e8d8aa97aca90769",
              "de72b169144361aa0b9a60a894a4f976f0f14831ebaf1298e802335596d7740f")
-ULP_CODES = (3, 6, 7)
 NEEDED = ("th_a", "th_b", "tl_a", "tl_b", "vc_min", "vc_max")
 MOS = ("tt", "ff", "ss", "fs", "sf")
 PASSIVE = ("typ", "bcs", "wcs")
@@ -239,16 +242,15 @@ def cmd_sweep(work: Path) -> None:
     (work / "sweep_tables.json").write_text(json.dumps(tables(main, refined), indent=1) + "\n")
     for c, s in summary.items():
         print(c, json.dumps(s))
-    bad = [c for c in ("tt-typ-typ", "ff-bcs-bcs", "ss-wcs-wcs")
-           if not main.get(c, {}).get("complete")]
+    bad = [c for c in map(corner_name, REF_CORNERS) if not main.get(c, {}).get("complete")]
     if bad:
         raise SystemExit(f"sweep incomplete at {bad}: no calibration windows written")
     # calibration windows: T(code, corner) = s (T_typ(code) - b) + b, b fitted from the
     # two extreme corners whose s is known from the libraries
-    typ = main["tt-typ-typ"]["f"]
+    typ = main[corner_name(TYP)]["f"]
     b = []
-    for corner, s in (("ff-bcs-bcs", 0.81), ("ss-wcs-wcs", 1.21)):
-        other = main[corner]["f"]
+    for corner, s in ((FAST, 0.81), (SLOW, 1.21)):
+        other = main[corner_name(corner)]["f"]
         b += [(1 / other[n] - s / typ[n]) / (1 - s) for n in typ]
     b = sorted(b)[len(b) // 2]
     pred = []
@@ -309,7 +311,7 @@ def cmd_cal(work: Path) -> None:
     (work / "calibration.json").write_text(json.dumps(cal, indent=1) + "\n")
     for c in cal:
         print(corner_name(c["corner"]), c["code"], "%.4f MHz" % c["f_mhz"])
-    nom = next(c for c in cal if c["corner"] == ["tt", "typ", "typ"])
+    nom = next(c for c in cal if c["corner"] == list(TYP))
     centre = 16 * max(1, (nom["code"] + 8) // 16)   # the segment boundary nearest the code
     codes = [centre - 2, centre - 1, centre, centre + 1]
     (work / "mc_codes.json").write_text(json.dumps(codes) + "\n")
@@ -414,7 +416,7 @@ def final_grades(inputs: Path, hold: Path) -> dict:
         by_code = {}
         for code in codes:
             name = f"mc_{tag}_{code}"
-            got = held(load(hold, name), {("tt-typ-typ", 1.2): code}, name)
+            got = held(load(hold, name), {(corner_name(TYP), 1.2): code}, name)
             samples = {r["mc"]: r for r in got}
             if (len(got) != MC_SAMPLES or samples.keys() != expected_indices
                     or any(type(index) is not int for index in samples)):

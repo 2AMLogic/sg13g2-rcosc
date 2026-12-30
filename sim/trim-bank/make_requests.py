@@ -23,8 +23,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "design"))
 
-BLOCK, NFINE, NCOARSE = 16, 15, 31
+# the bank's topology: block size, control pins and units
+from gen_schematics import BLOCK, COARSE_PINS, CONTROL_PINS, FINE_PINS, NCOARSE, NFINE, trim_units
+
 CODES = 256
 F_TARGET = 16e6
 
@@ -49,6 +52,12 @@ PDK_FILES = "libs.tech/ngspice"
 BANK = "../../design/netlist/rcosc_trim.spice"
 MOS = ("tt", "ff", "ss", "fs", "sf")
 PASSIVE = ("typ", "bcs", "wcs")
+# (mos, resistor, capacitor) reference corners of the full sweeps; the grader
+# (analyze.py) imports them, so it waits for exactly what is generated here
+TYP, FAST, SLOW = ("tt", "typ", "typ"), ("ff", "bcs", "bcs"), ("ss", "wcs", "wcs")
+REF_CORNERS = (TYP, FAST, SLOW)
+# the codes the old whole-integer decoder got wrong
+ULP_CODES = (3, 6, 7)
 
 # a crossing at 2/3 VDD; the .meas cards take a literal level, so one deck per supply
 LEVEL = {1.08: 0.72, 1.2: 0.8, 1.32: 0.88}
@@ -66,23 +75,25 @@ def thermometer(code_expr: str = "code", high_expr: str = "v(vdd)") -> str:
     blocks = f"floor(({code_expr}+0.5)/{BLOCK})"
     remainder = f"{code_expr} - {BLOCK}*{blocks}"
     lines = []
-    for k in range(NCOARSE):
-        lines.append(f"Btc{k} tc{k} 0 V = {{{blocks} > {k} ? {high_expr} : 0}}")
-    for j in range(NFINE):
-        lines.append(f"Btf{j} tf{j} 0 V = {{{remainder} > {j}+0.5 ? {high_expr} : 0}}")
+    for k, pin in enumerate(COARSE_PINS):
+        lines.append(f"B{pin} {pin} 0 V = {{{blocks} > {k} ? {high_expr} : 0}}")
+    for j, pin in enumerate(FINE_PINS):
+        lines.append(f"B{pin} {pin} 0 V = {{{remainder} > {j}+0.5 ? {high_expr} : 0}}")
     return "\n".join(lines)
 
 
-def unit_nodes() -> list[str]:
-    """The bank's trim nodes, one per unit: `nc<k>_<u>` in a block, `nf<j>` fine."""
-    return [f"nc{k}_{u}" for k in range(NCOARSE) for u in range(BLOCK)] + \
-           [f"nf{j}" for j in range(NFINE)]
+def bank_instance(subckt: str = "rcosc_trim") -> str:
+    """The bank instance `Xt`, its control pins in subcircuit port order."""
+    return f"Xt vc 0 {' '.join(CONTROL_PINS)} {subckt}"
+
+
+def unit_parasitics() -> list[str]:
+    """One parasitic allowance card on every trim node inside `Xt`."""
+    return [f"Cpn_{node} xt.{node} 0 {CPAR_UNIT:.6g}" for _, _, node, _ in trim_units()]
 
 
 def allowances() -> str:
-    lines = [f"Cpar vc 0 {CPAR_VC:.6g}"]
-    lines += [f"Cpn_{n} xt.{n} 0 {CPAR_UNIT:.6g}" for n in unit_nodes()]
-    return "\n".join(lines)
+    return "\n".join([f"Cpar vc 0 {CPAR_VC:.6g}", *unit_parasitics()])
 
 
 def probes() -> str:
@@ -115,7 +126,7 @@ def deck(vdd: float, ideal: bool = False, mc: bool = False, refined: bool = Fals
 .include {bank}
 Vdd vdd 0 {{vdd_val}}
 {thermometer()}
-Xt vc 0 {' '.join(f'tc{k}' for k in range(NCOARSE))} {' '.join(f'tf{j}' for j in range(NFINE))} {subckt}
+{bank_instance(subckt)}
 * fixed timing capacitance and the parasitic allowances
 XCF vc 0 cap_cmim w={CFIX_W:.6g} l={CFIX_L:.6g} m=1
 {allowances()}
@@ -225,16 +236,14 @@ def main() -> None:
     (HERE / "bench_mc.spice").write_text(deck(1.2, mc=True))
     (HERE / "ideal_trim.spice").write_text(ideal_bank())
     if what in ("all", "round1"):
-        extremes = [("tt", "typ", "typ"), ("ff", "bcs", "bcs"), ("ss", "wcs", "wcs")]
-        points = [unit(*c, code, 1.2) for c in extremes for code in range(CODES)]
+        points = [unit(*c, code, 1.2) for c in REF_CORNERS for code in range(CODES)]
         write("sweep", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
         # the solver verdict is over every adjacent pair, so the tighter run is too
         write("sweep_refined", request("bench_refined.spice", points, 0.05e-9, meas_cards(1.2)))
     if what == "ulp_fix":
         # the units the old decoder got wrong, for a default sweep that was
         # submitted before the fix (analyze.py `load_sweep`)
-        points = [unit(*c, code, 1.2) for c in (("tt", "typ", "typ"), ("ff", "bcs", "bcs"),
-                                                ("ss", "wcs", "wcs")) for code in (3, 6, 7)]
+        points = [unit(*c, code, 1.2) for c in REF_CORNERS for code in ULP_CODES]
         write("sweep_ulp_fix", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
     if what == "cal":
         cal = json.loads((Path(sys.argv[2]) / "cal_predictions.json").read_text())
@@ -254,7 +263,7 @@ def main() -> None:
         for tag, mm in (("mismatch", True), ("control", False)):
             for code in mc:
                 write(f"mc_{tag}_{code}",
-                      request("bench_mc.spice", [unit("tt", "typ", "typ", code, 1.2, mm)],
+                      request("bench_mc.spice", [unit(*TYP, code, 1.2, mm)],
                               0.1e-9, meas_cards(1.2, mc=True),
                               monte_carlo={"n": 30, "seed": 20251229, "vary": "mismatch",
                                            "seed_scope": "shared"}))
