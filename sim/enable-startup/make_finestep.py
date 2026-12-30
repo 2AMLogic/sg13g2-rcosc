@@ -30,11 +30,8 @@ def main() -> None:
     deck = (HERE / "start.spice").read_text().replace("../../design", "../../../design")
     for name, (solver, step) in VARIANTS.items():
         request = json.loads(json.dumps(base))
-        grid = request["corners"]
-        request["exclude"] = [
-            {"process": p["name"], "temperature_c": t, "params": {"vdd_val": v}}
-            for p in grid["process"] for t in grid["temperature_c"]
-            for v in grid["params"]["vdd_val"] if (p["name"], t, v) not in POINTS]
+        request["exclude"] = rq.exclude_records(
+            p for p in rq.grid_points(request) if p not in POINTS)
         request["analysis"]["args"] = f"{step} {rq.T_END_START:.6g} 0 {step}"
         request["options"]["timeout_s"] = 1100
         request["netlist"] = f"start-{name}.spice"
