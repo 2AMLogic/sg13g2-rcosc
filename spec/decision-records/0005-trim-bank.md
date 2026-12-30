@@ -163,8 +163,10 @@ the 318 fF the bank shows at code 0.
 `cap_cmim` and `sg13_lv_nmos` models, driven by ideal comparators (20 mV
 softness) whose 50 % crossing is exact at 2/3 and 1/3 VDD, an RC delay, a
 behavioural SR latch (two NOR gates, each a 200 ps pole) and an ideal driver
-behind the 200 Ω. The thermometer lines are driven from `code`. Every deck
-carries the two allowances. This is not the #4 core: the runs must be
+behind the 200 Ω. The thermometer lines are driven from `code` at half-integer
+thresholds (an ngspice `alterparam` ulp at codes 3, 6 and 7 closed one unit
+too many against whole integers; record `20261229-192200-8cdba93`). Every
+deck carries the two allowances. This is not the #4 core: the runs must be
 repeated on the merged core, whose delay is neither fixed nor exact.
 
 Corners at 25 °C, 1.2 V: typical `mos_tt / res_typ / cap_typ`; fastest
@@ -180,7 +182,9 @@ Measurements: the 2/3 VDD rising crossings of `vc`, 20 periods from the
 units (every code), so the solver verdict covers every adjacent pair. One
 unit takes 209 to 254 s at the default step on the dispatch worker with
 511 switches, three to five times the one-switch-per-block bank; the
-refined request's timeout is 2400 s.
+refined request's timeout is 2400 s. The fleet kills a job at 3600 s, so
+the refined sweep runs as shards of 32 units, not 96 (record
+`20261229-192200-8cdba93`).
 
 ## Results
 
@@ -188,13 +192,22 @@ Records under `sim/trim-bank/records/` (`20261229-120830-4959d66` corrects
 the AC probe's temperature and grade): `20261229-052100-097aa6a` (the
 first drawing, one switch per block), `20261229-095348-0a1562c` (this
 drawing: the boundary probe at nine corners, the code-128 probe and the
-fleet submissions) and `20261229-110300-0a1562c` (the first transient
+fleet submissions), `20261229-110300-0a1562c` (the first transient
 shard, 96 units at the fastest corner: every step positive, largest
 0.2513 %, the five boundaries in it within 5 % of their neighbouring fine
-steps). **No verdict over every code, span, supply or mismatch is claimed
-yet**: the fleet runs were still queued at the fleet's capacity limits when
-the last of those was written. This record stays `proposed` until a later
-record shows them.
+steps). The second transient shard (record `20261229-192200-8cdba93`) brings
+coverage to ff / bcs / bcs codes 0 to 127 and tt / typ / typ 192 to 255.
+At the fastest corner the bench's decoder closed one extra fine unit at
+codes 3, 6 and 7. The fix was verified against the ngspice `alterparam`
+rounding error, which affected only those three codes. Jobs submitted
+before the fix are collected from their own revision; the grader drops
+their units at those codes and takes them from a run on the fixed deck, so
+each unit is graded from one measurement. The same record
+documents the 3600 s fleet timeout on a 96-unit refined shard. The refined
+sweep now runs as 24 shards of 32. The fleet admitted one of 31 resubmitted
+shards in 64 minutes while finished jobs still held reservations.
+**No verdict over every code, span, supply or mismatch is claimed yet.**
+This record stays `proposed` until a later record shows them.
 
 ## Stand-ins and limits
 

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "job_id": "klt-sim-7c57e092556d",
+  "bucket": "<bucket>",
+  "region": "us-east-1",
+  "job_uri": "s3://<bucket>/jobs/klt-sim-7c57e092556d",
+  "state": "pending",
+  "terminal": false,
+  "known_state": true,
+  "never_started": true,
+  "unstarted_seconds": 34562.35657,
+  "diagnostic": "klt sim: batch job klt-sim-7c57e092556d was never started: it has a job.json but no status.json after 34562s, so no instance has booted for it. Its launch was probably refused (for example batch_concurrency_cap while earlier jobs sit pending) or never issued; still waiting, but it may never run"
+}

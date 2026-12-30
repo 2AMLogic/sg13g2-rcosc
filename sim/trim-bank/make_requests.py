@@ -56,12 +56,20 @@ RISE_A, RISE_B = 10, 30   # 20 periods
 TSTOP = 3.2e-6
 
 
-def thermometer() -> str:
+def thermometer(code_expr: str = "code", high_expr: str = "v(vdd)") -> str:
+    """Drive the thermometer lines from a code parameter or node voltage.
+
+    Half-integer thresholds tolerate small errors on either side of an integer.
+    For example, ngspice-47's `alterparam code=3` previously closed fine unit 3
+    early because the parameter arrived slightly above 3 (record 20261229-192200-8cdba93).
+    """
+    blocks = f"floor(({code_expr}+0.5)/{BLOCK})"
+    remainder = f"{code_expr} - {BLOCK}*{blocks}"
     lines = []
     for k in range(NCOARSE):
-        lines.append(f"Btc{k} tc{k} 0 V = {{floor(code/{BLOCK}) > {k} ? v(vdd) : 0}}")
+        lines.append(f"Btc{k} tc{k} 0 V = {{{blocks} > {k} ? {high_expr} : 0}}")
     for j in range(NFINE):
-        lines.append(f"Btf{j} tf{j} 0 V = {{code - {BLOCK}*floor(code/{BLOCK}) > {j} ? v(vdd) : 0}}")
+        lines.append(f"Btf{j} tf{j} 0 V = {{{remainder} > {j}+0.5 ? {high_expr} : 0}}")
     return "\n".join(lines)
 
 
@@ -222,6 +230,12 @@ def main() -> None:
         write("sweep", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
         # the solver verdict is over every adjacent pair, so the tighter run is too
         write("sweep_refined", request("bench_refined.spice", points, 0.05e-9, meas_cards(1.2)))
+    if what == "ulp_fix":
+        # the units the old decoder got wrong, for a default sweep that was
+        # submitted before the fix (analyze.py `load_sweep`)
+        points = [unit(*c, code, 1.2) for c in (("tt", "typ", "typ"), ("ff", "bcs", "bcs"),
+                                                ("ss", "wcs", "wcs")) for code in (3, 6, 7)]
+        write("sweep_ulp_fix", request("bench.spice", points, 0.1e-9, meas_cards(1.2)))
     if what == "cal":
         cal = json.loads((Path(sys.argv[2]) / "cal_predictions.json").read_text())
         points = [unit(*p["corner"], code, 1.2) for p in cal for code in p["codes"]]

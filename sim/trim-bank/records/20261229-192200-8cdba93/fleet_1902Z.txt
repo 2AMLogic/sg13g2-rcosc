@@ -1,0 +1,129 @@
+Fleet at 2026-12-29T19:02:59Z
+Instance cap: 23 of 64 (41 remaining, launch reservations not counted)
+Shared vCPU budget: 368 in use + 1664 reserved of 1024 (-1008 remaining)
+Launch reservations: 52 holding 1664 vCPU, oldest 17 h 42 min old
+  Waiting launches: 33 holding 1056 vCPU
+  Other reservations: 19 holding 608 vCPU (admitted launches not yet in the inventory, or holds that outlived their job)
+  Held by job klt-sim-c038a92ad43c: 32 vCPU, dated hold, 10 min old (2026-12-29T18:52:09Z.22397851492227486)
+  Held by job klt-sim-06240a8618c2: 32 vCPU, dated hold, 5 min old (2026-12-29T18:57:27Z.19740231781926658)
+  Held by job klt-sim-720f25f704b8: 32 vCPU, dated hold, 4 min old (2026-12-29T18:58:52Z.2684820131631478)
+  Held by job <job-1>: 32 vCPU, dated hold (waiting), 3 min old (2026-12-29T18:59:27Z.403196199577603)
+  Held by job klt-sim-997c82fd323d: 32 vCPU, dated hold, 3 min old (2026-12-29T18:59:47Z.31472581298116886)
+  Held by job klt-sim-507ed8c90d6e: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:11Z.21400362814118174)
+  Held by job <job-2>: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:15Z.279198931902483)
+  Held by job klt-sim-87af6f4bb1bc: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:22Z.270098099811286)
+  Held by job <job-3>: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:22Z.29564931103727045)
+  Held by job <job-4>: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:27Z.18428442328716814)
+  Held by job <job-5>: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:35Z.23052762635525556)
+  Held by job <job-6>: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:38Z.22885463120026173)
+  Held by job <job-7>: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:42Z.2949314489311664)
+  Held by job <job-8>: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:47Z.29568412883323062)
+  Held by job klt-sim-619f2d96f992: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:48Z.11441221779318890)
+  Held by job klt-sim-957c2707b6e3: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:54Z.29295323122216054)
+  Held by job <job-9>: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:00:55Z.18070512241424390)
+  Held by job klt-sim-cf5b0c364148: 32 vCPU, dated hold (waiting), 2 min old (2026-12-29T19:00:57Z.1576006535626814)
+  Held by job klt-sim-654cb1368ebe: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:00:58Z.11183281579528)
+  Held by job klt-sim-01d66548e6f1: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:02Z.11174871315511516)
+  Held by job klt-sim-8c1ea66b0c0b: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:03Z.09951301072220630)
+  Held by job klt-sim-f341256e0af6: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:07Z.24462683121725257)
+  Held by job klt-sim-b61c2266c86f: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:14Z.20784623037127637)
+  Held by job klt-sim-747449a2421f: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:17Z.2784560156725287)
+  Held by job klt-sim-278dd5576530: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:19Z.24462921843032281)
+  Held by job <job-10>: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:21Z.1114522831722105)
+  Held by job <job-11>: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:30Z.3294507254188089)
+  Held by job <job-12>: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:32Z.279633830311313)
+  Held by job klt-sim-c455eb329d98: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:33Z.212746130675321)
+  Held by job klt-sim-911d8b915ca7: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:33Z.24486691608926040)
+  Held by job <job-13>: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:34Z.3080491194781694)
+  Held by job klt-sim-fef03d306e12: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:46Z.2446542168414992)
+  Held by job klt-sim-2fc7df94580c: 32 vCPU, dated hold (waiting), 0 min old (2026-12-29T19:01:53Z.41777832096827682)
+  Held by job klt-sim-dd8c59da85af: 32 vCPU, dated hold (waiting), 1 min old (2026-12-29T19:01:54Z.20625512884821774)
+  Held by job <job-14>: 32 vCPU, dated hold (waiting), 0 min old (2026-12-29T19:01:54Z.36570402705012302)
+  Held by job klt-sim-e1f8bbcd390d: 32 vCPU, dated hold (waiting), 0 min old (2026-12-29T19:01:59Z.1228150200013554)
+  Held by job klt-sim-39d6a13b3ea2: 32 vCPU, dated hold (waiting), 0 min old (2026-12-29T19:02:05Z.30113012485912301)
+  Held by job klt-sim-0a246afd7dba: 32 vCPU, request hold, 17 h 42 min old, job state interrupted, gate armed (request-2026-12-29T01:20:06Z.3649655214328481)
+  Held by job klt-sim-aa2e5871d947: 32 vCPU, request hold, 6 h 14 min old, job state done, gate armed (request-2026-12-29T12:48:33Z.3526527284231978)  [job finished]
+  Held by job <job-15>: 32 vCPU, request hold, 6 h 1 min old, job state unknown, gate armed (request-2026-12-29T13:01:05Z.2391294813421786)
+  Held by job <job-16>: 32 vCPU, request hold, 6 h 0 min old, job state unknown, gate armed (request-2026-12-29T13:01:07Z.2386398345427495)
+  Held by job <job-17>: 32 vCPU, request hold, 6 h 0 min old, job state unknown, gate armed (request-2026-12-29T13:02:15Z.2397656242193684)
+  Held by job <job-18>: 32 vCPU, request hold, 3 h 15 min old, job state unknown, gate armed (request-2026-12-29T15:47:01Z.0989612979221746)
+  Held by job klt-sim-3200c170582c: 32 vCPU, request hold, 1 h 53 min old, job state unknown, gate armed (request-2026-12-29T17:09:38Z.39965522512321142)
+  Held by job klt-sim-8b765a2992d9: 32 vCPU, request hold, 1 h 53 min old, job state unknown, gate armed (request-2026-12-29T17:09:38Z.3997812856617952)
+  Held by job klt-sim-1c9df0dbbb6b: 32 vCPU, request hold, 1 h 52 min old, job state done, gate armed (request-2026-12-29T17:09:55Z.3989316183451170)  [job finished]
+  Held by job klt-sim-2a9588084f90: 32 vCPU, request hold, 51 min old, job state unknown, gate armed (request-2026-12-29T18:11:44Z.40878232198118544)
+  Held by job klt-sim-a5405bdc3ed5: 32 vCPU, request hold, 50 min old, job state unknown, gate armed (request-2026-12-29T18:11:54Z.4088279383916958)
+  Held by job klt-sim-97412038ac90: 32 vCPU, request hold, 29 min old, job state unknown (request-2026-12-29T18:32:48Z.0635660895224944)
+  Held by job klt-sim-afea20cb60e7: 32 vCPU, request hold, 3 min old, job state running (request-2026-12-29T18:59:40Z.3808955256524133)
+  Held by job klt-sim-c95dbebf018d: 32 vCPU, request hold, 1 min old, job state unknown (request-2026-12-29T19:00:52Z.12769561867432616)
+  Held by job <job-19>: 32 vCPU, request hold, 0 min old, job state unknown (request-2026-12-29T19:02:02Z.0148596815428330)
+  [job finished] is the job's status only, not proof that its hold is leaked: the request may still be in flight, or belong to a later launch of the job.
+These budgets do not show Spot capacity or whether a job fits its profile vCPU slice.
+<job-20>: 1 instance(s), first launched 2026-12-29T17:31:33+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  m6i.4xlarge  us-east-1d  running
+<job-21>: 1 instance(s), first launched 2026-12-29T17:34:27+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c6i.4xlarge  us-east-1b  running
+<job-22>: 1 instance(s), first launched 2026-12-29T17:39:20+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running
+<job-23>: 1 instance(s), first launched 2026-12-29T17:57:21+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  m6i.4xlarge  us-east-1d  running
+<job-24>: 1 instance(s), first launched 2026-12-29T18:00:26+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c6i.4xlarge  us-east-1b  running
+<job-25>: 1 instance(s), first launched 2026-12-29T18:09:28+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running
+<job-26>: 1 instance(s), first launched 2026-12-29T18:11:59+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running
+<job-27>: 1 instance(s), first launched 2026-12-29T18:22:28+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  m6i.4xlarge  us-east-1c  running
+<job-28>: 1 instance(s), first launched 2026-12-29T18:23:10+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c6i.4xlarge  us-east-1b  running
+<job-29>: 1 instance(s), first launched 2026-12-29T18:36:36+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  m6i.4xlarge  us-east-1c  running
+<job-30>: 1 instance(s), first launched 2026-12-29T18:39:10+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c6i.4xlarge  us-east-1b  running
+<job-31>: 1 instance(s), first launched 2026-12-29T18:41:03+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  m6i.4xlarge  us-east-1c  running
+klt-sim-2ba1e6b8ef1b: 1 instance(s), first launched 2026-12-29T18:45:34+00:00
+  request 968f7a1cc5a4, 3 unit(s), shard 0 of 1
+  <instance>  m6i.4xlarge  us-east-1c  running
+<job-32>: 1 instance(s), first launched 2026-12-29T18:52:12+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running
+<job-33>: 1 instance(s), first launched 2026-12-29T18:53:21+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c6i.4xlarge  us-east-1b  running
+<job-34>: 1 instance(s), first launched 2026-12-29T18:56:23+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running
+<job-35>: 1 instance(s), first launched 2026-12-29T18:58:00+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running
+klt-sim-511b9270ff8b: 1 instance(s), first launched 2026-12-29T18:59:59+00:00
+  request 1f6ef63ae8dc, 1 unit(s), shard 0 of 1
+  <instance>  m6i.4xlarge  us-east-1d  running
+klt-sim-6e55eca5a3e3: 1 instance(s), first launched 2026-12-29T19:00:14+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c6i.4xlarge  us-east-1b  shutting-down
+<job-36>: 1 instance(s), first launched 2026-12-29T19:00:34+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c6i.4xlarge  us-east-1b  running
+klt-sim-afea20cb60e7: 1 instance(s), first launched 2026-12-29T19:01:17+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running
+<job-37>: 1 instance(s), first launched 2026-12-29T19:01:19+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running
+<job-38>: 1 instance(s), first launched 2026-12-29T19:01:33+00:00
+  no request identity: staged before klt recorded one, or by another verb
+  <instance>  c7i.4xlarge  us-east-1b  running

@@ -28,6 +28,12 @@ PERIODS = 20           # between RISE=10 and RISE=30
 STEP_LIMIT = 0.005
 CODES = 256
 MC_SAMPLES = 30
+# `bench.spice` and `bench_refined.spice` as submitted before the half-integer
+# decoder: they close one unit too many at these codes (record
+# 20261229-192200-8cdba93).
+ULP_DECKS = ("1f9873b976d034b70c2154e28d739b6e6c44cb949bdc61c9e8d8aa97aca90769",
+             "de72b169144361aa0b9a60a894a4f976f0f14831ebaf1298e802335596d7740f")
+ULP_CODES = (3, 6, 7)
 NEEDED = ("th_a", "th_b", "tl_a", "tl_b", "vc_min", "vc_max")
 MOS = ("tt", "ff", "ss", "fs", "sf")
 PASSIVE = ("typ", "bcs", "wcs")
@@ -80,8 +86,57 @@ def corner_name(c) -> str:
     return "-".join(c)
 
 
+def sweep_units(report: dict, label: str, requested: dict) -> dict:
+    """The report's rows by (corner, code), each a requested unit reported once."""
+    units = {}
+    for c in report["corners"]:
+        params = c.get("params", {})
+        key = (c.get("process"), params.get("code"))
+        if requested.get(key) != (c.get("temperature_c"), params.get("vdd_val")):
+            raise SystemExit(f"{label}: unit {key} at {c.get('temperature_c')} C, "
+                             f"{params.get('vdd_val')} V is not a requested unit")
+        if key in units:
+            raise SystemExit(f"{label}: unit {key} is measured twice")
+        units[key] = c
+    return units
+
+
+def load_sweep(work: Path, name: str) -> dict:
+    """A sweep report with at most one measurement per requested unit.
+
+    The report must come from this solver setting's deck: the committed one or
+    its old-decoder predecessor. An old-deck report loses its units at
+    `ULP_CODES`; `<name>_ulp_fix` (the same units on the committed deck, if it
+    was run) supplies them. Units in neither stay missing.
+    """
+    request = json.loads((HERE / f"{name}.request.json").read_text())
+    requested = {(u["process"]["name"], u["params"]["code"]):
+                 (u["temperature_c"], u["params"]["vdd_val"]) for u in request["corners"]["units"]}
+    fixed_deck = sha(HERE / request["netlist"])
+    old_deck = ULP_DECKS[("sweep", "sweep_refined").index(name)]
+
+    report = load(work, name)
+    deck = report.get("environment", {}).get("netlist_sha256")
+    if deck not in (fixed_deck, old_deck):
+        raise SystemExit(f"{name}: report is from another deck ({deck})")
+    units = sweep_units(report, name, requested)
+    old = deck == old_deck
+    if old:
+        units = {k: c for k, c in units.items() if k[1] not in ULP_CODES}
+    fix = f"{name}_ulp_fix"
+    if (work / fix / "report.json").exists() or (work / f"{fix}.report.json").exists():
+        extra = load(work, fix)
+        if not old or extra.get("environment", {}).get("netlist_sha256") != fixed_deck:
+            raise SystemExit(f"{fix} only replaces old-deck units, with {request['netlist']} ones")
+        units.update(sweep_units(extra, fix,
+                                 {k: v for k, v in requested.items() if k[1] in ULP_CODES}))
+    return {**report, "corners": list(units.values())}
+
+
 def grade_sweep(report: dict) -> dict:
-    """Per corner: f(code), the steps, and the verdicts."""
+    """Per corner: f(code), the steps, and the verdicts.
+
+    A step is keyed by its lower code: `max_step_code` 99 means the pair (99, 100)."""
     by = {}
     for r in rows(report):
         codes = by.setdefault(corner_name(r["corner"]), {})
@@ -92,13 +147,15 @@ def grade_sweep(report: dict) -> dict:
         fs = {n: freq(r) for n, r in codes.items()}
         steps = {n: (fs[n] - fs[n + 1]) / fs[n] for n in sorted(fs) if n + 1 in fs}
         complete = sorted(codes) == list(range(CODES))
+        largest = max(steps, key=steps.get, default=None)
+        smallest = min(steps, key=steps.get, default=None)
         out[corner] = {
             "f": fs, "steps": steps,
             "codes_simulated": sorted(codes),
             "complete": complete,
             "all_same_direction": complete and all(s > 0 for s in steps.values()),
-            "max_step": max(steps.values(), default=None),
-            "min_step": min(steps.values(), default=None),
+            "max_step": steps.get(largest), "max_step_code": largest,
+            "min_step": steps.get(smallest), "min_step_code": smallest,
             "zero_steps": [n for n, s in steps.items() if s == 0],
             "over_limit": [n for n, s in steps.items() if not (0 < s <= STEP_LIMIT)],
             "f_check_max_rel": max((abs(freq(r) - freq_low(r)) / freq(r) for r in codes.values()),
@@ -125,7 +182,11 @@ def summarise(main: dict, refined: dict) -> dict:
             "f_max_mhz": max(fs.values()) / 1e6 if fs else None,
             "monotone": g["all_same_direction"] and rg.get("all_same_direction", False),
             "max_step_pct": pct(g["max_step"]), "min_step_pct": pct(g["min_step"]),
+            "max_step_code": g["max_step_code"], "min_step_code": g["min_step_code"],
             "max_step_refined_pct": pct(rg.get("max_step")),
+            "min_step_refined_pct": pct(rg.get("min_step")),
+            "max_step_refined_code": rg.get("max_step_code"),
+            "min_step_refined_code": rg.get("min_step_code"),
             "zero_steps": sorted(set(g["zero_steps"]) | set(rg.get("zero_steps", []))),
             "over_limit": sorted(set(g["over_limit"]) | set(rg.get("over_limit", []))),
             # relative to the step, so undefined (and listed above) where it is zero
@@ -139,13 +200,33 @@ def summarise(main: dict, refined: dict) -> dict:
     return summary
 
 
+def tables(main: dict, refined: dict) -> dict:
+    """Every frequency and step, per corner and solver setting, in MHz and percent.
+
+    As in `grade_sweep`, step `n` is the one between codes n and n + 1."""
+    out = {}
+    for setting, grades in (("default", main), ("refined", refined)):
+        for corner, g in grades.items():
+            out.setdefault(corner, {})[setting] = {
+                "f_mhz": {str(n): f / 1e6 for n, f in sorted(g["f"].items())},
+                "steps_pct": {str(n): 100 * s for n, s in sorted(g["steps"].items())},
+                "units": len(g["f"]), "complete": g["complete"],
+            }
+    return out
+
+
 def cmd_sweep(work: Path) -> None:
-    main = grade_sweep(load(work, "sweep"))
-    summary = summarise(main, grade_sweep(load(work, "sweep_refined")))
+    # a rejected input must not leave an earlier run's results to be consumed
+    for name in ("sweep_grades.json", "sweep_tables.json", "cal_predictions.json",
+                 "calibration.json", "mc_codes.json"):
+        (work / name).unlink(missing_ok=True)
+    main = grade_sweep(load_sweep(work, "sweep"))
+    refined = grade_sweep(load_sweep(work, "sweep_refined"))
+    summary = summarise(main, refined)
     (work / "sweep_grades.json").write_text(json.dumps({"main": summary}, indent=1) + "\n")
+    (work / "sweep_tables.json").write_text(json.dumps(tables(main, refined), indent=1) + "\n")
     for c, s in summary.items():
         print(c, json.dumps(s))
-    (work / "cal_predictions.json").unlink(missing_ok=True)
     bad = [c for c in ("tt-typ-typ", "ff-bcs-bcs", "ss-wcs-wcs")
            if not main.get(c, {}).get("complete")]
     if bad:
