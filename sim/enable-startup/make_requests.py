@@ -104,6 +104,21 @@ def request(netlist, processes, temps, supplies, analysis, measurements, options
     }
 
 
+def grid_points(request) -> list[tuple]:
+    """(process, temperature, supply) of every point of a request, in order."""
+    grid = request["corners"]
+    return [(p["name"], t, v)
+            for p in grid["process"]
+            for t in grid["temperature_c"]
+            for v in grid["params"]["vdd_val"]]
+
+
+def exclude_records(points) -> list[dict]:
+    """Points of grid_points() as the entries of a request's `exclude` list."""
+    return [{"process": p, "temperature_c": t, "params": {"vdd_val": v}}
+            for p, t, v in points]
+
+
 def meas(name, card, unit):
     return {"name": name, "spice": card, "unit": unit}
 
