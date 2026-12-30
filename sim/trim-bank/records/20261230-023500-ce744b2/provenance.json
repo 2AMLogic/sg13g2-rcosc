@@ -7,7 +7,25 @@
   "worker_max_workers": 8,
   "runner_klt_version": "0.10.9",
   "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
-  "runner_compatibility": "match"
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
  },
  {
   "request": "sweep",
@@ -17,7 +35,25 @@
   "worker_max_workers": 8,
   "runner_klt_version": "0.10.9",
   "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
-  "runner_compatibility": "match"
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
  },
  {
   "request": "sweep",
@@ -27,7 +63,25 @@
   "worker_max_workers": 8,
   "runner_klt_version": "0.10.9",
   "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
-  "runner_compatibility": "match"
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
  },
  {
   "request": "sweep",
@@ -37,7 +91,25 @@
   "worker_max_workers": 8,
   "runner_klt_version": "0.10.9",
   "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
-  "runner_compatibility": "match"
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
  },
  {
   "request": "sweep",
@@ -47,7 +119,25 @@
   "worker_max_workers": 8,
   "runner_klt_version": "0.10.9",
   "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
-  "runner_compatibility": "match"
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
  },
  {
   "request": "sweep",
@@ -57,7 +147,25 @@
   "worker_max_workers": 8,
   "runner_klt_version": "0.10.9",
   "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
-  "runner_compatibility": "match"
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
  },
  {
   "request": "sweep",
@@ -98,7 +206,25 @@
   "worker_max_workers": 8,
   "runner_klt_version": "0.10.9",
   "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
-  "runner_compatibility": "match"
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
  },
  {
   "request": "sweep_refined",
@@ -108,7 +234,25 @@
   "worker_max_workers": 8,
   "runner_klt_version": "0.10.9",
   "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
-  "runner_compatibility": "match"
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
  },
  {
   "request": "sweep_refined",

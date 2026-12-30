@@ -17,7 +17,7 @@ until they are repeated on the merged #4 core.
 set -e                                    # stop at the first failed step
 cd sim/trim-bank
 export PDK_ROOT=$HOME/share/pdk
-WORK=_build/work
+WORK=_build/ce744b2                       # this campaign's own directory
 python3 make_requests.py round1
 mkdir -p $WORK/sweep $WORK/sweep_refined
 klt sim sweep.request.json --backend batch --wait-for-capacity 600 --max-units-per-job 96 --max-concurrent-jobs 4 -o $WORK/sweep & P1=$!
@@ -58,12 +58,15 @@ python3 ac_step.py grade _build/ac25
 ### Collecting the sweeps from recorded shard maps
 
 The current maps are those of record `20261230-023500-ce744b2`, bound to the
-committed decks. From `sim/trim-bank`:
+committed decks. Collect, resume and grade them in a directory of their own
+(`_build/ce744b2`). An earlier directory such as `_build/work` may hold a
+superseded map, which `cp -n` would keep, or a `sweep_ulp_fix` report, which
+makes the grader reject a fixed-deck report. From `sim/trim-bank`:
 
 ```sh
 export PDK_ROOT=$HOME/share/pdk
 M=records/20261230-023500-ce744b2/shards
-W=_build/work
+W=_build/ce744b2                  # this campaign only: never an earlier run's
 mkdir -p $W/sweep $W/sweep_refined
 cp -n $M/sweep/batch-shards.json $W/sweep/            # -n: keep newer state
 cp -n $M/sweep_refined/batch-shards.json $W/sweep_refined/
@@ -76,7 +79,10 @@ klt sim sweep_refined.request.json --backend batch --attach $W/sweep_refined/bat
 Each exits 4 while units are missing. To launch the missing shards, first check
 the jobs the record lists as running with `klt sim --job-status <id>`, then
 replace `--attach ... --collect-partial` with `--resume --wait-for-capacity 600
---max-concurrent-jobs 4`. Never attach to a map under `records/`.
+--max-concurrent-jobs 4`. Never attach to a map under `records/`. Once both
+sweeps are complete, grade them from the same directory with
+`python3 analyze.py sweep $W`, and keep `$W` as `WORK` for the later steps
+above.
 
 The maps of records `20261229-110300-0a1562c` and `20261229-192200-8cdba93`
 are evidence only: they belong to the old decks and their never-started jobs

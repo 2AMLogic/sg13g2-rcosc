@@ -13,7 +13,8 @@ the old-deck shards of records `20261229-110300-0a1562c` and
 | Design commit | `ce744b2`; decks and requests as committed there (no design or deck change) |
 | Hashes | per request in `provenance.json`: deck and bank netlist closure, request file, model libraries |
 | Runs | fleet jobs of 2026-12-30 00:14 to 02:33 UTC; job ids, instance types, runtimes and klt versions in `provenance.json` |
-| Runner | ngspice-47, klt 0.10.9 (client 0.10.16.dev640+g35755b02c3cb, reported `match`); PDK ihp-sg13g2 |
+| Runner | ngspice-47, klt 0.10.9 (client 0.10.16.dev640+g35755b02c3cb, reported `match`); PDK in the next row |
+| PDK revision | `ihp-sg13g2` **0.3.0** (`stamp_text` `store:0.3.0`, scheme `store-version-sha256`, worker install sha256 `db6e037261ae…`, at `/opt/pdk`), read from each job's `worker_environment.json`; full stamp per job in `provenance.json` (`worker_pdk`). Covers all 8 jobs behind the results: `klt-sim-a2e22ef90318`, `-c74c62850388`, `-7ade8bedcc63`, `-2312b92941b4`, `-eac7c655afe6`, `-10d3d576bf1f` (default), `-18fdec4b395d`, `-ef068ae80f48` (refined). This is the installed bundle's version, not an upstream IHP commit: each capture also notes `pdk stamp unreadable: FileNotFoundError` and none reports a commit. The local code-3 probe recorded no PDK revision (**unverified**) |
 | Conditions | 25 °C, 1.2 V, joint MOS / R / C corners `tt/typ/typ`, `ff/bcs/bcs`, `ss/wcs/wcs` (`mos_*`, `res_*`, `cap_*` sections of the same names); basis for the extremes in record 0005 |
 | Settings | default 0.1 ns, `reltol` 1e-4; refined 0.05 ns, `reltol` 1e-5 |
 | Parasitics and stand-ins | 50 fF on `vc`, 0.27 fF on each of 511 trim nodes (estimates, not extracted, record 0005); ideal comparators with a 2.5 ns delay, behavioural latch, 200 Ω driver, estimated `rppd` 0.5 × 78 µm, thermometer lines driven from `code` |
