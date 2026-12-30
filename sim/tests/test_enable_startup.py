@@ -77,22 +77,27 @@ class Grading(unittest.TestCase):
 
 
 class Collecting(unittest.TestCase):
-    """collect() on a synthetic standby_typ report and executed corner deck."""
+    """Run collect() on one nominal corner with the klt report and deck layout."""
 
-    def collect(self, *, edit=lambda deck: deck, backend="local", version="0.3.0",
-                worker="0.3.0", fleet=None, vout=1e-6):
+    def collect(self, *, name="standby_typ", edit=lambda deck: deck, supply_v=None,
+                backend="local", version="0.3.0", worker="0.3.0", fleet=None, vout=1e-6):
         rq = bench.rq
+        request = json.loads((record.HERE / f"{name}.request.json").read_text())
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
-            lines = [f".lib x {s}" for s in ("mos_tt", "res_typ", "cap_typ")]
-            lines += [".temp 27", ".options gmin=1e-15 abstol=1e-15",
-                      *[m["spice"] for m in rq.standby_windows()],
-                      "alterparam vdd_val=1.2", f"tran {rq.STANDBY_ANALYSIS}"]
+            lines = ["klt sim corner deck"]
+            lines += [f".lib x {s}" for s in ("mos_tt", "res_typ", "cap_typ")]
+            lines += [f".include {request['netlist']}", ".temp 27"]
+            if name.startswith("standby"):
+                lines.append(".options gmin=1e-15 abstol=1e-15")
+            lines += [m["spice"] for m in request["measurements"]]
+            lines += [".control", "alterparam vdd_val=1.2", "reset",
+                      f"tran {request['analysis']['args']}", "quit", ".endc", ".end"]
             (work / "corner.cir").write_text(edit("\n".join(lines) + "\n"))
             values = [{"name": f"idd_w{k}", "value": -1e-8} for k in range(rq.WINDOWS)]
             values += [{"name": f"vout_w{k}", "value": vout} for k in range(rq.WINDOWS)]
             env = {"netlist_closure": [{"sha256": grade.sha(record.DUT)},
-                                       {"sha256": grade.sha(record.HERE / "standby.spice")}],
+                                       {"sha256": grade.sha(record.HERE / request["netlist"])}],
                    "backend": {"resolved": backend}, "engine": "ngspice",
                    "engine_version": "47"}
             if backend == "batch":
@@ -100,10 +105,12 @@ class Collecting(unittest.TestCase):
                                                       "install": {"version": worker}}}}
                 env["remote"] = {"fleet": fleet if fleet is not None else [job]}
             corner = {"process": "tt-typ-typ", "temperature_c": 27,
-                      "params": {"vdd_val": 1.2}, "status": "pass", "engine_exit_code": 0,
-                      "artifacts": {"deck": str(work / "corner.cir")},
+                      "params": {"vdd_val": 1.2}, "supply_v": supply_v or {},
+                      "status": "pass", "engine_exit_code": 0,
+                      "artifacts": {"deck": str(work / "corner.cir"),
+                                    "waveform": str(work / "wave.json")},
                       "measurements": values}
-            (work / "standby_typ.report.json").write_text(json.dumps({
+            (work / f"{name}.report.json").write_text(json.dumps({
                 "environment": env, "corners": [corner],
                 "provenance": {"pdk": {"version": f"fetched:{version}"}, "klt_version": "x"}}))
             rows, _, problems = record.collect(work)
@@ -112,6 +119,49 @@ class Collecting(unittest.TestCase):
     def test_pinned_standby_run_is_credited_on_both_backends(self):
         for backend in ("local", "batch"):
             self.assertEqual(self.collect(backend=backend), (True, []))
+
+    def test_standby_supply_override_must_agree_with_the_corner(self):
+        def run(reported, actual):
+            def override(deck):
+                return deck.replace("reset\n", f"reset\nalter vdd={actual}\n")
+
+            return self.collect(supply_v=reported, edit=override)
+
+        # corners.supply_v={"vdd":[0.9]} leaves vdd_val at 1.2. Check both
+        # sources of evidence independently as well as the actual klt pair.
+        for reported, actual in (({"vdd": 0.9}, 0.9), ({}, 0.9), ({"vdd": 0.9}, 1.2)):
+            with self.subTest(reported=reported, actual=actual), self.assertRaisesRegex(ValueError, "supply"):
+                run(reported, actual)
+        self.assertEqual(run({"vdd": 1.2}, 1.2), (True, []))
+
+    def test_bias_departure_is_graded_only_from_an_unaided_operating_point(self):
+        hints = "\n.nodeset v(xosc.pbias)=0.5\n.nodeset v(xosc.nbias)=0.5"
+        for run in ("start", "ramp"):
+            for before, after in ((".temp 27", ".temp 27" + hints),
+                                  (".temp 27", ".temp 27\n.IC v(xosc.pbias)=0.5"),
+                                  ("0 0.1n\nquit", "0 0.1n uic\nquit"),
+                                  ("\nquit", "\n+ UIC\nquit")):
+                with self.subTest(run=run, edit=after), self.assertRaisesRegex(ValueError, "unaided"):
+                    self.collect(name=run, edit=lambda deck: deck.replace(before, after))
+
+    def test_standby_option_order_does_not_change_the_grade(self):
+        for options in ("abstol=1e-15 gmin=1e-15", "abstol=1.0e-15\n.option GMIN = 1f"):
+            with self.subTest(options=options):
+                result = self.collect(edit=lambda deck: deck.replace("gmin=1e-15 abstol=1e-15", options))
+                self.assertEqual(result, (True, []))
+
+    def test_request_cannot_add_a_source_to_the_hashed_startup_bench(self):
+        def drive_bias(deck):
+            return deck.replace(".temp 27", "Vhint xosc.pbias 0 PWL(0 0.5 100n 1)\n.temp 27")
+
+        with self.assertRaisesRegex(ValueError, "unexpected circuit element vhint"):
+            self.collect(name="start", edit=drive_bias)
+
+    def test_conflicting_standby_options_are_rejected_in_either_order(self):
+        for options in (".option gmin=1e-12\n.options gmin=1e-15",
+                        ".option gmin=1e-15\n.options gmin=1e-12"):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, "solver options"):
+                self.collect(edit=lambda deck: deck.replace(".options gmin=1e-15", options))
 
     def test_shortened_run_with_active_mode_windows_is_rejected(self):
         def shorten(deck):

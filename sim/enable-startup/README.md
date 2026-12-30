@@ -30,12 +30,14 @@ nonzero for missing corners, failed state or pulse checks, a non-start, an
 out-of-centre nominal frequency, or unsettled standby. A partial record shows
 the measured and outstanding coverage separately.
 
-It also requires a rising output edge within 1.05 final periods of the end of
-each enabled segment; OUT at most 10 % of VDD in the last three standby windows;
-record 0006's duration, windows and tolerances in the executed standby deck; and
-an executed PDK equal to the pin in `../toolchain.json`. Records dated
-2026-12-29 and 2026-12-30 predate these checks, and their startup waveforms have
-not been re-graded for a late stall.
+The grader checks the executed corner deck against the reported supply, process
+and temperature. Startup and ramp require an unaided DC operating point.
+`.nodeset`, `.ic` and `uic` invalidate those runs. Each enabled segment needs a
+rising output edge within 1.05 final periods of its end. Standby uses record
+0006's duration, windows and solver tolerances, with OUT at most 10 % of VDD in
+the last three windows. The executed PDK must match the pin in
+`../toolchain.json`. The linked records predate these checks. Their startup
+waveforms have not been re-graded for a late stall.
 
 The [fleet grid record](records/20261230-041410-d8b03a6/record.md) has 40 of 45
 startup points and all 45 ramp points; its

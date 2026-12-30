@@ -4,8 +4,10 @@ import datetime
 import itertools
 import json
 import math
+import re
 import subprocess
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 import make_benches as bench
@@ -17,26 +19,78 @@ GRID = set(itertools.product(*bench.GRID))
 EXPECTED = {"start": GRID, "ramp": GRID, "standby_hot": {("ff", 125, 1.32)},
             "standby_typ": {("tt", 27, 1.2)}}
 PDK_PIN = json.loads((HERE.parents[1] / "toolchain.json").read_text())["pdk_version"]
+SPICE_SCALE = {"": 1, "t": 1e12, "g": 1e9, "meg": 1e6, "k": 1e3, "m": 1e-3,
+               "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15}
+STANDBY_OPTION = re.compile(
+    r"(gmin|abstol)=([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:e[+-]?[0-9]+)?)(meg|[tgkmunpf]?)")
 
 
-def check_standby_deck(path, temp, vdd):
-    """Require record 0006's duration, windows and tolerances in the executed deck.
+def check_standby_settings(path, cards):
+    if cards["tran"] != [bench.rq.STANDBY_ANALYSIS]:
+        raise ValueError(f"{path}: tran lines differ from the record 0006 standby run")
+    windows = [m["spice"].removeprefix(".meas ") for m in bench.rq.standby_windows()]
+    if sorted(cards[".meas"] + cards[".measure"]) != sorted(windows):
+        raise ValueError(f"{path}: measurements differ from the record 0006 standby windows")
 
-    The netlist closure hashes only cover the circuit files; these settings come
-    from the request and appear in the per-corner deck alone.
-    """
-    expected = {
-        "tran": [f"tran {bench.rq.STANDBY_ANALYSIS}"],
-        ".meas": [m["spice"] for m in bench.rq.standby_windows()],
-        ".option": [".options gmin=1e-15 abstol=1e-15"],
-        ".temp": [f".temp {temp}"],
-        "alterparam": [f"alterparam vdd_val={vdd}"],
-    }
-    lines = [" ".join(line.split()).lower() for line in path.read_text().splitlines()]
-    for card, wanted in expected.items():
-        found = [line for line in lines if line.startswith(card)]
-        if found != [line.lower() for line in wanted]:
-            raise ValueError(f"{path}: {card} lines differ from the record 0006 standby run")
+    # klt emits one assignment per JSON option, in request order. Keep every
+    # (name, value) pair so a second, conflicting assignment cannot be hidden.
+    options = set()
+    for args in cards[".option"] + cards[".options"]:
+        for assignment in re.sub(r"\s*=\s*", "=", args).split():
+            match = STANDBY_OPTION.fullmatch(assignment)
+            if not match:
+                raise ValueError(f"{path}: unexpected record 0006 standby option {assignment}")
+            name, value, suffix = match.groups()
+            options.add((name, float(value) * SPICE_SCALE[suffix]))
+    if options != {("gmin", 1e-15), ("abstol", 1e-15)}:
+        raise ValueError(f"{path}: solver options differ from the record 0006 standby run")
+
+
+def check_corner_deck(path, name, corner):
+    """Check request-supplied settings outside the hashed bench and DUT."""
+    mos, temp, vdd = grade.point_key(corner)
+    cards = defaultdict(list)
+    setup = []
+    in_control = False
+    # ngspice joins a '+' continuation to the preceding card.
+    deck = re.sub(r"\n[ \t]*\+", " ", path.read_text())
+    for line in deck.splitlines()[1:]:  # the first line is the SPICE title
+        line = " ".join(line.lower().split())
+        card, _, args = line.partition(" ")
+        if card in (".control", ".endc"):
+            in_control = card == ".control"
+        elif not in_control and card[:1].isalpha():
+            # The hashed bench contains the entire circuit, including VDD
+            # and EN. klt can append a request's stimulus as another source.
+            raise ValueError(f"{path}: unexpected circuit element {card} outside the {name} bench")
+        cards[card].append(args)
+        if card == "tran":
+            setup.append(card)
+        elif card in ("alterparam", "reset", "alter"):
+            setup.append(line)
+
+    sections = [args.split()[-1] for args in cards[".lib"]]
+    if sections != [f"mos_{mos}", "res_typ", "cap_typ"] or cards[".temp"] != [str(temp)]:
+        raise ValueError(f"{path}: library sections or temperature differ from the reported corner")
+
+    # The bench defines the sources from vdd_val. After reset, a klt supply_v
+    # axis can issue an independent 'alter' that takes precedence. Only a
+    # redundant setting of the DC rail leaves this experiment equivalent.
+    supplies = {key.lower(): value for key, value in corner.get("supply_v", {}).items()}
+    if supplies and (supplies != {"vdd": vdd} or name == "ramp"):
+        raise ValueError(f"{path}: supply override {supplies} is incompatible with {name} at {vdd} V")
+    expected_setup = [f"alterparam vdd_val={vdd}", "reset"]
+    if supplies:
+        expected_setup.append(f"alter vdd={vdd}")
+    if setup != [*expected_setup, "tran"]:
+        raise ValueError(f"{path}: supply setup {setup} differs from the record 0006 {name} bench")
+
+    if name.startswith("standby"):
+        check_standby_settings(path, cards)
+    elif (cards[".nodeset"] or cards[".ic"]
+          or any("uic" in args.split() for args in cards["tran"] + cards[".tran"])
+          or corner.get("nodeset") or corner.get("initial_conditions")):
+        raise ValueError(f"{path}: record 0006 requires unaided {name} from the DC operating point")
 
 
 def check_pdk(backend, env, pdk):
@@ -122,14 +176,9 @@ def collect(work):
                 problems.append(f"{label}: simulator {corner['status']}")
                 continue
             artifacts = corner["artifacts"]
-            # Verify the actual library selections in the per-corner deck.
             circuit = Path(artifacts["deck"])
-            sections = [line.split()[-1] for line in circuit.read_text().splitlines()
-                        if line.lower().startswith(".lib ")]
-            if sections != [f"mos_{key[0]}", "res_typ", "cap_typ"]:
-                raise ValueError(f"{circuit}: unexpected sections {sections}")
+            check_corner_deck(circuit, name, corner)
             if name.startswith("standby"):
-                check_standby_deck(circuit, key[1], key[2])
                 row = grade.standby({"corners": [corner]})
                 out_low = max(row["vout_max_windows_v"][-3:]) <= grade.STATE_TOL * key[2]
                 passed = row["settled"] and out_low
