@@ -31,11 +31,11 @@ full tables in `sweep_tables.json`.
 | default | ff bcs bcs | 0–255 (complete) | 24.8210 / 14.8564 | 0.2701 % (1) | 0.1518 % (254) | none |
 | default | ss wcs wcs | 0–159 | 18.9643 / 12.7967 | 0.3067 % (0) | 0.2037 % (157) | none in 159 steps |
 | refined | tt typ typ | 0–255 (complete) | 21.6208 / 12.5347 | 0.2852 % (0) | 0.1639 % (254) | none |
-| refined | ff bcs bcs | 0–31, 64–95 | 24.8217 / 19.8474 | 0.2634 % (0) | 0.2108 % (94) | none in 62 steps |
+| refined | ff bcs bcs | 0–127 | 24.8217 / 18.5954 | 0.2634 % (0) | 0.1970 % (125) | none in 127 steps |
 | refined | ss wcs wcs | none | — | — | — | — |
 
 The 1/3 VDD crossings agree with the 2/3 VDD ones within 0.027 %. Refined
-against default on the 320 shared units: frequency within 0.0204 %, step within
+against default on the 384 shared units: frequency within 0.0204 %, step within
 5.8 % of the step.
 
 ### Calibrated codes, three of the 45 combinations
@@ -51,16 +51,15 @@ refined tt table selects the same code (123: 16.0082 MHz).
 
 `analyze.py cal` was not run: it needs the three default sweeps complete.
 
-## Fleet state at 06:10 UTC
+## Fleet state at 06:28 UTC
 
 - Default shard 7 (ss 160–255), `klt-sim-0983d3e38cbd`: **launch unconfirmed**,
   status `pending` since about 04:50. `--resume` keeps this job and launches
   nothing for it. It may still start; if it never does, those 96 units need a
   new submission.
-- Refined `klt-sim-3e0c33f36455` (ff 32–63) and `klt-sim-7a78c83bed67`
-  (ff 96–127): launched, not collected.
-- The other refined shards (ff 128–255, ss 0–255) were not launched. The
-  refined client was stopped.
+- Refined shards were launched and collected for ff 0–127. The other refined
+  shards (ff 128–255, ss 0–255) were not launched. The refined client was
+  stopped.
 - Launches were held back by `batch_no_capacity` (`shared_vcpu_budget`) and
   `batch_concurrency_cap` (`instance_cap`).
 

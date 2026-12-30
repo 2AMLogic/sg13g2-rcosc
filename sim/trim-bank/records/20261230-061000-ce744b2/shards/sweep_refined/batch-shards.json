@@ -297,7 +297,7 @@
     },
     {
       "allocation_confirmed": true,
-      "collected_at": null,
+      "collected_at": "2026-12-30T06:27:20.414857+00:00",
       "corner_recovery": {
         "identity": "d319032e177c690dbc2b99f82d2ebfaf1faaaee8aca5d7eb1f98cfbdba319c3b",
         "inputs_sha256": "16e34479093688f548f8b432acdb5a2c0b80d7b578e79bbaa1048b0cb4f7563e",
@@ -314,7 +314,7 @@
         "request_sha256": "466d39cb50406255470bef70569e0a4c143fcc4aa557c75ee8507fffca4b2c18",
         "units_request_sha256": "ad45f7024bea576007b50a703893814ef78d778b2ae94587188c57cdcb192f0c"
       },
-      "state": "launched",
+      "state": "collected",
       "submitted_at": "2026-12-30T04:29:39.521086+00:00",
       "units": [
         "ff-bcs-bcs/novdd/25C/params:code=32,vdd_val=1.2",
@@ -411,7 +411,7 @@
     },
     {
       "allocation_confirmed": true,
-      "collected_at": null,
+      "collected_at": "2026-12-30T06:27:02.212720+00:00",
       "corner_recovery": {
         "identity": "1c89b3390f8c8f8aedabc377b68add72ce362b40b4ea64df576d9a281a4ce621",
         "inputs_sha256": "16e34479093688f548f8b432acdb5a2c0b80d7b578e79bbaa1048b0cb4f7563e",
@@ -428,7 +428,7 @@
         "request_sha256": "466d39cb50406255470bef70569e0a4c143fcc4aa557c75ee8507fffca4b2c18",
         "units_request_sha256": "ad45f7024bea576007b50a703893814ef78d778b2ae94587188c57cdcb192f0c"
       },
-      "state": "launched",
+      "state": "collected",
       "submitted_at": "2026-12-30T04:29:39.905211+00:00",
       "units": [
         "ff-bcs-bcs/novdd/25C/params:code=96,vdd_val=1.2",
