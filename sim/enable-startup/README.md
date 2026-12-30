@@ -38,6 +38,12 @@ rising output edge within 1.05 final periods of its end. Standby uses record
 the last three windows. The executed PDK must match the pin in
 `../toolchain.json`.
 
+The MOS, R and C libraries and OSDI models must have the pinned digests
+(`integrated/record.py`), checked per job before fleet jobs are merged. A deck
+may include only the bench and may hold no other kind of card. The digests
+cover the files klt was given; klt does not report the files those libraries
+include in turn, which rest on the PDK version check.
+
 The [fleet grid record](records/20261230-065500-0e121bc/record.md), graded with
 these checks, has 40 of 45 startup points and all 45 ramp points; its
 [coverage note](records/20261230-065500-0e121bc/notes.md) lists the five missing.

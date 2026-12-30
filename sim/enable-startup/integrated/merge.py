@@ -11,6 +11,8 @@ import json
 import sys
 from pathlib import Path
 
+import record
+
 HERE = Path(__file__).resolve().parent
 DUT = HERE / "../../../design/netlist/rcosc_enabled.spice"
 
@@ -34,6 +36,8 @@ def merge(root, name):
         if hashes != {sha(staged.encode()), dut}:
             raise ValueError(f"{job}: netlist closure hashes {sorted(hashes)} differ from "
                              "the staged bench and committed netlist")
+        # Per job: the merged report keeps only the first job's client digests.
+        record.check_model_inputs(job, env, "batch")
         fleet.append(env["remote"])
         if merged is None:
             merged = report

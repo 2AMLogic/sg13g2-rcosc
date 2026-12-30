@@ -78,18 +78,32 @@ class Grading(unittest.TestCase):
         self.assertFalse(stalled["pass"])
 
 
+def model_inputs(prefix="", key="name"):
+    """The report fields that digest the model files, as klt writes them."""
+    def entries(pins):
+        return [{key: name, "sha256": digest} for name, digest in pins.items()]
+
+    return {f"{prefix}models_lib_sha256": record.MODEL_LIB_SHA,
+            f"{prefix}corner_section_libs": entries(record.SECTION_LIBS),
+            f"{prefix}osdi_preload": entries(record.OSDI)}
+
+
 class Collecting(unittest.TestCase):
     """Run collect() on one nominal corner with the klt report and deck layout."""
 
     def collect(self, *, name="standby_typ", edit=lambda deck: deck, supply_v=None,
                 backend="local", version="0.3.0", worker="0.3.0", fleet=None, vout=1e-6,
-                init="set num_threads=1\n", recorded=None, stride=None, keep_init=True):
+                init="set num_threads=1\n", recorded=None, stride=None, keep_init=True,
+                edit_env=lambda env: None):
         rq = bench.rq
         request = json.loads((record.HERE / f"{name}.request.json").read_text())
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             lines = ["klt sim corner deck"]
-            lines += [f".lib x {s}" for s in ("mos_tt", "res_typ", "cap_typ")]
+            # A relocated copy of the pinned inputs is as good as the original.
+            lines += [f".lib {work}/copy/{lib} {section}" for lib, section in
+                      (("cornerMOSlv.lib", "mos_tt"), ("cornerRES.lib", "res_typ"),
+                       ("cornerCAP.lib", "cap_typ"))]
             lines += [f".include {request['netlist']}", ".temp 27"]
             if name.startswith("standby"):
                 lines.append(".options gmin=1e-15 abstol=1e-15")
@@ -107,8 +121,11 @@ class Collecting(unittest.TestCase):
                    "engine_version": "47", "ngspice_init": {"lines": recorded}}
             if backend == "batch":
                 job = {"worker_environment": {"pdk": {"stamp_scope": "executed",
-                                                      "install": {"version": worker}}}}
+                                                      "install": {"version": worker}}},
+                       **model_inputs("runner_")}
                 env["remote"] = {"fleet": fleet if fleet is not None else [job]}
+            env.update(model_inputs())
+            edit_env(env)
             corner = {"process": "tt-typ-typ", "temperature_c": 27,
                       "params": {"vdd_val": 1.2}, "supply_v": supply_v or {},
                       "status": "pass", "engine_exit_code": 0,
@@ -126,6 +143,28 @@ class Collecting(unittest.TestCase):
     def test_pinned_standby_run_is_credited_on_both_backends(self):
         for backend in ("local", "batch"):
             self.assertEqual(self.collect(backend=backend), (True, []))
+
+    def test_an_added_include_or_card_is_rejected(self):
+        for run in ("start", "ramp", "standby_typ"):
+            for card, message in ((".include /tmp/probe.param", "includes"),
+                                  (".inc /tmp/probe.param", "unexpected deck card"),
+                                  (".param x=1", "unexpected deck card")):
+                with self.subTest(run=run, card=card), self.assertRaisesRegex(ValueError, message):
+                    self.collect(name=run, edit=lambda deck: deck.replace(".temp 27", card + "\n.temp 27"))
+        with self.assertRaisesRegex(ValueError, "model library files"):
+            self.collect(edit=lambda deck: deck.replace("cornerMOSlv.lib", "probe.lib"))
+
+    def test_a_substituted_model_file_is_rejected_on_both_backends(self):
+        for backend, prefix in (("local", ""), ("batch", "runner_")):
+            for field in ("models_lib_sha256", "corner_section_libs", "osdi_preload"):
+                for value in ("0" * 64 if field.endswith("sha256") else [], None):
+                    def alter(env):
+                        target = env["remote"]["fleet"][0] if prefix else env
+                        target[prefix + field] = value
+
+                    with self.subTest(backend=backend, field=field, value=value), \
+                            self.assertRaisesRegex(ValueError, "pinned"):
+                        self.collect(backend=backend, edit_env=alter)
 
     def test_standby_supply_override_must_agree_with_the_corner(self):
         def run(reported, actual):
@@ -253,7 +292,8 @@ class Collecting(unittest.TestCase):
 class Merging(unittest.TestCase):
     """integrated/merge.py must reject a mismatched job with or without -O."""
 
-    def merge(self, *flags, load="20f", dut=None, versions=("47", "47")):
+    def merge(self, *flags, load="20f", dut=None, versions=("47", "47"),
+              second_lib=None):
         sha = grade.sha
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -270,8 +310,11 @@ class Merging(unittest.TestCase):
                     (root / job / "netlist.cir").write_text(staged)
                     closure = [{"sha256": hashlib.sha256(staged.encode()).hexdigest()},
                                {"sha256": dut or sha(record.DUT)}]
+                    remote = {"job_id": job, **model_inputs("runner_")}
+                    if k and second_lib:
+                        remote["runner_models_lib_sha256"] = second_lib
                     (root / job / "rep.json").write_text(json.dumps({"corners": [{}], "environment": {
-                        "netlist_closure": closure, "engine_version": version, "remote": {"job_id": job}}}))
+                        "netlist_closure": closure, "engine_version": version, "remote": remote}}))
                 (root / f"{name}.jobs").write_text("\n".join(jobs))
             done = subprocess.run([sys.executable, *flags, str(INTEGRATED / "merge.py"), str(root)],
                                   capture_output=True, text=True)
@@ -290,7 +333,8 @@ class Merging(unittest.TestCase):
         for flags in ((), ("-O",)):
             for case, message in (({"load": "200f"}, "staged bench"),
                                   ({"dut": "0" * 64}, "closure"),
-                                  ({"versions": ("47", "46")}, "engine version")):
+                                  ({"versions": ("47", "46")}, "engine version"),
+                                  ({"second_lib": "0" * 64}, "MOS model library")):
                 with self.subTest(flags=flags, **case):
                     done, reports = self.merge(*flags, **case)
                     self.assertNotEqual(done.returncode, 0)

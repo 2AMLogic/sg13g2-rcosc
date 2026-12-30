@@ -25,6 +25,59 @@ OPTION = re.compile(r"(method|gmin|abstol|vntol|chgtol|cshunt|reltol|trtol|itl4)
 NUMBER = re.compile(r"([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:e[+-]?[0-9]+)?)(meg|[tgkmunpf]?)")
 
 
+# The model files behind every graded run, from the pinned PDK. klt digests the
+# files it was given, so a substituted library or OSDI model shows here even
+# when its file and section names match.
+MODEL_LIB = "cornerMOSlv.lib"
+SECTION_LIBS = {
+    "cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+    "cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+}
+MODEL_LIB_SHA = "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67"
+OSDI = {
+    "psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+    "psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+    "r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+}
+# Every card and control command of a klt corner deck for these benches.
+DECK_WORDS = {"", ".lib", ".include", ".temp", ".option", ".options", ".meas", ".measure",
+              ".tran", ".nodeset", ".ic", ".control", ".endc", ".end", "pre_osdi",
+              "alterparam", "reset", "alter", "set", "save", "option", "options", "tran",
+              "write", "quit"}
+
+
+def file_name(path):
+    return path.strip("'\"").rsplit("/", 1)[-1]
+
+
+def bench_file(name):
+    return "standby.spice" if name.startswith("standby") else f"{name}.spice"
+
+
+def check_model_inputs(label, env, backend):
+    """Check the digests of the model files a run used against the pinned PDK.
+
+    A fleet report is judged by what each worker loaded; a shard that never
+    launched (None) ran nothing."""
+    if backend == "batch":
+        remote = env.get("remote") or {}
+        used = [(job.get("job_id"), job.get("runner_models_lib_sha256"),
+                 job.get("runner_corner_section_libs"), job.get("runner_osdi_preload"))
+                for job in remote.get("fleet", [remote]) if job is not None]
+    else:
+        used = [("local", env.get("models_lib_sha256"), env.get("corner_section_libs"),
+                 env.get("osdi_preload"))]
+    for job, lib, sections, osdi in used:
+        if lib != MODEL_LIB_SHA:
+            raise ValueError(f"{label} ({job}): MOS model library digest {lib} is not the "
+                             f"pinned {MODEL_LIB}")
+        for what, entries, pins in (("R/C model library", sections, SECTION_LIBS),
+                                    ("OSDI model", osdi, OSDI)):
+            found = sorted((e["name"], e["sha256"]) for e in entries or [])
+            if found != sorted(pins.items()):
+                raise ValueError(f"{label} ({job}): {what} digests {found} are not the pinned set")
+
+
 def cards_of(text):
     """(cards by first word, control setup lines, circuit cards) of a SPICE file."""
     cards, setup, elements = defaultdict(list), [], []
@@ -104,9 +157,25 @@ def check_corner_deck(path, name, corner):
         # klt can append a request's stimulus as another source.
         raise ValueError(f"{path}: unexpected circuit element {elements[0]} outside the {name} bench")
 
-    sections = [args.split()[-1] for args in cards[".lib"]]
+    unknown = sorted(word for word in set(cards) - DECK_WORDS if not word.startswith("*"))
+    if unknown or any(not args.startswith("filetype=") for args in cards["set"]):
+        raise ValueError(f"{path}: unexpected deck card {unknown or 'set'}")
+
+    libs = [args.split() for args in cards[".lib"]]
+    sections = [lib[-1] for lib in libs]
     if sections != [f"mos_{mos}", "res_typ", "cap_typ"] or cards[".temp"] != [str(temp)]:
         raise ValueError(f"{path}: library sections or temperature differ from the reported corner")
+    # Paths may be relocated; contents are pinned by check_model_inputs().
+    if ([file_name(lib[0]) for lib in libs]
+            != [name_.lower() for name_ in (MODEL_LIB, *SECTION_LIBS)]):
+        raise ValueError(f"{path}: model library files differ from the committed experiment")
+    # The only include is the bench (netlist.cir where the fleet stages it); its
+    # contents are pinned by the netlist closure. A request's param_file is a second.
+    includes = [file_name(args) for args in cards[".include"]]
+    if includes not in ([bench_file(name)], ["netlist.cir"]):
+        raise ValueError(f"{path}: includes {includes} differ from the {name} bench alone")
+    if any(file_name(args) not in OSDI for args in cards["pre_osdi"]):
+        raise ValueError(f"{path}: unexpected OSDI model preload")
 
     # The bench defines the sources from vdd_val. After reset, a klt supply_v
     # axis can issue an independent 'alter' that takes precedence. Only a
@@ -193,7 +262,7 @@ def collect(work):
             continue
         report = json.loads(path.read_text())
         env, prov = report["environment"], report["provenance"]
-        deck = HERE / ("standby.spice" if name.startswith("standby") else f"{name}.spice")
+        deck = HERE / bench_file(name)
         hashes = {f["sha256"] for f in env["netlist_closure"]}
         if hashes != {grade.sha(DUT), grade.sha(deck)}:
             raise ValueError(f"{path}: netlist or bench hash differs from this checkout")
@@ -201,6 +270,7 @@ def collect(work):
                       "engine_version": env["engine_version"], "pdk": prov["pdk"],
                       "klt": prov["klt_version"], "jobs": grade.job_ids(env),
                       "deck_sha256": grade.sha(deck), "report_sha256": grade.sha(path)}
+        check_model_inputs(path, env, runs[name]["backend"])
         info, pinned, workers = check_pdk(runs[name]["backend"], env, prov.get("pdk") or {})
         runs[name]["pdk"] = info
         if runs[name]["backend"] == "batch":
