@@ -1,6 +1,7 @@
 """Boundary cases for the 0006 waveform measurements."""
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,7 @@ from unittest.mock import patch
 # Each experiment has its own analyze.py. Load this CLI in its script context
 # without replacing the core-period-split analyzer in the test process.
 INTEGRATED = Path(__file__).resolve().parents[1] / "enable-startup" / "integrated"
+RECORD_MERGE = INTEGRATED.parent / "records/20261230-065500-0e121bc/merge.py"
 with patch.dict(sys.modules), patch.object(sys, "path", [str(INTEGRATED), *sys.path]):
     sys.modules.pop("analyze", None)
     import record
@@ -293,7 +295,7 @@ class Merging(unittest.TestCase):
     """integrated/merge.py must reject a mismatched job with or without -O."""
 
     def merge(self, *flags, load="20f", dut=None, versions=("47", "47"),
-              second_lib=None):
+              second_lib=None, wrapper=False):
         sha = grade.sha
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -316,8 +318,13 @@ class Merging(unittest.TestCase):
                     (root / job / "rep.json").write_text(json.dumps({"corners": [{}], "environment": {
                         "netlist_closure": closure, "engine_version": version, "remote": remote}}))
                 (root / f"{name}.jobs").write_text("\n".join(jobs))
-            done = subprocess.run([sys.executable, *flags, str(INTEGRATED / "merge.py"), str(root)],
-                                  capture_output=True, text=True)
+            command, run = [str(INTEGRATED / "merge.py"), str(root)], {}
+            if wrapper:  # the command in record 065500's notes, in a clean shell
+                command = [str(RECORD_MERGE), str(INTEGRATED), str(root)]
+                run = {"cwd": INTEGRATED,
+                       "env": {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}}
+            done = subprocess.run([sys.executable, *flags, *command],
+                                  capture_output=True, text=True, **run)
             reports = {p.name: json.loads(p.read_text()) for p in (root / "work").iterdir()}
         return done, reports
 
@@ -328,6 +335,13 @@ class Merging(unittest.TestCase):
         self.assertEqual(len(report["corners"]), 2)
         self.assertEqual(report["environment"]["netlist_closure"][0]["sha256"],
                          grade.sha(record.HERE / "start.spice"))
+
+    def test_record_entry_point_merges_from_a_clean_shell(self):
+        done, reports = self.merge(wrapper=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(sorted(reports), ["ramp.report.json", "start.report.json"])
+        for report in reports.values():
+            self.assertEqual(len(report["corners"]), 2)
 
     def test_mismatched_jobs_fail_in_both_interpreter_modes(self):
         for flags in ((), ("-O",)):

@@ -44,8 +44,34 @@ may include only the bench and may hold no other kind of card. The digests
 cover the files klt was given; klt does not report the files those libraries
 include in turn, which rest on the PDK version check.
 
-The [fleet grid record](records/20261230-065500-0e121bc/record.md), graded with
-these checks, has 40 of 45 startup points and all 45 ramp points; its
+### Model build the grader requires
+
+The OSDI digests in `integrated/record.py` are those of one compiled build: the
+fleet's PDK store bundle for `ihp-sg13g2` 0.3.0, bundle SHA-256
+`b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863`. An install
+from that bundle records this value in `$PDK_ROOT/ihp-sg13g2/.pdk-store.json`.
+The bundle is internal to 2AM and is not publicly downloadable. No build recipe
+in this repository reproduces its OSDI bytes: a review build of IHP v0.3.0 with
+KLT's fetch and OpenVAF scripts matched the MOS, R and C libraries but none of
+the three OSDI files, and the grader rejected its run. Without the bundle you
+can simulate the benches, but `record.py` will not grade the results.
+
+Check an install before submitting a grid; the output must equal the `OSDI`
+table in `integrated/record.py`:
+
+```sh
+cd "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi"
+sha256sum psp103.osdi psp103_nqs.osdi r3_cmc.osdi
+```
+
+### Published results
+
+The [fleet grid record](records/20261230-065500-0e121bc/record.md) has 40 of 45
+startup points and all 45 ramp points. It was graded at `0e121bc`, not with all
+of the checks above. The later [deck audit](records/20261230-081701-d245253/notes.md)
+applied the solver-setting and `.spiceinit` line rules to the 85 `start` and
+`ramp` decks only, not to the two standby runs, and graded no waveform. Rules
+added after that audit are in neither. The record's
 [coverage note](records/20261230-065500-0e121bc/notes.md) lists the five missing.
 It supersedes [the first grading](records/20261230-041410-d8b03a6/record.md) of
 the same fleet runs. The stand-in and first integrated records below predate

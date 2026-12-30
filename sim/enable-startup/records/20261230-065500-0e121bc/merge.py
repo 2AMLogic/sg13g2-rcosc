@@ -10,4 +10,6 @@ from pathlib import Path
 
 bench = Path(sys.argv[1])
 sys.argv = [str(bench / "merge.py"), sys.argv[2]]
+# run_path does not add the script's directory, where its imports live.
+sys.path.insert(0, str(bench.resolve()))
 runpy.run_path(sys.argv[0], run_name="__main__")
