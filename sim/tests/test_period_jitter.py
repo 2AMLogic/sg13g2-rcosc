@@ -1,15 +1,22 @@
 """Unit checks for the period-jitter analysis (issue #9): no simulator needed."""
 
 import cmath
+import importlib.util
 import math
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "period-jitter"))
+STUDY = Path(__file__).resolve().parents[1] / "period-jitter"
+sys.path.insert(0, str(STUDY))
 
-import analyze as A  # noqa: E402
 import jitter as J  # noqa: E402
+
+# other studies have an analyze.py too, so load this one by path
+_SPEC = importlib.util.spec_from_file_location("period_jitter_analyze",
+                                               STUDY / "analyze.py")
+A = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(A)
 
 
 class Netlist(unittest.TestCase):
