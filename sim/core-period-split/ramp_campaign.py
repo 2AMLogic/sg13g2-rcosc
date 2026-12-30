@@ -14,7 +14,7 @@ from a separate run (split_decks.py). Two fleet stages:
 `ramp_campaign.py rest <dir>` repacks what has not been collected into two
 requests (rest, opall) when the fleet is too busy to launch many jobs.
 
-`ramp` is the campaign (all 45 points). `op` is the unsplit deck with its
+`ramp` is the campaign (every point of testbench/tb.json's grid). `op` is the unsplit deck with its
 operating-point start, the check that the ramp leaves the period unchanged.
 `fine` halves the ramp deck's time step where `op` has no value.
 """
@@ -30,13 +30,28 @@ from pathlib import Path
 
 EXP = Path(__file__).resolve().parent
 sys.path[:0] = [str(EXP), str(EXP.parent)]
+from harness import testbench  # noqa: E402
+from harness.corners import PvtPoint, build_grid, resolve_corners, supply_points  # noqa: E402
 from analyze import grade_log, parse_log, report_units, result_row, result_table, unit_result  # noqa: E402
 from make_record import check_worker_pdk  # noqa: E402
 from split_decks import split_deck  # noqa: E402
 
-CORNERS, TEMPS, VDDS = ("ff", "fs", "tt", "sf", "ss"), ("-40", "27", "125"), ("1.08", "1.20", "1.32")
-POINTS = [f"{c}_{t}c_{v}v" for c in CORNERS for t in TEMPS for v in VDDS]
-FINE = [f"{c}_{t}c_1.08v" for c in ("ss", "fs") for t in ("-40", "27")]
+# Request identifiers and shard membership depend on this corner order.
+CORNER_ORDER = ("ff", "fs", "tt", "sf", "ss")
+
+
+def campaign_grid(tb: testbench.Testbench) -> list[PvtPoint]:
+    """The manifest's full grid, corners in the campaign's order."""
+    rank = {name: n for n, name in enumerate(CORNER_ORDER)}
+    corners = sorted(resolve_corners(tb.corners), key=lambda c: rank.get(c.name, len(rank)))
+    return build_grid(corners, tb.temperatures_c, supply_points(tb.nominal_supply_v, tb.supply_tolerance))
+
+
+GRID = campaign_grid(testbench.load(EXP / "testbench"))
+POINTS = [p.corner_id for p in GRID]
+_IDS = {(p.corner.name, p.temp_c, p.vdd): p.corner_id for p in GRID}
+# The finer-step checks: a campaign selection, not the whole grid.
+FINE = [_IDS[c, t, 1.08] for c in ("ss", "fs") for t in (-40.0, 27.0)]
 JOB_DECK_S = 3480  # the fleet's 3600 s job ceiling less the startup allowance
 LIMIT = 0.001  # decision record 0002: 0.1 % of the period
 
@@ -136,19 +151,32 @@ def grade(found: dict, trips: dict, deck_id: str) -> dict:
     return grade_log(deck_id, log.encode(), 8, u["unit"], u["local"], *extra)
 
 
+def axes() -> tuple[list[str], list[float], list[float]]:
+    """The grid's corner names, temperatures and supplies (low to high)."""
+    return (list(dict.fromkeys(p.corner.name for p in GRID)), list(dict.fromkeys(p.temp_c for p in GRID)),
+            sorted({p.vdd for p in GRID}))
+
+
+def volts(vdd: float) -> str:
+    """A supply as the point ids spell it."""
+    return next(p.corner_id for p in GRID if p.vdd == vdd).rsplit("_", 1)[1].removesuffix("v")
+
+
 def share_table(rows: dict[str, dict]) -> list[str]:
-    """Delay change over period change, 1.08 -> 1.32 V, per corner and T."""
-    out = ["| MOS | T (C) | period 1.08 V (ns) | period 1.32 V (ns) | change (ns) | delay change (ns) "
-           "| delay share | RC share |", "|---|---|---|---|---|---|---|---|"]
-    for c in CORNERS:
-        for t in TEMPS:
-            lo, hi = rows[f"{c}_{t}c_1.08v"], rows[f"{c}_{t}c_1.32v"]
+    """Delay change over period change, lowest to highest supply, per corner and T."""
+    corners, temps, vdds = axes()
+    low, high = vdds[0], vdds[-1]
+    out = [f"| MOS | T (C) | period {volts(low)} V (ns) | period {volts(high)} V (ns) | change (ns) "
+           "| delay change (ns) | delay share | RC share |", "|---|---|---|---|---|---|---|---|"]
+    for c in corners:
+        for t in temps:
+            lo, hi = rows[_IDS[c, t, low]], rows[_IDS[c, t, high]]
             if "ok" != lo["status"] or "ok" != hi["status"]:
-                out.append(f"| {c} | {t} | unavailable | | | | | |")
+                out.append(f"| {c} | {t:g} | unavailable | | | | | |")
                 continue
             dp = hi["period_s"] - lo["period_s"]
             dd = hi["t_delay_s"] - lo["t_delay_s"]
-            out.append(f"| {c} | {t} | {lo['period_s']*1e9:.3f} | {hi['period_s']*1e9:.3f} | {dp*1e9:+.3f} "
+            out.append(f"| {c} | {t:g} | {lo['period_s']*1e9:.3f} | {hi['period_s']*1e9:.3f} | {dp*1e9:+.3f} "
                        f"| {dd*1e9:+.3f} | {100*dd/dp:.0f} % | {100*(1-dd/dp):.0f} % |")
     return out
 
@@ -210,6 +238,7 @@ def record(root: Path, path: Path, netlist_sha: str) -> None:
                          f"| {100*diff:+.4f} % | {'yes' if abs(diff) <= LIMIT else 'NO'} |")
 
     deck_hashes = [f"- `{k}`: `{u['unit']['deck_sha256']}`" for k, u in sorted({**trips, **found}.items())]
+    corners, temps, vdds = axes()
     lines = [
         f"# {path.stem}", "",
         f"**Status**: {'characterized' if len(good) == len(POINTS) else 'partial'} "
@@ -220,8 +249,8 @@ def record(root: Path, path: Path, netlist_sha: str) -> None:
         "## Conditions", "",
         f"- Schematic netlist `design/rcosc_core.spice`, sha256 `{netlist_sha}`, plus 17.37 fF extracted "
         "capacitance on `cap` (`layout/timing_node/`; series resistance not included), 20 fF on `out`.",
-        "- MOS corners ff, fs, tt, sf, ss; `res_typ` and `cap_typ` at every point; -40, 27, 125 C; "
-        "1.08, 1.20, 1.32 V.",
+        f"- MOS corners {', '.join(corners)}; `res_typ` and `cap_typ` at every point; "
+        f"{', '.join(f'{t:g}' for t in temps)} C; {', '.join(map(volts, vdds))} V.",
         "- **Solver aid**: the transient starts from a supply ramp (0 V to VDD in 100 ns, `uic`, all nodes "
         "zero), not from an operating point. Crossings are counted from 5 us, after the divider taps settle; "
         "stop time 6.5 us; 0.05 ns maximum step; default tolerances; no `.nodeset`, no iteration limits.",
@@ -232,7 +261,7 @@ def record(root: Path, path: Path, netlist_sha: str) -> None:
         *env, "",
         "## Result (supply-ramp start, all points)", "",
         *result_table(good, include_taps=True), "",
-        "## Supply span, 1.08 to 1.32 V, and each part's share", "", *share_table(ramp), "",
+        f"## Supply span, {volts(vdds[0])} to {volts(vdds[-1])} V, and each part's share", "", *share_table(ramp), "",
         "## Solver-aid check", "",
         f"{compared} comparisons, {failed} outside 0.1 % of the period; largest difference {100*worst:.4f} %.", "",
         *check, "",
@@ -255,7 +284,7 @@ def record(root: Path, path: Path, netlist_sha: str) -> None:
     lines += ["## Deck hashes (sha256, per unit)", "", *deck_hashes, ""]
     with path.open("x", encoding="utf-8") as out:
         out.write("\n".join(lines))
-    print(f"wrote {path}: {len(good)}/45, {compared} checks, {failed} failed, worst {100*worst:.4f} %")
+    print(f"wrote {path}: {len(good)}/{len(POINTS)}, {compared} checks, {failed} failed, worst {100*worst:.4f} %")
 
 
 def main() -> int:
