@@ -4,6 +4,7 @@ generators."""
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import importlib.util
 import io
@@ -25,7 +26,9 @@ sys.path[:0] = [str(EXP), str(SIM)]
 
 import analyze
 import make_record
+import ramp_campaign
 import split_decks
+from harness import testbench
 from harness.corners import CORNERS, FAMILIES
 from tests.test_pdk_wiring import NO_NGSPICE, NO_PDK, PDK, _fake_pdk
 
@@ -385,6 +388,27 @@ class RecordCoverage(unittest.TestCase):
             self.assertIn("0 of 1 points characterized; 1 outside the residual limit", text)
             self.assertIn("| 1871.00 |", text)
             self.assertIn("| residual_exceeded |", text)
+
+
+class RampCampaignGrid(unittest.TestCase):
+    def test_campaign_covers_the_builders_grid_in_the_historical_order(self):
+        builder = _load("build_decks_grid", EXP / "build_decks.py")
+        points = builder.parse_points(None, testbench.load(EXP / "testbench"), mock.Mock())
+        self.assertEqual(sorted(ramp_campaign.POINTS), sorted(p.corner_id for p in points))
+        self.assertEqual(ramp_campaign.POINTS,
+                         [f"{c}_{t}c_{v}v" for c in ("ff", "fs", "tt", "sf", "ss")
+                          for t in ("-40", "27", "125") for v in ("1.08", "1.20", "1.32")])
+        self.assertEqual(ramp_campaign.FINE, ["ss_-40c_1.08v", "ss_27c_1.08v", "fs_-40c_1.08v", "fs_27c_1.08v"])
+
+    def test_a_manifest_change_moves_the_grid_and_the_supply_table(self):
+        tb = dataclasses.replace(testbench.load(EXP / "testbench"), temperatures_c=[85], supply_tolerance=0.05)
+        grid = ramp_campaign.campaign_grid(tb)
+        ids = {(p.corner.name, p.temp_c, p.vdd): p.corner_id for p in grid}
+        with mock.patch.multiple(ramp_campaign, GRID=grid, _IDS=ids):
+            table = ramp_campaign.share_table({p.corner_id: {"status": "missing"} for p in grid})
+        self.assertIn("| period 1.14 V (ns) | period 1.26 V (ns) |", table[0])
+        self.assertEqual(table[2], "| ff | 85 | unavailable | | | | | |")
+        self.assertEqual(len(table), 2 + 5)
 
 
 class Testbench(unittest.TestCase):
