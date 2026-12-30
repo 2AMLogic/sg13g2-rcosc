@@ -36,12 +36,14 @@ and temperature. Startup and ramp require an unaided DC operating point.
 rising output edge within 1.05 final periods of its end. Standby uses record
 0006's duration, windows and solver tolerances, with OUT at most 10 % of VDD in
 the last three windows. The executed PDK must match the pin in
-`../toolchain.json`. The linked records predate these checks. Their startup
-waveforms have not been re-graded for a late stall.
+`../toolchain.json`.
 
-The [fleet grid record](records/20261230-041410-d8b03a6/record.md) has 40 of 45
-startup points and all 45 ramp points; its
-[coverage note](records/20261230-041410-d8b03a6/notes.md) lists the five missing.
+The [fleet grid record](records/20261230-065500-0e121bc/record.md), graded with
+these checks, has 40 of 45 startup points and all 45 ramp points; its
+[coverage note](records/20261230-065500-0e121bc/notes.md) lists the five missing.
+It supersedes [the first grading](records/20261230-041410-d8b03a6/record.md) of
+the same fleet runs. The stand-in and first integrated records below predate
+these checks.
 
 The [first integrated phase and standby measurements](records/20261229-195520-679721f/record.md)
 include a [coverage note](records/20261229-195520-679721f/notes.md) with the single-point commands.
