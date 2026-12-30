@@ -63,7 +63,8 @@ def collect(work):
         if runs[name]["backend"] == "batch":
             remote = env.get("remote") or {}
             jobs = remote.get("fleet", [remote])
-            workers = [(job.get("worker_environment") or {}).get("pdk") or {} for job in jobs]
+            workers = [((job or {}).get("worker_environment") or {}).get("pdk") or {}
+                       for job in jobs]  # null: a shard that never launched
             versions = set()
             for worker in workers:
                 version = (worker.get("install") or {}).get("version") or worker.get("stamp_text")
