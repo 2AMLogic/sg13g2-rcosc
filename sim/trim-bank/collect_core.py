@@ -15,6 +15,12 @@ EDGES = [f"{edge}{n}" for edge in ("rise", "fall") for n in (10, 20, 30)]
 PROBES = ["i_rp", "i_cp", "i_sw", "tc7", "tf14"]
 
 
+def probe_names(stage):
+    if stage == "standin_mismatch":
+        return [*PROBES, "c_model"]
+    return PROBES if stage == "mismatch" else []
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -32,6 +38,51 @@ def measurements(log, names):
     return result
 
 
+def check_result(result, name, digest):
+    if (
+        result["id"] != name
+        or result["deck_sha256"] != digest
+        or result["status"] != "pass"
+        or result["exit_code"] != 0
+        or result["timed_out"]
+        or result["missing_outputs"]
+    ):
+        raise ValueError(f"{name}: incomplete unit or unexpected deck")
+
+
+def unit_rows(root, stage, name, digest):
+    """Read one completed KLT unit for a full report or a labelled progress record."""
+    check_result(json.loads((root / "unit.json").read_text())["result"], name, digest)
+    paired = stage in core.PAIRED_STAGES
+    rows = []
+    if sha((root / (name + ".spice")).read_bytes()) != digest:
+        raise ValueError(f"{name}: executed deck hash mismatch")
+    stdout = (root / "stdout.bin").read_bytes()
+    log = stdout.decode(errors="replace")
+    diagnostic = log + "\n" + (root / "stderr.bin").read_text(errors="replace")
+    if re.search(
+        r"^\s*(?:Error|Fatal|doAnalyses:)|Unknown model type .* - ignored|timestep too small|: no such command available",
+        diagnostic,
+        re.MULTILINE | re.IGNORECASE,
+    ):
+        raise ValueError(f"{name}: ngspice diagnostic in captured streams")
+    parts = re.split(r"^MEASURE_CODE (\d+)\s*$", log, flags=re.MULTILINE)
+    if parts[1::2] != (["127", "128"] if paired else []):
+        raise ValueError(f"{name}: unexpected sequence of trim codes")
+    for code, block in zip(parts[1::2] or [""], parts[2::2] or [log]):
+        data = measurements(block, EDGES + probe_names(stage))
+        rows.append(
+            {
+                "id": name,
+                "pair_code": code,
+                "deck_sha256": digest,
+                "stdout_sha256": sha(stdout),
+                **data,
+            }
+        )
+    return rows
+
+
 def collect(work, stage):
     directory = work / stage
     report = json.loads((directory / "report.json").read_text())
@@ -44,48 +95,11 @@ def collect(work, stage):
         or report["passed"] != len(units)
     ):
         raise ValueError(f"{stage}: incomplete or duplicate units")
-    paired = stage in core.PAIRED_STAGES
     rows = []
     for name, expected in core.stage_points(stage, work):
-        unit = units.pop(name)
-        root = directory / "out" / name
         digest = sha(expected.encode())
-        local = json.loads((root / "unit.json").read_text())["result"]
-        for u in (unit, local):
-            if (
-                u["id"] != name
-                or u["deck_sha256"] != digest
-                or u["status"] != "pass"
-                or u["exit_code"] != 0
-                or u["timed_out"]
-                or u["missing_outputs"]
-            ):
-                raise ValueError(f"{name}: incomplete unit or unexpected deck")
-        if sha((root / (name + ".spice")).read_bytes()) != digest:
-            raise ValueError(f"{name}: executed deck hash mismatch")
-        stdout = (root / "stdout.bin").read_bytes()
-        log = stdout.decode(errors="replace")
-        diagnostic = log + "\n" + (root / "stderr.bin").read_text(errors="replace")
-        if re.search(
-            r"^\s*(?:Error|Fatal|doAnalyses:)|Unknown model type .* - ignored|timestep too small|: no such command available",
-            diagnostic,
-            re.MULTILINE | re.IGNORECASE,
-        ):
-            raise ValueError(f"{name}: ngspice diagnostic in captured streams")
-        parts = re.split(r"^MEASURE_CODE (\d+)\s*$", log, flags=re.MULTILINE)
-        if parts[1::2] != (["127", "128"] if paired else []):
-            raise ValueError(f"{name}: unexpected sequence of trim codes")
-        for code, block in zip(parts[1::2] or [""], parts[2::2] or [log]):
-            data = measurements(block, EDGES + (PROBES if paired else []))
-            rows.append(
-                {
-                    "id": name,
-                    "pair_code": code,
-                    "deck_sha256": digest,
-                    "stdout_sha256": sha(stdout),
-                    **data,
-                }
-            )
+        check_result(units.pop(name), name, digest)
+        rows.extend(unit_rows(directory / "out" / name, stage, name, digest))
     if units or not rows:
         raise ValueError(f"{stage}: unexpected or empty coverage")
     with (work / f"{stage}.csv").open("w") as out:

@@ -761,9 +761,18 @@ class IntegratedTrim(unittest.TestCase):
                                      tc7=1.2 if code == 128 else 0, tf14=1.2 if code == 127 else 0,
                                      i_rp=-3e-5 * scale, i_cp=-3e-9 * scale, i_sw=-1e-5 * scale,
                                      rise10=1e-6, rise30=2.25e-6 + (code - 127) * 2.5e-9))
+        # Solver-level variation at a rail is still the intended logic state.
+        rows[-1]["tc7"] -= 2e-12
         grade = self.grade.mismatch_grades(rows)
         self.assertEqual(grade["mismatch"]["samples"], 3)
         self.assertEqual(grade["control"]["step_pct"]["stddev"], 0)
+        physical = [{**r, "c_model": -r["i_cp"] * 1e-6} for r in rows]
+        physical[-1]["i_cp"] *= 1.000024
+        # The stand-in binds its capacitor signature to its sampled PDK parameter.
+        self.grade.mismatch_grades(physical, cap_probe="c_model")
+        physical[-1]["c_model"] *= 1.000024
+        with self.assertRaisesRegex(ValueError, "pairing failed"):
+            self.grade.mismatch_grades(physical, cap_probe="c_model")
         for changed, message in (({"i_cp": -2e-9}, "pairing failed"),
                                  ({"tc7": 0}, "segment controls"),
                                  ({"stdout_sha256": "other"}, "different logs")):

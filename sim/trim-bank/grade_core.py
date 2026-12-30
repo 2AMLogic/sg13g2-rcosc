@@ -10,7 +10,7 @@ from pathlib import Path
 
 import analyze
 import core_campaign as core
-from collect_core import EDGES, PROBES
+from collect_core import EDGES, probe_names
 
 
 def checked_rows(record, stage):
@@ -26,7 +26,7 @@ def checked_rows(record, stage):
         if identity in seen or wanted.get(name) != row["deck_sha256"]:
             raise ValueError(f"{stage}: duplicate, unknown or changed deck {identity}")
         seen.add(identity)
-        for k in EDGES + (PROBES if pair else []):
+        for k in EDGES + probe_names(stage):
             row[k] = float(row[k])
             if not math.isfinite(row[k]):
                 raise ValueError(f"{stage}: non-finite {name}/{k}")
@@ -95,7 +95,7 @@ def supply_grades(cal, rows):
     return out
 
 
-def mismatch_grades(rows):
+def mismatch_grades(rows, cap_probe="i_cp"):
     by_seed = defaultdict(dict)
     for row in rows:
         by_seed[row["id"]][int(row["pair_code"])] = row
@@ -111,12 +111,16 @@ def mismatch_grades(rows):
             if before["stdout_sha256"] != after["stdout_sha256"]:
                 raise ValueError(f"{name}: sides come from different logs")
             for row, states in ((before, (0, 1.2)), (after, (1.2, 0))):
-                if (row["tc7"], row["tf14"]) != states:
+                if not all(
+                    math.isclose(row[key], value, abs_tol=1e-8, rel_tol=0)
+                    for key, value in zip(("tc7", "tf14"), states)
+                ):
                     raise ValueError(f"{name}: segment controls disagree with the code")
-            for k in ("i_rp", "i_cp", "i_sw"):
+            for k in ("i_rp", cap_probe, "i_sw"):
                 a, b = before[k], after[k]
-                if max(a, b) >= 0:
-                    raise ValueError(f"{name}: unexpected replica current at {k}")
+                expected_sign = 1 if k == "c_model" else -1
+                if min(expected_sign * a, expected_sign * b) <= 0:
+                    raise ValueError(f"{name}: unexpected replica sign at {k}")
                 spread = abs(a - b) / max(abs(a), abs(b))
                 if spread > tol:
                     raise ValueError(f"{name}: pairing failed at {k}")
@@ -125,7 +129,7 @@ def mismatch_grades(rows):
             f1, f2 = core.frequency(before), core.frequency(after)
             steps.append((f1 - f2) / f1)
         if mode == "mismatch":
-            triples = list(zip(probes["i_rp"], probes["i_cp"], probes["i_sw"]))
+            triples = list(zip(probes["i_rp"], probes[cap_probe], probes["i_sw"]))
             for i, triple in enumerate(triples):
                 if any(
                     all(math.isclose(a, b, rel_tol=tol) for a, b in zip(triple, other))
@@ -144,7 +148,9 @@ def mismatch_grades(rows):
             "zero": steps.count(0),
             "over_limit": sum(abs(s) > analyze.STEP_LIMIT for s in steps),
             "r_kohm": analyze.stats([-1.2 / i / 1000 for i in probes["i_rp"]]),
-            "c_ff": analyze.stats([-i * 1e9 for i in probes["i_cp"]]),
+            "c_ff": analyze.stats(
+                [v * (1e15 if cap_probe == "c_model" else -1e9) for v in probes[cap_probe]]
+            ),
             "switch_kohm": analyze.stats([-0.1 / i / 1000 for i in probes["i_sw"]]),
         }
     return result
@@ -191,7 +197,7 @@ def grade(record):
         "calibration": cal,
         "supply": supply_grades(cal, measured["supply"]),
         "paired_boundary": mismatch_grades(measured["mismatch"]),
-        "standin_paired_boundary": mismatch_grades(measured["standin_mismatch"]),
+        "standin_paired_boundary": mismatch_grades(measured["standin_mismatch"], cap_probe="c_model"),
     }
 
 

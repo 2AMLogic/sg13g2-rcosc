@@ -41,6 +41,8 @@ CTIM_LENGTH = "10.5u"
 SUPPLIES = analyze.HOLD_VDDS
 SEED = 20251229
 SAMPLES = analyze.MC_SAMPLES
+STANDIN_SEED = 20261230
+STANDIN_SAMPLES = 12
 PAIRED_STAGES = ("mismatch", "standin_mismatch")
 
 
@@ -207,6 +209,10 @@ def mismatch_deck(seed, mismatch, standin=False):
         "\nmeas tran i_sw FIND i(vsp) AT=5n"
         "\nmeas tran tc7 FIND v(tc7) AT=5n\nmeas tran tf14 FIND v(tf14) AT=5n"
     )
+    if standin:
+        # The historical bench's ramp current varied between codes. Read the
+        # sampled PDK device itself at the end of each solve.
+        measure += "\nset numdgt=15\nlet c_model = @c.xcp.c1[capacitance]\nprint c_model"
     return (
         body
         + f""".save v({node}) v(vc) i(vcp) i(vrp) i(vsp) v(tc7) v(tf14)
@@ -295,13 +301,16 @@ def stage_points(stage, work):
             yield tag, deck(corner, code, timing_load=bus, node_load=node)
         return
     if stage in PAIRED_STAGES:
-        modes = (("mismatch", SAMPLES), ("control", 3))
-        for mode, count in (reversed(modes) if stage == "standin_mismatch" else modes):
-            for i in range(count):
-                yield (
-                    f"{mode}-{SEED + i}",
-                    mismatch_deck(SEED + i, mode == "mismatch", stage == "standin_mismatch"),
-                )
+        standin = stage == "standin_mismatch"
+        start = STANDIN_SEED if standin else SEED
+        modes = (
+            (("control", 3), ("mismatch", STANDIN_SAMPLES))
+            if standin
+            else (("mismatch", SAMPLES), ("control", 3))
+        )
+        for mode, count in modes:
+            for seed in range(start, start + count):
+                yield f"{mode}-{seed}", mismatch_deck(seed, mode == "mismatch", standin)
         return
     if stage == "supply":
         for row in calibration(work):
@@ -355,6 +364,8 @@ def write(stage, work):
     directory = work / stage
     directory.mkdir(parents=True, exist_ok=True)
     entries = []
+    # Wall-clock budgets for a shared runner. The transient settings are in the deck.
+    timeout = 7200 if stage in PAIRED_STAGES else {"expanded": 3000, "refined": 1200}.get(stage, 300)
     for name, text in stage_points(stage, work):
         path = directory / f"{name}.spice"
         path.write_text(text)
@@ -362,7 +373,7 @@ def write(stage, work):
             {
                 "id": name,
                 "deck": path.name,
-                "timeout_s": 3000 if stage in ("expanded", *PAIRED_STAGES) else 300,
+                "timeout_s": timeout,
             }
         )
     if not entries:

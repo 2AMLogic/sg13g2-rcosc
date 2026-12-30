@@ -66,7 +66,10 @@ setting and exits unsuccessfully if a nominal step misses the target. Use
 verified per-deck completion records after an interruption.
 
 The additional `standin_mismatch` stage applies the same one-reset pairing
-and probe checks to the historical ideal-comparator circuit. It measures
+to the historical ideal-comparator circuit. For this bench the capacitor
+check reads `@c.xcp.c1[capacitance]` on the sampled PDK device after each
+transient. On the historical bench the small ramp current varied with
+code beyond the pairing tolerance. The frequency measurement uses
 the 10th, 20th and 30th rising 0.8 V and falling 0.4 V crossings at its
 timing node. It uses the original fixed MIM, comparator delay, driver
 and solver shunt capacitance. The two benches have separate measurements
