@@ -12,6 +12,12 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-30
 
+- **PR #44**: sim(enable-startup): complete integrated startup, ramp and standby evidence
+- **PR #43**: Integrate the capacitor trim bank and verify all 256 operating codes
+- **PR #25**: Integrate enable and bias startup with the #4 core; partial fleet grids (#6)
+- **PR #37**: chore(sim): trim bank sweeps, 45-corner calibration, supply and mismatch on the ideal bench (#5)
+- **Issue #6** (closed): Complete integrated oscillator startup, duty-cycle and standby verification
+- **Issue #5** (closed): Design a trim bank that is monotone at every code and covers every corner
 - **PR #35**: refactor(sim): derive ramp campaign points from the core period-split manifest
 - **PR #31**: refactor(sim): one reference corner list for trim sweep generation and grading
 - **PR #33**: refactor(sim): build enable-startup exclude lists from one PVT grid
