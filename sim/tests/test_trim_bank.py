@@ -121,7 +121,7 @@ class TrimGrader(unittest.TestCase):
         self.an = load_script("analyze")
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.work = Path(tmp.name)
+        self.work = Path(tmp.name).resolve()  # TMPDIR may be a symlink
         self.req = load_script("make_requests")
         self.bench = self.work / "sim/trim-bank"
         self.bench.mkdir(parents=True)
@@ -153,6 +153,15 @@ class TrimGrader(unittest.TestCase):
         path = self.work / (f"hold/{name}/report.json" if held else f"{name}.report.json")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"corners": units, "environment": env}))
+
+    def test_fixture_works_under_a_symlinked_tmpdir(self):
+        (self.work / "real").mkdir()
+        (self.work / "link").symlink_to(self.work / "real", target_is_directory=True)
+        fixture = TrimGrader()
+        self.addCleanup(fixture.doCleanups)
+        with mock.patch.object(tempfile, "tempdir", str(self.work / "link")):
+            fixture.setUp()
+        fixture.put_job("sweep", [])
 
     def test_reads_batch_set_members_and_both_kinds_of_row(self):
         self.put("sweep/report.json", [row("tt-typ-typ", 0, 16e6)])
