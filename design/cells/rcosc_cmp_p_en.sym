@@ -1,0 +1,32 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {}
+V {}
+S {}
+E {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"
+}
+T {rcosc_cmp_p_en} -90 -120 0 0 0.3 0.3 {}
+T {@name} -20 100 0 0 0.2 0.2 {}
+L 4 -100 -80 100 -80 {}
+L 4 -100 80 100 80 {}
+L 4 -100 -80 -100 80 {}
+L 4 100 -80 100 80 {}
+B 5 -102.5 -62.5 -97.5 -57.5 {name=vdd dir=inout}
+T {vdd} -90 -75 0 1 0.15 0.15 {layer=7}
+B 5 -102.5 -22.5 -97.5 -17.5 {name=vss dir=inout}
+T {vss} -90 -35 0 1 0.15 0.15 {layer=7}
+B 5 -102.5 17.5 -97.5 22.5 {name=in dir=inout}
+T {in} -90 5 0 1 0.15 0.15 {layer=7}
+B 5 -102.5 57.5 -97.5 62.5 {name=ref dir=inout}
+T {ref} -90 45 0 1 0.15 0.15 {layer=7}
+B 5 97.5 57.5 102.5 62.5 {name=nbp dir=inout}
+T {nbp} 90 45 0 0 0.15 0.15 {layer=7}
+B 5 97.5 -22.5 102.5 -17.5 {name=out dir=inout}
+T {out} 90 -35 0 0 0.15 0.15 {layer=7}
+B 5 97.5 17.5 102.5 22.5 {name=eni dir=inout}
+T {eni} 90 5 0 0 0.15 0.15 {layer=7}
+B 5 97.5 -62.5 102.5 -57.5 {name=enb dir=inout}
+T {enb} 90 -75 0 0 0.15 0.15 {layer=7}

@@ -1,0 +1,10 @@
+* Integrated #4/#6 oscillator: standby, schematic
+.param vdd_val=1.2
+.option cshunt=1e-17
+.include ../../../design/netlist/rcosc_enabled.spice
+Vdd vdd 0 {vdd_val}
+Ven en 0 PWL(0 0 1e-07 0 1.01e-07 {vdd_val} 1.1e-06 {vdd_val} 1.101e-06 0)
+Xosc vdd 0 en out cap rcosc_enabled
+Cpar cap 0 17.37f
+Cload out 0 20f
+.option method=gear reltol=1e-3 trtol=1 chgtol=1e-17 itl4=100
