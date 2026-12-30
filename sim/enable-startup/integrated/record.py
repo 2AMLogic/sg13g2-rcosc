@@ -16,6 +16,49 @@ DUT = (HERE / bench.NETLIST).resolve()
 GRID = set(itertools.product(*bench.GRID))
 EXPECTED = {"start": GRID, "ramp": GRID, "standby_hot": {("ff", 125, 1.32)},
             "standby_typ": {("tt", 27, 1.2)}}
+PDK_PIN = json.loads((HERE.parents[1] / "toolchain.json").read_text())["pdk_version"]
+
+
+def check_standby_deck(path, temp, vdd):
+    """Require record 0006's duration, windows and tolerances in the executed deck.
+
+    The netlist closure hashes only cover the circuit files; these settings come
+    from the request and appear in the per-corner deck alone.
+    """
+    expected = {
+        "tran": [f"tran {bench.rq.STANDBY_ANALYSIS}"],
+        ".meas": [m["spice"] for m in bench.rq.standby_windows()],
+        ".option": [".options gmin=1e-15 abstol=1e-15"],
+        ".temp": [f".temp {temp}"],
+        "alterparam": [f"alterparam vdd_val={vdd}"],
+    }
+    lines = [" ".join(line.split()).lower() for line in path.read_text().splitlines()]
+    for card, wanted in expected.items():
+        found = [line for line in lines if line.startswith(card)]
+        if found != [line.lower() for line in wanted]:
+            raise ValueError(f"{path}: {card} lines differ from the record 0006 standby run")
+
+
+def check_pdk(backend, env, pdk):
+    """(executed PDK, whether it is confirmed to be the pin, batch worker entries)."""
+    if backend != "batch":
+        version = str(pdk.get("version") or "unverified").split(":")[-1]
+        return {**pdk, "version": version}, version == PDK_PIN, []
+    remote = env.get("remote") or {}
+    jobs = remote.get("fleet", [remote])
+    workers, launched, versions = [], [], set()
+    for job in jobs:  # None: a shard that never launched, so it ran no corner
+        worker = ((job or {}).get("worker_environment") or {}).get("pdk") or {}
+        version = (worker.get("install") or {}).get("version") or worker.get("stamp_text")
+        if worker.get("stamp_scope") != "executed" or not version:
+            version = "unverified"
+        version = version.split(":")[-1]
+        workers.append(worker)
+        versions.add(version)
+        if job is not None:
+            launched.append(version)
+    info = {"source": "batch workers", "version": ", ".join(sorted(versions))}
+    return info, bool(launched) and set(launched) == {PDK_PIN}, workers
 
 
 def grade_wave(name, path, vdd):
@@ -60,22 +103,15 @@ def collect(work):
                       "engine_version": env["engine_version"], "pdk": prov["pdk"],
                       "klt": prov["klt_version"], "jobs": grade.job_ids(env),
                       "deck_sha256": grade.sha(deck), "report_sha256": grade.sha(path)}
+        info, pinned, workers = check_pdk(runs[name]["backend"], env, prov.get("pdk") or {})
+        runs[name]["pdk"] = info
         if runs[name]["backend"] == "batch":
-            remote = env.get("remote") or {}
-            jobs = remote.get("fleet", [remote])
-            workers = [((job or {}).get("worker_environment") or {}).get("pdk") or {}
-                       for job in jobs]  # null: a shard that never launched
-            versions = set()
-            for worker in workers:
-                version = (worker.get("install") or {}).get("version") or worker.get("stamp_text")
-                if worker.get("stamp_scope") == "executed" and version:
-                    versions.add(version.removeprefix("store:"))
-                else:
-                    versions.add("unverified")
             runs[name]["worker_pdks"] = workers
-            runs[name]["pdk"] = {"source": "batch workers", "version": ", ".join(sorted(versions))}
-            if versions != {prov["pdk"]["version"].removeprefix("fetched:")}:
-                problems.append(f"{name}: worker PDK differs from or cannot confirm the requested pin")
+        if not pinned:
+            problems.append(f"{name}: executed PDK {info['version']} is not the pinned "
+                            f"{PDK_PIN}; no point of this run is credited")
+        elif "unverified" in info["version"]:
+            problems.append(f"{name}: a never-launched shard reports no PDK")
         for corner in report["corners"]:
             key = grade.point_key(corner)
             if key not in expected or key in seen:
@@ -93,12 +129,15 @@ def collect(work):
             if sections != [f"mos_{key[0]}", "res_typ", "cap_typ"]:
                 raise ValueError(f"{circuit}: unexpected sections {sections}")
             if name.startswith("standby"):
+                check_standby_deck(circuit, key[1], key[2])
                 row = grade.standby({"corners": [corner]})
-                passed = row["settled"]
+                out_low = max(row["vout_max_windows_v"][-3:]) <= grade.STATE_TOL * key[2]
+                passed = row["settled"] and out_low
             else:
                 row, passed = grade_wave(name, Path(artifacts["waveform"]), key[2])
             if name == "start" and key == ("tt", 27, 1.2):
                 passed &= 15.2 <= row["long"].get("f_final_mhz", 0) <= 16.8
+            passed &= pinned
             rows.append({"run": name, "mos": key[0], "temp_c": key[1], "vdd": key[2],
                          "corner_deck_sha256": grade.sha(circuit), "pass": passed, **row})
             if not passed:

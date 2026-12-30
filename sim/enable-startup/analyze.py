@@ -119,7 +119,10 @@ def segment(w: Wave, vdd: float, t0: float, t1: float) -> dict:
         min_pulse_frac=min(widths) / t_final,
         partial_swings=partial_swings(out, vdd, lo, hi),
     )
-    if n - first - 1 >= 10:
+    # an output that stops while EN stays high leaves T_final untouched
+    tail = t1 - rises[-1]
+    seg["last_rise_before_end_ns"] = tail * 1e9
+    if n - first - 1 >= 10 and tail <= (1 + BAND) * t_final:
         startup = rises[first + 1] - t0
         seg.update(starts=True, startup_ns=startup * 1e9,
                    **{"pass": startup <= STARTUP_LIMIT})

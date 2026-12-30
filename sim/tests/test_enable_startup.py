@@ -1,5 +1,7 @@
 """Boundary cases for the 0006 waveform measurements."""
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -9,6 +11,7 @@ from unittest.mock import patch
 INTEGRATED = Path(__file__).resolve().parents[1] / "enable-startup" / "integrated"
 with patch.dict(sys.modules), patch.object(sys, "path", [str(INTEGRATED), *sys.path]):
     sys.modules.pop("analyze", None)
+    import record
     from record import bench, grade
 
 
@@ -59,6 +62,94 @@ class Grading(unittest.TestCase):
         w.sig = {"v(out)": [int(k < 2540 and k % 10 < 5) for k in range(2601)],
                  "v(pbias)": [0.7] * len(w.t), "v(nbias)": [0.4] * len(w.t)}
         self.assertFalse(grade.grade_ramp(w, 1)["oscillates"])
+
+    def test_a_late_stall_with_enable_high_fails_the_segment(self):
+        def run(last_high):
+            w = grade.Wave.__new__(grade.Wave)
+            w.t = [k * 1e-9 for k in range(2001)]
+            w.sig = {"v(out)": [int(k < last_high and k % 60 >= 30) for k in range(2001)]}
+            return grade.segment(w, 1, 0, w.t[-1])
+
+        self.assertTrue(run(2001)["pass"])
+        stalled = run(1650)  # over six periods without a rising edge
+        self.assertFalse(stalled["starts"])
+        self.assertFalse(stalled["pass"])
+
+
+class Collecting(unittest.TestCase):
+    """collect() on a synthetic standby_typ report and executed corner deck."""
+
+    def collect(self, *, edit=lambda deck: deck, backend="local", version="0.3.0",
+                worker="0.3.0", fleet=None, vout=1e-6):
+        rq = bench.rq
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            lines = [f".lib x {s}" for s in ("mos_tt", "res_typ", "cap_typ")]
+            lines += [".temp 27", ".options gmin=1e-15 abstol=1e-15",
+                      *[m["spice"] for m in rq.standby_windows()],
+                      "alterparam vdd_val=1.2", f"tran {rq.STANDBY_ANALYSIS}"]
+            (work / "corner.cir").write_text(edit("\n".join(lines) + "\n"))
+            values = [{"name": f"idd_w{k}", "value": -1e-8} for k in range(rq.WINDOWS)]
+            values += [{"name": f"vout_w{k}", "value": vout} for k in range(rq.WINDOWS)]
+            env = {"netlist_closure": [{"sha256": grade.sha(record.DUT)},
+                                       {"sha256": grade.sha(record.HERE / "standby.spice")}],
+                   "backend": {"resolved": backend}, "engine": "ngspice",
+                   "engine_version": "47"}
+            if backend == "batch":
+                job = {"worker_environment": {"pdk": {"stamp_scope": "executed",
+                                                      "install": {"version": worker}}}}
+                env["remote"] = {"fleet": fleet if fleet is not None else [job]}
+            corner = {"process": "tt-typ-typ", "temperature_c": 27,
+                      "params": {"vdd_val": 1.2}, "status": "pass", "engine_exit_code": 0,
+                      "artifacts": {"deck": str(work / "corner.cir")},
+                      "measurements": values}
+            (work / "standby_typ.report.json").write_text(json.dumps({
+                "environment": env, "corners": [corner],
+                "provenance": {"pdk": {"version": f"fetched:{version}"}, "klt_version": "x"}}))
+            rows, _, problems = record.collect(work)
+        return rows[0]["pass"], [p for p in problems if "missing report" not in p]
+
+    def test_pinned_standby_run_is_credited_on_both_backends(self):
+        for backend in ("local", "batch"):
+            self.assertEqual(self.collect(backend=backend), (True, []))
+
+    def test_shortened_run_with_active_mode_windows_is_rejected(self):
+        def shorten(deck):
+            deck = deck.replace(bench.rq.STANDBY_ANALYSIS, "1n 9e-07 0 0.5u")
+            return "\n".join(line.split(" from=")[0] + " from=6e-07 to=8e-07"
+                             if line.startswith(".meas") else line
+                             for line in deck.splitlines())
+
+        with self.assertRaisesRegex(ValueError, "tran lines differ"):
+            self.collect(edit=shorten)
+
+    def test_each_standby_setting_is_checked(self):
+        for old, new in (("from=0.000101101", "from=6e-07"),
+                         ("abstol=1e-15", "abstol=1e-12"),
+                         (".temp 27", ".temp 27\n.options reltol=0.1"),
+                         ("vdd_val=1.2", "vdd_val=1.08")):
+            with self.subTest(new=new), self.assertRaisesRegex(ValueError, "record 0006"):
+                self.collect(edit=lambda deck: deck.replace(old, new, 1))
+
+    def test_record_0006_standby_windows(self):
+        self.assertEqual((bench.rq.WINDOWS, bench.rq.WINDOW), (9, 100e-6))
+        self.assertEqual(bench.rq.standby_windows()[0]["spice"].split()[-2:],
+                         ["from=0.000101101", "to=0.000201101"])
+
+    def test_output_high_in_a_settled_window_fails(self):
+        passed, problems = self.collect(vout=1.2)
+        self.assertFalse(passed)
+        self.assertTrue(problems)
+
+    def test_unpinned_executed_pdk_is_not_credited(self):
+        for case in ({"version": "0.4.0"},
+                     {"backend": "batch", "version": "0.4.0", "worker": "0.4.0"},
+                     {"backend": "batch", "worker": None},
+                     {"backend": "batch", "fleet": [None]}):
+            with self.subTest(**case):
+                passed, problems = self.collect(**case)
+                self.assertFalse(passed)
+                self.assertIn("PDK", problems[0])
 
 
 if __name__ == "__main__":
