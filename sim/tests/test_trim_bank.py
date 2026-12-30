@@ -86,7 +86,7 @@ def row(corner, code, f, vdd=1.2, sample=None):
     """A unit as klt reports it; `monte_carlo` is null outside a sampled run."""
     values = {"th_a": 1e-6, "th_b": 1e-6 + 20 / f, "tl_a": 1.1e-6, "tl_b": 1.1e-6 + 20 / f,
               "vc_min": 0.4, "vc_max": 0.8}
-    return {"process": corner, "params": {"code": code, "vdd_val": vdd}, "status": "pass",
+    return {"process": corner, "temperature_c": 25, "params": {"code": code, "vdd_val": vdd}, "status": "pass",
             "monte_carlo": None if sample is None else {"sample_index": sample},
             "measurements": [{"name": k, "value": v} for k, v in values.items()]}
 
@@ -122,11 +122,37 @@ class TrimGrader(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.work = Path(tmp.name)
+        self.req = load_script("make_requests")
+        self.bench = self.work / "sim/trim-bank"
+        self.bench.mkdir(parents=True)
+        for path in (*self.an.HERE.glob("sweep*.request.json"), *self.an.HERE.glob("*.spice")):
+            shutil.copy(path, self.bench)
+        bank = self.work / "design/netlist"
+        bank.mkdir(parents=True)
+        shutil.copy(NETLIST, bank)
+        self.an.HERE = self.req.HERE = self.bench
 
     def put(self, rel, corners):
         path = self.work / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"corners": corners}))
+
+    def generate(self, phase, inputs):
+        with mock.patch.object(sys, "argv", ["make_requests.py", phase, str(inputs)]):
+            self.req.main()
+
+    def put_job(self, name, units, *, held=False):
+        request = json.loads((self.bench / f"{name}.request.json").read_bytes())
+        netlist = request["netlist"]
+        bank = "ideal_trim.spice" if netlist == "bench_ideal.spice" else self.req.BANK
+        closure = [{"path": str((self.bench / f).resolve().relative_to(self.work)), "scope": "repo",
+                    "sha256": self.an.sha(self.bench / f)} for f in (netlist, bank)]
+        env = {"netlist_sha256": closure[0]["sha256"], "netlist_closure": closure}
+        if "monte_carlo" in request:
+            env["monte_carlo"] = request["monte_carlo"]
+        path = self.work / (f"hold/{name}/report.json" if held else f"{name}.report.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"corners": units, "environment": env}))
 
     def test_reads_batch_set_members_and_both_kinds_of_row(self):
         self.put("sweep/report.json", [row("tt-typ-typ", 0, 16e6)])
@@ -224,7 +250,8 @@ class TrimGrader(unittest.TestCase):
     def calibrate(self, skip=(), centre=100):
         pred = self.predictions()
         (self.work / "cal_predictions.json").write_text(json.dumps(pred))
-        self.put("cal.report.json", [
+        self.generate("cal", self.work)
+        self.put_job("cal", [
             row("-".join(p["corner"]), n, 16e6 - 2e4 * (n - centre))
             for p in pred for n in p["codes"] if n not in skip])
         with contextlib.redirect_stdout(io.StringIO()):
@@ -249,16 +276,28 @@ class TrimGrader(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.an.held({"corners": [bad]}, expected, "x")
 
-    def mc_campaign(self, inputs, mc_corner="tt-typ-typ"):
+    def mc_campaign(self, inputs, mc_corner="tt-typ-typ", calibration=None):
         codes = [126, 127, 128, 129]
         inputs.mkdir(exist_ok=True)
         (inputs / "mc_codes.json").write_text(json.dumps(codes))
-        (inputs / "calibration.json").write_text(json.dumps([{"corner": ["tt", "typ", "typ"], "code": 123}]))
+        calibration = calibration or [{"corner": mc_corner.split("-"), "code": 123}]
+        (inputs / "calibration.json").write_text(json.dumps(calibration))
+        with mock.patch.object(self.req, "TYP", tuple(mc_corner.split("-"))):
+            self.generate("hold", inputs)
         for tag in self.an.SWITCH_MODES:
             for vdd in self.an.HOLD_VDDS:
-                self.put(f"hold/supply_{tag}_{vdd:.2f}v/report.json", [row("tt-typ-typ", 123, 16e6, vdd=vdd)])
+                centre, slope = (16e6, 0.02) if tag == "real" else (18e6, 0.015)
+                f = centre * (1 + slope * (vdd - 1.2))
+                self.put_job(f"supply_{tag}_{vdd:.2f}v",
+                             [row("-".join(c["corner"]), c["code"], f, vdd=vdd) for c in calibration], held=True)
         for tag in self.an.MC_TAGS:
             for code in codes:
+                name = f"mc_{tag}_{code}"
+                suffix = "_mismatch" if tag == "mismatch" else ""
+                mos, res, cap = mc_corner.split("-")
+                cards = (f".lib /pdk/cornerMOSlv.lib mos_{mos}{suffix}\n"
+                         f".lib /pdk/cornerRES.lib res_{res}{suffix}\n"
+                         f".lib /pdk/cornerCAP.lib cap_{cap}{suffix}\n")
                 samples = []
                 # Different report order must still pair by sample index.
                 order = range(30) if code % 2 == 0 else reversed(range(30))
@@ -271,14 +310,21 @@ class TrimGrader(unittest.TestCase):
                     code_noise = 1 + 1e-9 if code == 129 else 1
                     unit["measurements"].extend({"name": key, "value": value * draw * code_noise}
                                                 for key, value in probes.items())
+                    deck = self.work / "hold" / name / str(sample) / "corner.cir"
+                    deck.parent.mkdir(parents=True, exist_ok=True)
+                    deck.write_text(cards)
+                    unit["artifacts"] = {"deck": str(deck)}
                     samples.append(unit)
-                self.put(f"hold/mc_{tag}_{code}/report.json", samples)
+                self.put_job(name, samples, held=True)
 
     def test_mismatch_grade_uses_the_request_generator_reference_corner(self):
         with mock.patch("make_requests.TYP", ("ff", "typ", "typ")):
             analyzer = load_script("analyze")
         self.mc_campaign(self.work, mc_corner="ff-typ-typ")
-        grade = analyzer.final_grades(self.work, self.work / "hold")
+        analyzer.HERE = self.bench
+        with contextlib.redirect_stdout(io.StringIO()):
+            analyzer.cmd_final(self.work)
+        grade = json.loads((self.work / "final_grades.json").read_bytes())
         self.assertEqual(grade["mismatch"]["pairing"]["status"], "verified")
 
     def test_final_grade_saves_cross_code_readings_and_their_measured_spread(self):
@@ -310,9 +356,57 @@ class TrimGrader(unittest.TestCase):
             shutil.copyfile(hold / f"mc_control_{code}/report.json", hold / f"mc_mismatch_{code}/report.json")
         output = self.work / "final_grades.json"
         output.write_text("stale grade")
+        with self.assertRaisesRegex(SystemExit, "mc_mismatch_126: .*model sections"):
+            self.an.cmd_final(self.work)
+        self.assertFalse(output.exists())
+        # Even a report pointing at mismatch decks needs distinct measured draws.
+        for code in range(126, 130):
+            path = hold / f"mc_mismatch_{code}/report.json"
+            report = json.loads(path.read_bytes())
+            for unit in report["corners"]:
+                sample = unit["monte_carlo"]["sample_index"]
+                unit["artifacts"]["deck"] = str(path.parent / str(sample) / "corner.cir")
+            path.write_text(json.dumps(report))
         with self.assertRaisesRegex(SystemExit, "indistinguishable"):
             self.an.cmd_final(self.work)
         self.assertFalse(output.exists())
+
+    def test_mismatch_reports_cannot_stand_in_for_the_nominal_control(self):
+        self.mc_campaign(self.work)
+        hold = self.work / "hold"
+        for code in range(126, 130):
+            shutil.copyfile(hold / f"mc_mismatch_{code}/report.json", hold / f"mc_control_{code}/report.json")
+        with self.assertRaisesRegex(SystemExit, "mc_control_126: .*model sections"):
+            self.an.cmd_final(self.work)
+        # Even a report with no saved .lib evidence contradicts a nominal
+        # control if its replica measurements vary between draws at fixed code.
+        for code in range(126, 130):
+            path = hold / f"mc_control_{code}/report.json"
+            report = json.loads(path.read_bytes())
+            for unit in report["corners"]:
+                unit.pop("artifacts")
+            path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(SystemExit, "mc_control_126: nominal i_rp varies across samples"):
+            self.an.cmd_final(self.work)
+        self.assertFalse((self.work / "final_grades.json").exists())
+
+    def test_missing_per_sample_section_evidence_withholds_comparison(self):
+        self.mc_campaign(self.work)
+        path = self.work / "hold/mc_control_128/7/corner.cir"
+        path.unlink()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.an.cmd_final(self.work)
+        grade = json.loads((self.work / "final_grades.json").read_bytes())["mismatch"]
+        self.assertEqual(grade["model_sections"]["status"], "unverified")
+        reports = grade["model_sections"]["reports"]
+        self.assertEqual(reports["mc_control_128"]["missing_samples"], [7])
+        deck = self.work / "hold/mc_control_128/8/corner.cir"
+        self.assertEqual(reports["mc_control_128"]["deck_sha256_by_sample"]["8"], self.an.sha(deck))
+        self.assertEqual(grade["pairing"]["status"], "unverified")
+        for tag in self.an.MC_TAGS:
+            self.assertNotIn("steps_over_limit_samples", grade[tag])
+            self.assertNotIn("steps_reversed_samples", grade[tag])
+            self.assertIn("same_index_steps_pct", grade["per_sample"][tag][0])
 
     def test_two_mismatch_draws_within_probe_tolerance_are_ambiguous(self):
         self.mc_campaign(self.work)
@@ -385,7 +479,7 @@ class TrimGrader(unittest.TestCase):
                     units[0]["monte_carlo"]["sample_index"] = units[1]["monte_carlo"]["sample_index"]
                 else:
                     units.pop()
-                self.put(report, units)
+                (self.work / report).write_text(json.dumps({**json.loads(original), "corners": units}))
                 output.write_text("stale grade")
                 with self.assertRaisesRegex(SystemExit, message):
                     self.an.cmd_final(self.work)
@@ -399,11 +493,26 @@ class TrimGrader(unittest.TestCase):
         with mock.patch.dict(sys.modules, analyze=self.an):
             collector = load_script(f"{TRIM_RECORD}/collect")
         inputs = self.work / "calm"
-        self.mc_campaign(inputs)
-        (inputs / "cal_predictions.json").write_text("[]")
+        archived = ROOT / "sim/trim-bank" / TRIM_RECORD
+        self.mc_campaign(inputs, calibration=json.loads((archived / "calibration.json").read_bytes()))
+        shutil.copy(archived / "cal_predictions.json", inputs)
         (inputs / "final_grades.json").write_text('"stale grade"')
-        for name in ("cal", "cal_topup"):
-            self.put(f"{name}.report.json", [row("tt-typ-typ", 123, 16e6)])
+        self.generate("cal", inputs)
+        predictions = json.loads((inputs / "cal_predictions.json").read_bytes())
+        measured = json.loads((archived / "cal_measured_mhz.json").read_bytes())
+        initial, topup, extra_units = [], [], []
+        for p in predictions:
+            corner = "-".join(p["corner"])
+            for code, mhz in measured[corner].items():
+                n = int(code)
+                if n in p["codes"]:
+                    initial.append(row(corner, n, mhz * 1e6))
+                else:
+                    topup.append(row(corner, n, mhz * 1e6))
+                    extra_units.append(self.req.unit(*p["corner"], n, 1.2))
+        self.req.write("cal_topup", self.req.request("bench.spice", extra_units, 0.1e-9, self.req.meas_cards(1.2)))
+        self.put_job("cal", initial)
+        self.put_job("cal_topup", topup)
         default = "records/20261230-023500-ce744b2/provenance.json"
         original = json.loads((ROOT / "sim/trim-bank" / default).read_text())[0]
         stamp = original["worker_pdk"]
@@ -415,34 +524,23 @@ class TrimGrader(unittest.TestCase):
                                                                                  "stamp_scope": "image"}}},
             {"job_id": "absent", "worker_pdk": stamp, "worker_environment": {"capture": "absent"}},
         ]
-        requests = self.work / "requests"
-        requests.mkdir()
         for name in ("sweep", "sweep_refined"):
             req_path = self.an.HERE / f"{name}.request.json"
             request = json.loads(req_path.read_bytes())
-            deck = self.an.HERE / request["netlist"]
-            shutil.copy(req_path, requests)
-            shutil.copy(deck, requests)
             units = []
             for u in request["corners"]["units"]:
                 code = u["params"]["code"]
                 units.append({**row(u["process"]["name"], code, 20e6 - 3e4 * code),
                               "temperature_c": u["temperature_c"]})
-            (self.work / f"{name}.report.json").write_text(json.dumps({
-                "corners": units, "environment": {"netlist_sha256": self.an.sha(deck)}}))
+            self.put_job(name, units)
         for path in (*self.work.glob("*.report.json"), *self.work.glob("hold/*/report.json")):
             name = path.parent.name if path.name == "report.json" else path.name.removesuffix(".report.json")
             report = json.loads(path.read_text())
             remote = reported_jobs[0] if name == "cal_topup" else {"fleet": reported_jobs}
             report.setdefault("environment", {})["remote"] = remote
             path.write_text(json.dumps(report))
-            if name not in ("sweep", "sweep_refined"):
-                (requests / f"{name}.request.json").write_text("{}")
         record = self.work / "record"
         record.mkdir()
-        patch = mock.patch.object(collector.a, "HERE", requests)
-        patch.start()
-        self.addCleanup(patch.stop)
         with contextlib.redirect_stdout(io.StringIO()):
             self.an.cmd_sweep(self.work)
         return collector, record, original
@@ -497,6 +595,116 @@ class TrimGrader(unittest.TestCase):
         self.assertTrue(grade["complete"])
         self.assertFalse(grade["monotone"])
         self.assertIn(127, grade["over_limit"])
+
+    def test_recollected_calibration_selects_from_both_hashed_reports(self):
+        collector, record, _ = self.record_campaign()
+        collector.collect(self.work, record)
+        before = {p.name: p.read_bytes() for p in record.iterdir()}
+        grades = json.loads(before["calibration.json"])
+        measured = json.loads(before["cal_measured_mhz.json"])
+        self.assertEqual(len(grades), 45)
+        self.assertEqual(sum(len(fs) for fs in measured.values()), 826)
+        for grade in grades:
+            fs = measured["-".join(grade["corner"])]
+            best = grade["code"]
+            self.assertEqual(best, int(min(fs, key=lambda n: abs(fs[n] - 16))))
+            self.assertEqual([grade[k] for k in ("f_prev_mhz", "f_mhz", "f_next_mhz")],
+                             [fs[str(n)] for n in (best - 1, best, best + 1)])
+            self.assertGreaterEqual(grade["f_prev_mhz"], 16)
+            self.assertLessEqual(grade["f_next_mhz"], 16)
+
+        corner = "tt-typ-typ"
+        path = self.work / "cal.report.json"
+        report = json.loads(path.read_bytes())
+        for unit in report["corners"]:
+            if unit["process"] == corner:
+                n = unit["params"]["code"]
+                unit["measurements"] = row(corner, n, measured[corner][str(n)] * 1.002e6)["measurements"]
+        path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(SystemExit, "ran code 123, calibration holds 124"):
+            collector.collect(self.work, record)
+        self.assertEqual({p.name: p.read_bytes() for p in record.iterdir()}, before)
+
+        # Supply jobs rerun at the new code can now be compared. The saved
+        # selection in calm/ still points to code 123.
+        grades[0]["code"] = 124
+        self.mc_campaign(self.work / "rerun", calibration=grades)
+        collector.collect(self.work, record)
+        cal = json.loads((record / "calibration.json").read_bytes())
+        final = json.loads((record / "final_grades.json").read_bytes())
+        self.assertEqual(final["calibration"], cal)
+        self.assertEqual(final["supply"][0]["code"], cal[0]["code"])
+        self.assertEqual(cal[0]["code"], 124)
+        self.assertEqual(json.loads((self.work / "calm/calibration.json").read_bytes())[0]["code"], 123)
+        self.assertAlmostEqual(cal[0]["f_mhz"], 16.00595, places=5)
+        self.assertAlmostEqual(cal[0]["f_prev_mhz"], 16.04025, places=5)
+        self.assertAlmostEqual(cal[0]["f_next_mhz"], measured[corner]["125"] * 1.002)
+        prov = json.loads((record / "provenance.json").read_bytes())
+        self.assertEqual(prov["cal"]["report_sha256"], self.an.sha(path))
+
+    def test_cal_and_final_grade_the_separate_reports_in_the_run_directory(self):
+        self.record_campaign()
+        inputs = self.work / "calm"
+        shutil.copy(inputs / "cal_predictions.json", self.work)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.an.cmd_cal(self.work)
+        selected = json.loads((self.work / "calibration.json").read_bytes())
+        self.assertEqual(len(selected), 45)
+        self.assertEqual(selected[0]["code"], 123)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.an.cmd_final(self.work)
+        output = self.work / "final_grades.json"
+        self.assertEqual(json.loads(output.read_bytes())["calibration"], selected)
+        selected[0]["f_prev_mhz"] += 0.1
+        (self.work / "calibration.json").write_text(json.dumps(selected))
+        with self.assertRaisesRegex(SystemExit, "differs from the measured calibration"):
+            self.an.cmd_final(self.work)
+        self.assertFalse(output.exists())
+
+    def test_failed_topup_bracket_cannot_reuse_previous_calibration(self):
+        collector, record, _ = self.record_campaign()
+        path = self.work / "cal_topup.report.json"
+        report = json.loads(path.read_bytes())
+        name = report["corners"][0]["process"]
+        for unit in report["corners"]:
+            if unit["process"] == name:
+                unit["status"] = "error"
+        path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(SystemExit, f"no measured calibration bracket.*{name}"):
+            collector.collect(self.work, record)
+        self.assertEqual(list(record.iterdir()), [])
+
+    def test_copied_real_supply_reports_cannot_grade_as_ideal(self):
+        collector, record, _ = self.record_campaign()
+        hold = self.work / "hold"
+        for vdd in self.an.HOLD_VDDS:
+            real = hold / f"supply_real_{vdd:.2f}v/report.json"
+            ideal = hold / f"supply_ideal_{vdd:.2f}v/report.json"
+            shutil.copyfile(real, ideal)
+        with self.assertRaisesRegex(SystemExit, "supply_ideal_1.08v: .*another deck"):
+            collector.collect(self.work, record)
+        self.assertEqual(list(record.iterdir()), [])
+
+    def test_wrong_temperature_bank_and_mc_schedule_are_rejected(self):
+        self.mc_campaign(self.work)
+        for name, fault, message in (("supply_ideal_1.32v", "temperature", "operating conditions"),
+                                     ("supply_real_1.20v", "bank", "netlist closure"),
+                                     ("mc_control_129", "seed", "Monte Carlo settings")):
+            with self.subTest(name=name):
+                path = self.work / f"hold/{name}/report.json"
+                raw = path.read_bytes()
+                report = json.loads(raw)
+                if fault == "temperature":
+                    report["corners"][0]["temperature_c"] = 50
+                elif fault == "bank":
+                    report["environment"]["netlist_closure"][1]["sha256"] = self.an.sha(self.bench / "ideal_trim.spice")
+                else:
+                    report["environment"]["monte_carlo"]["seed"] += 1
+                path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(SystemExit, message):
+                    self.an.cmd_final(self.work)
+                self.assertFalse((self.work / "final_grades.json").exists())
+                path.write_bytes(raw)
 
     def test_decks(self):
         req = load_script("make_requests")

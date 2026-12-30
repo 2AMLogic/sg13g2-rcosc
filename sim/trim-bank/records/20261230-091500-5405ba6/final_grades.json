@@ -2301,7 +2301,11 @@
  "mismatch": {
   "pairing": {
    "status": "unverified",
-   "reason": "Original per-code probe readings are unavailable in this record."
+   "reason": "The record lacks the original per-code probe readings and sample seeds."
+  },
+  "model_sections": {
+   "status": "unverified",
+   "reason": "The record retains the request and bench hashes. The per-sample decks selecting the MOS, resistor and capacitor sections are unavailable."
   },
   "per_sample": {
    "mismatch": [

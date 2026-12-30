@@ -14,7 +14,7 @@ merged #4 core and not extracted (record 0005). This record does **not** close
 | Model libraries (client hashes) | `cornerMOSlv.lib` `03d505847c88…`, `cornerRES.lib` `2c1850210414…`, `cornerCAP.lib` `4fc4a0f17ca2…` |
 | Runner | ngspice-47, klt 0.10.9 on the fleet; client klt 0.10.17.dev278+gd260b1595ab7 |
 | Runner PDK stamps | Earlier worker captures establish the installed bundle `ihp-sg13g2` `store:0.3.0` for 18 listed sweep jobs. `provenance.json` cites the capture by job ID and retains its scope and diagnostics. The executed stamp is **unverified** for the other 56 listed jobs because their original captures are unavailable here. The library hashes above are client evidence. |
-| Conditions | 25 °C; 1.2 V except the supply comparison; joint `mos_*`, `res_*`, `cap_*` sections (`*_mismatch` in the mismatch run) |
+| Requested conditions | 25 °C and 1.2 V except the supply comparison. The mismatch requests select joint `mos_*_mismatch`, `res_*_mismatch` and `cap_*_mismatch` sections. The control requests select the corresponding nominal sections. |
 | Settings | default 0.1 ns, `reltol` 1e-4; refined 0.05 ns, `reltol` 1e-5. Calibration, supply and mismatch use the default |
 | Parasitics and stand-ins | 50 fF on `vc`, 0.27 fF on each of 511 trim nodes (estimates, not extracted); ideal comparators with a 2.5 ns delay, behavioural latch, 200 Ω driver, estimated `rppd` 0.5 × 78 µm, thermometer lines driven from `code` |
 
@@ -163,9 +163,12 @@ calibration, and `analyze.py final` checks each report's code against it.
 
 ## 4. Mismatch at the segment boundary
 
-`tt/typ/typ` with mismatch sections, codes 126 to 129 (127 to 128 switches one
-16-unit block on and 15 fine units off), 25 °C, 1.2 V, 30 samples, seed
-20251229, `seed_scope: shared`, with a mismatch-off control.
+The mismatch and nominal-control requests cover `tt/typ/typ` at codes 126–129.
+The transition from 127 to 128 switches one 16-unit block on and 15 fine
+units off. Both requests specify 25 °C, 1.2 V, 30 samples, seed 20251229
+and `seed_scope: shared`. The model sections used in the historical runs
+are unverified. Their per-sample decks are unavailable, and both requests
+at a given code identify the same `bench_mc.spice`.
 
 **Pairing is unverified for this run.** Each code was submitted separately.
 The retained grades contain the per-code frequencies and one replica probe
@@ -190,22 +193,22 @@ most `1e-7` (0.1 ppm), with a spread of zero for four zero readings. This
 tolerance allows for solver noise and is well below the percent-scale
 replica variation between samples. At every code, each mismatch sample's
 probe readings must match only its own sample at the lowest code within
-that tolerance. Constant readings are valid for the mismatch-off control.
+that tolerance. At each fixed code, the control replica readings must
+also agree across sample indices within the same tolerance.
 At each index the reported ngspice, process and mismatch seeds must agree
 across codes. The grader saves those three seeds alongside the readings
 and requires distinct ngspice and mismatch seeds across mismatch draws.
 The probes check three replica devices. Pairing of the other devices relies
 on the shared seeds and identical deck.
 
-At code 128, the mismatch-off control is 16.010164 MHz and the default TT
+At code 128, the reported control frequency is 16.010164 MHz and the default TT
 sweep is 15.841776 MHz. The control is 1.063–1.084 % higher across codes
 126–129. The archived request and deck hashes match the regenerated files.
 They specify the same nominal model sections, temperature, supply and solver
 settings. The control deck adds electrically isolated probes and saved
 vectors, and its request uses a Monte Carlo schedule with nominal model
-sections. The cause of the offset remains unverified. Use the control as a
-reference within the Monte Carlo campaign. Comparing absolute frequencies
-between the two benches requires resolving the offset.
+sections. The offset remains unexplained. Interpreting these frequencies
+as a measured mismatch-off reference requires the executed section evidence.
 
 One shard of code 129 (15 samples) was lost to a Spot reclaim and rerun with
 `--resume`.
@@ -223,9 +226,17 @@ From `sim/trim-bank`, `make_requests.py cal <this dir>` and
 mismatch requests; their hashes matched `provenance.json` when this was written.
 With the original campaign reports and exact submitted requests available,
 `python3 records/20261230-091500-5405ba6/collect.py _build/ce744b2` rebuilds
-the sweep tables and grades from the default and refined reports. The
-collector hashes each report as it reads it for grading, including the
-held-code reports for supply and mismatch.
+the sweep tables and grades from the default and refined reports. It combines
+the usable measurements in the separate `cal` and `cal_topup` reports to
+select all 45 held codes and the MC boundary. Each supply report must contain
+the newly selected code at each corner. The collector hashes the report and
+request bytes it checks.
+
+For a verified MC comparison, keep the per-sample `artifacts.deck` files
+referenced by the reports under the campaign’s `hold` directory. The grader
+checks the MOS, resistor and capacitor `.lib` cards in each deck and records
+its SHA-256. A conflicting section rejects the comparison. A missing deck
+leaves the comparison unverified and withholds the step verdicts.
 
 ## What this record does not show
 
