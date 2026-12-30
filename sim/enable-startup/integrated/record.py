@@ -77,6 +77,17 @@ def check_standby_settings(path, cards):
 def check_corner_deck(path, name, corner):
     """Check request-supplied settings outside the hashed bench and DUT."""
     mos, temp, vdd = grade.point_key(corner)
+    # klt writes options.ngspice_init to a .spiceinit beside the deck, where a
+    # 'set' can change the solver without any card appearing in the deck.
+    init = path.with_name(".spiceinit")
+    if init.exists():
+        request = json.loads((HERE / f"{name}.request.json").read_text())
+        allowed = {"set num_threads=1", *request["options"].get("ngspice_init", [])}
+        extra = {" ".join(line.split()) for line in init.read_text().splitlines()} - allowed - {""}
+        if extra:
+            raise ValueError(f"{path}: ngspice_init lines {sorted(extra)} are not in the "
+                             f"committed {name} request")
+
     cards, setup, elements = cards_of(path.read_text())
     if elements:
         # The hashed bench contains the entire circuit, including VDD and EN.

@@ -82,7 +82,8 @@ class Collecting(unittest.TestCase):
     """Run collect() on one nominal corner with the klt report and deck layout."""
 
     def collect(self, *, name="standby_typ", edit=lambda deck: deck, supply_v=None,
-                backend="local", version="0.3.0", worker="0.3.0", fleet=None, vout=1e-6):
+                backend="local", version="0.3.0", worker="0.3.0", fleet=None, vout=1e-6,
+                init=None):
         rq = bench.rq
         request = json.loads((record.HERE / f"{name}.request.json").read_text())
         with tempfile.TemporaryDirectory() as tmp:
@@ -96,6 +97,8 @@ class Collecting(unittest.TestCase):
             lines += [".control", "alterparam vdd_val=1.2", "reset",
                       f"tran {request['analysis']['args']}", "quit", ".endc", ".end"]
             (work / "corner.cir").write_text(edit("\n".join(lines) + "\n"))
+            if init:
+                (work / ".spiceinit").write_text(init)
             values = [{"name": f"idd_w{k}", "value": -1e-8} for k in range(rq.WINDOWS)]
             values += [{"name": f"vout_w{k}", "value": vout} for k in range(rq.WINDOWS)]
             env = {"netlist_closure": [{"sha256": grade.sha(record.DUT)},
@@ -165,6 +168,11 @@ class Collecting(unittest.TestCase):
         bench_cards, _, _ = record.cards_of((record.HERE / "start.spice").read_text())
         self.assertLess(record.solver_options("deck", cards),
                         record.solver_options("bench", bench_cards))
+
+    def test_request_cannot_change_the_solver_through_ngspice_init(self):
+        for run in ("start", "ramp", "standby_typ"):
+            with self.subTest(run=run), self.assertRaisesRegex(ValueError, "ngspice_init"):
+                self.collect(name=run, init="set num_threads=1\nset reltol=0.1\n")
 
     def test_standby_option_order_does_not_change_the_grade(self):
         for options in ("abstol=1e-15 gmin=1e-15", "abstol=1.0e-15\n.option GMIN = 1f"):
