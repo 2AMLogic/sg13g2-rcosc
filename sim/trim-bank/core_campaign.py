@@ -11,6 +11,7 @@ from itertools import product
 from pathlib import Path
 
 import analyze
+import make_requests
 from make_requests import (
     BANK,
     BLOCK,
@@ -40,6 +41,7 @@ CTIM_LENGTH = "10.5u"
 SUPPLIES = analyze.HOLD_VDDS
 SEED = 20251229
 SAMPLES = analyze.MC_SAMPLES
+PAIRED_STAGES = ("mismatch", "standin_mismatch")
 
 
 def gates(code):
@@ -133,10 +135,10 @@ Cpar vc 0 {timing_load:.6g}
 """
 
 
-def crossings(vdd):
+def crossings(node, rise_level, fall_level):
     return "\n".join(
-        f"meas tran {edge}{i} WHEN v(out)={vdd / 2:g} {edge}={i}"
-        for edge in ("rise", "fall")
+        f"meas tran {edge}{i} WHEN v({node})={level:g} {edge}={i}"
+        for edge, level in (("rise", rise_level), ("fall", fall_level))
         for i in (10, 20, 30)
     )
 
@@ -164,7 +166,7 @@ def deck(
 set num_threads=1
 set measureprec=12
 tran {step} {stop} 0 {step}
-{crossings(vdd)}
+{crossings("out", vdd / 2, vdd / 2)}
 quit
 .endc
 .end
@@ -172,29 +174,42 @@ quit
     )
 
 
-def mismatch_deck(seed, mismatch):
+def mismatch_deck(seed, mismatch, standin=False):
     # Change only the ideal gate drive between two transients. Ngspice's reset
     # draws devices once, before the pair. Vcode is independent of that draw.
-    bank = "\n".join(
-        [
-            (HERE / BANK).read_text(),
-            ".param vdd_val=1.2",
-            "Vcode code 0 127",
-            thermometer("v(code)"),
-            bank_instance(),
-            *unit_parasitics(),
-            probes("Vcp cp 0 PWL(0 0 150n 0.15)"),
-        ]
-    )
+    bank_cards = (HERE / BANK).read_text()
+    drive = "Vcode code 0 127"
+    replicas = probes("Vcp cp 0 PWL(0 0 150n 0.15)")
+    if standin:
+        # Reuse the historical fixed-delay circuit with a live trim word.
+        body = make_requests.deck(1.2, code_expr="v(code)", bank_cards=bank_cards)
+        body += f".temp 25\n{model_cards(TYP, mismatch)}\n{drive}\n{replicas}\n"
+        node = "vc"
+        edges = crossings(node, 0.8, 0.4)
+    else:
+        bank = "\n".join(
+            [
+                bank_cards,
+                ".param vdd_val=1.2",
+                drive,
+                thermometer("v(code)"),
+                bank_instance(),
+                *unit_parasitics(),
+                replicas,
+            ]
+        )
+        body = circuit(TYP, "127/128", 1.2, bank, False, mismatch)
+        node = "out"
+        edges = crossings(node, 0.6, 0.6)
     measure = (
-        crossings(1.2) + "\nmeas tran i_rp FIND i(vrp) AT=5n"
+        edges + "\nmeas tran i_rp FIND i(vrp) AT=5n"
         "\nmeas tran i_cp AVG i(vcp) FROM=20n TO=120n"
         "\nmeas tran i_sw FIND i(vsp) AT=5n"
         "\nmeas tran tc7 FIND v(tc7) AT=5n\nmeas tran tf14 FIND v(tf14) AT=5n"
     )
     return (
-        circuit(TYP, "127/128", 1.2, bank, False, mismatch)
-        + f""".save v(out) v(vc) i(vcp) i(vrp) i(vsp) v(tc7) v(tf14)
+        body
+        + f""".save v({node}) v(vc) i(vcp) i(vrp) i(vsp) v(tc7) v(tf14)
 .control
 {PRELOADS}
 set num_threads=1
@@ -279,10 +294,14 @@ def stage_points(stage, work):
         ]:
             yield tag, deck(corner, code, timing_load=bus, node_load=node)
         return
-    if stage == "mismatch":
-        for mode, count in (("mismatch", SAMPLES), ("control", 3)):
+    if stage in PAIRED_STAGES:
+        modes = (("mismatch", SAMPLES), ("control", 3))
+        for mode, count in (reversed(modes) if stage == "standin_mismatch" else modes):
             for i in range(count):
-                yield f"{mode}-{SEED + i}", mismatch_deck(SEED + i, mode == "mismatch")
+                yield (
+                    f"{mode}-{SEED + i}",
+                    mismatch_deck(SEED + i, mode == "mismatch", stage == "standin_mismatch"),
+                )
         return
     if stage == "supply":
         for row in calibration(work):
@@ -343,7 +362,7 @@ def write(stage, work):
             {
                 "id": name,
                 "deck": path.name,
-                "timeout_s": 3000 if stage in ("expanded", "mismatch") else 300,
+                "timeout_s": 3000 if stage in ("expanded", *PAIRED_STAGES) else 300,
             }
         )
     if not entries:
@@ -369,7 +388,7 @@ if __name__ == "__main__":
             "cal",
             "topup",
             "supply",
-            "mismatch",
+            *PAIRED_STAGES,
             "loads",
         ),
     )

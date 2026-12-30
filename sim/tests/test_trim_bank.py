@@ -770,6 +770,19 @@ class IntegratedTrim(unittest.TestCase):
             with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, message):
                 self.grade.mismatch_grades([*rows[:-1], {**rows[-1], **changed}])
 
+    def test_standin_and_transistor_mismatch_decks_bind_their_own_sections_and_circuits(self):
+        for standin in (False, True):
+            for mismatch in (False, True):
+                deck = self.core.mismatch_deck(123, mismatch, standin)
+                suffix = "_mismatch" if mismatch else ""
+                sections = [line.split()[-1] for line in deck.splitlines() if line.startswith(".lib ")]
+                self.assertEqual(sections, [name + suffix for name in ("mos_tt", "res_typ", "cap_typ")])
+                self.assertEqual(deck.count(" cap_cmim w=1.35u l=1.35u m=1"), 512)  # bank and probe
+                self.assertIn("setseed 123\nreset\nforeach code 127 128\nalter Vcode = $code", deck)
+                self.assertEqual(deck.count("\nreset\n"), 1)
+                self.assertEqual("Xcore vdd" in deck, not standin)
+                self.assertEqual("Bdrv drv" in deck, standin)
+
     def test_duplicate_or_unordered_crossings_cannot_grade_a_frequency(self):
         log = "\n".join(f"{name} = {int(name[-2:]) * 1e-7}" for name in self.collect.EDGES)
         self.assertAlmostEqual(self.core.frequency(self.collect.measurements(log, self.collect.EDGES)), 10e6)

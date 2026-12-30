@@ -44,7 +44,7 @@ run_stage() {
         -o "$D/out" --report-out "$D/report.json"
     python3 collect_core.py "$1" "$W"
 }
-for stage in sizing range loads sweep refined expanded cal topup supply mismatch; do
+for stage in sizing range loads sweep refined expanded cal topup supply mismatch standin_mismatch; do
     run_stage "$stage"
 done
 python3 grade_core.py "$W" > "$W/grades.json"
@@ -64,6 +64,13 @@ without the simulator. It reports the worst adjacent pair at each solver
 setting and exits unsuccessfully if a nominal step misses the target. Use
 `klt sim --resume` with the same request and output directory to reuse
 verified per-deck completion records after an interruption.
+
+The additional `standin_mismatch` stage applies the same one-reset pairing
+and probe checks to the historical ideal-comparator circuit. It measures
+the 10th, 20th and 30th rising 0.8 V and falling 0.4 V crossings at its
+timing node. It uses the original fixed MIM, comparator delay, driver
+and solver shunt capacitance. The two benches have separate measurements
+and mismatch grades.
 
 ## Ideal-comparator bench
 

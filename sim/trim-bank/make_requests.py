@@ -108,7 +108,8 @@ Vgp gp 0 {{vdd_val}}
 XMP sp gp 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1"""
 
 
-def deck(vdd: float, ideal: bool = False, mc: bool = False, refined: bool = False) -> str:
+def deck(vdd: float, ideal: bool = False, mc: bool = False, refined: bool = False, *,
+         code_expr: str = "code", bank_cards: str | None = None) -> str:
     bank = "ideal_trim.spice" if ideal else BANK
     subckt = "rcosc_trim_ideal" if ideal else "rcosc_trim"
     mc_save = " v(vrp) v(cp) v(sp) i(vrp) i(vsp)" if mc else ""
@@ -123,9 +124,9 @@ def deck(vdd: float, ideal: bool = False, mc: bool = False, refined: bool = Fals
 .param rlat=200
 .option cshunt=1e-17
 {solver}
-.include {bank}
+{bank_cards or f".include {bank}"}
 Vdd vdd 0 {{vdd_val}}
-{thermometer()}
+{thermometer(code_expr)}
 {bank_instance(subckt)}
 * fixed timing capacitance and the parasitic allowances
 XCF vc 0 cap_cmim w={CFIX_W:.6g} l={CFIX_L:.6g} m=1

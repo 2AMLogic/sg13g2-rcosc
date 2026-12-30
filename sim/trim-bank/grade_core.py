@@ -33,7 +33,7 @@ def checked_rows(record, stage):
         for edge in ("rise", "fall"):
             if not 0 < row[edge + "10"] < row[edge + "20"] < row[edge + "30"]:
                 raise ValueError(f"{stage}: invalid crossings at {name}")
-    codes = ["127", "128"] if stage == "mismatch" else [""]
+    codes = ["127", "128"] if stage in core.PAIRED_STAGES else [""]
     if seen != {(name, code) for name in wanted for code in codes}:
         raise ValueError(f"{stage}: incomplete measurements")
     return rows
@@ -154,7 +154,7 @@ def grade(record):
     stages = ["sizing", "range", "loads", "sweep", "refined", "expanded", "cal"]
     if (record / "topup.csv").exists():
         stages.append("topup")
-    stages += ["supply", "mismatch"]
+    stages += ["supply", *core.PAIRED_STAGES]
     measured = {stage: checked_rows(record, stage) for stage in stages}
     sweeps = {stage: core.frequencies(measured[stage]) for stage in ("sweep", "refined", "expanded")}
     endpoints = core.frequencies(measured["range"])
@@ -169,7 +169,7 @@ def grade(record):
                 abs(100 * (f / default[n] - 1)) for n, f in expanded.items()
             ),
         }
-    all_rows = [r for rr in measured.values() for r in rr]
+    all_rows = [r for stage in stages if stage != "standin_mismatch" for r in measured[stage]]
     half_drift = max(
         abs((r[e + "30"] - r[e + "20"]) / (r[e + "20"] - r[e + "10"]) - 1)
         for r in all_rows
@@ -191,6 +191,7 @@ def grade(record):
         "calibration": cal,
         "supply": supply_grades(cal, measured["supply"]),
         "paired_boundary": mismatch_grades(measured["mismatch"]),
+        "standin_paired_boundary": mismatch_grades(measured["standin_mismatch"]),
     }
 
 

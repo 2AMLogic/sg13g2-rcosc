@@ -44,7 +44,7 @@ def collect(work, stage):
         or report["passed"] != len(units)
     ):
         raise ValueError(f"{stage}: incomplete or duplicate units")
-    paired = stage == "mismatch"
+    paired = stage in core.PAIRED_STAGES
     rows = []
     for name, expected in core.stage_points(stage, work):
         unit = units.pop(name)
