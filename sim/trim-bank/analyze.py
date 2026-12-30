@@ -17,6 +17,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +29,13 @@ PERIODS = 20           # between RISE=10 and RISE=30
 STEP_LIMIT = 0.005
 CODES = 256
 MC_SAMPLES = 30
+MC_TAGS = ("mismatch", "control")
+MC_PROBES = ("i_rp", "v_c1", "v_c2", "i_sw")
+# Leave room for solver noise across codes while requiring far closer agreement
+# than the variation of the replicas between draws.
+MC_PROBE_TOLERANCE = 1e-7
+HOLD_VDDS = (1.08, 1.2, 1.32)
+SWITCH_MODES = ("real", "ideal")
 # `bench.spice` and `bench_refined.spice` as submitted before the half-integer
 # decoder: they close one unit too many at these codes (record
 # 20261229-192200-8cdba93).
@@ -41,10 +49,14 @@ R_SHEET = {"typ": 260.0, "bcs": 234.0, "wcs": 286.0}
 C_SCALE = {"typ": 1.0, "bcs": 0.9, "wcs": 1.1}
 
 
-def load(work: Path, name: str) -> dict:
+def report_path(work: Path, name: str) -> Path:
     """A batch-set member writes `<name>/report.json`; `--report-out` a flat file."""
     member = work / name / "report.json"
-    return json.loads((member if member.exists() else work / f"{name}.report.json").read_text())
+    return member if member.exists() else work / f"{name}.report.json"
+
+
+def load(work: Path, name: str) -> dict:
+    return json.loads(report_path(work, name).read_text())
 
 
 def rows(report: dict) -> list[dict]:
@@ -327,17 +339,51 @@ def stats(xs):
             "min": min(xs), "max": max(xs)}
 
 
-def cmd_final(work: Path) -> None:
-    cal = json.loads((work / "calibration.json").read_text())
+def load_mc_codes(inputs: Path) -> list[int]:
+    codes = json.loads((inputs / "mc_codes.json").read_text())
+    if (not isinstance(codes, list) or len(codes) != 4 or any(type(code) is not int for code in codes)
+            or min(codes) < 0 or max(codes) >= CODES
+            or sorted(codes) != list(range(min(codes), min(codes) + 4))):
+        raise SystemExit("mc_codes.json: expected four consecutive trim codes")
+    return sorted(codes)
+
+
+def paired_probes(tag: str, sample: int, rows_by_code: dict) -> tuple[dict, float]:
+    """Preserve the measurements supporting a shared draw and check their spread."""
+    readings = {}
+    for code, row in rows_by_code.items():
+        measurements = row["m"]
+        probes = {key: measurements.get(key) for key in MC_PROBES}
+        for key, value in probes.items():
+            if not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise SystemExit(f"mc_{tag}: sample {sample}, code {code}: missing or invalid {key}")
+        if not probes["i_rp"] or not probes["i_sw"] or probes["v_c2"] <= probes["v_c1"]:
+            raise SystemExit(f"mc_{tag}: sample {sample}, code {code}: invalid replica measurements")
+        readings[code] = probes
+
+    max_spread = 0.0
+    for key in MC_PROBES:
+        values = [probes[key] for probes in readings.values()]
+        scale = max(abs(value) for value in values)
+        spread = (max(values) - min(values)) / scale if scale else 0.0
+        if spread > MC_PROBE_TOLERANCE:
+            raise SystemExit(f"mc_{tag}: sample {sample}: {key} cross-code spread "
+                             f"{spread:.3g} exceeds {MC_PROBE_TOLERANCE:g}")
+        max_spread = max(max_spread, spread)
+    return readings, max_spread
+
+
+def final_grades(inputs: Path, hold: Path) -> dict:
+    cal = json.loads((inputs / "calibration.json").read_text())
     record = {"calibration": cal}
     # --- supply error, real against ideal switches ---
     supply = {}
-    for tag in ("real", "ideal"):
+    for tag in SWITCH_MODES:
         by = {}
-        for vdd in (1.08, 1.2, 1.32):
+        for vdd in HOLD_VDDS:
             name = f"supply_{tag}_{vdd:.2f}v"
             expected = {(corner_name(c["corner"]), vdd): c["code"] for c in cal}
-            got = held(load(work / "hold", name), expected, name)
+            got = held(load(hold, name), expected, name)
             if len(got) != len(expected):
                 raise SystemExit(f"{name}: duplicate units")
             for r in got:
@@ -359,39 +405,43 @@ def cmd_final(work: Path) -> None:
                          if span["real"] else None})
     record["supply"] = rows_out
     # --- mismatch at the segment boundary ---
-    mc = {}
-    for tag in ("mismatch", "control"):
-        mc[tag] = {}
-        for code in json.loads((work / "mc_codes.json").read_text()):
+    codes = load_mc_codes(inputs)
+    indices = range(MC_SAMPLES)
+    expected_indices = set(indices)
+    mc_out = {"pairing": {"status": "verified", "relative_tolerance": MC_PROBE_TOLERANCE,
+                          "max_relative_spread": {}}, "per_sample": {}, "probes": {}}
+    for tag in MC_TAGS:
+        by_code = {}
+        for code in codes:
             name = f"mc_{tag}_{code}"
-            got = held(load(work / "hold", name), {("tt-typ-typ", 1.2): code}, name)
-            samples = {r["mc"] for r in got}
-            if len(got) != MC_SAMPLES or len(samples) != MC_SAMPLES or None in samples:
-                raise SystemExit(f"{name}: expected {MC_SAMPLES} distinct samples")
-            for r in got:
-                mc[tag].setdefault(r["mc"], {})[code] = r
-        if len(mc[tag]) != MC_SAMPLES:
-            raise SystemExit(f"mc_{tag}: sample indices differ between codes")
-    mc_out = {"per_sample": {}, "probes": {}}
-    for tag, samples in mc.items():
+            got = held(load(hold, name), {("tt-typ-typ", 1.2): code}, name)
+            samples = {r["mc"]: r for r in got}
+            if (len(got) != MC_SAMPLES or samples.keys() != expected_indices
+                    or any(type(index) is not int for index in samples)):
+                raise SystemExit(f"{name}: expected sample indices 0 to {MC_SAMPLES - 1} once each")
+            by_code[code] = samples
         fs, probes = [], {"r_kohm": [], "c_ff": [], "ron_kohm": []}
         steps_rev, steps_over = [], []
-        for k in sorted(samples):
-            codes = samples[k]
-            f = {n: freq(r) for n, r in codes.items()}
-            steps = {n: (f[n] - f[n + 1]) / f[n] for n in sorted(f) if n + 1 in f}
+        spreads = []
+        for k in indices:
+            sample_rows = {code: samples[k] for code, samples in by_code.items()}
+            raw_probes, spread = paired_probes(tag, k, sample_rows)
+            spreads.append(spread)
+            f = {n: freq(r) for n, r in sample_rows.items()}
+            steps = {n: (f[n] - f[n + 1]) / f[n] for n in codes[:-1]}
             fs.append(f)
             steps_rev += [k] if any(s <= 0 for s in steps.values()) else []
             steps_over += [k] if any(s > STEP_LIMIT for s in steps.values()) else []
-            r0 = next(iter(codes.values()))["m"]
+            r0 = raw_probes[codes[0]]
             probes["r_kohm"].append(1.2 / abs(r0["i_rp"]) / 1e3)
             probes["c_ff"].append(10e-9 * 100e-9 / (r0["v_c2"] - r0["v_c1"]) * 1e15)
             probes["ron_kohm"].append(0.1 / abs(r0["i_sw"]) / 1e3)
             mc_out["per_sample"].setdefault(tag, []).append(
-                {"sample": k, "f_mhz": {n: f[n] / 1e6 for n in sorted(f)},
+                {"sample": k, "f_mhz": {n: f[n] / 1e6 for n in codes},
                  "steps_pct": {n: 100 * s for n, s in steps.items()},
                  "r_kohm": probes["r_kohm"][-1], "c_ff": probes["c_ff"][-1],
-                 "ron_kohm": probes["ron_kohm"][-1]})
+                 "ron_kohm": probes["ron_kohm"][-1], "probes_by_code": raw_probes})
+        mc_out["pairing"]["max_relative_spread"][tag] = max(spreads)
         mc_out[tag] = {
             "n": len(fs),
             "f_stddev_pct": {n: 100 * stats([f[n] for f in fs])["stddev"] / sum(f[n] for f in fs) * len(fs)
@@ -401,13 +451,24 @@ def cmd_final(work: Path) -> None:
             "probes": {k: stats(v) for k, v in probes.items()},
         }
     record["mismatch"] = mc_out
-    (work / "final_grades.json").write_text(json.dumps(record, indent=1) + "\n")
-    for r in rows_out:
-        print(corner_name(r["corner"]), r["code"], "span real %.3f %% ideal %.3f %% switch share %.2f %%" % (
-            r["span_real_pct"], r["span_ideal_pct"], r["switch_share_pct"]))
-    for tag in ("mismatch", "control"):
+    return record
+
+
+def cmd_final(work: Path) -> None:
+    output = work / "final_grades.json"
+    output.unlink(missing_ok=True)
+    record = final_grades(work, work / "hold")
+    output.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
+    for r in record["supply"]:
+        share = r["switch_share_pct"]
+        share_text = f"{share:.2f} %" if share is not None else "undefined"
+        print(corner_name(r["corner"]), r["code"], f"span real {r['span_real_pct']:.3f} % "
+              f"ideal {r['span_ideal_pct']:.3f} % switch share {share_text}")
+    mc_out = record["mismatch"]
+    for tag in MC_TAGS:
         s = mc_out[tag]
         print(tag, "n", s["n"], "reversed", s["steps_reversed_samples"], "over", s["steps_over_limit_samples"])
+        print("  max cross-code probe spread", mc_out["pairing"]["max_relative_spread"][tag])
         print("  f stddev %", {n: round(v, 4) for n, v in s["f_stddev_pct"].items()})
         print("  probes", {k: (round(v["mean"], 4), round(v["stddev"], 5)) for k, v in s["probes"].items()})
 

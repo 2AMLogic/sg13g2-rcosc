@@ -7,12 +7,15 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 NETLIST = ROOT / "design/netlist/rcosc_trim.spice"
+TRIM_RECORD = "records/20261230-091500-5405ba6"
 NO_NGSPICE = "" if shutil.which("ngspice") else "ngspice not on PATH"
 
 
@@ -242,6 +245,136 @@ class TrimGrader(unittest.TestCase):
                     row("ff-bcs-bcs", 107, 16e6, vdd=1.08)):
             with self.assertRaises(SystemExit):
                 self.an.held({"corners": [bad]}, expected, "x")
+
+    def mc_campaign(self, inputs):
+        codes = [126, 127, 128, 129]
+        inputs.mkdir(exist_ok=True)
+        (inputs / "mc_codes.json").write_text(json.dumps(codes))
+        (inputs / "calibration.json").write_text(json.dumps([{"corner": ["tt", "typ", "typ"], "code": 123}]))
+        for tag in self.an.SWITCH_MODES:
+            for vdd in self.an.HOLD_VDDS:
+                self.put(f"hold/supply_{tag}_{vdd:.2f}v/report.json", [row("tt-typ-typ", 123, 16e6, vdd=vdd)])
+        for tag in self.an.MC_TAGS:
+            for code in codes:
+                samples = []
+                # Different report order must still pair by sample index.
+                order = range(30) if code % 2 == 0 else reversed(range(30))
+                for sample in order:
+                    unit = row("tt-typ-typ", code, 16e6 - 3e4 * (code - codes[0]), sample=sample)
+                    probes = {"i_rp": -3e-5, "v_c1": 0.06, "v_c2": 0.4, "i_sw": -6e-5}
+                    draw = 1 + sample * 0.001 if tag == "mismatch" else 1
+                    code_noise = 1 + 1e-9 if code == 129 else 1
+                    unit["measurements"].extend({"name": key, "value": value * draw * code_noise}
+                                                for key, value in probes.items())
+                    samples.append(unit)
+                self.put(f"hold/mc_{tag}_{code}/report.json", samples)
+
+    def test_final_grade_saves_cross_code_readings_and_their_measured_spread(self):
+        self.mc_campaign(self.work)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.an.cmd_final(self.work)
+        data = json.loads((self.work / "final_grades.json").read_text())["mismatch"]
+        self.assertEqual(data["pairing"]["status"], "verified")
+        samples = data["per_sample"]["mismatch"]
+        self.assertEqual([sample["sample"] for sample in samples], list(range(30)))
+        spreads = []
+        for sample in samples:
+            readings = sample["probes_by_code"]
+            self.assertEqual(set(readings), {"126", "127", "128", "129"})
+            for key in self.an.MC_PROBES:
+                values = [probes[key] for probes in readings.values()]
+                spreads.append((max(values) - min(values)) / max(map(abs, values)))
+        measured = data["pairing"]["max_relative_spread"]["mismatch"]
+        self.assertEqual(measured, max(spreads))
+        self.assertGreater(measured, 0)
+        self.assertLess(measured, data["pairing"]["relative_tolerance"])
+
+    def test_final_grade_rejects_incomplete_or_unpaired_samples_before_writing(self):
+        self.mc_campaign(self.work)
+        report = "hold/mc_mismatch_129/report.json"
+        original = (self.work / report).read_text()
+        output = self.work / "final_grades.json"
+        for defect, message in (("other draw", "sample 29: i_rp cross-code spread"),
+                                ("missing probe", "sample 29, code 129: missing or invalid i_rp"),
+                                ("duplicate index", "expected sample indices 0 to 29 once each"),
+                                ("missing sample", "expected sample indices 0 to 29 once each")):
+            with self.subTest(defect=defect):
+                units = json.loads(original)["corners"]
+                probe = next(m for m in units[0]["measurements"] if m["name"] == "i_rp")
+                if defect == "other draw":
+                    probe["value"] *= 2
+                elif defect == "missing probe":
+                    units[0]["measurements"].remove(probe)
+                elif defect == "duplicate index":
+                    units[0]["monte_carlo"]["sample_index"] = units[1]["monte_carlo"]["sample_index"]
+                else:
+                    units.pop()
+                self.put(report, units)
+                output.write_text("stale grade")
+                with self.assertRaisesRegex(SystemExit, message):
+                    self.an.cmd_final(self.work)
+                self.assertFalse(output.exists())
+        (self.work / "mc_codes.json").write_text("[126, 127, 128]")
+        with self.assertRaisesRegex(SystemExit, "expected four consecutive trim codes"):
+            self.an.cmd_final(self.work)
+        self.assertFalse(output.exists())
+
+    def test_record_collector_uses_worker_captures_and_grades_raw_reports(self):
+        with mock.patch.dict(sys.modules, analyze=self.an):
+            collector = load_script(f"{TRIM_RECORD}/collect")
+        inputs = self.work / "calm"
+        self.mc_campaign(inputs)
+        (inputs / "cal_predictions.json").write_text("[]")
+        (inputs / "final_grades.json").write_text('"stale grade"')
+        for name in ("sweep_tables.json", "sweep_grades.json"):
+            (self.work / name).write_text("{}")
+        for name in ("sweep", "sweep_refined", "cal", "cal_topup"):
+            self.put(f"{name}.report.json", [row("tt-typ-typ", 123, 16e6)])
+        default = "records/20261230-023500-ce744b2/provenance.json"
+        original = json.loads((ROOT / "sim/trim-bank" / default).read_text())[0]
+        stamp = original["worker_pdk"]
+        diagnostics = original["worker_capture_diagnostics"]
+        reported_jobs = [
+            {"job_id": "executed", "worker_environment": {"capture": "ok", "pdk": stamp,
+                                                           "diagnostics": diagnostics}},
+            {"job_id": "image", "worker_environment": {"capture": "ok", "pdk": {**stamp, "models_staged": True,
+                                                                                 "stamp_scope": "image"}}},
+            {"job_id": "absent", "worker_pdk": stamp, "worker_environment": {"capture": "absent"}},
+        ]
+        requests = self.work / "requests"
+        requests.mkdir()
+        for path in (*self.work.glob("*.report.json"), *self.work.glob("hold/*/report.json")):
+            name = path.parent.name if path.name == "report.json" else path.name.removesuffix(".report.json")
+            report = json.loads(path.read_text())
+            remote = reported_jobs[0] if name == "cal_topup" else {"fleet": reported_jobs}
+            report["environment"] = {"remote": remote}
+            path.write_text(json.dumps(report))
+            (requests / f"{name}.request.json").write_text("{}")
+        record = self.work / "record"
+        record.mkdir()
+        with mock.patch.object(collector.a, "HERE", requests):
+            collector.collect(self.work, record)
+        prov = json.loads((record / "provenance.json").read_text())
+        executed, image, absent = prov["sweep"]["jobs"]
+        self.assertEqual(executed["worker_pdk"], {**stamp, "stamp_scope": "executed"})
+        self.assertEqual(executed["worker_pdk_status"], "executed_stamp")
+        self.assertEqual(executed["worker_capture_diagnostics"], diagnostics)
+        self.assertEqual(image["worker_pdk"]["stamp_scope"], "image")
+        self.assertEqual(image["worker_pdk_status"], "unverified")
+        self.assertIsNone(absent["worker_pdk"])
+        self.assertEqual(absent["worker_pdk_status"], "unverified")
+        self.assertEqual(prov["cal_topup"]["jobs"], [executed])
+        grade = json.loads((record / "final_grades.json").read_text())
+        self.assertEqual(grade["mismatch"]["pairing"]["status"], "verified")
+        before = {path.name: path.read_bytes() for path in record.iterdir()}
+        path = self.work / "hold/mc_control_129/report.json"
+        report = json.loads(path.read_text())
+        report["corners"].pop()
+        path.write_text(json.dumps(report))
+        with mock.patch.object(collector.a, "HERE", requests):
+            with self.assertRaisesRegex(SystemExit, "mc_control_129: expected sample indices"):
+                collector.collect(self.work, record)
+        self.assertEqual({path.name: path.read_bytes() for path in record.iterdir()}, before)
 
     def test_decks(self):
         req = load_script("make_requests")

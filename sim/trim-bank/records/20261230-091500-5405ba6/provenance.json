@@ -43,7 +43,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-c74c62850388",
@@ -53,7 +74,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-7ade8bedcc63",
@@ -63,7 +105,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-2312b92941b4",
@@ -73,7 +136,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-eac7c655afe6",
@@ -83,7 +167,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-10d3d576bf1f",
@@ -93,7 +198,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-4ab9d553f4e3",
@@ -103,7 +229,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-62af2fb3f2a01b5bc56f747030bc",
@@ -113,7 +242,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -161,7 +293,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-f94e64946928",
@@ -171,7 +324,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-6e543dec2886",
@@ -181,7 +355,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-72fcf173ef1d",
@@ -191,7 +386,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-6601f16f49cf",
@@ -201,7 +417,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-3e0c33f36455",
@@ -211,7 +448,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-5969455322b0",
@@ -221,7 +479,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-7a78c83bed67",
@@ -231,7 +510,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-18fdec4b395d",
@@ -241,7 +541,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-ef068ae80f48",
@@ -251,7 +572,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-a24a6063eefd",
@@ -261,7 +603,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-743f3fe80020",
@@ -271,7 +634,28 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
    },
    {
     "job_id": "klt-sim-2c03130f06a7f9643d7e4394c80c",
@@ -281,7 +665,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f96450f8bf9b1441",
@@ -291,7 +678,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f964ae3ec421bf10",
@@ -301,7 +691,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f9644582c4b9ccca",
@@ -311,7 +704,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f9645e79c560d72f",
@@ -321,7 +717,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f96421e70463a572",
@@ -331,7 +730,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f9649cae301d0449",
@@ -341,7 +743,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f964e6b60319b9ac",
@@ -351,7 +756,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f964ec993a7532b8",
@@ -361,7 +769,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f9645a45d9e25220",
@@ -371,7 +782,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f96419de9cc6d7da",
@@ -381,7 +795,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c03130f06a7f96440b4b7bafb5f",
@@ -391,7 +808,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -439,7 +859,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b182404d06d225bc70f",
@@ -449,7 +872,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b1824040342c0ecf3d9",
@@ -459,7 +885,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b182404b16a0f1d4eab",
@@ -469,7 +898,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b1824046f26915a3793",
@@ -479,7 +911,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b1824043a2cab578d16",
@@ -489,7 +924,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b182404618ec58f0ecc",
@@ -499,7 +937,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b18240447b6196e2faf",
@@ -509,7 +950,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b182404bdb5805ec885",
@@ -519,7 +963,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b18240453e237bc3c83",
@@ -529,7 +976,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b1824049d6f8db41e93",
@@ -539,7 +989,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-773d55d06b1824044fd6c6b56825",
@@ -549,7 +1002,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -597,7 +1053,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c11cd0af40baf26be20f785f3af",
@@ -607,7 +1066,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-2c11cd0af40baf2644edca9004b8",
@@ -617,7 +1079,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -665,7 +1130,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-e5fa50e30f69d9a120ebd7d1308f",
@@ -675,7 +1143,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -723,7 +1194,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-e3db063e656fcd072264a7460c05",
@@ -733,7 +1207,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -781,7 +1258,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-abc810277ef7d82dfd95a8de5b94",
@@ -791,7 +1271,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -839,7 +1322,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-3c9783068de61a0de0bd92ae09d6",
@@ -849,7 +1335,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -897,7 +1386,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-1f209955fece0024de45da240082",
@@ -907,7 +1399,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -955,7 +1450,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-5ea19cbca7a36ce4fe0012749a1e",
@@ -965,7 +1463,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -1013,7 +1514,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-353077ba38ab44fd4a17daac1e79",
@@ -1023,7 +1527,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -1071,7 +1578,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -1119,7 +1629,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-b07d8fcbc94822e5e14b40155701",
@@ -1129,7 +1642,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -1177,7 +1693,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-a92bb6b2c7511a27fba3c5030f3b",
@@ -1187,7 +1706,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -1235,7 +1757,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-0388d3957ede832011f4e05ef0ca",
@@ -1245,7 +1770,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -1293,7 +1821,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-cb320461dec2e2293e1f201a6b21",
@@ -1303,7 +1834,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -1351,7 +1885,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-3e3c0eb028c48bce34a471c41f90",
@@ -1361,7 +1898,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  },
@@ -1409,7 +1949,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    },
    {
     "job_id": "klt-sim-4d43bf7798a7e69b9c6833772c6e",
@@ -1419,7 +1962,10 @@
     "runner_klt_version": "0.10.9",
     "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
     "runner_compatibility": "match",
-    "worker_pdk": null
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
    }
   ]
  }

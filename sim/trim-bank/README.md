@@ -58,9 +58,10 @@ python3 ac_step.py grade _build/ac25
 ### Collecting the sweeps from recorded shard maps
 
 Record `20261230-091500-5405ba6` has the complete sweeps, the 45-corner
-calibration, the supply comparison and the mismatch run for this bench, so
-nothing below needs collecting for #5. The commands stay for re-collecting
-from a map. What remains is the repeat on the merged #4 core.
+calibration, the supply comparison and the mismatch frequency measurements
+for this bench. The mismatch verdict requires the original per-code probe
+reports to verify cross-code pairing. #5 also needs a repeat on the merged
+#4 core.
 
 The current maps are those of record `20261230-061000-ce744b2`, bound to the
 committed decks. Collect, resume and grade them in a directory of their own

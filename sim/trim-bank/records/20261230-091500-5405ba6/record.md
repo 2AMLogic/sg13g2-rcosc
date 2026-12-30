@@ -13,7 +13,7 @@ merged #4 core and not extracted (record 0005). This record does **not** close
 | Deck hashes (sha256) | `bench.spice` `e4fde18038cb…`, `bench_refined.spice` `b7517846645b…`, `bench_mc.spice` `babbfe41e8a3…`, `design/netlist/rcosc_trim.spice` `c550874766e6…`; held-code decks in `provenance.json` |
 | Model libraries (client hashes) | `cornerMOSlv.lib` `03d505847c88…`, `cornerRES.lib` `2c1850210414…`, `cornerCAP.lib` `4fc4a0f17ca2…` |
 | Runner | ngspice-47, klt 0.10.9 on the fleet; client klt 0.10.17.dev278+gd260b1595ab7 |
-| Runner PDK stamp | **unverified**: the collected reports carry no `worker_pdk` entry. Units harvested from earlier jobs are described in the two records above |
+| Runner PDK stamps | Earlier worker captures establish the installed bundle `ihp-sg13g2` `store:0.3.0` for 18 listed sweep jobs. `provenance.json` cites the capture by job ID and retains its scope and diagnostics. The executed stamp is **unverified** for the other 56 listed jobs because their original captures are unavailable here. The library hashes above are client evidence. |
 | Conditions | 25 °C; 1.2 V except the supply comparison; joint `mos_*`, `res_*`, `cap_*` sections (`*_mismatch` in the mismatch run) |
 | Settings | default 0.1 ns, `reltol` 1e-4; refined 0.05 ns, `reltol` 1e-5. Calibration, supply and mismatch use the default |
 | Parasitics and stand-ins | 50 fF on `vc`, 0.27 fF on each of 511 trim nodes (estimates, not extracted); ideal comparators with a 2.5 ns delay, behavioural latch, 200 Ω driver, estimated `rppd` 0.5 × 78 µm, thermometer lines driven from `code` |
@@ -167,11 +167,12 @@ calibration, and `analyze.py final` checks each report's code against it.
 16-unit block on and 15 fine units off), 25 °C, 1.2 V, 30 samples, seed
 20251229, `seed_scope: shared`, with a mismatch-off control.
 
-| Step | Mismatch: min / mean / max | Control | Reversed, zero, over 0.5 % |
-|---|---|---|---|
-| 126 to 127 | 0.2061 / 0.2132 / 0.2193 % | 0.2177 % | 0, 0, 0 of 30 |
-| 127 to 128 | 0.1940 / 0.2151 / 0.2373 % | 0.2109 % | 0, 0, 0 of 30 |
-| 128 to 129 | 0.2050 / 0.2134 / 0.2224 % | 0.2090 % | 0, 0, 0 of 30 |
+**Pairing is unverified for this run.** Each code was submitted separately.
+The retained grades contain the per-code frequencies and one replica probe
+triple per sample. The original per-code probe readings are needed to verify
+that a sample index represents the same draw at all four codes, including
+across the 127 to 128 boundary. `same_index_steps_pct` preserves the original
+step calculations for inspection. The mismatch step verdict is pending.
 
 Frequency standard deviation across samples: 0.279 to 0.283 %.
 
@@ -181,12 +182,24 @@ Frequency standard deviation across samples: 0.279 to 0.283 %.
 | unit MIM, fF | 2.972 | 0.0215 | 0 |
 | switch Ron, kΩ | 1.659 | 0.0425 | 0 |
 
-Pairing: each code is its own request, so the two sides of a step are the same
-device realization only if a sample index draws the same devices in each.
-`collect.py` checks the replica probes: within a sample they agree across the
-four codes to 3e-9 (solver noise), while their range between samples is 1 % or
-more. This checks three probe devices; that every bank device follows rests on
-the shared seed and identical deck.
+`analyze.py final` and `collect.py` require one result for each of sample
+indices 0–29 at each of the four codes in both the mismatch and control runs.
+They retain the four probe readings at every code. For each sample and probe,
+the range across codes divided by the largest absolute reading must be at
+most `1e-7` (0.1 ppm), with a spread of zero for four zero readings. This
+tolerance allows for solver noise and is well below the percent-scale
+replica variation between samples. The probes check three replica devices.
+Pairing of the other devices relies on the shared seed and identical deck.
+
+At code 128, the mismatch-off control is 16.010164 MHz and the default TT
+sweep is 15.841776 MHz. The control is 1.063–1.084 % higher across codes
+126–129. The archived request and deck hashes match the regenerated files.
+They specify the same nominal model sections, temperature, supply and solver
+settings. The control deck adds electrically isolated probes and saved
+vectors, and its request uses a Monte Carlo schedule with nominal model
+sections. The cause of the offset remains unverified. Use the control as a
+reference within the Monte Carlo campaign. Comparing absolute frequencies
+between the two benches requires resolving the offset.
 
 One shard of code 129 (15 samples) was lost to a Spot reclaim and rerun with
 `--resume`.
@@ -202,6 +215,9 @@ cancelled, and `--resume` submitted a replacement.
 From `sim/trim-bank`, `make_requests.py cal <this dir>` and
 `make_requests.py hold <this dir>` regenerate the calibration, supply and
 mismatch requests; their hashes matched `provenance.json` when this was written.
+With the original campaign reports and exact submitted requests available,
+`python3 records/20261230-091500-5405ba6/collect.py _build/ce744b2` rebuilds
+the record and grades pairing directly from the measured probes in the reports.
 
 ## What this record does not show
 
