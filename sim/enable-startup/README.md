@@ -56,20 +56,24 @@ fleet job in `points.json` under `runs.<run>.osdi_builds`.
 
 ### Published results
 
-The [fleet grid record](records/20261230-065500-0e121bc/record.md) has 40 of 45
-startup points and all 45 ramp points. It was graded at `0e121bc`. A later deck
-audit applied the solver-setting and `.spiceinit` line rules to the 85 `start`
-and `ramp` decks. Its scope excludes both standby runs and all waveforms.
-The decimation check, deck card and include checks, text-library digest checks
-and OSDI digest collection were added after the audit and remain unapplied to
-the published points. [Deck audit](records/20261230-081701-d245253/notes.md),
-[coverage note for the five outstanding points](records/20261230-065500-0e121bc/notes.md).
-It supersedes [the first grading](records/20261230-041410-d8b03a6/record.md) of
-the same fleet runs. The stand-in and first integrated records below predate
-these checks.
+The current evidence is the
+[complete grid record](records/20261230-133702-9b1a96c/record.md): 45 of 45
+startup points, 45 of 45 ramp points and both standby points pass, all
+simulated afresh and graded by the checks above
+([run notes](records/20261230-133702-9b1a96c/notes.md)). These are
+schematic-stage measurements and set no spec bound.
 
-The [first integrated phase and standby measurements](records/20261229-195520-679721f/record.md)
-include a [coverage note](records/20261229-195520-679721f/notes.md) with the single-point commands.
+It supersedes the earlier integrated records, which are kept unchanged:
+
+- [40 of 45 startup points](records/20261230-065500-0e121bc/record.md), graded
+  before the decimation, deck card and include, text-library digest and OSDI
+  digest checks
+  ([coverage note](records/20261230-065500-0e121bc/notes.md),
+  [later deck audit](records/20261230-081701-d245253/notes.md));
+- [the first grading](records/20261230-041410-d8b03a6/record.md) of the same
+  fleet runs;
+- [the first integrated phase and standby measurements](records/20261229-195520-679721f/record.md)
+  ([coverage note](records/20261229-195520-679721f/notes.md)).
 
 ## Stand-in experiment (PR #12)
 
