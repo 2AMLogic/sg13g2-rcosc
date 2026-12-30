@@ -96,12 +96,12 @@ def allowances() -> str:
     return "\n".join([f"Cpar vc 0 {CPAR_VC:.6g}", *unit_parasitics()])
 
 
-def probes() -> str:
+def probes(cap_source: str = "Icp 0 cp PWL(0 0 10n 0 10.01n 10n 200n 10n)") -> str:
     """Mismatch probes: a replica resistor, unit capacitor and switch."""
     return f"""* mismatch probes (Monte Carlo decks only)
 Vrp vrp 0 {{vdd_val}}
 XRP vrp 0 0 rppd w={R_TIM[0]} l={R_TIM[1]} m=1 b=0
-Icp 0 cp PWL(0 0 10n 0 10.01n 10n 200n 10n)
+{cap_source}
 XCP cp 0 cap_cmim w=1.35u l=1.35u m=1
 Vsp sp 0 0.1
 Vgp gp 0 {{vdd_val}}

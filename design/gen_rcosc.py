@@ -129,8 +129,8 @@ class Sch:
         self.place(kind, name, f"w={u(s['w'])} l={u(s['l'])} m=1 b=0 body=0 model={kind}",
                    {"P": plus, "M": minus})
 
-    def cap(self, name: str, s: dict, top: str, bot: str) -> None:
-        self.place("cap_cmim", name, f"w={u(s['w'])} l={u(s['l'])} m=1 model=cap_cmim",
+    def cap(self, name: str, s: dict, top: str, bot: str, length: str | None = None) -> None:
+        self.place("cap_cmim", name, f"w={u(s['w'])} l={length or u(s['l'])} m=1 model=cap_cmim",
                    {"c0": top, "c1": bot})
 
     def pin(self, kind: str, net: str, x: int, y: int) -> None:
@@ -150,11 +150,14 @@ class Sch:
         path.write_text(HEADER + "\n".join(self.lines) + "\n")
 
 
-def write_symbol(cell: str, pins: list[str], pin_pos: dict[str, tuple], box: tuple) -> None:
+def write_symbol(cell: str, pins: list[str], pin_pos: dict[str, tuple], box: tuple,
+                 parameter: str = "", default: str = "") -> None:
     """A block symbol: a box with the pins as `B` entries."""
     x0, y0, x1, y1 = box
-    lines = [HEADER.rstrip("\n"), "K {type=subcircuit", 'format="@name @pinlist @symname"',
-             'template="name=x1"', "}"]
+    assignment = f" {parameter}=@{parameter}" if parameter else ""
+    template = f" {parameter}={default}" if parameter else ""
+    lines = [HEADER.rstrip("\n"), "K {type=subcircuit", f'format="@name @pinlist @symname{assignment}"',
+             f'template="name=x1{template}"', "}"]
     lines.append(f"T {{{cell}}} {x0 + 10} {y0 - 40} 0 0 0.3 0.3 {{}}")
     lines.append(f"T {{@name}} {x1 - 120} {y1 + 20} 0 0 0.2 0.2 {{}}")
     lines.append(f"L 4 {x0} {y0} {x1} {y0} {{}}")
@@ -303,7 +306,7 @@ def gen_core() -> None:
     _inverter(w, "d1", "d1", "q", s["drv1_p"], s["drv1_n"])
     _inverter(w, "d2", "drv", "d1", s["drv2_p"], s["drv2_n"])
     w.res("rppd", "XRt", s["rtim"], "drv", "cap")
-    w.cap("XCt", s["ctim"], "cap", "vss")
+    w.cap("XCt", s["ctim"], "cap", "vss", length="ctim_l")
     _inverter(w, "o1", "o1", "q", s["buf1_p"], s["buf1_n"])
     _inverter(w, "o2", "out", "o1", s["buf2_p"], s["buf2_n"])
     # top pins
@@ -311,8 +314,13 @@ def gen_core() -> None:
     w.pin("iopin", "vss", -200, -600)
     w.pin("opin", "out", 0, -600)
     w.pin("iopin", "cap", 200, -600)
+    # xschem exports symbol defaults for nested cells. Its top-level block
+    # export emits only the pins, so supply the same default there.
+    w.lines.append('C {devices/code_shown.sym} -400 -800 0 0 {name=CTIM_DEFAULT '
+                   f'only_toplevel=true value=".param ctim_l={u(s["ctim"]["l"])}"}}')
     w.write(DESIGN / "rcosc_core.sch")
-    write_symbol("rcosc_core", ["vdd", "vss", "out", "cap"], CELL_PINS["rcosc_core"], CELL_BOX["rcosc_core"])
+    write_symbol("rcosc_core", ["vdd", "vss", "out", "cap"], CELL_PINS["rcosc_core"], CELL_BOX["rcosc_core"],
+                 parameter="ctim_l", default=u(s["ctim"]["l"]))
     # the top symbol lives beside its sheet, not under cells/
     (DESIGN / "rcosc_core.sym").write_text((CELLS / "rcosc_core.sym").read_text())
     (CELLS / "rcosc_core.sym").unlink()

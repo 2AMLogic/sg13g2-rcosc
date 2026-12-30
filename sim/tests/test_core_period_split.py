@@ -10,6 +10,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -483,6 +484,30 @@ class DesignBuildProducts(unittest.TestCase):
         self.assertIn("XB vdd vss nb nbp rcosc_core_bias", core)
         self.assertIn(".subckt rcosc_core_bias vdd vss nb nbp", core)
         self.assertIn(".subckt rcosc_bias vdd vss en eni enb pbias nbias", enable)
+
+    @unittest.skipIf(PDK is None, NO_PDK)
+    @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
+    def test_trim_overrides_only_its_own_fixed_capacitor(self):
+        # Inspect the actual PDK MIM values in two instances of the same core.
+        models = [f'.lib "{PDK.lib_for(family)}" {section}'
+                  for family, section in zip(FAMILIES, CORNERS["tt"].sections)]
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "fixed-cap.spice"
+            path.write_text("\n".join([
+                "* Fixed timing capacitor at the nominal model temperature", ".temp 27", *models,
+                (ROOT / "design/rcosc_core.spice").read_text(), "Vdd vdd 0 1.2",
+                "Xbase vdd 0 a 0 rcosc_core", "Xtrim vdd 0 b 0 rcosc_core ctim_l=10.5u",
+                ".control", *[f"pre_osdi {p}" for p in PDK.osdi_paths], "set num_threads=1", "op",
+                "print @c.xbase.xxct.c1[capacitance] @c.xtrim.xxct.c1[capacitance]",
+                "quit", ".endc", ".end", "",
+            ]))
+            run = subprocess.run(["ngspice", "-b", str(path)], cwd=td, capture_output=True,
+                                 text=True, check=True, timeout=60)
+        for name, length in (("base", 25.8), ("trim", 10.5)):
+            actual = float(re.search(rf"@c\.x{name}\.xxct\.c1\[capacitance\] = (\S+)",
+                                     run.stdout)[1])
+            expected_ff = 1.5 * 25.8 * length + 0.04 * 2 * (25.8 + length)
+            self.assertAlmostEqual(actual * 1e15, expected_ff, places=3)
 
     @unittest.skipIf(PDK is None, NO_PDK)
     @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)

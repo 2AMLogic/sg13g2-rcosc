@@ -1,8 +1,74 @@
 # Trim bank runs (#5)
 
-Rules: [decision record 0005](../../spec/decision-records/0005-trim-bank.md).
-Schematic stage, **ideal-comparator bench**: these results do not close #5
-until they are repeated on the merged #4 core.
+## Transistor-level core
+
+The integrated bench connects the bank top plates to the core's `cap` pin and
+sets the length of its existing fixed MIM to 10.5 µm. The width is 25.8 µm.
+Each code holds 46 ideal gate drives at ground or the supply. The 20 fF output
+load, 50 fF timing-node allowance and 0.27 fF on each of the 511 trim nodes
+remain present throughout. The output's rising and falling half-supply
+crossings 10, 20 and 30 give two independent 20-period frequency measurements
+and a comparison between successive ten-period windows. An initial condition
+holds the timing node at zero during the operating-point solve and releases it
+at the start of the transient.
+
+`core_campaign.py` checks every capacitor and switch connection and model in
+the generated bank before grouping nominal cells. At a held code, cells with
+the same gate voltage have identical inputs, parameters and initial conditions.
+A zero-volt source senses one cell's timing-terminal current and a controlled
+source draws the other copies of that current at the timing pin. This retains
+the unit MIM's series resistance, nonlinear switch capacitance, leakage and
+trim-node allowance. This reduction reproduces the current at the timing
+pin. Total gate-supply current requires the expanded circuit. In the
+ideal-switch comparison only the switch changes
+to 1 Ω on or 1 GΩ off. The expanded comparisons instantiate the schematic
+bank directly. Every mismatch draw also uses all 511 devices and runs both
+codes in one ngspice process after a single seeded reset.
+
+From this directory, set `PDK_ROOT` to the directory containing the pinned
+`ihp-sg13g2` install and its compiled OSDI files. Use a separate work
+directory for each campaign. The commands below use KLT's bounded local
+worker pool. The generated requests are portable deck lists with runner-side
+PDK paths.
+
+```sh
+(
+set -eu
+W=_build/integrated
+export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+run_stage() {
+    python3 core_campaign.py "$1" "$W"
+    D="$W/$1"
+    if [ "$1" = topup ] && [ ! -e "$D/request.json" ]; then return; fi
+    klt sim "$D/request.json" --backend local-parallel --max-workers 4 \
+        -o "$D/out" --report-out "$D/report.json"
+    python3 collect_core.py "$1" "$W"
+}
+for stage in sizing range loads sweep refined expanded cal topup supply mismatch; do
+    run_stage "$stage"
+done
+python3 grade_core.py "$W" > "$W/grades.json"
+)
+```
+
+`sizing` measures the 9 µm candidate. `range` repeats both endpoints with
+the selected 10.5 µm length. Their measurements identify the extreme corners
+and initialize the calibration search by linear interpolation in period.
+`cal` measures the five codes around each prediction. `topup` uses the
+measured local slope where a bracket still needs a neighbour. Each `supply`
+deck uses its corner's measured selection. The CSV files contain the crossing
+times, the input deck and log hashes, and the per-code replica readings for
+mismatch. The collector checks successful execution and the deck against the
+generator for the requested stage. The grader can run on those CSV files
+without the simulator. It reports the worst adjacent pair at each solver
+setting and exits unsuccessfully if a nominal step misses the target. Use
+`klt sim --resume` with the same request and output directory to reuse
+verified per-deck completion records after an interruption.
+
+## Ideal-comparator bench
+
+The earlier runs below use the sizing and comparator model in
+[decision record 0005](../../spec/decision-records/0005-trim-bank.md).
 
 | File | What it is |
 |---|---|
