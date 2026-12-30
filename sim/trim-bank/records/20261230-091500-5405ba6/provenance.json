@@ -1,0 +1,1972 @@
+{
+ "sweep": {
+  "units": 768,
+  "status": {
+   "pass": 768
+  },
+  "request_sha256": "b8e7ad236d01afff79097c1a14b15035782414952808604ca4c5dfc8a9721880",
+  "report_sha256": "f4de8ae1b941fd24f496ff944523571b50d75022c48517fed0d538ccbf2ac135",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench.spice",
+    "scope": "repo",
+    "sha256": "e4fde18038cbbd77653abe0700a9dc6c0eeadfe9c1d6dcbfb58e151d347b2dc2"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-a2e22ef90318",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 2786,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-c74c62850388",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 2539,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-7ade8bedcc63",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1969,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-2312b92941b4",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 2654,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-eac7c655afe6",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 3175,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-10d3d576bf1f",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 2686,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat",
+     "stamp_scope": "executed"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-023500-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-4ab9d553f4e3",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 3273,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-62af2fb3f2a01b5bc56f747030bc",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 2549,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "sweep_refined": {
+  "units": 768,
+  "status": {
+   "pass": 768
+  },
+  "request_sha256": "828426c18e292c907b9fa78dbe834f47a284700c89947e47ca860d33166a910c",
+  "report_sha256": "3b04c00e516ea4c7a24fd223704e5cf11e378e34ac9b88e48151b92f865dd172",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_refined.spice",
+    "scope": "repo",
+    "sha256": "b7517846645be369158235e61f04fc53cf293a18b1fd7811e3d6de9ff093754e"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-ca0d49711cec",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 2126,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-f94e64946928",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1438,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-6e543dec2886",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1450,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-72fcf173ef1d",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1432,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-6601f16f49cf",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1610,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-3e0c33f36455",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 2342,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-5969455322b0",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1533,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-7a78c83bed67",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1509,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-18fdec4b395d",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 2012,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-ef068ae80f48",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 1960,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-a24a6063eefd",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 1924,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-743f3fe80020",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1453,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "executed",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "worker_pdk_status": "executed_stamp",
+    "worker_capture": null,
+    "worker_capture_diagnostics": [
+     "pdk stamp unreadable: FileNotFoundError"
+    ],
+    "worker_pdk_source": "../20261230-061000-ce744b2/provenance.json"
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f9643d7e4394c80c",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 2068,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f96450f8bf9b1441",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1486,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f964ae3ec421bf10",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 2015,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f9644582c4b9ccca",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 2032,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f9645e79c560d72f",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1518,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f96421e70463a572",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 1954,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f9649cae301d0449",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1449,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f964e6b60319b9ac",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 2025,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f964ec993a7532b8",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1435,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f9645a45d9e25220",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 1908,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f96419de9cc6d7da",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1419,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c03130f06a7f96440b4b7bafb5f",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 2193,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "cal": {
+  "units": 765,
+  "status": {
+   "pass": 765
+  },
+  "request_sha256": "ec77d4a3cc386a55aba8a1466f094a6ac85b342b500789a1c71457f12c75d3a1",
+  "report_sha256": "50522abe9d77e672e9a7c656fdf1e102095de181a6e1d0dbc7014c366c5c94c0",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench.spice",
+    "scope": "repo",
+    "sha256": "e4fde18038cbbd77653abe0700a9dc6c0eeadfe9c1d6dcbfb58e151d347b2dc2"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-773d55d06b1824047fdb1e3bd72d",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 2073,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b182404d06d225bc70f",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 1930,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b1824040342c0ecf3d9",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 1724,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b182404b16a0f1d4eab",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1336,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b1824046f26915a3793",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 1985,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b1824043a2cab578d16",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 1817,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b182404618ec58f0ecc",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 1703,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b18240447b6196e2faf",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 1843,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b182404bdb5805ec885",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 1988,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b18240453e237bc3c83",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 1294,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b1824049d6f8db41e93",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 1835,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-773d55d06b1824044fd6c6b56825",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 1820,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "cal_topup": {
+  "units": 61,
+  "status": {
+   "pass": 61
+  },
+  "request_sha256": "6290ddd494021458bc711d911c5fd1e9bc1c8bcc95203b438290271a300645fe",
+  "report_sha256": "f1c30d82c12ddce576290158b0033d0ea631d8927ad4a46cefd77df3f20e4e97",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench.spice",
+    "scope": "repo",
+    "sha256": "e4fde18038cbbd77653abe0700a9dc6c0eeadfe9c1d6dcbfb58e151d347b2dc2"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-2c11cd0af40baf2609d9f0c98edd",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 493,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c11cd0af40baf26be20f785f3af",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 638,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-2c11cd0af40baf2644edca9004b8",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 666,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "mc_control_126": {
+  "units": 30,
+  "status": {
+   "pass": 30
+  },
+  "request_sha256": "d85c75b955ccb36d22ce872c8784f2a0b025f7fd575615c962c693c1151e2b7e",
+  "report_sha256": "085535b86b80819ba13419b7284df39317d8a1c91bb2e5aab8fe0da8fd3c24a3",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_mc.spice",
+    "scope": "repo",
+    "sha256": "babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-e5fa50e30f69d9a1dbf02009612a",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 644,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-e5fa50e30f69d9a120ebd7d1308f",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 848,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "mc_control_127": {
+  "units": 30,
+  "status": {
+   "pass": 30
+  },
+  "request_sha256": "e7ed07939949e7c86b51fce94777aa9d74beb7ace89d38d463d8765d77a16230",
+  "report_sha256": "a0169afa11ca61f4f860287b89dc07d0918f40d9c8a08a80567c4b8451f76927",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_mc.spice",
+    "scope": "repo",
+    "sha256": "babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-e3db063e656fcd07aa6384ec8c94",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 897,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-e3db063e656fcd072264a7460c05",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 639,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "mc_control_128": {
+  "units": 30,
+  "status": {
+   "pass": 30
+  },
+  "request_sha256": "2c6ec62fc44df7efb19ca55c5325486155da330865b6933eb27ba728b7498a0d",
+  "report_sha256": "e05841667df3f182a0117850856f8aba6e308833257a8b5b5f14fdedad47971e",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_mc.spice",
+    "scope": "repo",
+    "sha256": "babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-abc810277ef7d82dfae3792cf51c",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 632,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-abc810277ef7d82dfd95a8de5b94",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 920,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "mc_control_129": {
+  "units": 30,
+  "status": {
+   "pass": 30
+  },
+  "request_sha256": "bb906953027beb43f5844445f142a073dd87d2174ed137b9917e09aef64a2e52",
+  "report_sha256": "e37e693231e84f763b721f52f5bfd33501c863cb4784be8569cd1cbc856b4435",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_mc.spice",
+    "scope": "repo",
+    "sha256": "babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-3c9783068de61a0d97a323df4da1",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 866,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-3c9783068de61a0de0bd92ae09d6",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 867,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "mc_mismatch_126": {
+  "units": 30,
+  "status": {
+   "pass": 30
+  },
+  "request_sha256": "eb5b72b486afa18f013bb4a302b5602ec0d633904b3ee8847ea6f0fa59803558",
+  "report_sha256": "c1c0a8f7aa5aab9eb012ef6b0020dea72e9c607899b4df6ed0db27b12e47369a",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_mc.spice",
+    "scope": "repo",
+    "sha256": "babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-1f209955fece00241ad2814dd406",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 907,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-1f209955fece0024de45da240082",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 979,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "mc_mismatch_127": {
+  "units": 30,
+  "status": {
+   "pass": 30
+  },
+  "request_sha256": "a79fdd9fd6059fa9b3e5d0852890fc98e9741c7289b65e6dd9e7821e1bb039de",
+  "report_sha256": "c19118f15bc34070eeac97bf6a073ab70c272003d61f49fe41b249ed509edf53",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_mc.spice",
+    "scope": "repo",
+    "sha256": "babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-5ea19cbca7a36ce48342dfbb214a",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 913,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-5ea19cbca7a36ce4fe0012749a1e",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 857,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "mc_mismatch_128": {
+  "units": 30,
+  "status": {
+   "pass": 30
+  },
+  "request_sha256": "6b11aca86dc887ff31f28fb3099fe7c20beca5b9e26a2000d9482c5919ff90e1",
+  "report_sha256": "a9f6fbb7edd744f46fb883fce6691d2ef6f22a9fd1b9d01a8f1fdd234a44e490",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_mc.spice",
+    "scope": "repo",
+    "sha256": "babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-353077ba38ab44fd4054922a15cc",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 920,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-353077ba38ab44fd4a17daac1e79",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 652,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "mc_mismatch_129": {
+  "units": 30,
+  "status": {
+   "pass": 30
+  },
+  "request_sha256": "ba8d92c2b4a315b47efc84f88d3e62344efcaaf8a808da5838e60d6b063e1976",
+  "report_sha256": "d7e736a7bbb8c59cd47c081cf84d9c75d64dab7580af7121a9ee69172cc498bc",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_mc.spice",
+    "scope": "repo",
+    "sha256": "babbfe41e8a35530f7757f74354a121dde7597c1d6b6cab37b3d1d65d1c472ed"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-5af86a92ecf559b574ea9417dae9",
+    "instance_type": "m6i.4xlarge",
+    "elapsed_seconds": 903,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "supply_ideal_1.08v": {
+  "units": 45,
+  "status": {
+   "pass": 45
+  },
+  "request_sha256": "127dadeba753f0c566237d5720535b9da7e8b881ad9848e2578e97415b7cf7b0",
+  "report_sha256": "adf28eb8858ff08f740ea32b5b7e7cf7c3774b6568ef9e64b18e23b0a922a564",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_ideal.spice",
+    "scope": "repo",
+    "sha256": "76fb4ef9371de194bc3bf222b43f040b19c7dbeef0a056551a259d0b497bb4f7"
+   },
+   {
+    "path": "sim/trim-bank/ideal_trim.spice",
+    "scope": "repo",
+    "sha256": "23c20da475d5d3132dc4a63400792394c24b9b9dfa4c9f7f17da91aead91f471"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-b07d8fcbc94822e5d96ea8d7e14e",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 90,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-b07d8fcbc94822e5e14b40155701",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 73,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "supply_ideal_1.20v": {
+  "units": 45,
+  "status": {
+   "pass": 45
+  },
+  "request_sha256": "b3a4135b4f2c4ff1f88a125d6ac400511a252e53eda8e10e82e924695d843833",
+  "report_sha256": "b0042678bf152ad6e5a733eea5382405c669e38ba8b1102573b7f3e27d1c237d",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_ideal.spice",
+    "scope": "repo",
+    "sha256": "76fb4ef9371de194bc3bf222b43f040b19c7dbeef0a056551a259d0b497bb4f7"
+   },
+   {
+    "path": "sim/trim-bank/ideal_trim.spice",
+    "scope": "repo",
+    "sha256": "23c20da475d5d3132dc4a63400792394c24b9b9dfa4c9f7f17da91aead91f471"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-a92bb6b2c7511a27b5f0e7c38f91",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 67,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-a92bb6b2c7511a27fba3c5030f3b",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 72,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "supply_ideal_1.32v": {
+  "units": 45,
+  "status": {
+   "pass": 45
+  },
+  "request_sha256": "407c140474933d2de4e6f9bffa39493ebe09586fc09c5ae98853bd7f1ff34ec0",
+  "report_sha256": "a327380ea0cbc340d83f2788768ce0eca9ef33cc7ac8120bd7568d9dc0fddcfa",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_ideal.spice",
+    "scope": "repo",
+    "sha256": "76fb4ef9371de194bc3bf222b43f040b19c7dbeef0a056551a259d0b497bb4f7"
+   },
+   {
+    "path": "sim/trim-bank/ideal_trim.spice",
+    "scope": "repo",
+    "sha256": "23c20da475d5d3132dc4a63400792394c24b9b9dfa4c9f7f17da91aead91f471"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-0388d3957ede83208e1e77db4b10",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 92,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-0388d3957ede832011f4e05ef0ca",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 95,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "supply_real_1.08v": {
+  "units": 45,
+  "status": {
+   "pass": 45
+  },
+  "request_sha256": "7748561d66ef51089b0f474bf8b6259d84cdd34e9a1fdd3e860eb4162b1bff03",
+  "report_sha256": "aa5e503ef9bf95da7b27a7a3b521c5c1b5f10d91182a9f97072761105eeb317b",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_1.08v.spice",
+    "scope": "repo",
+    "sha256": "e43c6fefa989d6b77b56657827b30bc092e62c3502651dda05383db9e718eb96"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-cb320461dec2e2299e6e3af5de8f",
+    "instance_type": "c7i.4xlarge",
+    "elapsed_seconds": 516,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-cb320461dec2e2293e1f201a6b21",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 687,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "supply_real_1.20v": {
+  "units": 45,
+  "status": {
+   "pass": 45
+  },
+  "request_sha256": "5bc4fa7be608d98de2ddba5eb566c22300cddd4a892bb8b59c69cc986d0845f0",
+  "report_sha256": "1f487bde014fd9a90ed15e0d2ac8a7c92c93fd02f97b8f8bdd61d36de77df5d1",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_1.20v.spice",
+    "scope": "repo",
+    "sha256": "e4fde18038cbbd77653abe0700a9dc6c0eeadfe9c1d6dcbfb58e151d347b2dc2"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-3e3c0eb028c48bceb8d9ae4726b5",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 656,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-3e3c0eb028c48bce34a471c41f90",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 700,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ },
+ "supply_real_1.32v": {
+  "units": 45,
+  "status": {
+   "pass": 45
+  },
+  "request_sha256": "3bf6949b46127e18adee5a27e7831a72fbed00f20e8e6ea61266c55752b0d626",
+  "report_sha256": "1ed232fe4ae80e2422f0769c35ac7c01039bace42a9369880a5b90f3dc9be1c8",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_1.32v.spice",
+    "scope": "repo",
+    "sha256": "1798993b8dbdfb9b9763eb307c649a8a9dec4b5a3db7a1f4381fea3e135c2256"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "engine_version": "47",
+  "jobs": [
+   {
+    "job_id": "klt-sim-4d43bf7798a7e69b9b6d9a6f862f",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 648,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   },
+   {
+    "job_id": "klt-sim-4d43bf7798a7e69b9c6833772c6e",
+    "instance_type": "c6i.4xlarge",
+    "elapsed_seconds": 632,
+    "state": "done",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.17.dev278+gd260b1595ab7",
+    "runner_compatibility": "match",
+    "worker_pdk": null,
+    "worker_pdk_status": "unverified",
+    "worker_capture": null,
+    "worker_capture_diagnostics": null
+   }
+  ]
+ }
+}

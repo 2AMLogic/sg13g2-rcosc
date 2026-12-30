@@ -57,6 +57,13 @@ python3 ac_step.py grade _build/ac25
 
 ### Collecting the sweeps from recorded shard maps
 
+Record `20261230-091500-5405ba6` has the complete sweeps, the 45-corner
+calibration, the supply comparison and the mismatch frequency measurements
+for this bench. The mismatch verdict requires the original per-code probe
+readings and seeds to verify pairing, plus the per-sample decks to verify
+the mismatch and nominal control model sections. #5 also needs a repeat on
+the merged #4 core.
+
 The current maps are those of record `20261230-061000-ce744b2`, bound to the
 committed decks. Collect, resume and grade them in a directory of their own
 (`_build/ce744b2`). An earlier directory such as `_build/work` may hold a
@@ -95,7 +102,10 @@ A batch-set writes each member to `<outdir>/<name>/report.json`; `analyze.py`
 reads that, or a flat `<name>.report.json`, untouched. Intermediates
 (`cal_predictions.json`, `calibration.json`, `mc_codes.json`, the grades) stay
 in `$WORK`. If `analyze.py cal` finds no measured bracket of 16 MHz it widens
-that window: rerun the two `cal` steps.
+that window: rerun the two `cal` steps. Keep each submitted request with its
+generated bench in `sim/trim-bank` while grading. When a separate
+`cal_topup` request supplies extra codes, keep both original reports in
+`$WORK` so the grader can check each one against its own request.
 
 The transient bench and AC probe share half-integer thresholds for the
 thermometer lines. In ngspice-47 `alterparam code=3` gives 3 + 4.4e-16, and
