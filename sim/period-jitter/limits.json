@@ -1,0 +1,11 @@
+{
+  "_comment": "Agreement limits for issue #9, committed before any comparison was run. analyze.py grades against these; a failed limit is reported as failed, never widened.",
+  "spectrum_fit_rel": 0.02,
+  "resistor_vs_4kT_over_R_rel": 0.02,
+  "bias_cell_in_circuit_noise_rel": 0.02,
+  "transient_injection_vs_prediction_rel": 0.10,
+  "amplitude_doubling_ratio_rel": 0.10,
+  "noise_off_floor_over_smallest_injected_sigma": 0.05,
+  "refined_timestep_and_phase_grid_sigma_rel": 0.05,
+  "lag_tail_variance_fraction": 0.01
+}
