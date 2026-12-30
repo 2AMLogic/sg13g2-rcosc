@@ -2,6 +2,9 @@
 
 ## Transistor-level core
 
+The [integrated campaign record](records/20261230-131945-5c49ccb/record.md) contains the
+45 measured calibration settings, worker evidence and replay commands.
+
 The integrated bench connects the bank top plates to the core's `cap` pin and
 sets the length of its existing fixed MIM to 10.5 µm. The width is 25.8 µm.
 Each code holds 46 ideal gate drives at ground or the supply. The 20 fF output
@@ -137,8 +140,8 @@ Record `20261230-091500-5405ba6` has the complete sweeps, the 45-corner
 calibration, the supply comparison and the mismatch frequency measurements
 for this bench. The mismatch verdict requires the original per-code probe
 readings and seeds to verify pairing, plus the per-sample decks to verify
-the mismatch and nominal control model sections. #5 also needs a repeat on
-the merged #4 core.
+the historical mismatch and nominal control model sections. The integrated
+campaign above records fresh paired runs on both circuits.
 
 The current maps are those of record `20261230-061000-ce744b2`, bound to the
 committed decks. Collect, resume and grade them in a directory of their own
@@ -163,8 +166,8 @@ Each exits 4 while units are missing. To launch the missing shards, first check
 the jobs the record lists as running with `klt sim --job-status <id>`, then
 replace `--attach ... --collect-partial` with `--resume --wait-for-capacity 600
 --max-concurrent-jobs 4` (`--resume` takes no argument; it reads the map in
-`-o`). Default shard 7 has an unconfirmed launch that `--resume` will not
-relaunch; see the record. Never attach to a map under `records/`. Once both
+`-o`). The later record confirms that the unlaunched default job was cancelled
+and its replacement collected. Never attach to a map under `records/`. Once both
 sweeps are complete, grade them from the same directory with
 `python3 analyze.py sweep $W`, and keep `$W` as `WORK` for the later steps
 above.

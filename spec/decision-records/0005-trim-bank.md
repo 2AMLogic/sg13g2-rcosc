@@ -206,8 +206,9 @@ each unit is graded from one measurement. The same record
 documents the 3600 s fleet timeout on a 96-unit refined shard. The refined
 sweep now runs as 24 shards of 32. The fleet admitted one of 31 resubmitted
 shards in 64 minutes while finished jobs still held reservations.
-**No verdict over every code, span, supply or mismatch is claimed yet.**
-This record stays `proposed` until a later record shows them.
+These early shards left full-code monotonicity, trim span, held-code supply
+sensitivity and mismatch open. The integrated measurements below report the
+completed schematic campaign.
 
 ## Stand-ins and limits
 
@@ -221,3 +222,18 @@ This record stays `proposed` until a later record shows them.
 - Not sized or simulated: the switch leakage at 125 °C (a trim node floats
   when its switch is open; its charge is set by the unit's leakage, which
   the model gives and the runs include through the device models).
+
+## Integrated measurements on 2026-12-30
+
+On the merged transistor-level core, the 511 top plates connect to `cap`
+and the existing fixed MIM is 25.8 × 10.5 µm (409.254 fF typical at the
+model reference temperature). All 45 joint corners bracket 16 MHz at
+25 °C and 1.20 V. The nearest measured codes range from 26 to 241 in
+the operating range 0–255. The measured endpoint frequency ratios are
+1.6825 typical, 1.6489 fastest and 1.7090 slowest. These ratios fall
+below the original 1.73 layout-margin estimate. With only the core's
+17.37 fF routed capacitance on the timing pin, the fast code-255
+endpoint rises to 16.036 MHz. Post-layout headroom depends on the bank
+interconnect. Both solver grids contain all 256 operating codes at all
+three reference corners.
+[Integrated measurement record](../../sim/trim-bank/records/20261230-131945-5c49ccb/record.md)
