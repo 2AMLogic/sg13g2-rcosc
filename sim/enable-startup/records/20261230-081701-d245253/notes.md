@@ -15,8 +15,10 @@ lines of the committed request.
 ## What was checked
 
 `audit.py` in this directory downloaded the deck and `.spiceinit` that each fleet
-worker ran, and applied `record.check_corner_deck` at `d245253`. Results are in
-`deck-audit.json`.
+worker ran, and applied `record.check_corner_deck` at `d245253`, which then
+included the `.spiceinit` line rule (now `record.check_ngspice_init`). Results are in
+`deck-audit.json`. A rerun writes `WORK/deck-audit.json` and leaves that file
+as published.
 
 - 85 of 85 decks pass: the 40 `start` and 45 `ramp` points of 065500, matched by
   job ID and corner.

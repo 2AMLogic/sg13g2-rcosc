@@ -83,7 +83,7 @@ class Collecting(unittest.TestCase):
 
     def collect(self, *, name="standby_typ", edit=lambda deck: deck, supply_v=None,
                 backend="local", version="0.3.0", worker="0.3.0", fleet=None, vout=1e-6,
-                init=None):
+                init="set num_threads=1\n", recorded=None, stride=None, keep_init=True):
         rq = bench.rq
         request = json.loads((record.HERE / f"{name}.request.json").read_text())
         with tempfile.TemporaryDirectory() as tmp:
@@ -97,14 +97,14 @@ class Collecting(unittest.TestCase):
             lines += [".control", "alterparam vdd_val=1.2", "reset",
                       f"tran {request['analysis']['args']}", "quit", ".endc", ".end"]
             (work / "corner.cir").write_text(edit("\n".join(lines) + "\n"))
-            if init:
+            if keep_init:
                 (work / ".spiceinit").write_text(init)
             values = [{"name": f"idd_w{k}", "value": -1e-8} for k in range(rq.WINDOWS)]
             values += [{"name": f"vout_w{k}", "value": vout} for k in range(rq.WINDOWS)]
             env = {"netlist_closure": [{"sha256": grade.sha(record.DUT)},
                                        {"sha256": grade.sha(record.HERE / request["netlist"])}],
                    "backend": {"resolved": backend}, "engine": "ngspice",
-                   "engine_version": "47"}
+                   "engine_version": "47", "ngspice_init": {"lines": recorded}}
             if backend == "batch":
                 job = {"worker_environment": {"pdk": {"stamp_scope": "executed",
                                                       "install": {"version": worker}}}}
@@ -115,6 +115,8 @@ class Collecting(unittest.TestCase):
                       "artifacts": {"deck": str(work / "corner.cir"),
                                     "waveform": str(work / "wave.json")},
                       "measurements": values}
+            if stride:
+                corner["waveform_decimate"] = stride
             (work / f"{name}.report.json").write_text(json.dumps({
                 "environment": env, "corners": [corner],
                 "provenance": {"pdk": {"version": f"fetched:{version}"}, "klt_version": "x"}}))
@@ -173,6 +175,22 @@ class Collecting(unittest.TestCase):
         for run in ("start", "ramp", "standby_typ"):
             with self.subTest(run=run), self.assertRaisesRegex(ValueError, "ngspice_init"):
                 self.collect(name=run, init="set num_threads=1\nset reltol=0.1\n")
+
+    def test_recorded_ngspice_init_is_checked_without_trusting_the_file(self):
+        with self.assertRaisesRegex(ValueError, "ngspice_init"):
+            self.collect(recorded=["set num_threads=1", "set reltol=0.1"])
+
+    def test_a_run_without_its_spiceinit_is_not_credited(self):
+        for run in ("start", "ramp", "standby_typ"):
+            for recorded in (None, ["set num_threads=1"]):
+                with self.subTest(run=run, recorded=recorded), \
+                        self.assertRaisesRegex(ValueError, "no .spiceinit"):
+                    self.collect(name=run, keep_init=False, recorded=recorded)
+
+    def test_a_decimated_waveform_is_not_graded(self):
+        for run in ("start", "ramp"):
+            with self.subTest(run=run), self.assertRaisesRegex(ValueError, "decimated by 2"):
+                self.collect(name=run, stride=2)
 
     def test_standby_option_order_does_not_change_the_grade(self):
         for options in ("abstol=1e-15 gmin=1e-15", "abstol=1.0e-15\n.option GMIN = 1f"):

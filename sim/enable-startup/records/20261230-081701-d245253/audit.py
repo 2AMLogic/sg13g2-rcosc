@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """usage: audit.py WORK. Apply the current corner-deck check to the fleet decks
 behind record 20261230-065500-0e121bc. Downloads deck files only; simulates
-nothing. Needs read access to the fleet job bucket."""
+nothing. Needs read access to the fleet job bucket. The result goes to
+WORK/deck-audit.json; the deck-audit.json beside this script is not rewritten."""
 import hashlib
 import json
 import subprocess
@@ -36,6 +37,7 @@ for run in ("start", "ramp"):
             deck = fetch(job, folder)
             init = fetch(job, folder.rsplit("/", 1)[0] + "/.spiceinit")
             try:
+                record.check_ngspice_init(deck, run, None)
                 record.check_corner_deck(deck, run, corner)
                 error = None
             except ValueError as e:
@@ -52,7 +54,7 @@ summary = {"graded_grid_points": len(graded), "decks_checked": len(points),
            "same_deck_as_graded": sum(p["same_deck_as_graded"] for p in points),
            "passing": sum(p["error"] is None for p in points),
            "spiceinit_variants": sorted({"; ".join(p["spiceinit"]) for p in points})}
-(HERE / "deck-audit.json").write_text(json.dumps({"summary": summary, "points": points}, indent=1) + "\n")
+(work / "deck-audit.json").write_text(json.dumps({"summary": summary, "points": points}, indent=1) + "\n")
 print(json.dumps(summary, indent=2))
 sys.exit(int(not (summary["covers_exactly_the_graded_points"]
                   and summary["passing"] == len(graded))))

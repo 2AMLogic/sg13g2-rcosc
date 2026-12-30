@@ -74,19 +74,29 @@ def check_standby_settings(path, cards):
         raise ValueError(f"{path}: solver options differ from the record 0006 standby run")
 
 
+def check_ngspice_init(path, name, recorded):
+    """klt writes options.ngspice_init to a .spiceinit beside the deck, where a
+    'set' can change the solver without any card appearing in the deck.
+
+    The file is the per-run evidence, so a point without it is not credited.
+    'recorded' is the report's environment.ngspice_init.lines; it is null on a
+    fleet report whose lines were set by the runner."""
+    init = path.with_name(".spiceinit")
+    if not init.is_file():
+        raise ValueError(f"{path}: no .spiceinit beside the deck, so the ngspice_init "
+                         "settings of this run cannot be established")
+    request = json.loads((HERE / f"{name}.request.json").read_text())
+    allowed = {"set num_threads=1", *request["options"].get("ngspice_init", [])}
+    lines = [*init.read_text().splitlines(), *(recorded or [])]
+    extra = {" ".join(line.split()) for line in lines} - allowed - {""}
+    if extra:
+        raise ValueError(f"{path}: ngspice_init lines {sorted(extra)} are not in the "
+                         f"committed {name} request")
+
+
 def check_corner_deck(path, name, corner):
     """Check request-supplied settings outside the hashed bench and DUT."""
     mos, temp, vdd = grade.point_key(corner)
-    # klt writes options.ngspice_init to a .spiceinit beside the deck, where a
-    # 'set' can change the solver without any card appearing in the deck.
-    init = path.with_name(".spiceinit")
-    if init.exists():
-        request = json.loads((HERE / f"{name}.request.json").read_text())
-        allowed = {"set num_threads=1", *request["options"].get("ngspice_init", [])}
-        extra = {" ".join(line.split()) for line in init.read_text().splitlines()} - allowed - {""}
-        if extra:
-            raise ValueError(f"{path}: ngspice_init lines {sorted(extra)} are not in the "
-                             f"committed {name} request")
 
     cards, setup, elements = cards_of(path.read_text())
     if elements:
@@ -211,12 +221,19 @@ def collect(work):
                 continue
             artifacts = corner["artifacts"]
             circuit = Path(artifacts["deck"])
+            check_ngspice_init(circuit, name, (env.get("ngspice_init") or {}).get("lines"))
             check_corner_deck(circuit, name, corner)
             if name.startswith("standby"):
                 row = grade.standby({"corners": [corner]})
                 out_low = max(row["vout_max_windows_v"][-3:]) <= grade.STATE_TOL * key[2]
                 passed = row["settled"] and out_low
             else:
+                # Record 0006 keeps every output sample. A thinned waveform can
+                # hide a partial swing while still meeting the step limit.
+                stride = corner.get("waveform_decimate") or 1
+                if stride != 1:
+                    raise ValueError(f"{path}: {label} waveform is decimated by {stride}; "
+                                     "record 0006 requires every output sample")
                 row, passed = grade_wave(name, Path(artifacts["waveform"]), key[2])
             if name == "start" and key == ("tt", 27, 1.2):
                 passed &= 15.2 <= row["long"].get("f_final_mhz", 0) <= 16.8
