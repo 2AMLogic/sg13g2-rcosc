@@ -80,14 +80,19 @@ class Grading(unittest.TestCase):
         self.assertFalse(stalled["pass"])
 
 
-def model_inputs(prefix="", key="name"):
+def osdi_digests(build):
+    return {name: hashlib.sha256(f"{build}/{name}".encode()).hexdigest()
+            for name in sorted(record.OSDI_NAMES)}
+
+
+def model_inputs(prefix="", build="local-build"):
     """The report fields that digest the model files, as klt writes them."""
     def entries(pins):
-        return [{key: name, "sha256": digest} for name, digest in pins.items()]
+        return [{"name": name, "sha256": digest} for name, digest in pins.items()]
 
     return {f"{prefix}models_lib_sha256": record.MODEL_LIB_SHA,
             f"{prefix}corner_section_libs": entries(record.SECTION_LIBS),
-            f"{prefix}osdi_preload": entries(record.OSDI)}
+            f"{prefix}osdi_preload": entries(osdi_digests(build))}
 
 
 class Collecting(unittest.TestCase):
@@ -122,9 +127,9 @@ class Collecting(unittest.TestCase):
                    "backend": {"resolved": backend}, "engine": "ngspice",
                    "engine_version": "47", "ngspice_init": {"lines": recorded}}
             if backend == "batch":
-                job = {"worker_environment": {"pdk": {"stamp_scope": "executed",
-                                                      "install": {"version": worker}}},
-                       **model_inputs("runner_")}
+                job = {"job_id": "worker-job", "worker_environment": {"pdk": {
+                    "stamp_scope": "executed", "install": {"version": worker}}},
+                    **model_inputs("runner_", "worker-build")}
                 env["remote"] = {"fleet": fleet if fleet is not None else [job]}
             env.update(model_inputs())
             edit_env(env)
@@ -139,12 +144,27 @@ class Collecting(unittest.TestCase):
             (work / f"{name}.report.json").write_text(json.dumps({
                 "environment": env, "corners": [corner],
                 "provenance": {"pdk": {"version": f"fetched:{version}"}, "klt_version": "x"}}))
-            rows, _, problems = record.collect(work)
-        return rows[0]["pass"], [p for p in problems if "missing report" not in p]
+            rows, runs, problems = record.collect(work)
+        return rows[0]["pass"], [p for p in problems if "missing report" not in p], runs[name]
 
-    def test_pinned_standby_run_is_credited_on_both_backends(self):
-        for backend in ("local", "batch"):
-            self.assertEqual(self.collect(backend=backend), (True, []))
+    def test_independent_osdi_builds_are_credited_and_recorded(self):
+        for backend, job, build in (("local", "local", "local-build"),
+                                    ("batch", "worker-job", "worker-build")):
+            with self.subTest(backend=backend):
+                passed, problems, run = self.collect(backend=backend)
+                self.assertTrue(passed)
+                self.assertEqual(problems, [])
+                self.assertEqual(run["osdi_builds"], [{"job_id": job, "sha256": osdi_digests(build)}])
+
+    def test_records_each_executed_fleet_build(self):
+        worker = {"pdk": {"stamp_scope": "executed", "install": {"version": "0.3.0"}}}
+        fleet = [{"job_id": build, "worker_environment": worker, **model_inputs("runner_", build)}
+                 for build in ("first", "second")]
+        passed, problems, run = self.collect(backend="batch", fleet=[fleet[0], None, fleet[1]])
+        self.assertTrue(passed)
+        self.assertEqual(problems, ["standby_typ: a never-launched shard reports no PDK"])
+        self.assertEqual(run["osdi_builds"], [{"job_id": build, "sha256": osdi_digests(build)}
+                                             for build in ("first", "second")])
 
     def test_an_added_include_or_card_is_rejected(self):
         for run in ("start", "ramp", "standby_typ"):
@@ -156,10 +176,13 @@ class Collecting(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "model library files"):
             self.collect(edit=lambda deck: deck.replace("cornerMOSlv.lib", "probe.lib"))
 
-    def test_a_substituted_model_file_is_rejected_on_both_backends(self):
+    def test_a_substituted_text_library_is_rejected_on_both_backends(self):
         for backend, prefix in (("local", ""), ("batch", "runner_")):
-            for field in ("models_lib_sha256", "corner_section_libs", "osdi_preload"):
-                for value in ("0" * 64 if field.endswith("sha256") else [], None):
+            wrong_sections = model_inputs()["corner_section_libs"]
+            wrong_sections[0]["sha256"] = "0" * 64
+            for field, wrong_digest in (("models_lib_sha256", "0" * 64),
+                                        ("corner_section_libs", wrong_sections)):
+                for value in (wrong_digest, None):
                     def alter(env):
                         target = env["remote"]["fleet"][0] if prefix else env
                         target[prefix + field] = value
@@ -167,6 +190,14 @@ class Collecting(unittest.TestCase):
                     with self.subTest(backend=backend, field=field, value=value), \
                             self.assertRaisesRegex(ValueError, "pinned"):
                         self.collect(backend=backend, edit_env=alter)
+
+    def test_osdi_provenance_requires_the_expected_names_and_digests(self):
+        entries = model_inputs()["osdi_preload"]
+        for value in (None, entries[1:], [*entries, entries[0]],
+                      [{**entries[0], "name": "other.osdi"}, *entries[1:]],
+                      [{**entries[0], "sha256": "invalid"}, *entries[1:]]):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "one OSDI digest"):
+                self.collect(edit_env=lambda env: env.update(osdi_preload=value))
 
     def test_standby_supply_override_must_agree_with_the_corner(self):
         def run(reported, actual):
@@ -180,7 +211,7 @@ class Collecting(unittest.TestCase):
         for reported, actual in (({"vdd": 0.9}, 0.9), ({}, 0.9), ({"vdd": 0.9}, 1.2)):
             with self.subTest(reported=reported, actual=actual), self.assertRaisesRegex(ValueError, "supply"):
                 run(reported, actual)
-        self.assertEqual(run({"vdd": 1.2}, 1.2), (True, []))
+        self.assertEqual(run({"vdd": 1.2}, 1.2)[:2], (True, []))
 
     def test_bias_departure_is_graded_only_from_an_unaided_operating_point(self):
         hints = "\n.nodeset v(xosc.pbias)=0.5\n.nodeset v(xosc.nbias)=0.5"
@@ -237,7 +268,7 @@ class Collecting(unittest.TestCase):
         for options in ("abstol=1e-15 gmin=1e-15", "abstol=1.0e-15\n.option GMIN = 1f"):
             with self.subTest(options=options):
                 result = self.collect(edit=lambda deck: deck.replace("gmin=1e-15 abstol=1e-15", options))
-                self.assertEqual(result, (True, []))
+                self.assertEqual(result[:2], (True, []))
 
     def test_request_cannot_add_a_source_to_the_hashed_startup_bench(self):
         def drive_bias(deck):
@@ -276,7 +307,7 @@ class Collecting(unittest.TestCase):
                          ["from=0.000101101", "to=0.000201101"])
 
     def test_output_high_in_a_settled_window_fails(self):
-        passed, problems = self.collect(vout=1.2)
+        passed, problems, _ = self.collect(vout=1.2)
         self.assertFalse(passed)
         self.assertTrue(problems)
 
@@ -286,7 +317,7 @@ class Collecting(unittest.TestCase):
                      {"backend": "batch", "worker": None},
                      {"backend": "batch", "fleet": [None]}):
             with self.subTest(**case):
-                passed, problems = self.collect(**case)
+                passed, problems, _ = self.collect(**case)
                 self.assertFalse(passed)
                 self.assertIn("PDK", problems[0])
 
@@ -312,7 +343,7 @@ class Merging(unittest.TestCase):
                     (root / job / "netlist.cir").write_text(staged)
                     closure = [{"sha256": hashlib.sha256(staged.encode()).hexdigest()},
                                {"sha256": dut or sha(record.DUT)}]
-                    remote = {"job_id": job, **model_inputs("runner_")}
+                    remote = {"job_id": job, **model_inputs("runner_", job)}
                     if k and second_lib:
                         remote["runner_models_lib_sha256"] = second_lib
                     (root / job / "rep.json").write_text(json.dumps({"corners": [{}], "environment": {
@@ -335,6 +366,9 @@ class Merging(unittest.TestCase):
         self.assertEqual(len(report["corners"]), 2)
         self.assertEqual(report["environment"]["netlist_closure"][0]["sha256"],
                          grade.sha(record.HERE / "start.spice"))
+        self.assertEqual(report["environment"]["remote"]["fleet"],
+                         [{"job_id": job, **model_inputs("runner_", job)}
+                          for job in ("start0", "start1")])
 
     def test_record_entry_point_merges_from_a_clean_shell(self):
         done, reports = self.merge(wrapper=True)

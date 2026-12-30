@@ -46,6 +46,7 @@ WINDOW = 100e-6
 WINDOWS = 9
 
 PDK_FILES = "libs.tech/ngspice"
+OSDI_NAMES = ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi")
 BLOCKS = "../../design/netlist"
 
 
@@ -81,8 +82,7 @@ def request(netlist, processes, temps, supplies, analysis, measurements, options
     cap = [{"lib": f"{PDK_FILES}/models/cornerRES.lib", "section": "res_typ"},
            {"lib": f"{PDK_FILES}/models/cornerCAP.lib", "section": "cap_typ"}]
     base = {
-        "osdi_preload": [f"$PDK_ROOT/ihp-sg13g2/{PDK_FILES}/osdi/{n}.osdi"
-                         for n in ("psp103", "psp103_nqs", "r3_cmc")],
+        "osdi_preload": [f"$PDK_ROOT/ihp-sg13g2/{PDK_FILES}/osdi/{name}" for name in OSDI_NAMES],
         "ngspice_init": ["set num_threads=1", "set measureprec=10"],
         "keep_artifacts": True,
         "timeout_s": 390,

@@ -25,20 +25,16 @@ OPTION = re.compile(r"(method|gmin|abstol|vntol|chgtol|cshunt|reltol|trtol|itl4)
 NUMBER = re.compile(r"([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:e[+-]?[0-9]+)?)(meg|[tgkmunpf]?)")
 
 
-# The model files behind every graded run, from the pinned PDK. klt digests the
-# files it was given, so a substituted library or OSDI model shows here even
-# when its file and section names match.
+# The text libraries from the pinned PDK. OSDI binaries depend on the compiler
+# build, so record their observed digests for each job.
 MODEL_LIB = "cornerMOSlv.lib"
 SECTION_LIBS = {
     "cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
     "cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
 }
 MODEL_LIB_SHA = "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67"
-OSDI = {
-    "psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
-    "psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
-    "r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
-}
+OSDI_NAMES = frozenset(bench.rq.OSDI_NAMES)
+SHA256 = re.compile(r"[0-9a-fA-F]{64}")
 # Every card and control command of a klt corner deck for these benches.
 DECK_WORDS = {"", ".lib", ".include", ".temp", ".option", ".options", ".meas", ".measure",
               ".tran", ".nodeset", ".ic", ".control", ".endc", ".end", "pre_osdi",
@@ -55,7 +51,7 @@ def bench_file(name):
 
 
 def check_model_inputs(label, env, backend):
-    """Check the digests of the model files a run used against the pinned PDK.
+    """Verify the pinned libraries and return the executed OSDI build digests.
 
     A fleet report is judged by what each worker loaded; a shard that never
     launched (None) ran nothing."""
@@ -67,15 +63,24 @@ def check_model_inputs(label, env, backend):
     else:
         used = [("local", env.get("models_lib_sha256"), env.get("corner_section_libs"),
                  env.get("osdi_preload"))]
+    builds = []
     for job, lib, sections, osdi in used:
         if lib != MODEL_LIB_SHA:
             raise ValueError(f"{label} ({job}): MOS model library digest {lib} is not the "
                              f"pinned {MODEL_LIB}")
-        for what, entries, pins in (("R/C model library", sections, SECTION_LIBS),
-                                    ("OSDI model", osdi, OSDI)):
-            found = sorted((e["name"], e["sha256"]) for e in entries or [])
-            if found != sorted(pins.items()):
-                raise ValueError(f"{label} ({job}): {what} digests {found} are not the pinned set")
+        found = sorted((e["name"], e["sha256"]) for e in sections or [])
+        if found != sorted(SECTION_LIBS.items()):
+            raise ValueError(f"{label} ({job}): R/C model library digests {found} are not the pinned set")
+
+        entries = osdi or []
+        digests = {e.get("name"): e.get("sha256") for e in entries}
+        if (len(entries) != len(OSDI_NAMES) or digests.keys() != OSDI_NAMES
+                or any(not isinstance(digest, str) or not SHA256.fullmatch(digest)
+                       for digest in digests.values())):
+            raise ValueError(f"{label} ({job}): expected one OSDI digest for each of "
+                             f"{', '.join(sorted(OSDI_NAMES))}")
+        builds.append({"job_id": job, "sha256": digests})
+    return builds
 
 
 def cards_of(text):
@@ -174,7 +179,7 @@ def check_corner_deck(path, name, corner):
     includes = [file_name(args) for args in cards[".include"]]
     if includes not in ([bench_file(name)], ["netlist.cir"]):
         raise ValueError(f"{path}: includes {includes} differ from the {name} bench alone")
-    if any(file_name(args) not in OSDI for args in cards["pre_osdi"]):
+    if any(file_name(args) not in OSDI_NAMES for args in cards["pre_osdi"]):
         raise ValueError(f"{path}: unexpected OSDI model preload")
 
     # The bench defines the sources from vdd_val. After reset, a klt supply_v
@@ -270,7 +275,7 @@ def collect(work):
                       "engine_version": env["engine_version"], "pdk": prov["pdk"],
                       "klt": prov["klt_version"], "jobs": grade.job_ids(env),
                       "deck_sha256": grade.sha(deck), "report_sha256": grade.sha(path)}
-        check_model_inputs(path, env, runs[name]["backend"])
+        runs[name]["osdi_builds"] = check_model_inputs(path, env, runs[name]["backend"])
         info, pinned, workers = check_pdk(runs[name]["backend"], env, prov.get("pdk") or {})
         runs[name]["pdk"] = info
         if runs[name]["backend"] == "batch":

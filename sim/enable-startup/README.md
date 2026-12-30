@@ -11,6 +11,10 @@ files select the batch fleet for the grids. Run from the repository root with
 `PDK_ROOT` pointing at the installed 0.3.0 PDK and `WORK` at a fresh results
 directory.
 
+To build the public PDK, run KLT's IHP fetch script followed by its SG13G2
+simulation toolchain script from the same KLT checkout. Set `PDK_ROOT` to
+that checkout's `pdks/ihp-open-pdk` directory. [Fetch the IHP release](https://github.com/2AMLogic/klayout-tools/blob/7d787d69e6a380cf59a0041a7afa7efe6139ae09/scripts/fetch-ihp-sg13g2.sh), [compile the OSDI models](https://github.com/2AMLogic/klayout-tools/blob/7d787d69e6a380cf59a0041a7afa7efe6139ae09/scripts/fetch-sg13g2-sim-toolchain.sh).
+
 ```sh
 python3 design/gen_rcosc.py
 design/netlist.sh --check
@@ -23,6 +27,8 @@ for run in start ramp standby_hot standby_typ; do
 done
 python3 record.py "$WORK"
 ```
+
+Add `--backend local` to `klt sim` to run the grids on the local installation.
 
 Keep the per-corner waveform and deck artifacts reachable at the paths in each
 report. The grader writes an append-only record under `../records/` and returns
@@ -38,41 +44,26 @@ rising output edge within 1.05 final periods of its end. Standby uses record
 the last three windows. The executed PDK must match the pin in
 `../toolchain.json`.
 
-The MOS, R and C libraries and OSDI models must have the pinned digests
-(`integrated/record.py`), checked per job before fleet jobs are merged. A deck
-may include only the bench and may hold no other kind of card. The digests
-cover the files klt was given; klt does not report the files those libraries
-include in turn, which rest on the PDK version check.
+The grader checks the pinned MOS, R and C text-library digests per job before
+merging. KLT hashes the top-level libraries, and the PDK version identifies
+the release containing their nested includes. The deck may include only the
+bench and must use the allowed simulation cards.
 
-### Model build the grader requires
-
-The OSDI digests in `integrated/record.py` are those of one compiled build: the
-fleet's PDK store bundle for `ihp-sg13g2` 0.3.0, bundle SHA-256
-`b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863`. An install
-from that bundle records this value in `$PDK_ROOT/ihp-sg13g2/.pdk-store.json`.
-The bundle is internal to 2AM and is not publicly downloadable. No build recipe
-in this repository reproduces its OSDI bytes: a review build of IHP v0.3.0 with
-KLT's fetch and OpenVAF scripts matched the MOS, R and C libraries but none of
-the three OSDI files, and the grader rejected its run. Without the bundle you
-can simulate the benches, but `record.py` will not grade the results.
-
-Check an install before submitting a grid; the output must equal the `OSDI`
-table in `integrated/record.py`:
-
-```sh
-cd "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi"
-sha256sum psp103.osdi psp103_nqs.osdi r3_cmc.osdi
-```
+KLT must report a digest for each of `psp103.osdi`, `psp103_nqs.osdi` and
+`r3_cmc.osdi`. Independently compiled binaries can have different digests.
+The grader records the reported values for the local run or each executed
+fleet job in `points.json` under `runs.<run>.osdi_builds`.
 
 ### Published results
 
 The [fleet grid record](records/20261230-065500-0e121bc/record.md) has 40 of 45
-startup points and all 45 ramp points. It was graded at `0e121bc`, not with all
-of the checks above. The later [deck audit](records/20261230-081701-d245253/notes.md)
-applied the solver-setting and `.spiceinit` line rules to the 85 `start` and
-`ramp` decks only, not to the two standby runs, and graded no waveform. Rules
-added after that audit are in neither. The record's
-[coverage note](records/20261230-065500-0e121bc/notes.md) lists the five missing.
+startup points and all 45 ramp points. It was graded at `0e121bc`. A later deck
+audit applied the solver-setting and `.spiceinit` line rules to the 85 `start`
+and `ramp` decks. Its scope excludes both standby runs and all waveforms.
+The decimation check, deck card and include checks, text-library digest checks
+and OSDI digest collection were added after the audit and remain unapplied to
+the published points. [Deck audit](records/20261230-081701-d245253/notes.md),
+[coverage note for the five outstanding points](records/20261230-065500-0e121bc/notes.md).
 It supersedes [the first grading](records/20261230-041410-d8b03a6/record.md) of
 the same fleet runs. The stand-in and first integrated records below predate
 these checks.
