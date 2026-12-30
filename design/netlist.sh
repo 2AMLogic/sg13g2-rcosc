@@ -9,6 +9,7 @@
 #                         -> design/netlist/*.spice   (design/xschemrc)
 #   #4  gen_rcosc.py      -> rcosc_core.sch + cells/*.sch
 #                         -> design/rcosc_core.spice  (the PDK's xschemrc)
+#   #6  gen_rcosc.py also draws rcosc_enabled.sch and its clamped comparators.
 # gen_rcosc.py is not run here: run it after editing its sizing table.
 
 set -euo pipefail
@@ -28,3 +29,9 @@ klt netlist design/rcosc_core.sch --block --backend local \
   --symbol-path "$PWD/design/cells" --relative-paths \
   --pdk "$PDK" --pdk-root "$PDK_ROOT" \
   -o design/rcosc_core.spice "$@"
+# The integrated cell expands the enabled bias sheet and both clamped comparators.
+klt netlist design/rcosc_enabled.sch --block --backend local \
+  --rcfile "$PDK_ROOT/$PDK/libs.tech/xschem/xschemrc" \
+  --symbol-path "$PWD/design/cells" --symbol-path "$PWD/design" --relative-paths \
+  --pdk "$PDK" --pdk-root "$PDK_ROOT" \
+  -o design/netlist/rcosc_enabled.spice "$@"

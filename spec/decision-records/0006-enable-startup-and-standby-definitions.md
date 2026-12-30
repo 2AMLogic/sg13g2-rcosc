@@ -120,3 +120,56 @@ above:
   points with "timestep too small"; those runs were not graded. `abstol` and
   `vntol` are ten times looser than the ngspice defaults, `chgtol` ten times
   tighter. The pass rules are unchanged.
+
+## Amendment, 2026-12-29 — integrated #4 core
+
+**Design decision.** Take the output directly from the two-inverter buffer of
+the #4 NAND latch. The sizing centre is 16 MHz at that pin. A divide-by-two
+would require a 32 MHz core and give the comparator delay a larger share of
+each period. Direct output makes charge/discharge asymmetry visible in both
+the duty and the minimum pulse measurements.
+
+The integrated schematic is `design/rcosc_enabled.sch` (`vdd vss en out cap`).
+The #6 beta multiplier, injector and enable buffers supply both comparator
+tails. Their W/L values are 2/1 µm (NMOS) and 4/1 µm (PMOS) for these bias
+voltages. The standalone #4 cell still serves the period-split bench. The
+integrated timing network uses a 0.5 × 60 µm rppd and the #4 25.8 × 25.8 µm MIM.
+All integrated benches include 17.37 fF on `cap` and 20 fF on `out`.
+There is no trim bank or code. The MOS, R and C sections and all pass rules
+above apply.
+
+Disable opens the bottom of the three-segment reference ladder and pulls
+both taps and its switched end to VDD. This removes the DC path across the
+ladder. A 4 × 4 µm MIM at each tap lets the references reach their operating
+levels promptly on enable. The timing capacitor is discharged and the
+comparators force reset on the latch. The [disabled-state table](../../design/README.md#integrated-oscillator)
+identifies the expected level of every node sampled in the DC solution and
+just before each short disable ends.
+
+**Graded runs.** Use Gear integration and a 0.1 ns maximum step for the enable
+and supply-ramp transients, with the tolerances declared for `start` above.
+Keep every output sample for the partial-swing test. Use the EN 50 % crossings
+for the grading windows and allow a full 1.5 µs after the final enable.
+Ten later complete good cycles must follow the cycle whose end defines
+startup time. Record each steady-window duty as well as the extrema.
+Standby retains its tighter current tolerances and nine averaging windows.
+The bias departure tests are the clamped DC start and the 10 µs supply ramp.
+They measure startup with the injector present. Establishing its necessity
+would require another experiment.
+
+This amendment precedes the integrated evidence runs. Schematic sizing and
+solver probes, including the nominal enable sequence and the previously
+troublesome cold `sf` ramp, were used in design bring-up.
+
+The first hot standby transient at `reltol=5e-3` stopped at 154 ns on an
+active edge before the disable. For both standby points use Gear with
+`reltol=1e-3 trtol=1 chgtol=1e-17 itl4=100`, retaining the 0.5 µs maximum
+step and `gmin=abstol=1e-15`. Only a completed 1 ms disable can supply the
+nine current and output windows.
+
+In the first nominal integrated run, the original absolute-time schedule
+placed the last three disables at nearly identical phases following reset.
+For the phase test, measure each offset from the preceding re-enable. The
+first disable follows 2 µs of operation. The next three follow 1.5 µs plus
+16, 32 and 48 ns of enabled time respectively. Each disable is still 20 ns
+between EN half-supply crossings. The final segment lasts 1.5 µs.

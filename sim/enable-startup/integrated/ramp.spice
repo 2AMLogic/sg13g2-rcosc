@@ -1,0 +1,11 @@
+* Integrated #4/#6 oscillator: supply ramp, schematic
+.param vdd_val=1.2
+.option cshunt=1e-17
+.include ../../../design/netlist/rcosc_enabled.spice
+Vdd vdd 0 PWL(0 0 1e-05 {vdd_val})
+Ven en 0 PWL(0 0 1e-05 {vdd_val})
+Xosc vdd 0 en out cap rcosc_enabled
+Cpar cap 0 17.37f
+Cload out 0 20f
+.option method=gear abstol=1e-11 vntol=1e-5 chgtol=1e-15
+.save v(vdd) v(en) v(out) v(xosc.pbias) v(xosc.nbias)

@@ -454,9 +454,11 @@ class DesignBuildProducts(unittest.TestCase):
             gen.CELLS = tmp / "cells"
             gen.DESIGN = tmp
             gen.main()
-            for name in ("rcosc_core.sch", "rcosc_core.sym"):
+            for name in ("rcosc_core.sch", "rcosc_core.sym", "rcosc_enabled.sch",
+                         "rcosc_enabled.sym", "rcosc_bias.sym"):
                 self.assertEqual((tmp / name).read_text(), (ROOT / "design" / name).read_text(), name)
-            for cell in ("rcosc_core_bias", "rcosc_refdiv", "rcosc_cmp_n", "rcosc_cmp_p"):
+            for cell in ("rcosc_core_bias", "rcosc_refdiv", "rcosc_cmp_n", "rcosc_cmp_p",
+                         "rcosc_cmp_n_en", "rcosc_cmp_p_en"):
                 for ext in (".sch", ".sym"):
                     self.assertEqual((tmp / "cells" / f"{cell}{ext}").read_text(),
                                      (ROOT / "design" / "cells" / f"{cell}{ext}").read_text(), cell + ext)
