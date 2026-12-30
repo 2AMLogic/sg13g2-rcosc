@@ -1,5 +1,7 @@
 """Boundary cases for the 0006 waveform measurements."""
+import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -144,6 +146,26 @@ class Collecting(unittest.TestCase):
                 with self.subTest(run=run, edit=after), self.assertRaisesRegex(ValueError, "unaided"):
                     self.collect(name=run, edit=lambda deck: deck.replace(before, after))
 
+    def test_solver_overrides_of_the_transient_grids_are_rejected(self):
+        # The first is options.ngspice_options as klt renders it; the second is
+        # the card of a klt convergence retry.
+        for run in ("start", "ramp"):
+            for card in (".options method=trap abstol=1e-08",
+                         ".options reltol=0.01 method=gear",
+                         ".options method=gear\n.option abstol = 10n",
+                         ".options abstol=1e-11\n+ vntol=1e-3",
+                         ".options noopiter"):
+                with self.subTest(run=run, card=card), self.assertRaisesRegex(ValueError, "solver option"):
+                    self.collect(name=run, edit=lambda deck: deck.replace(".temp 27", ".temp 27\n" + card))
+            with self.subTest(run=run, card="control"), self.assertRaisesRegex(ValueError, "solver option"):
+                self.collect(name=run, edit=lambda deck: deck.replace("reset\n", "reset\noption method=trap\n"))
+
+    def test_restating_the_bench_solver_settings_is_not_an_override(self):
+        cards, _, _ = record.cards_of("title\n.options METHOD=Gear abstol=10p\n")
+        bench_cards, _, _ = record.cards_of((record.HERE / "start.spice").read_text())
+        self.assertLess(record.solver_options("deck", cards),
+                        record.solver_options("bench", bench_cards))
+
     def test_standby_option_order_does_not_change_the_grade(self):
         for options in ("abstol=1e-15 gmin=1e-15", "abstol=1.0e-15\n.option GMIN = 1f"):
             with self.subTest(options=options):
@@ -200,6 +222,54 @@ class Collecting(unittest.TestCase):
                 passed, problems = self.collect(**case)
                 self.assertFalse(passed)
                 self.assertIn("PDK", problems[0])
+
+
+class Merging(unittest.TestCase):
+    """integrated/merge.py must reject a mismatched job with or without -O."""
+
+    def merge(self, *flags, load="20f", dut=None, versions=("47", "47")):
+        sha = grade.sha
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "work").mkdir()
+            for name in ("start", "ramp"):
+                deck = (record.HERE / f"{name}.spice").read_text()
+                staged = deck.replace(bench.NETLIST, '"rcosc_enabled.spice"')
+                staged = staged.replace("Cload out 0 20f", f"Cload out 0 {load}")
+                jobs = []
+                for k, version in enumerate(versions):
+                    job = f"{name}{k}"
+                    jobs.append(job)
+                    (root / job).mkdir()
+                    (root / job / "netlist.cir").write_text(staged)
+                    closure = [{"sha256": hashlib.sha256(staged.encode()).hexdigest()},
+                               {"sha256": dut or sha(record.DUT)}]
+                    (root / job / "rep.json").write_text(json.dumps({"corners": [{}], "environment": {
+                        "netlist_closure": closure, "engine_version": version, "remote": {"job_id": job}}}))
+                (root / f"{name}.jobs").write_text("\n".join(jobs))
+            done = subprocess.run([sys.executable, *flags, str(INTEGRATED / "merge.py"), str(root)],
+                                  capture_output=True, text=True)
+            reports = {p.name: json.loads(p.read_text()) for p in (root / "work").iterdir()}
+        return done, reports
+
+    def test_matching_jobs_merge_under_the_committed_bench_hash(self):
+        done, reports = self.merge()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        report = reports["start.report.json"]
+        self.assertEqual(len(report["corners"]), 2)
+        self.assertEqual(report["environment"]["netlist_closure"][0]["sha256"],
+                         grade.sha(record.HERE / "start.spice"))
+
+    def test_mismatched_jobs_fail_in_both_interpreter_modes(self):
+        for flags in ((), ("-O",)):
+            for case, message in (({"load": "200f"}, "staged bench"),
+                                  ({"dut": "0" * 64}, "closure"),
+                                  ({"versions": ("47", "46")}, "engine version")):
+                with self.subTest(flags=flags, **case):
+                    done, reports = self.merge(*flags, **case)
+                    self.assertNotEqual(done.returncode, 0)
+                    self.assertIn(message, done.stderr)
+                    self.assertEqual(reports, {})
 
 
 if __name__ == "__main__":

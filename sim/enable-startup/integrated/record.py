@@ -21,8 +21,45 @@ EXPECTED = {"start": GRID, "ramp": GRID, "standby_hot": {("ff", 125, 1.32)},
 PDK_PIN = json.loads((HERE.parents[1] / "toolchain.json").read_text())["pdk_version"]
 SPICE_SCALE = {"": 1, "t": 1e12, "g": 1e9, "meg": 1e6, "k": 1e3, "m": 1e-3,
                "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15}
-STANDBY_OPTION = re.compile(
-    r"(gmin|abstol)=([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:e[+-]?[0-9]+)?)(meg|[tgkmunpf]?)")
+OPTION = re.compile(r"(method|gmin|abstol|vntol|chgtol|cshunt|reltol|trtol|itl4)=([a-z0-9.+-]+)")
+NUMBER = re.compile(r"([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:e[+-]?[0-9]+)?)(meg|[tgkmunpf]?)")
+
+
+def cards_of(text):
+    """(cards by first word, control setup lines, circuit cards) of a SPICE file."""
+    cards, setup, elements = defaultdict(list), [], []
+    in_control = False
+    # ngspice joins a '+' continuation to the preceding card.
+    for line in re.sub(r"\n[ \t]*\+", " ", text).splitlines()[1:]:  # first line: title
+        line = " ".join(line.lower().split())
+        card, _, args = line.partition(" ")
+        if card in (".control", ".endc"):
+            in_control = card == ".control"
+        elif not in_control and card[:1].isalpha():
+            elements.append(card)
+        cards[card].append(args)
+        if card == "tran":
+            setup.append(card)
+        elif card in ("alterparam", "reset", "alter"):
+            setup.append(line)
+    return cards, setup, elements
+
+
+def solver_options(path, cards):
+    """Every (name, value) a file assigns, so a conflicting duplicate cannot hide."""
+    options = set()
+    # '.option' / '.options' cards, and 'option' inside a control block.
+    for args in cards[".option"] + cards[".options"] + cards["option"] + cards["options"]:
+        for assignment in re.sub(r"\s*=\s*", "=", args).split():
+            match = OPTION.fullmatch(assignment)
+            if not match:
+                raise ValueError(f"{path}: unexpected record 0006 solver option {assignment}")
+            name, value = match.groups()
+            number = NUMBER.fullmatch(value)
+            if number:
+                value = float(number[1]) * SPICE_SCALE[number[2]]
+            options.add((name, value))
+    return options
 
 
 def check_standby_settings(path, cards):
@@ -32,42 +69,19 @@ def check_standby_settings(path, cards):
     if sorted(cards[".meas"] + cards[".measure"]) != sorted(windows):
         raise ValueError(f"{path}: measurements differ from the record 0006 standby windows")
 
-    # klt emits one assignment per JSON option, in request order. Keep every
-    # (name, value) pair so a second, conflicting assignment cannot be hidden.
-    options = set()
-    for args in cards[".option"] + cards[".options"]:
-        for assignment in re.sub(r"\s*=\s*", "=", args).split():
-            match = STANDBY_OPTION.fullmatch(assignment)
-            if not match:
-                raise ValueError(f"{path}: unexpected record 0006 standby option {assignment}")
-            name, value, suffix = match.groups()
-            options.add((name, float(value) * SPICE_SCALE[suffix]))
-    if options != {("gmin", 1e-15), ("abstol", 1e-15)}:
+    # klt emits one assignment per JSON option, in request order.
+    if solver_options(path, cards) != {("gmin", 1e-15), ("abstol", 1e-15)}:
         raise ValueError(f"{path}: solver options differ from the record 0006 standby run")
 
 
 def check_corner_deck(path, name, corner):
     """Check request-supplied settings outside the hashed bench and DUT."""
     mos, temp, vdd = grade.point_key(corner)
-    cards = defaultdict(list)
-    setup = []
-    in_control = False
-    # ngspice joins a '+' continuation to the preceding card.
-    deck = re.sub(r"\n[ \t]*\+", " ", path.read_text())
-    for line in deck.splitlines()[1:]:  # the first line is the SPICE title
-        line = " ".join(line.lower().split())
-        card, _, args = line.partition(" ")
-        if card in (".control", ".endc"):
-            in_control = card == ".control"
-        elif not in_control and card[:1].isalpha():
-            # The hashed bench contains the entire circuit, including VDD
-            # and EN. klt can append a request's stimulus as another source.
-            raise ValueError(f"{path}: unexpected circuit element {card} outside the {name} bench")
-        cards[card].append(args)
-        if card == "tran":
-            setup.append(card)
-        elif card in ("alterparam", "reset", "alter"):
-            setup.append(line)
+    cards, setup, elements = cards_of(path.read_text())
+    if elements:
+        # The hashed bench contains the entire circuit, including VDD and EN.
+        # klt can append a request's stimulus as another source.
+        raise ValueError(f"{path}: unexpected circuit element {elements[0]} outside the {name} bench")
 
     sections = [args.split()[-1] for args in cards[".lib"]]
     if sections != [f"mos_{mos}", "res_typ", "cap_typ"] or cards[".temp"] != [str(temp)]:
@@ -91,6 +105,15 @@ def check_corner_deck(path, name, corner):
           or any("uic" in args.split() for args in cards["tran"] + cards[".tran"])
           or corner.get("nodeset") or corner.get("initial_conditions")):
         raise ValueError(f"{path}: record 0006 requires unaided {name} from the DC operating point")
+    else:
+        # The solver settings live in the hashed bench. A request's
+        # ngspice_options, or a convergence retry, adds cards to this deck that
+        # override them, so it may only restate what the bench already sets.
+        bench_cards = cards_of((HERE / f"{name}.spice").read_text())[0]
+        extra = solver_options(path, cards) - solver_options(path, bench_cards)
+        if extra:
+            raise ValueError(f"{path}: solver options {sorted(extra, key=str)} override "
+                             f"the record 0006 {name} bench")
 
 
 def check_pdk(backend, env, pdk):
