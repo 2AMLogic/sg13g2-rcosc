@@ -22,11 +22,16 @@ XXMd1n d1 q vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 XXMd2p drv d1 vdd vdd sg13_lv_pmos w=16u l=0.13u ng=1 m=1
 XXMd2n drv d1 vss vss sg13_lv_nmos w=8u l=0.13u ng=1 m=1
 XXRt drv cap 0 rppd w=0.5u l=78u m=1 b=0
-XXCt cap vss cap_cmim w=25.8u l=25.8u m=1
+XXCt cap vss cap_cmim w=25.8u l=ctim_l m=1
 XXMo1p o1 q vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
 XXMo1n o1 q vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
 XXMo2p out o1 vdd vdd sg13_lv_pmos w=8u l=0.13u ng=1 m=1
 XXMo2n out o1 vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+**** begin user architecture code
+
+.param ctim_l=25.8u
+
+**** end user architecture code
 .ends
 
 * expanding   symbol:  rcosc_core_bias.sym # of pins=4

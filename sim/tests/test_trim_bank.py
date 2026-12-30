@@ -725,6 +725,82 @@ class TrimGrader(unittest.TestCase):
         self.assertIn("i(vrp) i(vsp)", save)
 
 
+class IntegratedTrim(unittest.TestCase):
+    def setUp(self):
+        # The core-period-split bench also has a script named analyze.py.
+        with mock.patch.dict(sys.modules, {"analyze": load_script("analyze")}):
+            self.core = load_script("core_campaign")
+            with mock.patch.dict(sys.modules, {"core_campaign": self.core}):
+                self.collect = load_script("collect_core")
+                with mock.patch.dict(sys.modules, {"collect_core": self.collect}):
+                    self.grade = load_script("grade_core")
+
+    def test_nominal_current_multiplicities_include_one_physical_copy(self):
+        for code in range(self.core.CODES):
+            text = self.core.nominal_bank(code, False)
+            gains = {state: 1 + int(gain) for state, gain in
+                     re.findall(r"^F(on|off) vc 0 Vs\w+ (\d+)$", text, re.M)}
+            self.assertEqual((gains.get("on", 0), gains["off"]), (code, 511-code))
+
+    def test_one_different_unit_disables_nominal_grouping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            changed = Path(tmp) / "bank.spice"
+            changed.write_text(NETLIST.read_text().replace("w=1.35u", "w=1.50u", 1))
+            with mock.patch.object(self.core, "BANK", str(changed)):
+                with self.assertRaisesRegex(ValueError, "identical"):
+                    self.core.nominal_bank(127, False)
+
+
+    def test_boundary_pair_refuses_a_new_draw_or_an_unchanged_control_line(self):
+        rows = []
+        for mode in ("control", "mismatch"):
+            for seed in range(3):
+                scale = 1.0 if mode == "control" else 1 + 0.001 * seed
+                for code in (127, 128):
+                    rows.append(dict(id=f"{mode}-{seed}", pair_code=str(code), stdout_sha256=f"{mode}-{seed}",
+                                     tc7=1.2 if code == 128 else 0, tf14=1.2 if code == 127 else 0,
+                                     i_rp=-3e-5 * scale, i_cp=-3e-9 * scale, i_sw=-1e-5 * scale,
+                                     rise10=1e-6, rise30=2.25e-6 + (code - 127) * 2.5e-9))
+        # Solver-level variation at a rail is still the intended logic state.
+        rows[-1]["tc7"] -= 2e-12
+        grade = self.grade.mismatch_grades(rows)
+        self.assertEqual(grade["mismatch"]["samples"], 3)
+        self.assertEqual(grade["control"]["step_pct"]["stddev"], 0)
+        physical = [{**r, "c_model": -r["i_cp"] * 1e-6} for r in rows]
+        physical[-1]["i_cp"] *= 1.000024
+        # The stand-in binds its capacitor signature to its sampled PDK parameter.
+        self.grade.mismatch_grades(physical, cap_probe="c_model")
+        physical[-1]["c_model"] *= 1.000024
+        with self.assertRaisesRegex(ValueError, "pairing failed"):
+            self.grade.mismatch_grades(physical, cap_probe="c_model")
+        for changed, message in (({"i_cp": -2e-9}, "pairing failed"),
+                                 ({"tc7": 0}, "segment controls"),
+                                 ({"stdout_sha256": "other"}, "different logs")):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, message):
+                self.grade.mismatch_grades([*rows[:-1], {**rows[-1], **changed}])
+
+    def test_standin_and_transistor_mismatch_decks_bind_their_own_sections_and_circuits(self):
+        for standin in (False, True):
+            for mismatch in (False, True):
+                deck = self.core.mismatch_deck(123, mismatch, standin)
+                suffix = "_mismatch" if mismatch else ""
+                sections = [line.split()[-1] for line in deck.splitlines() if line.startswith(".lib ")]
+                self.assertEqual(sections, [name + suffix for name in ("mos_tt", "res_typ", "cap_typ")])
+                self.assertEqual(deck.count(" cap_cmim w=1.35u l=1.35u m=1"), 512)  # bank and probe
+                self.assertIn("setseed 123\nreset\nforeach code 127 128\nalter Vcode = $code", deck)
+                self.assertEqual(deck.count("\nreset\n"), 1)
+                self.assertEqual("Xcore vdd" in deck, not standin)
+                self.assertEqual("Bdrv drv" in deck, standin)
+
+    def test_duplicate_or_unordered_crossings_cannot_grade_a_frequency(self):
+        log = "\n".join(f"{name} = {int(name[-2:]) * 1e-7}" for name in self.collect.EDGES)
+        self.assertAlmostEqual(self.core.frequency(self.collect.measurements(log, self.collect.EDGES)), 10e6)
+        for bad in (log + "\nrise30 = 3e-6", log.replace("rise20", "rise30"),
+                    log.replace("fall10 = 1e-06", "fall10 = 0.1")):
+            with self.assertRaises(ValueError):
+                self.collect.measurements(bad, self.collect.EDGES)
+
+
 @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
 class TrimDecoder(unittest.TestCase):
     def setUp(self):

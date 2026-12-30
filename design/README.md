@@ -47,6 +47,13 @@ the RC interval. See decision record 0002 and `sim/core-period-split/`.
 | `rcosc_cmp_p` | PMOS input pair 4/0.5, NMOS mirror load 2/1, PMOS tail 10/1; the first stage drives the latch directly | `vdd vss in ref nbp out` |
 | `rcosc_core` | the four cells above, the NAND latch (2/1, 0.13 um), the drive (1u/2u then 8n/16p), `R_tim` `rppd` 0.5 x 78 um (39.8 kOhm), `C_tim` `cap_cmim` 25.8 x 25.8 um (1.0 pF), the output buffer (2n/4p then 4n/8p) | `vdd vss out cap` |
 
+The optional `ctim_l` instance parameter sets the length of the fixed MIM
+on `cap`. Its default is 25.8 µm for standalone core measurements. The
+trimmed bench uses `Xcore vdd 0 out vc rcosc_core ctim_l=10.5u` and wires
+the trim bank's `vc` pin to the same timing node. This gives one fixed
+MIM of about 409 fF at the typical capacitor corner, in parallel with the
+bank. See the [integrated trim runbook](../sim/trim-bank/README.md).
+
 The `cap` pin is the timing node, brought out so the trim bank (issue #5)
 and the testbenches can attach to it. The core has no ideal parts: the
 timing-node parasitic allowance and the 20 fF pin load are testbench

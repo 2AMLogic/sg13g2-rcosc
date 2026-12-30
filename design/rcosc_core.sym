@@ -5,8 +5,8 @@ V {}
 S {}
 E {}
 K {type=subcircuit
-format="@name @pinlist @symname"
-template="name=x1"
+format="@name @pinlist @symname ctim_l=@ctim_l"
+template="name=x1 ctim_l=25.8u"
 }
 T {rcosc_core} -90 -100 0 0 0.3 0.3 {}
 T {@name} -20 80 0 0 0.2 0.2 {}

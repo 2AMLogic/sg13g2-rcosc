@@ -35,9 +35,13 @@ Design stage: schematic-sim
 schematic level** (decision record 0002, issue #4). Nothing has been taped out
 and nothing has been measured on silicon.
 
+The switched trim bank has also been simulated on that core. At 25 °C
+and 1.2 V the nearest measured settings for 16 MHz span codes 26–241
+across all 45 joint process corners. [Trim-bank measurements](sim/trim-bank/records/20261230-131945-5c49ccb/record.md)
+
 **Not here yet, and not being built yet:**
 
-- **A full layout, DRC/LVS, a trim bank and a ratified accuracy figure.** The
+- **A full layout, DRC/LVS and a ratified accuracy figure.** The
   repo has a schematic core ([design/](design/)), its simulations
   ([sim/](sim/)) and a hand-drawn extraction of the timing node only
   ([layout/timing_node/](layout/timing_node/)). Two sibling designs exist on other processes
@@ -77,10 +81,9 @@ using IHP SG13G2, not just this repo.
 | Standby supply current | OPEN. Leakage of this process decides it | — | issue #6 |
 | Area | OPEN. The MIM density here is 1.5 fF/µm², against 2.0 on sky130 | — | SG13G2 `cornerCAP.lib`; issues #3 and #5 |
 
-Every row is a draft. A target taken from a sibling block is a starting point, not
-a result: only the supply-current note has been simulated in this repo (the
-core, not the block; record 0002). `OPEN` means there is no
-defensible number yet.
+Every row is a draft. The trim measurements above cover code range, step
+size and held-code supply sensitivity at 25 °C. The active-current entry
+uses the untrimmed core in record 0002. `OPEN` marks an undecided value.
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned
