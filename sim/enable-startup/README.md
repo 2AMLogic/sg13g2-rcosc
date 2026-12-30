@@ -30,6 +30,10 @@ nonzero for missing corners, failed state or pulse checks, a non-start, an
 out-of-centre nominal frequency, or unsettled standby. A partial record shows
 the measured and outstanding coverage separately.
 
+The [fleet grid record](records/20261230-041410-d8b03a6/record.md) has 40 of 45
+startup points and all 45 ramp points; its
+[coverage note](records/20261230-041410-d8b03a6/notes.md) lists the five missing.
+
 The [first integrated phase and standby measurements](records/20261229-195520-679721f/record.md)
 include a [coverage note](records/20261229-195520-679721f/notes.md) with the single-point commands.
 
