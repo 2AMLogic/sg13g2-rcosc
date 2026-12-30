@@ -89,13 +89,13 @@ def all_combinations():
     return {"rsh_rppd": [p for p, _ in rows], "rsh_rhigh": [h for _, h in rows]}
 
 
-def currents(names, analysis="dc", at=0):
-    return [meas(f"i_{n}", f".meas {analysis} i_{n} find i(v_{n}) at={at}", "A")
+def currents(names):
+    return [meas(f"i_{n}", f".meas dc i_{n} find i(v_{n}) at=0", "A")
             for n in names]
 
 
-def source(name, top=BIAS, bottom="0"):
-    return f"V_{name} h_{name} {bottom} {top}\n"
+def source(name):
+    return f"V_{name} h_{name} 0 {BIAS}\n"
 
 
 OP = {"kind": "dc", "args": "Vdmy 0 1 1"}  # two points, so .meas can read one
