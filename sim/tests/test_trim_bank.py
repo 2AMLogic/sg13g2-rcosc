@@ -59,8 +59,11 @@ class TrimBank(unittest.TestCase):
         self.assertTrue(all(g in {f"tc{k}" for k in range(gen.NCOARSE)}
                             | {f"tf{j}" for j in range(gen.NFINE)} for g in drains.values()))
         req = load_script("make_requests")
-        self.assertEqual(sorted(drains), sorted(req.unit_nodes()))
-        self.assertEqual(req.allowances().count("Cpn_"), 511)
+        # the cards each bench writes, against the netlist's switch drains
+        ac = load_script("ac_step")
+        for text in (req.allowances(), ac.deck("tt", "typ")):
+            nodes = re.findall(r"^Cpn_\S+ xt\.(\S+) ", text, flags=re.M)
+            self.assertEqual(sorted(nodes), sorted(drains))
 
     def test_unit_is_a_legal_mim(self):
         gen = load_design()

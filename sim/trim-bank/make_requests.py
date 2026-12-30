@@ -23,8 +23,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "design"))
 
-BLOCK, NFINE, NCOARSE = 16, 15, 31
+# the bank's topology: block size, control pins and units
+from gen_schematics import BLOCK, COARSE_PINS, CONTROL_PINS, FINE_PINS, NCOARSE, NFINE, trim_units
+
 CODES = 256
 F_TARGET = 16e6
 
@@ -66,23 +69,25 @@ def thermometer(code_expr: str = "code", high_expr: str = "v(vdd)") -> str:
     blocks = f"floor(({code_expr}+0.5)/{BLOCK})"
     remainder = f"{code_expr} - {BLOCK}*{blocks}"
     lines = []
-    for k in range(NCOARSE):
-        lines.append(f"Btc{k} tc{k} 0 V = {{{blocks} > {k} ? {high_expr} : 0}}")
-    for j in range(NFINE):
-        lines.append(f"Btf{j} tf{j} 0 V = {{{remainder} > {j}+0.5 ? {high_expr} : 0}}")
+    for k, pin in enumerate(COARSE_PINS):
+        lines.append(f"B{pin} {pin} 0 V = {{{blocks} > {k} ? {high_expr} : 0}}")
+    for j, pin in enumerate(FINE_PINS):
+        lines.append(f"B{pin} {pin} 0 V = {{{remainder} > {j}+0.5 ? {high_expr} : 0}}")
     return "\n".join(lines)
 
 
-def unit_nodes() -> list[str]:
-    """The bank's trim nodes, one per unit: `nc<k>_<u>` in a block, `nf<j>` fine."""
-    return [f"nc{k}_{u}" for k in range(NCOARSE) for u in range(BLOCK)] + \
-           [f"nf{j}" for j in range(NFINE)]
+def bank_instance(subckt: str = "rcosc_trim") -> str:
+    """The bank instance `Xt`, its control pins in subcircuit port order."""
+    return f"Xt vc 0 {' '.join(CONTROL_PINS)} {subckt}"
+
+
+def unit_parasitics() -> list[str]:
+    """One parasitic allowance card on every trim node inside `Xt`."""
+    return [f"Cpn_{node} xt.{node} 0 {CPAR_UNIT:.6g}" for _, _, node, _ in trim_units()]
 
 
 def allowances() -> str:
-    lines = [f"Cpar vc 0 {CPAR_VC:.6g}"]
-    lines += [f"Cpn_{n} xt.{n} 0 {CPAR_UNIT:.6g}" for n in unit_nodes()]
-    return "\n".join(lines)
+    return "\n".join([f"Cpar vc 0 {CPAR_VC:.6g}", *unit_parasitics()])
 
 
 def probes() -> str:
@@ -115,7 +120,7 @@ def deck(vdd: float, ideal: bool = False, mc: bool = False, refined: bool = Fals
 .include {bank}
 Vdd vdd 0 {{vdd_val}}
 {thermometer()}
-Xt vc 0 {' '.join(f'tc{k}' for k in range(NCOARSE))} {' '.join(f'tf{j}' for j in range(NFINE))} {subckt}
+{bank_instance(subckt)}
 * fixed timing capacitance and the parasitic allowances
 XCF vc 0 cap_cmim w={CFIX_W:.6g} l={CFIX_L:.6g} m=1
 {allowances()}
