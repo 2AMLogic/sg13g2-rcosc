@@ -66,5 +66,8 @@ comparators and the reference-ladder filtering.
 
 ## Spec status
 
-No spec file or row is changed by this record. Its spec input is "leave row 8
-`OPEN`", which is what PR #10 proposes.
+This study proposed leaving row 8 `OPEN`. The 2026-12-31 ruling recorded in
+[decision record 0001](0001-initial-target-spec.md) retains ≤ 0.1 % of the period
+and the ≤ 0.04 % stretch as proposed design aims. The schematic results above
+remain evidence for the untrimmed circuit. C8 requires an extracted circuit
+with the trim code held.

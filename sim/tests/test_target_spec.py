@@ -25,3 +25,20 @@ class TargetSpec(unittest.TestCase):
         readme = target_rows(ROOT / "README.md", "## Target specification")
         self.assertTrue(spec, "The specification must contain numbered targets")
         self.assertEqual(readme, spec)
+
+    def test_initial_performance_targets_keep_the_draft_limits(self):
+        spec = target_rows(ROOT / "spec/target-spec.md", "## Rows")
+        targets = {
+            number: (target, stretch, status)
+            for number, _, target, stretch, status in spec
+            if number in ("5", "6", "7", "8")
+        }
+        self.assertEqual(
+            targets,
+            {
+                "5": ("± 2.5 % over supply and temperature", "± 1.2 %", "PROPOSED"),
+                "6": ("≤ 2.0 µs", "≤ 0.8 µs", "PROPOSED"),
+                "7": ("48 % to 52 %, 20 fF load", "49 % to 51 %", "PROPOSED"),
+                "8": ("≤ 0.1 % of the period", "≤ 0.04 %", "PROPOSED"),
+            },
+        )

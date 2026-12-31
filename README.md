@@ -65,7 +65,7 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (rows 1, 2 and 4 RATIFIED; row 3 PROPOSED; the rest OPEN)
+## Target specification
 
 This table mirrors [`spec/target-spec.md`](spec/target-spec.md), which gives the
 test conditions and pass rules. The evidence behind the initial targets is in
@@ -77,22 +77,27 @@ test conditions and pass rules. The evidence behind the initial targets is in
 | 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED |
 | 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED |
 | 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | RATIFIED |
-| 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | OPEN | OPEN | OPEN |
-| 6 | Startup from enable | OPEN | OPEN | OPEN |
-| 7 | Output duty cycle | OPEN | OPEN | OPEN |
-| 8 | RMS period jitter | OPEN | OPEN | OPEN |
+| 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | PROPOSED |
+| 6 | Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | PROPOSED |
+| 7 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | PROPOSED |
+| 8 | RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | PROPOSED |
 | 9 | Active supply current | OPEN | — | OPEN |
 | 10 | Standby supply current | OPEN | — | OPEN |
 | 11 | Area | OPEN | — | OPEN |
 
 No row has been shown to be met under the spec's extracted-netlist grading
-conditions. `OPEN` means there is no ratified number. `PROPOSED` marks a design
-aim that awaits ratification. The supply tolerance is for a regulated 1.2 V
-core rail. Frequency accuracy remains open.
+conditions. `OPEN` means a numerical target is still to be set. `PROPOSED`
+marks a design aim awaiting ratification. The supply tolerance is for a
+regulated 1.2 V core rail.
 
-At 25 °C the schematic trim-bank study measured every adjacent step at the
-three reference corners, sampled mismatch at the 127-to-128 transition, and
-swept supply with each corner's calibration code held.
+The schematic trim-bank study calibrated once at 25 °C and 1.20 V for each of
+45 joint MOS, resistor and capacitor corners, then held each code while
+sweeping 1.08, 1.20 and 1.32 V at 25 °C. Every corner exceeded the proposed
+± 2.5 % limit against 16 MHz at one or more supplies. The worst absolute error
+was 6.513 %. Repair is tracked in [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48).
+At the same calibration point, the typical, fastest and slowest schematic
+corners fell short of the 1.73 trim-bank sizing ratio. The span and layout
+margin are tracked in [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49).
 
 [Decision record 0002](spec/decision-records/0002-oscillator-core-and-delay-budget.md)
 reports 58 µA at `mos_tt`, 27 °C and 1.20 V, and 40 to 109 µA across five MOS

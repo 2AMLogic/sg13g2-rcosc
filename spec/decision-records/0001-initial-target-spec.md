@@ -1,7 +1,7 @@
 # 0001 — Initial target specification
 
-Status: RATIFIED (partial: the target values of rows 1, 2 and 4; row 3 PROPOSED;
-all else OPEN)
+Status: RATIFIED for rows 1, 2 and 4 only. Rows 3 and 5 to 8 are PROPOSED,
+including the stretch values in rows 5 to 8. Rows 9 to 11 are OPEN.
 Date: 2026-12-28
 Issue: #1
 Classification: sets spec rows and bounds, so it needs an EE review and a market
@@ -9,11 +9,12 @@ review.
 
 ## Decision
 
-Adopt [`spec/target-spec.md`](../target-spec.md): 1.2 V ± 10 % with `sg13_lv`
-devices over −40 to 125 °C, 16.0 MHz after trim and a no-end-code trim rule. A
-≤ 0.5 % monotone trim step is recorded as `PROPOSED`, not ratified. Every performance bound that depends on circuit
-evidence is `OPEN`, including the held-code frequency error that the draft put
-at ± 2.5 %.
+Adopt 1.2 V ± 10 % with `sg13_lv` devices over −40 to 125 °C, 16.0 MHz after
+trim, and the interior-code calibration rule in [`spec/target-spec.md`](../target-spec.md).
+Keep the monotone trim step and the draft limits for held-code error, startup,
+duty cycle and period jitter as proposed design aims. The
+[operator ruling of 2026-12-31](https://github.com/2AMLogic/sg13g2-rcosc/pull/10#issuecomment-8254706456)
+retains the limits and tracks measured shortfalls as repair work.
 
 ## Summary by row
 
@@ -22,18 +23,19 @@ at ± 2.5 %.
 | 1 | Supply, temperature | 1.2 V ± 10 %, −40 to 125 °C | process spec, DC headroom check below |
 | 2 | Frequency | 16.0 MHz; stretch `OPEN` (draft: 32.0 MHz) | program choice |
 | 3 | Trim step | `PROPOSED`: ≤ 0.5 %, monotone; stretch `OPEN` (draft: ≤ 0.25 %) | design aim, arithmetic below; no population mismatch evidence |
-| 4 | Trim range | rule on codes 0–255, ± 0.5 % at calibration; span `OPEN` | definitional; tolerance is a design choice |
-| 5 | Held-code error | `OPEN` (draft: ± 2.5 %, stretch ± 1.2 %) | budget below has unevidenced and conditional terms |
-| 6 | Startup | `OPEN` (draft: ≤ 2.0 µs / 0.8 µs) | no evidence, #6 |
-| 7 | Duty cycle | `OPEN` (draft: 48–52 % / 49–51 %) | no evidence, #6 |
-| 8 | Jitter | `OPEN` (draft: ≤ 0.1 % / 0.04 %) | sibling's engineering choice, no evidence, #9 |
+| 4 | Trim range | interior code in 1–254 within ± 0.5 % at calibration, span in MHz `OPEN` | schematic sizing shortfall below, repair [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
+| 5 | Held-code error | `PROPOSED`: ± 2.5 %, stretch ± 1.2 % | schematic supply sweep exceeds both, repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48) |
+| 6 | Startup | `PROPOSED`: ≤ 2.0 µs, stretch ≤ 0.8 µs | draft design aims and untrimmed schematic study, #6 |
+| 7 | Duty cycle | `PROPOSED`: 48 % to 52 %, stretch 49 % to 51 %, 20 fF load | draft design aims and untrimmed schematic study, #6 |
+| 8 | Jitter | `PROPOSED`: ≤ 0.1 % of the period, stretch ≤ 0.04 % | draft design aims and untrimmed schematic study, #9 |
 | 9 | Active current | `OPEN` | #4 |
 | 10 | Standby current | `OPEN` | #6 |
 | 11 | Area | `OPEN` | #3, #5 |
 
-The draft numbers for rows 5 to 8 came from a proposed 1.8 V Sky130 design. They
-are not carried as targets here; this table keeps them visible as design aims
-that have no standing.
+The draft numbers for rows 5 to 8 came from the
+[proposed 1.8 V Sky130 specification](https://github.com/2AMLogic/sky130-rcosc/blob/2355566caa2efd03cf72d71a5097e23c0b468fbd/spec/target-spec.md).
+They are design aims for SG13G2. Compliance requires the test conditions in
+the target specification.
 
 ## Sources
 
@@ -95,13 +97,12 @@ Input common-mode range of a single-stage comparator with a mirror load, with a
 - PMOS inputs: from `max(0, VGSn − |Vthp|)` to `VDD − VSDsat − VSGp`. At
   `mos_ss`: 0 to 0.48 V.
 
-So a DC input window exists at this point for either polarity. **Established:**
-DC common-mode headroom of a simple input stage with L = 0.5 µm. **Not
-established:** comparator delay, output-stage swing, gain, offset, the chosen
-topology (it may need a stacked or rail-to-rail stage), or devices near minimum
-length, whose threshold PS shows to be much higher. #4 carries these checks.
-Row 5 and row 9 depend on them and are `OPEN`. If #4 finds that 1.2 V does not
-work, a later record revises row 1.
+The probe gives a DC input window for either polarity at the stated geometry
+and bias. The merged NMOS-input stage uses a 2/1 µm PMOS mirror with one tenth
+of the probe's PMOS W/L. Its common-mode ceiling requires an operating-point
+check at that geometry. Comparator delay, output swing, gain and offset require
+checks on the actual circuit under #4. Row 5 remains proposed and row 9 awaits
+a target.
 
 Deck for `mos_ss` (`$P` = the PDK's `libs.tech/ngspice`; for typical replace
 `mos_ss` with `mos_tt`):
@@ -174,15 +175,40 @@ two codes, so ± 0.5 % holds for local steps up to about 1 %, twice the row 3
 aim. Row 4 therefore does not depend on row 3, while a bank with a step or gap
 much coarser than the aim can still fail it.
 
-The no-end-code rule is definitional: it keeps a code on each side of every
-corner. The span in MHz follows from #5, so until then a user has no
-trim range in MHz to check.
+The interior-code rule keeps a code on either side of the calibration setting
+for each corner. The [GF180 sibling](https://github.com/2AMLogic/gf180-rcosc/blob/939dd0846008c5246337dc2fcae8cc08fb5105ce/README.md#L98-L109)
+sets a frequency span from its sourced process spread. Here, the span in MHz
+stays open pending the switched bank's extracted loading and the resolution of
+the sizing shortfall.
+
+### Trim span shortfall
+
+[Decision record 0005](0005-trim-bank.md#span-needed-and-the-bits-that-follow)
+set a sizing goal of `f(0)/f(255) ≥ 1.73`, including a ± 5 % period allowance
+for layout. At 25 °C, 1.20 V and 20 fF output load, the schematic trim bank
+with 50 fF on the timing node and 0.27 fF on each trim node measured
+1.6825 (tt/typ/typ), 1.6489 (ff/bcs/bcs) and 1.7090 (ss/wcs/wcs) at its three
+reference corners. The [endpoint crossings](../../sim/trim-bank/records/20261230-131945-5c49ccb/range.csv)
+give 1.6251 to 1.7336 over all 45 joint MOS, resistor and capacitor corners.
+43 of the 45 ratios fall below 1.73.
+
+Under those loads, C2 selected codes 26 through 241 at the calibration point,
+with a maximum residual of 0.1005 % against 16 MHz, meeting the C4 limits in
+this schematic bench. At ff/bcs/bcs, code 241 leaves 14 steps to code 255.
+The endpoint is 15.65425 MHz, about 2.16 % below 16 MHz. With the 17.37 fF
+core-route-only load, the same corner runs at 16.03626 MHz at code 255.
+The two load cases show how layout capacitance affects calibration headroom.
+[#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) tracks recovering the
+sizing margin and measuring the span on the extracted circuit.
 
 ## Held-code error budget
 
-Why the row is `OPEN`: three terms had no evidence when this budget was drawn
-up, and the supply measurement since (reconciliation below) does not close the
-budget.
+The budget below estimates how much of the proposed error allowance the
+compensated timing resistor in [record 0007](0007-timing-resistor-series-pair.md)
+would consume. The schematic supply sweep uses the merged core's single
+0.5 × 78 µm `rppd` resistor.
+Its uncompensated body drift estimate appears below. Delay, offset and combined
+supply and temperature behavior still need evidence on the extracted circuit.
 
 Sign convention: contribution to `e = (f − f_ref)/f_ref`. Terms are combined by
 adding the worst negative values together and the worst positive values
@@ -244,7 +270,7 @@ three the pair's drift is at worst −0.74 / +0.03 %. The conditional sum on the
 graded grid is then −1.03 / +0.30 %. The independent-corner figures are a wider
 margin view that no graded run reproduces.
 
-What this says about the draft bounds, without ratifying either:
+The compensated-pair estimate leaves the following margins within the proposed limits.
 
 - ± 2.5 % would leave, on the graded grid, at most −1.47 / +2.20 % for delay,
   offset and supply together (independent corners: −1.24 / +2.06 %). On the
@@ -257,19 +283,21 @@ What this says about the draft bounds, without ratifying either:
 
 The [trim-bank study](../../sim/trim-bank/records/20261230-131945-5c49ccb/record.md)
 was merged after the budget above was written. It is schematic simulation with
-ideal static trim drives, a 20 fF output load, 50 fF on the timing node and
-0.27 fF on each trim node (allowances, not extraction of the switched bank).
+transistor switches and ideal static trim drives, a 20 fF output load, 50 fF
+on the timing node and 0.27 fF on each trim node. These capacitances model
+layout loading before extraction of the switched bank.
 
-**Supply, measured in one slice.** At 25 °C, with each corner's 1.20 V code held
-at 1.08 and 1.32 V, tt/typ/typ code 108 gives 15.3462 and 16.6770 MHz:
-−4.09 % and +4.23 % against the 16.0 MHz reference of C5. Over the 45 corners
-the largest absolute error in the slice is 6.513 %, and every corner exceeds
-± 2.5 % at one or more of the three supplies. So the supply term of this
-schematic design is no longer unevidenced, and it alone is larger than either
-draft bound. The headroom figures above are what a design would have to fit
-inside, not what this one does. Still outstanding is the extracted-netlist
-budget over supply and temperature together, including delay and offset. Row 5
-stays `OPEN` and no bound is changed to fit these figures.
+**Held-code supply error.** At 25 °C, each of the 45 joint MOS, resistor and
+capacitor corners used its 1.20 V calibration code at 1.08, 1.20 and 1.32 V.
+Against the 16.0 MHz reference of C5, error ranged from −6.165 % at
+fs/bcs/bcs, code 213, 1.08 V to +6.513 % at ff/wcs/wcs, code 75, 1.32 V.
+At tt/typ/typ, code 108 gives 15.3462 MHz at 1.08 V and 16.6770 MHz
+at 1.32 V, or −4.09 % and +4.23 %. Every corner exceeded ± 2.5 % at one
+or more supplies. The
+[raw crossings](../../sim/trim-bank/records/20261230-131945-5c49ccb/supply.csv)
+give `f = 20 / (rise30 − rise10)` for the real-switch runs. Both proposed
+limits are retained. [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48)
+tracks circuit repair and verification over the full extracted C5 grid.
 
 **Trim step and mismatch.** Every nominal adjacent step over codes 0–255 has the
 same sign and is at most 0.5 % at the three corners simulated, at 25 °C and
@@ -278,6 +306,23 @@ same sign and is at most 0.5 % at the three corners simulated, at 25 °C and
 evidence for one carry at one process point, not for every code or for a
 population. Row 3 still needs a record that defines population, statistic and
 pass rule, and stays `PROPOSED`.
+
+## Startup, duty cycle and jitter characterization
+
+The [enable/startup study](../../sim/enable-startup/records/20261230-133702-9b1a96c/record.md)
+used the untrimmed enabled oscillator schematic with 17.37 fF on the timing
+node, 20 fF on the output, typical resistor and capacitor models, and all five
+MOS corners at −40, 27 and 125 °C and 1.08, 1.20 and 1.32 V. The longest
+observed startup was 156.72 ns. Duty ranged from 43.585 % to 49.860 %, with
+18 of 45 points below the proposed 48 % minimum. C6 and C7 await measurements
+on the extracted circuit at held trim codes.
+
+The [jitter study](../../sim/period-jitter/records/20261230-215707-f2fa20b/record.md)
+used the same untrimmed schematic and loads, with no supply noise. Its
+seven-point estimate exceeded 0.1 % at five points and 0.04 % at all seven.
+The largest estimate was 0.2073 % at ff/bcs/bcs, 125 °C and 1.32 V.
+[Record 0009](0009-period-jitter.md) describes the method and its limitations.
+C8 awaits a held-code study on the extracted circuit.
 
 ## Market comparison
 
@@ -300,8 +345,9 @@ VDD ± 10 %, trimmed at 27 °C, with uncompensated resistor drift. None of these
 shows that this block can meet ± 2.5 %. The vendor parts hold a few percent in
 other processes; the sibling's ratified bound is far wider.
 
-The market consequence of this record: it offers **no frequency accuracy figure**
-until #3 and #4 supply evidence.
+The catalog can list the 16 MHz calibration aim and the proposed row 5 limits
+with the disclosed schematic miss. A verified held-code accuracy claim
+requires the C5 evidence tracked in [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48).
 
 ## Verification conditions
 
@@ -316,9 +362,8 @@ needs one, is therefore `PROPOSED`.
 
 ## Follow-up
 
-- #3 resistor drift and pair; #4 headroom, delay, supply, active current;
-  #5 trim step, span, monotonicity and the mismatch evidence row 3 waits on;
-  #6 startup, duty, standby; #9 jitter.
-- #4 to #6 already assume 1.2 V and 16 MHz, so their conditions do not change.
-  Their mentions of draft stretch or startup and duty numbers are design aims
-  only.
+- [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48) tracks held-code
+  accuracy repair. #3 and #4 provide resistor and comparator evidence.
+- [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) tracks trim span and
+  layout margin. #5 supplies the schematic bank and initial mismatch evidence.
+- #6 and #9 supply startup, duty cycle, standby and jitter characterization.

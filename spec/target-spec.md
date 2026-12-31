@@ -1,13 +1,12 @@
 # sg13g2-rcosc target specification
 
-Status: RATIFIED for rows 1, 2 and 4 only; row 3 is PROPOSED; rows 5 to 11 and all stretch values are OPEN
+Status: RATIFIED for rows 1, 2 and 4 only. Rows 3 and 5 to 8 are PROPOSED, including the stretch values in rows 5 to 8. Rows 9 to 11 are OPEN.
 
 Rationale, sources and arithmetic:
 [decision record 0001](decision-records/0001-initial-target-spec.md). This file
-states the bounds and how they are graded. A row marked `OPEN` has no ratified
-number; the issue in the last column supplies the evidence, and a later decision
-record sets it. A row marked `PROPOSED` has a number that is a design aim and is
-not ratified.
+states the bounds and how they are graded. A row marked `OPEN` awaits a
+numerical target. A row marked `PROPOSED` sets a design aim that awaits
+ratification. The last column links the evidence and follow-up for each row.
 
 No row has been shown to be met under the extracted-netlist grading conditions.
 The available schematic results characterize parts of the design (see CT,
@@ -15,16 +14,16 @@ Stage).
 
 ## Rows
 
-| # | Parameter | Target | Stretch | Status | Conditions | Evidence still owed |
+| # | Parameter | Target | Stretch | Status | Conditions | Evidence and follow-up |
 |---|---|---|---|---|---|---|
 | 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED | C1 | comparator delay and supply sensitivity, #4 |
 | 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED | C2 | #4, #5 |
 | 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED | C3 | population mismatch evidence and a statistical rule, #5 |
-| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | RATIFIED | C4 | #5 |
-| 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | OPEN | OPEN | OPEN | C5 | #3, #4, #5 |
-| 6 | Startup from enable | OPEN | OPEN | OPEN | C6 | #6 |
-| 7 | Output duty cycle | OPEN | OPEN | OPEN | C7 | #6 |
-| 8 | RMS period jitter | OPEN | OPEN | OPEN | C8 | #9 |
+| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | RATIFIED | C4 | #5, span repair [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
+| 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | PROPOSED | C5 | #3, #4, #5, held-code repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48) |
+| 6 | Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | PROPOSED | C6 | #6 |
+| 7 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | PROPOSED | C7 | #6 |
+| 8 | RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | PROPOSED | C8 | #9 |
 | 9 | Active supply current | OPEN | — | OPEN | C9 | #4 |
 | 10 | Standby supply current | OPEN | — | OPEN | C10 | #6 |
 | 11 | Area | OPEN | — | OPEN | C11 | #3, #5 |
@@ -95,6 +94,12 @@ selection as in C2. Passes when no selected code is 0 or 255 and
 each selected code has `|f/16 MHz − 1| ≤ 0.5 %`. This tolerance belongs to row 4
 and does not depend on row 3 being ratified.
 
+The schematic trim-bank study reached the calibration aim at interior codes
+under its assumed loads. It fell short of the separate 1.73 sizing ratio from
+[record 0005](decision-records/0005-trim-bank.md#span-needed-and-the-bits-that-follow)
+at the three reference corners. The endpoint measurements and layout margin
+are documented in [record 0001](decision-records/0001-initial-target-spec.md#trim-span-shortfall).
+
 **C5 — Held-code frequency error.**
 
 - Reference `f_ref` = 16.0 MHz. Trim condition 25 °C, 1.20 V.
@@ -108,6 +113,10 @@ and does not depend on row 3 being ratified.
   The result quotes the minimum and maximum `e`, with trim point, code held,
   V and T range, joint corners and schematic or extracted.
 
+The schematic supply sweep at 25 °C falls outside the proposed limits.
+[Record 0001](decision-records/0001-initial-target-spec.md#reconciliation-with-the-trim-bank-study-2026-12-31)
+documents the test conditions and error.
+
 **C6 — Startup from enable.** Time from the rising 50 % crossing of `EN` to the
 end of the first output cycle from which every later complete cycle of that
 enabled segment is good, as defined in
@@ -116,18 +125,23 @@ enabled segment is good, as defined in
 `T_final` is the mean period of the last 10 complete cycles of the same segment
 of the same run. A cycle is good when its *period* is within ± 5 % of `T_final`
 and it reaches at least 90 % of VDD and at most 10 % of VDD (limits included).
-Record 0006's non-start conditions apply. CT supply, temperature, corners, load
-and stage, code held as in C5. Disabled durations, simulation horizon and
-short-pulse limit are fixed by #6's decision record before graded runs.
+Every enable segment must clear record 0006's non-start checks and meet the
+time limit for the target or stretch being assessed. Use CT supply,
+temperature, corners, load and stage, with the code held as in C5. Record 0006
+defines disabled durations, the simulation horizon and the short-pulse check.
 
-**C7 — Output duty cycle.** High time / period at 50 %-of-VDD crossings, every
-complete cycle in the steady window, minimum and maximum. CT supply,
-temperature, corners, load and stage, code held as in C5.
+**C7 — Output duty cycle.** Measure high time / period at 50 %-of-VDD crossings
+for every complete cycle in the last 1 µs of the first enabled segment, as in
+record 0006. Report the minimum and maximum. Every measured cycle must fall
+inside the stated interval, including its endpoints. Use CT supply,
+temperature, corners, load and stage, with the code held as in C5.
 
 **C8 — RMS period jitter.** Standard deviation of the period / mean period from
-transient-noise simulation. CT load and stage, code held as in C5, no supply
-noise. Corners, number of cycles and noise bandwidth are fixed by the record
-under #9.
+transient-noise simulation. Each test point must be at or below the applicable
+limit. Use CT load and stage, with the code held as in C5 and no supply noise.
+Before grading, the test plan fixes the supply and temperature points, joint
+corners, number of cycles and noise bandwidth.
+[Record 0009](decision-records/0009-period-jitter.md) documents the schematic study.
 
 **C9 — Active supply current.** Mean current from the block's VDD over an integer
 number of steady cycles, including bias, trim bank, output buffer and the 20 fF
