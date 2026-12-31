@@ -11,3 +11,4 @@ ratification status.
 | [0005](decision-records/0005-trim-bank.md) | Trim bank: a thermometer-coded capacitor bank switched to ground | proposed |
 | [0006](decision-records/0006-enable-startup-and-standby-definitions.md) | Definitions for enable, startup, short pulse, duty and standby | proposed |
 | [0007](decision-records/0007-timing-resistor-series-pair.md) | Timing resistor: a series pair of rppd and rhigh | proposed |
+| [0009](decision-records/0009-period-jitter.md) | Period jitter on the schematic oscillator | proposed |

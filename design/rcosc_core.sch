@@ -91,7 +91,7 @@ C {devices/lab_pin.sym} 220 200 0 1 {name=pXMd2n_B lab=vss}
 C {sg13g2_pr/rppd.sym} 400 200 0 0 {name=XRt w=0.5u l=78u m=1 b=0 body=0 model=rppd}
 C {devices/lab_pin.sym} 400 170 0 1 {name=pXRt_P lab=drv}
 C {devices/lab_pin.sym} 400 230 0 1 {name=pXRt_M lab=cap}
-C {sg13g2_pr/cap_cmim.sym} 600 200 0 0 {name=XCt w=25.8u l=25.8u m=1 model=cap_cmim}
+C {sg13g2_pr/cap_cmim.sym} 600 200 0 0 {name=XCt w=25.8u l=ctim_l m=1 model=cap_cmim}
 C {devices/lab_pin.sym} 600 170 0 1 {name=pXCt_c0 lab=cap}
 C {devices/lab_pin.sym} 600 230 0 1 {name=pXCt_c1 lab=vss}
 C {sg13g2_pr/sg13_lv_pmos.sym} 800 200 0 0 {name=XMo1p l=0.13u w=4u ng=1 m=1 model=sg13_lv_pmos}
@@ -118,3 +118,4 @@ C {devices/ipin.sym} -400 -600 0 0 {name=pvdd lab=vdd}
 C {devices/iopin.sym} -200 -600 0 0 {name=pvss lab=vss}
 C {devices/opin.sym} 0 -600 0 0 {name=pout lab=out}
 C {devices/iopin.sym} 200 -600 0 0 {name=pcap lab=cap}
+C {devices/code_shown.sym} -400 -800 0 0 {name=CTIM_DEFAULT only_toplevel=true value=".param ctim_l=25.8u"}

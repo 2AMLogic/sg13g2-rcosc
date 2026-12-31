@@ -4,11 +4,13 @@ generators."""
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -25,7 +27,9 @@ sys.path[:0] = [str(EXP), str(SIM)]
 
 import analyze
 import make_record
+import ramp_campaign
 import split_decks
+from harness import testbench
 from harness.corners import CORNERS, FAMILIES
 from tests.test_pdk_wiring import NO_NGSPICE, NO_PDK, PDK, _fake_pdk
 
@@ -387,6 +391,27 @@ class RecordCoverage(unittest.TestCase):
             self.assertIn("| residual_exceeded |", text)
 
 
+class RampCampaignGrid(unittest.TestCase):
+    def test_campaign_covers_the_builders_grid_in_the_historical_order(self):
+        builder = _load("build_decks_grid", EXP / "build_decks.py")
+        points = builder.parse_points(None, testbench.load(EXP / "testbench"), mock.Mock())
+        self.assertEqual(sorted(ramp_campaign.POINTS), sorted(p.corner_id for p in points))
+        self.assertEqual(ramp_campaign.POINTS,
+                         [f"{c}_{t}c_{v}v" for c in ("ff", "fs", "tt", "sf", "ss")
+                          for t in ("-40", "27", "125") for v in ("1.08", "1.20", "1.32")])
+        self.assertEqual(ramp_campaign.FINE, ["ss_-40c_1.08v", "ss_27c_1.08v", "fs_-40c_1.08v", "fs_27c_1.08v"])
+
+    def test_a_manifest_change_moves_the_grid_and_the_supply_table(self):
+        tb = dataclasses.replace(testbench.load(EXP / "testbench"), temperatures_c=[85], supply_tolerance=0.05)
+        grid = ramp_campaign.campaign_grid(tb)
+        ids = {(p.corner.name, p.temp_c, p.vdd): p.corner_id for p in grid}
+        with mock.patch.multiple(ramp_campaign, GRID=grid, _IDS=ids):
+            table = ramp_campaign.share_table({p.corner_id: {"status": "missing"} for p in grid})
+        self.assertIn("| period 1.14 V (ns) | period 1.26 V (ns) |", table[0])
+        self.assertEqual(table[2], "| ff | 85 | unavailable | | | | | |")
+        self.assertEqual(len(table), 2 + 5)
+
+
 class Testbench(unittest.TestCase):
     def test_builder_refuses_drift_before_writing_a_request_or_decks(self):
         with tempfile.TemporaryDirectory() as td:
@@ -429,9 +454,11 @@ class DesignBuildProducts(unittest.TestCase):
             gen.CELLS = tmp / "cells"
             gen.DESIGN = tmp
             gen.main()
-            for name in ("rcosc_core.sch", "rcosc_core.sym"):
+            for name in ("rcosc_core.sch", "rcosc_core.sym", "rcosc_enabled.sch",
+                         "rcosc_enabled.sym", "rcosc_bias.sym"):
                 self.assertEqual((tmp / name).read_text(), (ROOT / "design" / name).read_text(), name)
-            for cell in ("rcosc_core_bias", "rcosc_refdiv", "rcosc_cmp_n", "rcosc_cmp_p"):
+            for cell in ("rcosc_core_bias", "rcosc_refdiv", "rcosc_cmp_n", "rcosc_cmp_p",
+                         "rcosc_cmp_n_en", "rcosc_cmp_p_en"):
                 for ext in (".sch", ".sym"):
                     self.assertEqual((tmp / "cells" / f"{cell}{ext}").read_text(),
                                      (ROOT / "design" / "cells" / f"{cell}{ext}").read_text(), cell + ext)
@@ -459,6 +486,30 @@ class DesignBuildProducts(unittest.TestCase):
         self.assertIn("XB vdd vss nb nbp rcosc_core_bias", core)
         self.assertIn(".subckt rcosc_core_bias vdd vss nb nbp", core)
         self.assertIn(".subckt rcosc_bias vdd vss en eni enb pbias nbias", enable)
+
+    @unittest.skipIf(PDK is None, NO_PDK)
+    @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
+    def test_trim_overrides_only_its_own_fixed_capacitor(self):
+        # Inspect the actual PDK MIM values in two instances of the same core.
+        models = [f'.lib "{PDK.lib_for(family)}" {section}'
+                  for family, section in zip(FAMILIES, CORNERS["tt"].sections)]
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "fixed-cap.spice"
+            path.write_text("\n".join([
+                "* Fixed timing capacitor at the nominal model temperature", ".temp 27", *models,
+                (ROOT / "design/rcosc_core.spice").read_text(), "Vdd vdd 0 1.2",
+                "Xbase vdd 0 a 0 rcosc_core", "Xtrim vdd 0 b 0 rcosc_core ctim_l=10.5u",
+                ".control", *[f"pre_osdi {p}" for p in PDK.osdi_paths], "set num_threads=1", "op",
+                "print @c.xbase.xxct.c1[capacitance] @c.xtrim.xxct.c1[capacitance]",
+                "quit", ".endc", ".end", "",
+            ]))
+            run = subprocess.run(["ngspice", "-b", str(path)], cwd=td, capture_output=True,
+                                 text=True, check=True, timeout=60)
+        for name, length in (("base", 25.8), ("trim", 10.5)):
+            actual = float(re.search(rf"@c\.x{name}\.xxct\.c1\[capacitance\] = (\S+)",
+                                     run.stdout)[1])
+            expected_ff = 1.5 * 25.8 * length + 0.04 * 2 * (25.8 + length)
+            self.assertAlmostEqual(actual * 1e15, expected_ff, places=3)
 
     @unittest.skipIf(PDK is None, NO_PDK)
     @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)

@@ -1,0 +1,288 @@
+[
+ {
+  "request": "sweep",
+  "job_id": "klt-sim-a2e22ef90318",
+  "instance_type": "m6i.4xlarge",
+  "elapsed_seconds": 2786,
+  "worker_max_workers": 8,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
+ },
+ {
+  "request": "sweep",
+  "job_id": "klt-sim-c74c62850388",
+  "instance_type": "c6i.4xlarge",
+  "elapsed_seconds": 2539,
+  "worker_max_workers": 8,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
+ },
+ {
+  "request": "sweep",
+  "job_id": "klt-sim-7ade8bedcc63",
+  "instance_type": "c7i.4xlarge",
+  "elapsed_seconds": 1969,
+  "worker_max_workers": 8,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
+ },
+ {
+  "request": "sweep",
+  "job_id": "klt-sim-2312b92941b4",
+  "instance_type": "c6i.4xlarge",
+  "elapsed_seconds": 2654,
+  "worker_max_workers": 8,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
+ },
+ {
+  "request": "sweep",
+  "job_id": "klt-sim-eac7c655afe6",
+  "instance_type": "m6i.4xlarge",
+  "elapsed_seconds": 3175,
+  "worker_max_workers": 8,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
+ },
+ {
+  "request": "sweep",
+  "job_id": "klt-sim-10d3d576bf1f",
+  "instance_type": "m6i.4xlarge",
+  "elapsed_seconds": 2686,
+  "worker_max_workers": 8,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
+ },
+ {
+  "request": "sweep",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench.spice",
+    "scope": "repo",
+    "sha256": "e4fde18038cbbd77653abe0700a9dc6c0eeadfe9c1d6dcbfb58e151d347b2dc2"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "request_file_sha256": "b8e7ad236d01afff79097c1a14b15035782414952808604ca4c5dfc8a9721880"
+ },
+ {
+  "request": "sweep_refined",
+  "job_id": "klt-sim-18fdec4b395d",
+  "instance_type": "c6i.4xlarge",
+  "elapsed_seconds": 2012,
+  "worker_max_workers": 8,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
+ },
+ {
+  "request": "sweep_refined",
+  "job_id": "klt-sim-ef068ae80f48",
+  "instance_type": "c6i.4xlarge",
+  "elapsed_seconds": 1960,
+  "worker_max_workers": 8,
+  "runner_klt_version": "0.10.9",
+  "client_klt_version": "0.10.16.dev640+g35755b02c3cb",
+  "runner_compatibility": "match",
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "worker_capture_diagnostics": [
+   "pdk stamp unreadable: FileNotFoundError"
+  ]
+ },
+ {
+  "request": "sweep_refined",
+  "netlist_closure": [
+   {
+    "path": "sim/trim-bank/bench_refined.spice",
+    "scope": "repo",
+    "sha256": "b7517846645be369158235e61f04fc53cf293a18b1fd7811e3d6de9ff093754e"
+   },
+   {
+    "path": "design/netlist/rcosc_trim.spice",
+    "scope": "repo",
+    "sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b"
+   }
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "corner_section_libs": [
+   {
+    "name": "cornerRES.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+   },
+   {
+    "name": "cornerCAP.lib",
+    "path": null,
+    "scope": "external",
+    "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+   }
+  ],
+  "request_file_sha256": "828426c18e292c907b9fa78dbe834f47a284700c89947e47ca860d33166a910c"
+ }
+]

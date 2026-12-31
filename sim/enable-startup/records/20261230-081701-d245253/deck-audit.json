@@ -1,0 +1,1289 @@
+{
+ "summary": {
+  "graded_grid_points": 85,
+  "decks_checked": 85,
+  "covers_exactly_the_graded_points": true,
+  "same_deck_as_graded": 0,
+  "passing": 85,
+  "spiceinit_variants": [
+   "set num_threads=1; set num_threads=1; set measureprec=10"
+  ]
+ },
+ "points": [
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-faaf1e1ed9da",
+   "corner_deck_sha256": "8445c19c77b127d7b0abf2dd508d0d24c5852b56259c212bd50beaad3f0a68d7",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-faaf1e1ed9da",
+   "corner_deck_sha256": "01621a60f7727e6f14c6b5cb9a9fdcd2387e593b509f0d27c65e52f3b93ae653",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-faaf1e1ed9da",
+   "corner_deck_sha256": "06e94b533eb3fdc2d119e9e95f6094f1af1dae137bdac180752018346c9eab99",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-faaf1e1ed9da",
+   "corner_deck_sha256": "e59aea5bac772385fe85d71e06d01c99a81e23d97899e37b85f0204560624a91",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ff",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-faaf1e1ed9da",
+   "corner_deck_sha256": "d67676e554e3927aed3e68aa6a0bad5fbdade6b5a72d5c7a0d02f82ded479faa",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-6ba7d0bf2353",
+   "corner_deck_sha256": "178831c48f20693cafa802d2c7bea2a10b9a16cc5f7451464289adb2f5515559",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-6ba7d0bf2353",
+   "corner_deck_sha256": "bf94ebe16c5f479332a424eb2dd84add85f92f02bd840a13d7769dee96c58825",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-6ba7d0bf2353",
+   "corner_deck_sha256": "2111474967041761b8e07f27253866b9d15da175d083432a6441b8a53c2f3be3",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-6ba7d0bf2353",
+   "corner_deck_sha256": "d57e630998cc193379490dc0e38fea36f5f452b1dfd72fb25b28795ac563fed9",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "tt",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-6ba7d0bf2353",
+   "corner_deck_sha256": "efb9117d132674344954a298b662e7260f07cfa866aa95da3cb8574e890a143b",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ff",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-fe32fd453b2d",
+   "corner_deck_sha256": "b7fba97793f7be1854b5fba23b63ce042e89951c5f2a1cff11fbc97e0bdae9de",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ff",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-fe32fd453b2d",
+   "corner_deck_sha256": "02c503e277e9474d09d14ba0fac19b919697d1c0ede009e9a75b09744e6eb7fa",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ff",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-fe32fd453b2d",
+   "corner_deck_sha256": "3cbaa41cef3ad3e36654e3b6d2ae5bf42ff99d5cf1d883e0fb145f8b0e55e17d",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-fe32fd453b2d",
+   "corner_deck_sha256": "d2d4ea72249350ecfd634ca099b67fb97bb8952948c1553f26abc00a2c8bd94b",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-fe32fd453b2d",
+   "corner_deck_sha256": "62e655d76836f23f0adc2969f092185d8a0350450f7e71449f9c298e2bd8501d",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-29152689daf9",
+   "corner_deck_sha256": "bfb86d1258cfb9764f525b2d1202e2ad6b840e1db68137391a94efc485b18e84",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-29152689daf9",
+   "corner_deck_sha256": "0f1910f2e3acdeb6cad0f5bd73f13f41c97658b663b9c5b8d11c2bba8d888388",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-29152689daf9",
+   "corner_deck_sha256": "5895e39008a99f29823804247bacffe1e40be37a34ac8331992764ee8b195330",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-29152689daf9",
+   "corner_deck_sha256": "73a5086cfb6c698b195620d0f9b3913aa626802d5151aaf2c5c0aa3ea8fffc7f",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-29152689daf9",
+   "corner_deck_sha256": "51ef2dd305ffb09b112f1193a7f37d5fa3a594416a44a113fadd6d32d4bd7b0a",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-9648fc664b20",
+   "corner_deck_sha256": "74d8cffc5359602407209b85af506b45b9946e0a6cb986a5f1298db478bfead3",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "ss",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-9648fc664b20",
+   "corner_deck_sha256": "0a0345934c7bad45772d6131fcc7b3f372c48e7ae7889a79bba237b638e20bfe",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-9648fc664b20",
+   "corner_deck_sha256": "c44bed8e471348f335fa815ba70594592a0983cab6e5417d8f39e940149d11b9",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-9648fc664b20",
+   "corner_deck_sha256": "f02c52526f0493bf0ce3234564f3e7e9eb18ec2ab439b70b4b6ac5631f9c1cd3",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-9648fc664b20",
+   "corner_deck_sha256": "b40e0c144daa9b89b30f527317f735dedc0c56ecc670f9cb53070ce7db795fc2",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-7380a2dea03b",
+   "corner_deck_sha256": "246942480e3a135212aa9d782d98ceeb811193c067947690d0e92e6cbf9f798f",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-7380a2dea03b",
+   "corner_deck_sha256": "d8977b48268290c50f7bd3a0a10de0070fa4669f798eddd15c5858d1fcc8e6c6",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-7380a2dea03b",
+   "corner_deck_sha256": "bf3f75d3d5a8451f39496e229e3a6df8c51b05c9df67dd40ebd0650b721d0f75",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-7380a2dea03b",
+   "corner_deck_sha256": "54c0b6ee27edb916fd1b2c3137d7483ff07fdc5494c2dd0aec164eb13ffa8dde",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-7380a2dea03b",
+   "corner_deck_sha256": "e4a5ee10875d2a4db348c1a71fd39bfbf4d43ac6affdb86706d8e909b47ff73c",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "fs",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-740088a0ded5",
+   "corner_deck_sha256": "e72474721cf5363132f33650d46a7c3865fdd29b928d21eb226f1c6521d152a4",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-740088a0ded5",
+   "corner_deck_sha256": "0592998c5b2ac311b6fb8133744b6777c79eae381fced590a02667975e4bc9ca",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-740088a0ded5",
+   "corner_deck_sha256": "d203200578d9d23d00439a02c1d2d39c09c35dddbb3bfda4637ef3b302c3b261",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-740088a0ded5",
+   "corner_deck_sha256": "fdef726ae9908a95f7f9bd3a88bfdf966f4ed5964fd62d8c405733301ca77734",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-740088a0ded5",
+   "corner_deck_sha256": "d7f18bb33503fccfd7c393dd9fbdbc9d649225514bf3e6d370d4989227c2c0dc",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-348009f1128a",
+   "corner_deck_sha256": "e67263b7a90cc258f628b3935591ac690b8f83ddde5eab6d53ec6fe5a1cadf2e",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-348009f1128a",
+   "corner_deck_sha256": "feaac8c26f975ce12249407dab8f2c733631894072cf88ffc242d652ff55cfcf",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-348009f1128a",
+   "corner_deck_sha256": "7bd1ac77f3c1bbf9656659a0985026052cf8b549fdb11144c7c348d987f04720",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-348009f1128a",
+   "corner_deck_sha256": "690693c2b05003551a119b463a056bf83e5cd2b32df73a137743676b8ae4f806",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "start",
+   "mos": "sf",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-348009f1128a",
+   "corner_deck_sha256": "5f10e78611fe426075062b3087386a33ed9a9005fc7baefc700adabbbb867a83",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-889b20a64f2f",
+   "corner_deck_sha256": "48dbf404f679d0762812e6a17485ab2df1611c9e8c791a85bdc929d6e41a6245",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-889b20a64f2f",
+   "corner_deck_sha256": "be3dd28b66b8724b04b13ff2fda168a81ba9553c0baf4e61bd820720ea477fc5",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-889b20a64f2f",
+   "corner_deck_sha256": "8441af0c0cb67401f0e91b2d0096c86410e46aad3eed053383b188b71a1e62bf",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-889b20a64f2f",
+   "corner_deck_sha256": "4f6eaadf6d338b5504ea0d9133818fd7c58df8326c0d03054dee885d01f9ddd4",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-889b20a64f2f",
+   "corner_deck_sha256": "0cdf48b0b66c914796bcd8d220bf00b6c958bf2d01257f0da73a85436c6d331f",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-471190772a91",
+   "corner_deck_sha256": "fd6a5999d94a4b66ae0f57e7efb9869293a4aaccbdda7f2d69ab15e7e8970ca4",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-471190772a91",
+   "corner_deck_sha256": "51b1f4dafa369f8920cdf5329fba87794f1df6cee5a0203ed909c67820d9a252",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-471190772a91",
+   "corner_deck_sha256": "1ad60e7f00b9b71de76c6ba6b7f62c5cf9be0fca35f4bebca0496733db238599",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "tt",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-471190772a91",
+   "corner_deck_sha256": "0c0bbb5cac6a52af07395bc9ac929f292d6b3766dbc6864836429d42aa644817",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-471190772a91",
+   "corner_deck_sha256": "2b7b80ab4201f1c79276538a032316fb718809eecfd65b91aad1dd6625266537",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-05c569ed0ac7",
+   "corner_deck_sha256": "375ef6539c85807452ce2b50e27ea0d5dd6202ba3ed7ad615d9943e961b1e5b9",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-05c569ed0ac7",
+   "corner_deck_sha256": "951f4e29fc826c3cb0f36e55357e89e0300fd9a99d2bf0320d41340993badab9",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-05c569ed0ac7",
+   "corner_deck_sha256": "7d4d9df2722c3a90794a42e2f6b62e13b3eb97e78b28b0f4de519677c97c9459",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-05c569ed0ac7",
+   "corner_deck_sha256": "73bc34ed95e309f9f273e7b0d3c2054695c7eb3b64440d602cd1144ef472a090",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-05c569ed0ac7",
+   "corner_deck_sha256": "38ec11cd0450cc59e0d94e24e5582fdce1f047f646cf9c16d639c479c4bf45a1",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-f5b7b9fac0fa",
+   "corner_deck_sha256": "73e87c91bc65938a373b908982323bed62bf7efa406b8b9b46161c33b36d6eb9",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-f5b7b9fac0fa",
+   "corner_deck_sha256": "e9a6fbcf6fdea90dd9810c7e9fad65cb5be6bc02137bdb21d98023992085e757",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ff",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-f5b7b9fac0fa",
+   "corner_deck_sha256": "eb5b40206e77031c1cc1f7d0c44e100978c1dc48a09c9340db548e054757c14a",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-f5b7b9fac0fa",
+   "corner_deck_sha256": "83c2f7d5b3ffbafd53a2e44be68cddc9d366fa4be2e9b7691c304950370072ee",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-f5b7b9fac0fa",
+   "corner_deck_sha256": "c41a0e46a1e97c8ca473c608e46f1552029dce83c1481dc9cee69197f3927bcb",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-5d266d968716",
+   "corner_deck_sha256": "a16a9e90abf3a109f0f34b67d9ef873b7e4ccc1300bda69cb488183c5b0fc1bc",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-5d266d968716",
+   "corner_deck_sha256": "08c3bf374a5690b01d88972c05da6215a1ba21f23e5f4b0148bebdcaa4b19109",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-5d266d968716",
+   "corner_deck_sha256": "d678ed9b0b645724df58796b1ed38adef33d01060ffdc651796960608c5f68b0",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-5d266d968716",
+   "corner_deck_sha256": "c09767844760f1bb0882541cd6cdb0996d5ddbcfdf5131314baffc0c47ad4363",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-5d266d968716",
+   "corner_deck_sha256": "a70a6f86b5afd2506a233ee576f5af8c8d0f360ff0dcaac72652b41420bad57f",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-3c2a347d72e0",
+   "corner_deck_sha256": "850fb0797b51aa4325da6e1f4db5bfa5d5cb7c042fad1e1764bb9bdf38ad315e",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "ss",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-3c2a347d72e0",
+   "corner_deck_sha256": "cd90c9147b25435273c1e144cf145730c32977be9eb25139483ad2c6482b4143",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-3c2a347d72e0",
+   "corner_deck_sha256": "68ca7a9d892d9975f79f773a703cb3e93f53122654e6689736a9e1ea44235683",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-3c2a347d72e0",
+   "corner_deck_sha256": "d075438406a1d5c790099d2efcb9f79f904239a04aeb94ef6b36374a3266a54a",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-3c2a347d72e0",
+   "corner_deck_sha256": "811c01028be7f0d604561c4f8741bcc1ab83bad8234a00ee4a3fbee26cd07dd9",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-6a61643fdf0b",
+   "corner_deck_sha256": "324659b218a04c60bf1428e96319633a7d9a12aedfdc88a9944b358e999698f5",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-6a61643fdf0b",
+   "corner_deck_sha256": "ecec0132c8c310815b6789ad637b5cbb6d1b54551c57b728b62ac996cd83c82a",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-6a61643fdf0b",
+   "corner_deck_sha256": "f118b443c32a3c191b7730805e356ef93a8e9e107cdea341e2db2f838e316a5c",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-6a61643fdf0b",
+   "corner_deck_sha256": "acaeaa6d7b447af5d7b49585a20935506f2edb6c9a01aaf98f3ecfc32e0108e5",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-6a61643fdf0b",
+   "corner_deck_sha256": "f5b4e252682faaf9ea54dbb39f64cdc56d50ef9ab1a16503dffb3e59e0b00405",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "fs",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-0b0fb383c497",
+   "corner_deck_sha256": "cec7c5636fb4c42e958552cc224970ce1f40c10d8cd5892b68696e28c5ed1599",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": -40,
+   "vdd": 1.08,
+   "job": "klt-sim-0b0fb383c497",
+   "corner_deck_sha256": "db5303ec37dd42892af6e0f35a89fce0855a18ebfa9facb4a0f8cb83e827fb53",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": -40,
+   "vdd": 1.2,
+   "job": "klt-sim-0b0fb383c497",
+   "corner_deck_sha256": "1d01baad152e5babb51cd5e73ac43341867e410895df569cb1266f113c6d4bf5",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": -40,
+   "vdd": 1.32,
+   "job": "klt-sim-0b0fb383c497",
+   "corner_deck_sha256": "e45ce1159cbb8f5725a0bb8fe36de78f7a193a386c6dff4c76ba920fe0ab0929",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": 27,
+   "vdd": 1.08,
+   "job": "klt-sim-0b0fb383c497",
+   "corner_deck_sha256": "a8d27389ff53492e3fbde00fa7d14b9cb8feefe276bc1b3786fee3ce9f953d2e",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": 27,
+   "vdd": 1.2,
+   "job": "klt-sim-74fe18bc3a0c",
+   "corner_deck_sha256": "238a481c882480bd01712a3d4350fea5f683b01d8f920fb6507f8032a362f8dd",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": 27,
+   "vdd": 1.32,
+   "job": "klt-sim-74fe18bc3a0c",
+   "corner_deck_sha256": "39435544be8f73de066debda61689833f44396289e08eb7827de4364b0212beb",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": 125,
+   "vdd": 1.08,
+   "job": "klt-sim-74fe18bc3a0c",
+   "corner_deck_sha256": "491da628249abb1b8229bb785adf75f718190a0b145bc5b23663b5a602f1d3e2",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": 125,
+   "vdd": 1.2,
+   "job": "klt-sim-74fe18bc3a0c",
+   "corner_deck_sha256": "b83f210e9f441bd547e1ef9673a606f13a7231152e9b0f58f0ab0069b7d34dd5",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  },
+  {
+   "run": "ramp",
+   "mos": "sf",
+   "temp_c": 125,
+   "vdd": 1.32,
+   "job": "klt-sim-74fe18bc3a0c",
+   "corner_deck_sha256": "2de8c156b2a524676992aa973caddad1b5cd6b48767a7a3265cf10d18f80963c",
+   "same_deck_as_graded": false,
+   "spiceinit": [
+    "set num_threads=1",
+    "set num_threads=1",
+    "set measureprec=10"
+   ],
+   "error": null
+  }
+ ]
+}

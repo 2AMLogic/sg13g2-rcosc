@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from make_requests import BLOCK, CPAR_UNIT, HERE, MOS, NCOARSE, NFINE, PASSIVE, unit_nodes
+from make_requests import BLOCK, HERE, MOS, PASSIVE, bank_instance, thermometer, unit_parasitics
 
 TEMP_C = 25
 SEGMENTS = 256 // BLOCK
@@ -41,14 +41,9 @@ def deck(mos: str, cap: str) -> str:
              f".lib {pdk}/models/cornerMOSlv.lib mos_{mos}",
              f".lib {pdk}/models/cornerCAP.lib cap_{cap}",
              ".include rcosc_trim.spice",
-             "Vcode code 0 0"]
-    lines += [f"Btc{k} tc{k} 0 V = {{floor(v(code)/{BLOCK}) > {k} ? vdd_val : 0}}"
-              for k in range(NCOARSE)]
-    lines += [f"Btf{j} tf{j} 0 V = {{v(code) - {BLOCK}*floor(v(code)/{BLOCK}) > {j} ? vdd_val : 0}}"
-              for j in range(NFINE)]
-    pins = [f"tc{k}" for k in range(NCOARSE)] + [f"tf{j}" for j in range(NFINE)]
-    lines.append(f"Xt vc 0 {' '.join(pins)} rcosc_trim")
-    lines += [f"Cpn_{n} xt.{n} 0 {CPAR_UNIT:.6g}" for n in unit_nodes()]
+             "Vcode code 0 0", thermometer("v(code)", "vdd_val")]
+    lines.append(bank_instance())
+    lines += unit_parasitics()
     lines += ["Vx vc 0 dc 0.6 ac 1", ".control"]
     lines += [f"pre_osdi {pdk}/osdi/{n}.osdi" for n in ("psp103", "psp103_nqs", "r3_cmc")]
     lines.append("set numdgt=12")

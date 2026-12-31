@@ -1,0 +1,118 @@
+** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: design/rcosc_enabled.sch
+.subckt rcosc_enabled vdd vss en out cap
+*.ipin vdd
+*.iopin vss
+*.ipin en
+*.opin out
+*.iopin cap
+XB vdd vss en eni enb pbias nbias rcosc_bias
+XCH vdd vss cap vh nbias oh eni rcosc_cmp_n_en
+XCL vdd vss cap vl pbias ol eni enb rcosc_cmp_p_en
+XXR1 vdd vh 0 rhigh w=0.5u l=88u m=1 b=0
+XXR2 vh vl 0 rhigh w=0.5u l=88u m=1 b=0
+XXR3 vl vbot 0 rhigh w=0.5u l=88u m=1 b=0
+XXCdh vh vss cap_cmim w=4u l=4u m=1
+XXCdl vl vss cap_cmim w=4u l=4u m=1
+XXMfoot vbot eni vss vss sg13_lv_nmos w=8u l=0.13u ng=1 m=1
+XXMoff_vbot vbot eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XXMoff_vl vl eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XXMoff_vh vh eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XXMq1 q ol vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMq2 q qb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMq3 q ol n1 vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMq4 n1 qb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMq5 qb oh vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMq6 qb q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMq7 qb oh n2 vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMq8 n2 q vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMd1p d1 q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMd1n d1 q vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMd2p drv d1 vdd vdd sg13_lv_pmos w=16u l=0.13u ng=1 m=1
+XXMd2n drv d1 vss vss sg13_lv_nmos w=8u l=0.13u ng=1 m=1
+XXRt drv cap 0 rppd w=0.5u l=60u m=1 b=0
+XXCt cap vss cap_cmim w=25.8u l=25.8u m=1
+XXMo1p o1 q vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XXMo1n o1 q vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XXMo2p out o1 vdd vdd sg13_lv_pmos w=8u l=0.13u ng=1 m=1
+XXMo2n out o1 vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+XXMoff_cap cap enb vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+XXMoff_n2 n2 enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends
+
+* expanding   symbol:  rcosc_bias.sym # of pins=7
+** sym_path: design/rcosc_bias.sym
+** sch_path: design/rcosc_bias.sch
+.subckt rcosc_bias vdd vss en eni enb pbias nbias
+*.iopin vdd
+*.iopin vss
+*.ipin en
+*.opin eni
+*.opin enb
+*.opin pbias
+*.opin nbias
+XMPEN1 enb en vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNEN1 enb en vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMPEN2 eni enb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNEN2 eni enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMP1 pbias pbias vdd vdd sg13_lv_pmos w=4u l=0.5u ng=1 m=1
+XMP2 nbias pbias vdd vdd sg13_lv_pmos w=4u l=0.5u ng=1 m=1
+XMN1 nbias nbias vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMN2 pbias nbias rs vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1
+XRS rs vss vss rppd w=1u l=36u m=1 b=0
+XMPOFF pbias eni vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNOFF nbias enb vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XMPST2 st_p vss vdd vdd sg13_lv_pmos w=0.3u l=10u ng=1 m=1
+XMPST1 st enb st_p vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMNDET st nbias vss vss sg13_lv_nmos w=5u l=0.5u ng=1 m=1
+XMNSTOFF st enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMNINJ pbias st vss vss sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  rcosc_cmp_n_en.sym # of pins=7
+** sym_path: design/cells/rcosc_cmp_n_en.sym
+** sch_path: design/cells/rcosc_cmp_n_en.sch
+.subckt rcosc_cmp_n_en vdd vss in ref nb out eni
+*.ipin vdd
+*.ipin in
+*.ipin ref
+*.ipin nb
+*.opin out
+*.iopin vss
+*.ipin eni
+XXMh1 oa ref tn vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XXMh2 ob in tn vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XXMh3 tn nb vss vss sg13_lv_nmos w=2u l=1u ng=1 m=1
+XXMh4 ob ob vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1
+XXMh5 oa ob vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1
+XXMh6 out oa vdd vdd sg13_lv_pmos w=0.5u l=0.13u ng=1 m=1
+XXMh7 out oa vss vss sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
+XXMoff_tn tn eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XXMoff_oa oa eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XXMoff_ob ob eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  rcosc_cmp_p_en.sym # of pins=8
+** sym_path: design/cells/rcosc_cmp_p_en.sym
+** sch_path: design/cells/rcosc_cmp_p_en.sch
+.subckt rcosc_cmp_p_en vdd vss in ref nbp out eni enb
+*.ipin vdd
+*.ipin in
+*.ipin ref
+*.ipin nbp
+*.opin out
+*.iopin vss
+*.ipin eni
+*.ipin enb
+XXMl1 out ref tp vdd sg13_lv_pmos w=4u l=0.5u ng=1 m=1
+XXMl2 ob in tp vdd sg13_lv_pmos w=4u l=0.5u ng=1 m=1
+XXMl3 tp nbp vdd vdd sg13_lv_pmos w=4u l=1u ng=1 m=1
+XXMl4 ob ob vss vss sg13_lv_nmos w=2u l=1u ng=1 m=1
+XXMl5 out ob vss vss sg13_lv_nmos w=2u l=1u ng=1 m=1
+XXMoff_tp tp enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMoff_ob ob enb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMoff_out out eni vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+.ends
+

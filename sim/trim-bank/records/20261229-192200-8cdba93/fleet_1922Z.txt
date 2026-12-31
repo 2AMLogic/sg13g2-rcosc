@@ -1,0 +1,30 @@
+region           us-east-1 (profile batch-runner-submit)
+job bucket       <bucket>
+
+running job instances (Fleet=batch-runner Component=eda-batch-job):
+  <instance>  m6i.4xlarge  us-east-1c  running  spot  job=<job-39>  profile=private  since 2026-12-29T19:20:13+00:00
+  <instance>  m6i.4xlarge  us-east-1c  running  spot  job=<job-31>  profile=private  since 2026-12-29T18:41:03+00:00
+  <instance>  m6i.4xlarge  us-east-1c  running  spot  job=<job-29>  profile=private  since 2026-12-29T18:36:36+00:00
+  <instance>  m6i.4xlarge  us-east-1c  running  spot  job=<job-27>  profile=private  since 2026-12-29T18:22:28+00:00
+  <instance>  c6i.4xlarge  us-east-1b  running  spot  job=<job-21>  profile=private  since 2026-12-29T17:34:27+00:00
+  <instance>  c7i.4xlarge  us-east-1b  running  spot  job=<job-26>  profile=private  since 2026-12-29T18:11:59+00:00
+  <instance>  c7i.4xlarge  us-east-1b  running  spot  job=<job-22>  profile=private  since 2026-12-29T17:39:20+00:00
+  <instance>  c7i.4xlarge  us-east-1b  running  spot  job=<job-40>  profile=private  since 2026-12-29T19:07:14+00:00
+  <instance>  c7i.4xlarge  us-east-1b  running  spot  job=<job-19>  profile=private  since 2026-12-29T19:02:50+00:00
+  <instance>  c6i.4xlarge  us-east-1b  running  spot  job=<job-30>  profile=private  since 2026-12-29T18:39:10+00:00
+  <instance>  c7i.4xlarge  us-east-1b  shutting-down  spot  job=<job-32>  profile=private  since 2026-12-29T18:52:12+00:00
+  <instance>  c7i.4xlarge  us-east-1b  running  spot  job=<job-38>  profile=private  since 2026-12-29T19:01:33+00:00
+  <instance>  c6i.4xlarge  us-east-1b  running  spot  job=<job-14>  profile=private  since 2026-12-29T19:05:20+00:00
+  <instance>  c6i.4xlarge  us-east-1b  running  spot  job=<job-41>  profile=private  since 2026-12-29T19:15:13+00:00
+  <instance>  c7i.4xlarge  us-east-1b  running  spot  job=klt-sim-01d66548e6f1  profile=sim  since 2026-12-29T19:17:15+00:00
+  <instance>  c6i.4xlarge  us-east-1b  running  spot  job=<job-28>  profile=private  since 2026-12-29T18:23:10+00:00
+  <instance>  c7i.4xlarge  us-east-1b  running  spot  job=klt-sim-2bcf7f75c7b0  profile=cmos5l  since 2026-12-29T19:14:32+00:00
+  <instance>  c7i.4xlarge  us-east-1b  running  spot  job=<job-25>  profile=private  since 2026-12-29T18:09:28+00:00
+  <instance>  c6i.4xlarge  us-east-1b  running  spot  job=<job-36>  profile=private  since 2026-12-29T19:00:34+00:00
+  <instance>  c6i.4xlarge  us-east-1b  running  spot  job=<job-42>  profile=private  since 2026-12-29T19:07:00+00:00
+  <instance>  m6i.4xlarge  us-east-1c  running  spot  job=klt-sim-2ba1e6b8ef1b  profile=simlong  since 2026-12-29T18:45:34+00:00
+  <instance>  m6i.4xlarge  us-east-1d  running  spot  job=klt-sim-511b9270ff8b  profile=simlong  since 2026-12-29T18:59:59+00:00
+  <instance>  m6i.4xlarge  us-east-1d  running  spot  job=<job-20>  profile=heavy  since 2026-12-29T17:31:33+00:00
+  <instance>  m6i.4xlarge  us-east-1d  running  spot  job=<job-23>  profile=heavy  since 2026-12-29T17:57:21+00:00
+  24 instance(s) — cap is 64
+  384 vCPU — budget is 1024 (enforce; the spot quota is shared with ci-spot, 2am#3720). Each profile with a slice is bounded separately at launch (2am#7207)

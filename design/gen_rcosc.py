@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the xschem schematics of the rcosc core (issue #4).
+"""Generate the #4 standalone and #6 enable-controlled RC oscillator sheets.
 
 The schematic is written rather than drawn because it is regular: every
 device pin carries a `devices/lab_pin.sym` label at the pin's own
@@ -65,6 +65,11 @@ SIZING = {
     # reference divider: three equal rhigh segments, 1.7 uA
     "rdiv": {"w": 0.5e-6, "l": 88e-6},         # rhigh, 239 kOhm each
     "cdec": {"w": 40e-6, "l": 40e-6},          # cap_cmim, 2.4 pF on each tap
+    # Integrated variant: reduced tap capacitance for startup, new RC and bias.
+    "cdec_en": {"w": 4e-6, "l": 4e-6},
+    "rtim_en": {"w": 0.5e-6, "l": 60e-6},
+    "ntail_en": {"w": 2e-6, "l": 1e-6},
+    "ptail_en": {"w": 4e-6, "l": 1e-6},
     # comparators (both)
     "pair": {"w": 4e-6, "l": 0.5e-6},
     "mirror": {"w": 2e-6, "l": 1e-6},
@@ -129,8 +134,8 @@ class Sch:
         self.place(kind, name, f"w={u(s['w'])} l={u(s['l'])} m=1 b=0 body=0 model={kind}",
                    {"P": plus, "M": minus})
 
-    def cap(self, name: str, s: dict, top: str, bot: str) -> None:
-        self.place("cap_cmim", name, f"w={u(s['w'])} l={u(s['l'])} m=1 model=cap_cmim",
+    def cap(self, name: str, s: dict, top: str, bot: str, length: str | None = None) -> None:
+        self.place("cap_cmim", name, f"w={u(s['w'])} l={length or u(s['l'])} m=1 model=cap_cmim",
                    {"c0": top, "c1": bot})
 
     def pin(self, kind: str, net: str, x: int, y: int) -> None:
@@ -150,11 +155,14 @@ class Sch:
         path.write_text(HEADER + "\n".join(self.lines) + "\n")
 
 
-def write_symbol(cell: str, pins: list[str], pin_pos: dict[str, tuple], box: tuple) -> None:
+def write_symbol(cell: str, pins: list[str], pin_pos: dict[str, tuple], box: tuple,
+                 directory: Path | None = None, *, parameter: str = "", default: str = "") -> None:
     """A block symbol: a box with the pins as `B` entries."""
     x0, y0, x1, y1 = box
-    lines = [HEADER.rstrip("\n"), "K {type=subcircuit", 'format="@name @pinlist @symname"',
-             'template="name=x1"', "}"]
+    assignment = f" {parameter}=@{parameter}" if parameter else ""
+    template = f" {parameter}={default}" if parameter else ""
+    lines = [HEADER.rstrip("\n"), "K {type=subcircuit", f'format="@name @pinlist @symname{assignment}"',
+             f'template="name=x1{template}"', "}"]
     lines.append(f"T {{{cell}}} {x0 + 10} {y0 - 40} 0 0 0.3 0.3 {{}}")
     lines.append(f"T {{@name}} {x1 - 120} {y1 + 20} 0 0 0.2 0.2 {{}}")
     lines.append(f"L 4 {x0} {y0} {x1} {y0} {{}}")
@@ -166,7 +174,7 @@ def write_symbol(cell: str, pins: list[str], pin_pos: dict[str, tuple], box: tup
         lines.append(f"B 5 {dx - 2.5} {dy - 2.5} {dx + 2.5} {dy + 2.5} {{name={p} dir=inout}}")
         side = "0 0" if dx == x0 else "0 1"
         lines.append(f"T {{{p}}} {dx + (10 if side == '0 0' else -10)} {dy - 15} 0 {1 if side == '0 0' else 0} 0.15 0.15 {{layer=7}}")
-    (CELLS / f"{cell}.sym").write_text("\n".join(lines) + "\n")
+    ((directory or CELLS) / f"{cell}.sym").write_text("\n".join(lines) + "\n")
 
 
 #: Pin coordinates of each cell symbol (xschem units, relative to the
@@ -183,6 +191,9 @@ CELL_PINS = {
 CELL_BOX = {"rcosc_core_bias": (-100, -60, 100, 60), "rcosc_refdiv": (-100, -60, 100, 60),
             "rcosc_cmp_n": (-100, -80, 100, 80), "rcosc_cmp_p": (-100, -80, 100, 80),
             "rcosc_core": (-100, -60, 100, 60)}
+CELL_PINS["rcosc_cmp_n_en"] = dict(CELL_PINS["rcosc_cmp_n"], eni=(100, 20))
+CELL_PINS["rcosc_cmp_p_en"] = dict(CELL_PINS["rcosc_cmp_p"], eni=(100, 20), enb=(100, -60))
+
 
 
 def gen_bias() -> None:
@@ -201,14 +212,18 @@ def gen_bias() -> None:
                  CELL_PINS["rcosc_core_bias"], CELL_BOX["rcosc_core_bias"])
 
 
+def _ladder(w: Sch, bottom: str, decap: dict) -> None:
+    r = SIZING["rdiv"]
+    w.res("rhigh", "XR1", r, "vdd", "vh")
+    w.res("rhigh", "XR2", r, "vh", "vl")
+    w.res("rhigh", "XR3", r, "vl", bottom)
+    w.cap("XCdh", decap, "vh", "vss")
+    w.cap("XCdl", decap, "vl", "vss")
+
+
 def gen_refdiv() -> None:
-    s = SIZING
     w = Sch()
-    w.res("rhigh", "XR1", s["rdiv"], "vdd", "vh")
-    w.res("rhigh", "XR2", s["rdiv"], "vh", "vl")
-    w.res("rhigh", "XR3", s["rdiv"], "vl", "vss")
-    w.cap("XCdh", s["cdec"], "vh", "vss")
-    w.cap("XCdl", s["cdec"], "vl", "vss")
+    _ladder(w, "vss", SIZING["cdec"])
     w.pin("ipin", "vdd", 0, -400)
     w.pin("opin", "vh", 200, -400)
     w.pin("opin", "vl", 400, -400)
@@ -247,9 +262,12 @@ def _pair(w: Sch, kind: str, s: dict, pre: str, inp: str, ref: str, bias: str,
         w.fet("nmos", f"XM{pre}7", s["inv_n"], "out", "oa", vss, vss)
 
 
-def gen_cmp(cell: str, kind: str, pre: str, bias: str, inverter: bool) -> None:
+def gen_cmp(cell: str, kind: str, pre: str, bias: str, inverter: bool,
+            enabled: bool = False) -> None:
     s = SIZING
     w = Sch()
+    if enabled:
+        s = {**s, "tail": s["ntail_en" if kind == "nmos" else "ptail_en"]}
     _pair(w, kind, s, pre, "in", "ref", bias, "vdd", "vss", inverter)
     w.pin("ipin", "vdd", 0, -400)
     w.pin("ipin", "in", 200, -400)
@@ -257,8 +275,22 @@ def gen_cmp(cell: str, kind: str, pre: str, bias: str, inverter: bool) -> None:
     w.pin("ipin", bias, 600, -400)
     w.pin("opin", "out", 800, -400)
     w.pin("iopin", "vss", 1000, -400)
+    box = CELL_BOX[cell]
+    if enabled:
+        if kind == "nmos":
+            # oa high asserts active-low reset through the comparator inverter.
+            for node in ("tn", "oa", "ob"):
+                _clamp(w, node, high=True)
+        else:
+            for node in ("tp", "ob"):
+                _clamp(w, node, high=False)
+            _clamp(w, "out", high=True)
+        w.pin("ipin", "eni", 1200, -400)
+        if kind == "pmos":
+            w.pin("ipin", "enb", 1400, -400)
+        cell += "_en"
     w.write(CELLS / f"{cell}.sch")
-    write_symbol(cell, ["vdd", "vss", "in", "ref", bias, "out"], CELL_PINS[cell], CELL_BOX[cell])
+    write_symbol(cell, list(CELL_PINS[cell]), CELL_PINS[cell], box)
 
 
 def _nand_latch(w: Sch) -> None:
@@ -287,8 +319,53 @@ def _inverter(w: Sch, name: str, out: str, inp: str, sp: dict, sn: dict) -> None
     w.fet("nmos", f"XM{name}n", sn, out, inp, "vss", "vss")
 
 
-def gen_core() -> None:
+def _timing_and_drive(w: Sch, rtim: dict, *, ctim_length: str | None = None) -> None:
     s = SIZING
+    _nand_latch(w)
+    _inverter(w, "d1", "d1", "q", s["drv1_p"], s["drv1_n"])
+    _inverter(w, "d2", "drv", "d1", s["drv2_p"], s["drv2_n"])
+    w.res("rppd", "XRt", rtim, "drv", "cap")
+    w.cap("XCt", s["ctim"], "cap", "vss", length=ctim_length)
+    _inverter(w, "o1", "o1", "q", s["buf1_p"], s["buf1_n"])
+    _inverter(w, "o2", "out", "o1", s["buf2_p"], s["buf2_n"])
+
+
+def _clamp(w: Sch, node: str, *, high: bool, width_um: float = 1) -> None:
+    kind, rail, gate = ("pmos", "vdd", "eni") if high else ("nmos", "vss", "enb")
+    w.fet(kind, f"XMoff_{node}", {"w": width_um * 1e-6, "l": 0.13e-6},
+          node, gate, rail, rail)
+
+
+def gen_enabled() -> None:
+    """Integrate the enabled bias and #4 timing path into one netlist."""
+    w = Sch()
+    bias = {"vdd": (-100, -40), "vss": (-100, 40), "en": (-100, 0),
+            "eni": (100, -60), "enb": (100, -20), "pbias": (100, 20), "nbias": (100, 60)}
+    write_symbol("rcosc_bias", list(bias), bias, (-100, -80, 100, 80), DESIGN)
+    w.cell("rcosc_bias", "XB", {pin: pin for pin in bias}, bias, 0, -250)
+    w.cell("rcosc_cmp_n_en", "XCH", {"vdd": "vdd", "vss": "vss", "in": "cap", "ref": "vh",
+           "nb": "nbias", "out": "oh", "eni": "eni"}, CELL_PINS["rcosc_cmp_n_en"], 400, -250)
+    w.cell("rcosc_cmp_p_en", "XCL", {"vdd": "vdd", "vss": "vss", "in": "cap", "ref": "vl",
+           "nbp": "pbias", "out": "ol", "eni": "eni", "enb": "enb"},
+           CELL_PINS["rcosc_cmp_p_en"], 800, -250)
+    # Open the bottom branch and reset all three ladder nodes high.
+    _ladder(w, "vbot", SIZING["cdec_en"])
+    w.fet("nmos", "XMfoot", SIZING["drv2_n"], "vbot", "eni", "vss", "vss")
+    for node in ("vbot", "vl", "vh"):
+        _clamp(w, node, high=True)
+    _timing_and_drive(w, SIZING["rtim_en"])
+    _clamp(w, "cap", high=False, width_um=4)
+    _clamp(w, "n2", high=False)
+    for i, (kind, pin) in enumerate((("ipin", "vdd"), ("iopin", "vss"), ("ipin", "en"),
+                                     ("opin", "out"), ("iopin", "cap"))):
+        w.pin(kind, pin, i * 200, -600)
+    w.write(DESIGN / "rcosc_enabled.sch")
+    pins = {"vdd": (-100, -40), "vss": (-100, 40), "en": (-100, 0),
+            "out": (100, -40), "cap": (100, 40)}
+    write_symbol("rcosc_enabled", list(pins), pins, (-100, -60, 100, 60), DESIGN)
+
+
+def gen_core() -> None:
     w = Sch()
     # cells
     w.cell("rcosc_core_bias", "XB", {"vdd": "vdd", "vss": "vss", "nb": "nb", "nbp": "nbp"},
@@ -299,23 +376,20 @@ def gen_core() -> None:
     w.cell("rcosc_cmp_p", "XCL", {"vdd": "vdd", "vss": "vss", "in": "cap", "ref": "vl", "nbp": "nbp", "out": "ol"},
            CELL_PINS["rcosc_cmp_p"], 400, 400)
     # latch, drive, timing network, output buffer
-    _nand_latch(w)
-    _inverter(w, "d1", "d1", "q", s["drv1_p"], s["drv1_n"])
-    _inverter(w, "d2", "drv", "d1", s["drv2_p"], s["drv2_n"])
-    w.res("rppd", "XRt", s["rtim"], "drv", "cap")
-    w.cap("XCt", s["ctim"], "cap", "vss")
-    _inverter(w, "o1", "o1", "q", s["buf1_p"], s["buf1_n"])
-    _inverter(w, "o2", "out", "o1", s["buf2_p"], s["buf2_n"])
+    _timing_and_drive(w, SIZING["rtim"], ctim_length="ctim_l")
     # top pins
     w.pin("ipin", "vdd", -400, -600)
     w.pin("iopin", "vss", -200, -600)
     w.pin("opin", "out", 0, -600)
     w.pin("iopin", "cap", 200, -600)
+    # xschem exports symbol defaults for nested cells. Its top-level block
+    # export emits only the pins, so supply the same default there.
+    default_length = u(SIZING["ctim"]["l"])
+    w.lines.append('C {devices/code_shown.sym} -400 -800 0 0 {name=CTIM_DEFAULT '
+                   f'only_toplevel=true value=".param ctim_l={default_length}"}}')
     w.write(DESIGN / "rcosc_core.sch")
-    write_symbol("rcosc_core", ["vdd", "vss", "out", "cap"], CELL_PINS["rcosc_core"], CELL_BOX["rcosc_core"])
-    # the top symbol lives beside its sheet, not under cells/
-    (DESIGN / "rcosc_core.sym").write_text((CELLS / "rcosc_core.sym").read_text())
-    (CELLS / "rcosc_core.sym").unlink()
+    write_symbol("rcosc_core", list(CELL_PINS["rcosc_core"]), CELL_PINS["rcosc_core"],
+                 CELL_BOX["rcosc_core"], DESIGN, parameter="ctim_l", default=default_length)
 
 
 def main() -> None:
@@ -325,6 +399,9 @@ def main() -> None:
     gen_cmp("rcosc_cmp_n", "nmos", "h", "nb", inverter=True)
     gen_cmp("rcosc_cmp_p", "pmos", "l", "nbp", inverter=False)
     gen_core()
+    gen_cmp("rcosc_cmp_n", "nmos", "h", "nb", inverter=True, enabled=True)
+    gen_cmp("rcosc_cmp_p", "pmos", "l", "nbp", inverter=False, enabled=True)
+    gen_enabled()
     print("wrote", CELLS, "and", DESIGN / "rcosc_core.sch")
 
 

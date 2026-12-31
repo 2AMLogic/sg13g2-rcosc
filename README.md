@@ -35,16 +35,18 @@ Design stage: schematic-sim
 schematic level** (decision record 0002, issue #4). Nothing has been taped out
 and nothing has been measured on silicon.
 
+The switched trim bank has also been simulated on that core. At 25 °C
+and 1.2 V the nearest measured settings for 16 MHz span codes 26–241
+across all 45 joint process corners. [Trim-bank measurements](sim/trim-bank/records/20261230-131945-5c49ccb/record.md)
+
 **Not here yet, and not being built yet:**
 
-- **A full layout, DRC/LVS and a ratified accuracy figure.** The repo has a
-  schematic core ([design/](design/)) and simulations of the
-  [core](sim/core-period-split/) and [trim bank](sim/trim-bank/). The
-  [hand-drawn layout](layout/timing_node/) covers the timing node. Two sibling
-  designs exist on other processes
-  ([gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) and
-  [sky130-rcosc](https://github.com/2AMLogic/sky130-rcosc)); neither one's sizes
-  or numbers carry over.
+- **A full layout, DRC/LVS and a ratified accuracy figure.** The
+  repo has a schematic core ([design/](design/)), its simulations
+  ([sim/](sim/)) and a hand-drawn extraction of the timing node only
+  ([layout/timing_node/](layout/timing_node/)). Two sibling designs exist on other processes
+  ([gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) and [sky130-rcosc](https://github.com/2AMLogic/sky130-rcosc)); neither one's sizes or numbers
+  carry over.
 - **Trim storage.** The trim word arrives on input pins. There is no fuse or
   memory.
 - **Correction while running.** The block does not lock to an outside timing
@@ -66,7 +68,7 @@ using IHP SG13G2, not just this repo.
 ## Target specification (rows 1, 2 and 4 RATIFIED; row 3 PROPOSED; the rest OPEN)
 
 This table mirrors [`spec/target-spec.md`](spec/target-spec.md), which gives the
-test conditions and pass rules. Reasons and sources are in
+test conditions and pass rules. The evidence behind the initial targets is in
 [decision record 0001](spec/decision-records/0001-initial-target-spec.md).
 
 | # | Parameter | Target | Stretch | Status |
@@ -87,6 +89,10 @@ No row has been shown to be met under the spec's extracted-netlist grading
 conditions. `OPEN` means there is no ratified number. `PROPOSED` marks a design
 aim that awaits ratification. The supply tolerance is for a regulated 1.2 V
 core rail. Frequency accuracy remains open.
+
+At 25 °C the schematic trim-bank study measured every adjacent step at the
+three reference corners, sampled mismatch at the 127-to-128 transition, and
+swept supply with each corner's calibration code held.
 
 [Decision record 0002](spec/decision-records/0002-oscillator-core-and-delay-budget.md)
 reports 58 µA at `mos_tt`, 27 °C and 1.20 V, and 40 to 109 µA across five MOS

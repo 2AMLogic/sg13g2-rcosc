@@ -46,6 +46,7 @@ WINDOW = 100e-6
 WINDOWS = 9
 
 PDK_FILES = "libs.tech/ngspice"
+OSDI_NAMES = ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi")
 BLOCKS = "../../design/netlist"
 
 
@@ -81,8 +82,7 @@ def request(netlist, processes, temps, supplies, analysis, measurements, options
     cap = [{"lib": f"{PDK_FILES}/models/cornerRES.lib", "section": "res_typ"},
            {"lib": f"{PDK_FILES}/models/cornerCAP.lib", "section": "cap_typ"}]
     base = {
-        "osdi_preload": [f"$PDK_ROOT/ihp-sg13g2/{PDK_FILES}/osdi/{n}.osdi"
-                         for n in ("psp103", "psp103_nqs", "r3_cmc")],
+        "osdi_preload": [f"$PDK_ROOT/ihp-sg13g2/{PDK_FILES}/osdi/{name}" for name in OSDI_NAMES],
         "ngspice_init": ["set num_threads=1", "set measureprec=10"],
         "keep_artifacts": True,
         "timeout_s": 390,
@@ -104,8 +104,37 @@ def request(netlist, processes, temps, supplies, analysis, measurements, options
     }
 
 
+def grid_points(request) -> list[tuple]:
+    """(process, temperature, supply) of every point of a request, in order."""
+    grid = request["corners"]
+    return [(p["name"], t, v)
+            for p in grid["process"]
+            for t in grid["temperature_c"]
+            for v in grid["params"]["vdd_val"]]
+
+
+def exclude_records(points) -> list[dict]:
+    """Points of grid_points() as the entries of a request's `exclude` list."""
+    return [{"process": p, "temperature_c": t, "params": {"vdd_val": v}}
+            for p, t, v in points]
+
+
 def meas(name, card, unit):
     return {"name": name, "spice": card, "unit": unit}
+
+
+# record 0006 standby: nine back-to-back windows, the first 100 us after disable
+STANDBY_ANALYSIS = f"1n {STANDBY_OFF + (WINDOWS + 1) * WINDOW:.7g} 0 0.5u"
+
+
+def standby_windows() -> list[dict]:
+    windows = []
+    for k in range(WINDOWS):
+        a = STANDBY_OFF + (k + 1) * WINDOW
+        span = f"from={a:.6g} to={a + WINDOW:.6g}"
+        windows.append(meas(f"idd_w{k}", f".meas tran idd_w{k} avg i(vdd) {span}", "A"))
+        windows.append(meas(f"vout_w{k}", f".meas tran vout_w{k} max v(out) {span}", "V"))
+    return windows
 
 
 def main() -> None:
@@ -153,19 +182,13 @@ def main() -> None:
                            f"0.25n {T_END_RAMP:.6g} 0 0.25n",
                            [meas("nbias_end", ".meas tran nbias_end find v(nbias) at=12.9u", "V")],
                            wave))
-    windows = []
-    for k in range(WINDOWS):
-        a = STANDBY_OFF + (k + 1) * WINDOW
-        span = f"from={a:.6g} to={a + WINDOW:.6g}"
-        windows.append(meas(f"idd_w{k}", f".meas tran idd_w{k} avg i(vdd) {span}", "A"))
-        windows.append(meas(f"vout_w{k}", f".meas tran vout_w{k} max v(out) {span}", "V"))
+    windows = standby_windows()
     tight = {"ngspice_options": {"gmin": 1e-15, "abstol": 1e-15},
              "keep_artifacts": True, "timeout_s": 600}
-    end = STANDBY_OFF + (WINDOWS + 1) * WINDOW
     for name, p, t, v in (("standby_hot", "ff", 125, 1.32),
                           ("standby_typ", "tt", 27, 1.2)):
         write(name, request("standby.spice", [p], [t], [v],
-                            f"1n {end:.7g} 0 0.5u", windows, tight))
+                            STANDBY_ANALYSIS, windows, tight))
 
 
 def write(name, body) -> None:

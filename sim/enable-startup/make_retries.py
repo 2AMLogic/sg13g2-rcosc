@@ -40,10 +40,7 @@ def main(report_dirs: list[Path]) -> None:
     out.mkdir(exist_ok=True)
     for grid in GRIDS:
         request = json.loads((HERE / f"{grid}.request.json").read_text())
-        points = [(p["name"], t, v)
-                  for p in request["corners"]["process"]
-                  for t in request["corners"]["temperature_c"]
-                  for v in request["corners"]["params"]["vdd_val"]]
+        points = rq.grid_points(request)
         done = set()
         for folder in report_dirs:
             report = json.loads((folder / f"{grid}.report.json").read_text())
@@ -57,9 +54,7 @@ def main(report_dirs: list[Path]) -> None:
         deck = deck.replace("../../design", "../../../design")
         deck = deck.replace(".include noinj_bias.spice",
                             ".include ../noinj_bias.spice")
-        request["exclude"] = [
-            {"process": p, "temperature_c": t, "params": {"vdd_val": v}}
-            for p, t, v in points if (p, t, v) in done]
+        request["exclude"] = rq.exclude_records(p for p in points if p in done)
         for name in ("s2", "s3", "s4", "s5"):
             (out / f"{grid}-{name}.spice").write_text(
                 deck.replace(rq.GRID_SOLVER, SOLVERS[name]))
