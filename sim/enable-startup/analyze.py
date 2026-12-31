@@ -132,7 +132,11 @@ def segment(w: Wave, vdd: float, t0: float, t1: float) -> dict:
 
 
 def duty(w: Wave, vdd: float, t1: float) -> dict:
-    rises, falls = window_edges(w, vdd / 2, t1 - 1e-6, t1)
+    """Measure complete cycles only when the trace covers the entire C7 window."""
+    start = t1 - 1e-6
+    if not w.t or w.t[0] > start or w.t[-1] < t1:
+        return {"cycles": 0, "per_cycle_pct": [], "min_pct": None, "max_pct": None}
+    rises, falls = window_edges(w, vdd / 2, start, t1)
     values = []
     for a, b in zip(rises, rises[1:]):
         fall = falls[bisect.bisect_right(falls, a)]
@@ -284,6 +288,8 @@ def main(work: Path) -> int:
                 continue
             graded = [grader(Wave(p), key[2]) for _, p in runs[:2]]
             points[key][grid] = {**graded[0], "solver": runs[0][0]}
+            if grid == "start" and not graded[0]["duty"]["cycles"]:
+                problems.append(f"start {key}: incomplete duty measurement")
             if len(graded) == 2:
                 compare(crosscheck, grid, key, *graded)
     for name in ("standby_hot", "standby_typ"):
@@ -296,7 +302,6 @@ def main(work: Path) -> int:
                             capture_output=True, text=True, check=True).stdout.strip()
     record_id = f"{stamp:%Y%m%d-%H%M%S}-{commit}"
     out_dir = HERE / "records" / record_id
-    out_dir.mkdir(parents=True, exist_ok=False)
 
     rows = [{"mos": k[0], "temp_c": k[1], "vdd": k[2], **v}
             for k, v in sorted(points.items())]
@@ -330,10 +335,12 @@ def main(work: Path) -> int:
         },
         "problems": problems,
     }
-    (out_dir / "points.json").write_text(json.dumps(
-        {**meta, "standby": standbys, "points": rows}, indent=1) + "\n")
-    (out_dir / "record.md").write_text(render(meta, rows, standbys))
-    print((out_dir / "record.md").read_text())
+    markdown = render(meta, rows, standbys)
+    data = json.dumps({**meta, "standby": standbys, "points": rows}, indent=1) + "\n"
+    out_dir.mkdir(parents=True, exist_ok=False)
+    (out_dir / "points.json").write_text(data)
+    (out_dir / "record.md").write_text(markdown)
+    print(markdown)
     print(out_dir)
     return 1 if problems else 0
 
@@ -360,6 +367,25 @@ def span_of(values, digits=1) -> str:
     if not values:
         return "none"
     return f"{min(values):.{digits}f} to {max(values):.{digits}f}"
+
+
+def duty_summary(duties, expected: int) -> str:
+    measured = [d for d in duties if d["cycles"]]
+    if not measured:
+        return f"Duty coverage incomplete (0 of {expected} points)."
+    low = min(d["min_pct"] for d in measured)
+    high = max(d["max_pct"] for d in measured)
+    span = f"{low:.2f} to {high:.2f} %"
+    if len(measured) == expected:
+        return f"Duty cycle over all points: {span}."
+    return (f"Duty coverage incomplete ({len(measured)} of {expected} points). "
+            f"Duty cycle over measured points only: {span}.")
+
+
+def duty_cells(duty: dict) -> str:
+    if not duty["cycles"]:
+        return "incomplete | —"
+    return f"{duty['min_pct']:.2f} | {duty['max_pct']:.2f}"
 
 
 def render(meta, rows, standbys) -> str:
@@ -423,9 +449,7 @@ def render(meta, rows, standbys) -> str:
         f"{len(segs)} segments pass; smallest pulse "
         f"{min((s['min_pulse_frac'] for s in started), default=0):.3f} × T_final; "
         f"partial swings {sum(s.get('partial_swings', 0) for s in segs)}.",
-        f"- Duty cycle over all points: "
-        f"{min((r['start']['duty']['min_pct'] for r in graded), default=0):.2f} to "
-        f"{max((r['start']['duty']['max_pct'] for r in graded), default=0):.2f} %.",
+        "- " + duty_summary((r["start"]["duty"] for r in graded), 45),
         f"- State nodes off their declared level: long disable "
         f"{sum(bool(r['start']['state_long']) for r in graded)} points; short "
         f"disables {sum(bool(e) for r in graded for e in r['start']['state_short'])} "
@@ -474,7 +498,7 @@ def render(meta, rows, standbys) -> str:
     for r in rows:
         if "start" not in r:
             lines.append(f"| {r['mos']} | {r['temp_c']} | {r['vdd']} | not graded "
-                         "| | | | | | | |")
+                         "| | | | incomplete | — | | |")
             continue
         s = r["start"]
         every = [s["long"], *s["short"]]
@@ -485,7 +509,7 @@ def render(meta, rows, standbys) -> str:
             f"| {s['long'].get('f_final_mhz', 0):.2f} "
             f"| {s['long'].get('startup_ns', float('nan')):.1f} | {worst} "
             f"| {min(x.get('min_pulse_frac', 0) for x in every):.3f} "
-            f"| {s['duty']['min_pct']:.2f} | {s['duty']['max_pct']:.2f} "
+            f"| {duty_cells(s['duty'])} "
             f"| {'ok' if r.get('ramp', {}).get('oscillates') else 'FAIL'} "
             f"| {s['solver']}, {r.get('ramp', {}).get('solver', '-')} |")
     return "\n".join(lines) + "\n"

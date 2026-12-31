@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,62 @@ with patch.dict(sys.modules), patch.object(sys, "path", [str(INTEGRATED), *sys.p
     from record import bench, grade
 
 
+class DutyReports(unittest.TestCase):
+    def test_grid_keeps_valid_duty_when_one_window_is_truncated(self):
+        path = grade.HERE / "records/20261228-234320-1e59c33/points.json"
+        data = json.loads(path.read_text())
+        points = data["points"]
+        w = grade.Wave.__new__(grade.Wave)
+        w.t = [k * 1e-8 for k in range(120, 220)]
+        w.sig = {"v(out)": [int(k % 10 < 5) for k in range(len(w.t))]}
+        points[0]["start"]["duty"] = grade.duty(w, 1, 2.1005e-6)
+        report = grade.render(data, points, data["standby"])
+        self.assertIn("Duty coverage incomplete (44 of 45 points)", report)
+        self.assertIn("| incomplete | — |", report)
+        valid = points[1]["start"]["duty"]
+        self.assertIn(f"| {valid['min_pct']:.2f} | {valid['max_pct']:.2f} |", report)
+        self.assertNotIn("Duty cycle over all points", report)
+
+    def test_finestep_writes_both_reports_for_mixed_windows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            markdown = work / "record.md"
+            markdown.write_text("Original report\n")
+            names = ["time", "i(vdd)", "v(out)"]
+            names.extend(f"v({node})" for node in grade.rq.NODES if node != "out")
+            for variant, start in (("trap", 0), ("gear", 120)):
+                wave = work / f"{variant}.json"
+                samples = []
+                for k in range(start, 850):
+                    out = 1.2 if k % 6 < 3 else 0
+                    samples.append([k * 1e-8, 0, out, *([0] * (len(names) - 3))])
+                wave.write_text(json.dumps({"variables": [{"name": n} for n in names],
+                                            "points": samples}))
+                corner = {"process": "ff-typ-typ", "temperature_c": 27,
+                          "params": {"vdd_val": 1.2}, "status": "pass",
+                          "artifacts": {"waveform": str(wave)}}
+                (work / f"{variant}.report.json").write_text(json.dumps(
+                    {"environment": {}, "corners": [corner]}))
+            command = [sys.executable, str(grade.HERE / "grade_finestep.py"), tmp, tmp]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            output = work / "finestep.json"
+            valid, truncated = json.loads(output.read_text())["rows"]
+            self.assertGreater(valid["duty"]["cycles"], 0)
+            self.assertEqual(truncated["duty"]["cycles"], 0)
+            self.assertIsNone(truncated["duty"]["min_pct"])
+            self.assertIsNone(truncated["duty"]["max_pct"])
+            report = markdown.read_text()
+            self.assertTrue(report.startswith("Original report\n"))
+            self.assertIn("Duty coverage incomplete (1 of 6 points)", report)
+            self.assertIn("Duty cycle over measured points only: 50.00 to 50.00 %", report)
+            self.assertIn("| 50.00 | 50.00 |", report)
+            self.assertIn("| incomplete | — |", report)
+            retry = subprocess.run(command, capture_output=True, text=True)
+            self.assertIn("append-only", retry.stderr)
+            self.assertEqual(markdown.read_text(), report)
+
+
 class Grading(unittest.TestCase):
     def test_duty_counts_only_cycles_wholly_inside_the_window(self):
         w = grade.Wave.__new__(grade.Wave)
@@ -30,6 +87,17 @@ class Grading(unittest.TestCase):
         self.assertEqual(result["cycles"], 9)
         for value in result["per_cycle_pct"]:
             self.assertAlmostEqual(value, 50)
+
+    def test_duty_requires_a_complete_window_and_at_least_one_cycle(self):
+        for start, stop, oscillates in [(0, 90, True), (10, 100, True), (0, 100, False)]:
+            with self.subTest(start=start, stop=stop, oscillates=oscillates):
+                w = grade.Wave.__new__(grade.Wave)
+                w.t = [k * 1e-8 for k in range(start, stop + 1)]
+                w.sig = {"v(out)": [int(oscillates and k % 10 < 5) for k in range(len(w.t))]}
+                result = grade.duty(w, 1, 1e-6)
+                self.assertEqual(result["cycles"], 0)
+                self.assertIsNone(result["min_pct"])
+                self.assertIsNone(result["max_pct"])
 
     def test_ten_good_cycles_must_follow_the_end_of_startup(self):
         def settles(good_count):
@@ -50,6 +118,26 @@ class Grading(unittest.TestCase):
 
         self.assertFalse(settles(10))
         self.assertTrue(settles(11))
+
+    def test_spec_horizon_can_confirm_a_startup_at_the_deadline(self):
+        spec = (INTEGRATED.parents[2] / "spec/target-spec.md").read_text()
+        horizon = float(re.search(
+            r"every enabled segment lasts at least ([\d.]+) µs", spec)[1]) * 1e-6
+
+        def run(end):
+            # Silent until the deadline less one cycle, then 16 MHz.
+            step = 62.5e-9 / 50
+            first = round(grade.STARTUP_LIMIT / step) - 100
+            w = grade.Wave.__new__(grade.Wave)
+            w.t = [k * step for k in range(int(end / step) + 1)]
+            w.sig = {"v(out)": [int(k >= first and (k - first) % 50 < 25)
+                                for k in range(len(w.t))]}
+            return grade.segment(w, 1, 0, w.t[-1])
+
+        self.assertFalse(run(2.0e-6)["starts"])
+        graded = run(horizon)
+        self.assertTrue(graded["pass"])
+        self.assertLessEqual(graded["startup_ns"], 2000)
 
     def test_phase_offsets_are_relative_to_each_restart(self):
         lengths = [b - (a + bench.rq.T_LOW) for a, b in zip(bench.SHORT, bench.SHORT[1:])]

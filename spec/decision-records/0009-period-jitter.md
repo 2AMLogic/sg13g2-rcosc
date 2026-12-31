@@ -1,19 +1,16 @@
-# 0009 — Period jitter: method, schematic result, and why no bound is set yet
+# 0009 — Period jitter on the untrimmed schematic
 
 Status: proposed
 Date: 2026-12-30
 Issue: #9
-Classification: it concerns the jitter row of the target specification and
-proposes to leave it without a number, so it takes both an EE and a market
-review.
+Classification: the recommendation concerns a spec row and takes both an EE
+and a market review.
 
-## Proposal
+## Superseded recommendation (2026-12-30)
 
-**Do not set a bound for RMS period jitter yet. The row stays `OPEN`.**
-
-The draft figure of ≤ 0.1 % (stretch 0.04 %) must not be carried forward as a
-target that is expected to be met: the schematic circuit exceeds 0.1 % at five
-of the seven corners simulated, and reaches the 0.04 % stretch at none.
+This study recommended leaving row 8 `OPEN` because the untrimmed schematic
+exceeded 0.1 % at five of seven points and 0.04 % at all seven. Decision
+record 0001 superseded that recommendation. [Current row status](#spec-status)
 
 ## Evidence
 
@@ -41,7 +38,7 @@ and a run with half the timestep and twice the phases within 0.5 %. One
 declared check fails (the fitted spectrum form, at a few bias points of one
 startup device that carry under 2e-6 of the variance); see the record's notes.
 
-## Why this does not support a bound
+## Limits of the schematic evidence
 
 1. **Not the graded circuit.** The spec grades the extracted netlist with the
    trim code held. There is no extraction, and the trim bank is not in the
@@ -57,14 +54,15 @@ startup device that carry under 2e-6 of the variance); see the record's notes.
    models' noise accuracy is not something this repo can check.
 5. **No supply noise**, which in use may well exceed the device noise.
 
-## What would set it
+## Verification and repair
 
 Repeat this study on the extracted netlist with the trim bank in, at the held
-code, over the grid the spec adopts; then set the bound from the worst corner
-with a stated margin. A design change to lower the figure would start with the
-comparators and the reference-ladder filtering.
+code, over the C8 grid. Compare the worst point against each proposed limit.
+A design change to lower the figure would start with the comparators and the
+reference-ladder filtering. [Held-code jitter verification and repair](https://github.com/2AMLogic/sg13g2-rcosc/issues/53)
 
 ## Spec status
 
-No spec file or row is changed by this record. Its spec input is "leave row 8
-`OPEN`", which is what PR #10 proposes.
+Row 8 is `PROPOSED`. The 2026-12-31 ruling retains a target of ≤ 0.1 % of the
+period and a stretch of ≤ 0.04 %. C8 grades each on the extracted circuit
+with the trim code held. [Decision record 0001](0001-initial-target-spec.md)

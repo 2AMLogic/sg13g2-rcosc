@@ -4,7 +4,7 @@
 - **Date**: 2026-12-28
 - **Decided by**: Builder agent, issue #4
 - **Process record** (no spec row or bound is changed; the supply-current
-  and accuracy rows of the target specification are `OPEN` and this record
+  and accuracy rows were `OPEN` at the time of the study and this record
   supplies measurements for them, not bounds).
 
 ## Context
@@ -18,8 +18,8 @@ comparator and latch delay carried 62 to 82 % of the period's supply span
 SG13G2 at 1.2 V, sizes it, and measures how much of the period and of the
 supply span the delay is responsible for. Supply and frequency are the draft
 README values (1.2 V ± 10 %, 16.0 MHz at the output, no divide-by-two);
-issue #1's specification (PR #10) was still open and ratifies rows 1 to 4
-only.
+issue #1's specification (PR #10) was still open at the time of the study.
+See the [target specification](../target-spec.md) for current row statuses.
 
 ## Cores compared
 

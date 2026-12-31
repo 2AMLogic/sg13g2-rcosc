@@ -36,8 +36,9 @@ schematic level** (decision record 0002, issue #4). Nothing has been taped out
 and nothing has been measured on silicon.
 
 The switched trim bank has also been simulated on that core. At 25 °C
-and 1.2 V the nearest measured settings for 16 MHz span codes 26–241
-across all 45 joint process corners. [Trim-bank measurements](sim/trim-bank/records/20261230-131945-5c49ccb/record.md)
+and 1.2 V the nearest measured settings for 16 MHz span codes 26–241 on the
+original bank and 30–198 after resizing, across all 45 joint process corners
+with the assumed bank wiring load. [Trim-span measurements](spec/decision-records/0010-trim-span-repair.md)
 
 **Not here yet, and not being built yet:**
 
@@ -65,28 +66,51 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification
 
-| Parameter | Target | Stretch | Source of the draft |
-|---|---|---|---|
-| Supply | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C. 3.3 V (`sg13_hv`) is the alternative to weigh in issue #1 | — | core supply used by [sg13g2-sar-adc](https://github.com/2AMLogic/sg13g2-sar-adc); temperature range from sky130-rcosc |
-| Output frequency after trim | 16.0 MHz | 32.0 MHz | [sky130-rcosc proposed spec](https://github.com/2AMLogic/sky130-rcosc/blob/main/spec/target-spec.md) |
-| Trim step | ≤ 0.5 % per code, strictly monotone at every code | ≤ 0.25 % | sky130-rcosc |
-| Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | rule from sky130-rcosc; span re-derived in issue #5 |
-| Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | sky130-rcosc; not yet shown on any sibling |
-| Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | sky130-rcosc |
-| Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | sky130-rcosc |
-| RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | sky130-rcosc, an engineering choice there |
-| Active supply current | OPEN. Measured 58 µA at tt, 27 °C, 1.2 V (44 to 109 µA over the grid) for the core without trim bank, divider included, schematic, 20 fF on the output pin (record 0002); no bound proposed | — | issue #4 |
-| Standby supply current | OPEN. Leakage of this process decides it | — | issue #6 |
-| Area | OPEN. The MIM density here is 1.5 fF/µm², against 2.0 on sky130 | — | SG13G2 `cornerCAP.lib`; issues #3 and #5 |
+This table mirrors [`spec/target-spec.md`](spec/target-spec.md), which gives the
+test conditions and pass rules. The evidence behind the initial targets is in
+[decision record 0001](spec/decision-records/0001-initial-target-spec.md).
 
-Every row is a draft. The trim measurements above cover code range, step
-size and held-code supply sensitivity at 25 °C. The active-current entry
-uses the untrimmed core in record 0002. `OPEN` marks an undecided value.
+| # | Parameter | Target | Stretch | Status |
+|---|---|---|---|---|
+| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | PROPOSED |
+| 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED |
+| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED |
+| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | PROPOSED |
+| 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | PROPOSED |
+| 6 | Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | PROPOSED |
+| 7 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | PROPOSED |
+| 8 | RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | PROPOSED |
+| 9 | Active supply current | OPEN | — | OPEN |
+| 10 | Standby supply current | OPEN | — | OPEN |
+| 11 | Area | OPEN | — | OPEN |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
-separate market reviewer, neither the author of the PR or of the design, read centrally pinned
+No row has been shown to be met under the spec's extracted-netlist grading
+conditions. `OPEN` means a numerical target is still to be set. `PROPOSED`
+marks a design aim awaiting ratification. The integrator supplies the regulated
+1.2 V core rail. Rows 1 and 4 await full-swing operation over the held-code
+grid and interior-code calibration on the extracted circuit, respectively.
+
+The original schematic trim-bank study calibrated once at 25 °C and 1.20 V for each of
+45 joint MOS, resistor and capacitor corners, then held each code while
+sweeping 1.08, 1.20 and 1.32 V at 25 °C. Every corner exceeded the proposed
+± 2.5 % limit against 16 MHz at one or more supplies. The worst absolute error
+was 6.513 %. Repair is tracked in [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48).
+At the same calibration point, 43 of 45 corners fell short of the separate
+1.73 trim-bank sizing ratio. Resizing the bank brought all 45 above 1.73
+under the assumed schematic loads. Extracted span and interior-code margin
+remain open under [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49).
+
+[Decision record 0002](spec/decision-records/0002-oscillator-core-and-delay-budget.md)
+reports 58 µA at `mos_tt`, 27 °C and 1.20 V, and 40 to 109 µA across five MOS
+corners at 1.08, 1.20 and 1.32 V and −40, 27 and 125 °C (`res_typ` and
+`cap_typ`). The core-only simulation uses the schematic netlist with its
+reference divider, 17.37 fF of extracted timing-node capacitance and a 20 fF
+output load. Row 9 remains `OPEN`.
+
+Ratification needs a separate EE reviewer and a separate market reviewer,
+neither the author of the PR or of the design, who read centrally pinned
 instructions and record their reviews against the PR's current head; the
 operator then ratifies, and the `2am/ratification` status turns green. The
 review instructions are not stored in this repo, and a new push to the PR

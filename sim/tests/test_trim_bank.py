@@ -735,6 +735,23 @@ class IntegratedTrim(unittest.TestCase):
                 with mock.patch.dict(sys.modules, {"collect_core": self.collect}):
                     self.grade = load_script("grade_core")
 
+    def test_original_bank_has_an_interior_code_closer_than_either_endpoint(self):
+        record = self.core.HERE / "records/20261230-131945-5c49ccb"
+        selections = self.core.calibration(record)
+        endpoints = self.core.frequencies(self.core.read_stage(record, "range"))
+        corners = set(self.core.CORNERS)
+        self.assertEqual({tuple(row["corner"]) for row in selections}, corners)
+        self.assertEqual(endpoints.keys(), corners)
+
+        for row in selections:
+            corner = tuple(row["corner"])
+            with self.subTest(corner=corner):
+                self.assertIn(row["code"], range(1, 255))
+                self.assertLessEqual(abs(row["residual_pct"]), 0.1005)
+                self.assertEqual(endpoints[corner].keys(), {0, 255})
+                for frequency in endpoints[corner].values():
+                    self.assertGreaterEqual(abs(frequency / 16e6 - 1) * 100, 2.1609)
+
     def test_nominal_current_multiplicities_include_one_physical_copy(self):
         for code in range(self.core.CODES):
             text = self.core.nominal_bank(code, False)
