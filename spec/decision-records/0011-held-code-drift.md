@@ -1,4 +1,4 @@
-# 0010 — Core revision to reduce held-code drift
+# 0011 — Core revision to reduce held-code drift
 
 - **Status**: proposed
 - **Date**: 2026-12-31

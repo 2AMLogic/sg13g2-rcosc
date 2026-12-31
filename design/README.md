@@ -29,7 +29,7 @@ timing node `cap` charges toward VDD and discharges toward ground through
 `vh` and `vl` taps of a three-segment `rhigh` divider. A NAND latch holds
 the direction and drives the timing resistor through two inverters.
 
-The ideal tap voltages are `3/4 VDD` and `1/4 VDD` (decision record 0010;
+The ideal tap voltages are `3/4 VDD` and `1/4 VDD` (decision record 0011;
 record 0002 used `2/3` and `1/3`). Instantaneous switching at those ratios
 gives an RC period of `2 R C ln 3`, independent of VDD.
 In the simulated core the comparator trip points move relative to the taps,
@@ -86,7 +86,7 @@ netlist are rebuilt together.
 
 ## Integrated oscillator
 
-The comparator, divider and timing changes of decision record 0010 apply to
+The comparator, divider and timing changes of decision record 0011 apply to
 the standalone core only. `rcosc_enabled` keeps the earlier comparators,
 divider and skewed high-comparator inverter.
 

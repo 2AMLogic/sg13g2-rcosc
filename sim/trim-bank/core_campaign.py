@@ -285,9 +285,11 @@ def stage_points(stage, work):
     if stage in ("sizing", "range"):
         for corner in CORNERS:
             for code in (0, CODES - 1):
+                # The slowest code-255 corner needs more than 3.2 us for 30 edges.
                 yield (
                     key(corner, code),
-                    deck(corner, code, length="9u" if stage == "sizing" else CTIM_LENGTH),
+                    deck(corner, code, stop="3.6u",
+                         length="9u" if stage == "sizing" else CTIM_LENGTH),
                 )
         return
     if stage == "loads":

@@ -47,7 +47,7 @@ def parse_id(name):
 
 
 def deck(core_text, corner, code, vdd=1.2, temp=25, stop="2.6u", refined=False,
-         ctim="10.5u"):
+         ctim=core.CTIM_LENGTH):
     """The integrated bench at one point."""
     solver = (
         "reltol=1e-5 abstol=1e-13 vntol=1e-9 chgtol=1e-16"
@@ -190,7 +190,7 @@ def grade(rows, codes, bounds=(0.025, 0.012)):
     return result
 
 
-def grid_entries(core_text, codes, vdds=VDDS, temps=TEMPS, ctim="10.5u"):
+def grid_entries(core_text, codes, vdds=VDDS, temps=TEMPS, ctim=core.CTIM_LENGTH):
     for corner, code in codes.items():
         for vdd, temp in product(vdds, temps):
             yield point_id(corner, code, vdd, temp), deck(
@@ -204,7 +204,7 @@ if __name__ == "__main__":
     g.add_argument("core", type=Path)
     g.add_argument("codes", type=Path, help="JSON {mos-res-cap: code}")
     g.add_argument("work", type=Path)
-    g.add_argument("--ctim", default="10.5u")
+    g.add_argument("--ctim", default=core.CTIM_LENGTH)
     c = sub.add_parser("collect")
     c.add_argument("work", type=Path)
     c.add_argument("out", type=Path)
