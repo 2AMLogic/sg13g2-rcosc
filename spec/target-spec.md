@@ -18,15 +18,15 @@ Stage).
 |---|---|---|---|---|---|---|
 | 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | PROPOSED | C1 | comparator delay, #4, extracted held-code swing [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) |
 | 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED | C2 | #4, #5 |
-| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED | C3 | population mismatch evidence and a statistical rule, #5 |
+| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED | C3 | single carry in #5, population mismatch and pass rule [#56](https://github.com/2AMLogic/sg13g2-rcosc/issues/56) |
 | 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | PROPOSED | C4 | #5, extracted trim range [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
 | 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | PROPOSED | C5 | #3, #4, #5, held-code repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48), extracted grade [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) |
 | 6 | Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | PROPOSED | C6 | #6 |
 | 7 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | PROPOSED | C7 | #6, held-code follow-up [#52](https://github.com/2AMLogic/sg13g2-rcosc/issues/52) |
 | 8 | RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | PROPOSED | C8 | #9, held-code follow-up [#53](https://github.com/2AMLogic/sg13g2-rcosc/issues/53) |
-| 9 | Active supply current | OPEN | — | OPEN | C9 | #4 |
-| 10 | Standby supply current | OPEN | — | OPEN | C10 | #6 |
-| 11 | Area | OPEN | — | OPEN | C11 | #3, #5 |
+| 9 | Active supply current | OPEN | — | OPEN | C9 | core current in #4, full-block active current [#57](https://github.com/2AMLogic/sg13g2-rcosc/issues/57) |
+| 10 | Standby supply current | OPEN | — | OPEN | C10 | untrimmed standby in #6, full-block standby current [#57](https://github.com/2AMLogic/sg13g2-rcosc/issues/57) |
+| 11 | Area | OPEN | — | OPEN | C11 | resistor and trim sizing in #3 and #5, full layout area [#57](https://github.com/2AMLogic/sg13g2-rcosc/issues/57) |
 
 ## Common test conditions (CT)
 
@@ -105,7 +105,7 @@ compares the original and revised bank and the effect of layout loading.
   (a tie takes the lower code). The code is then fixed for the whole sweep of
   that instance; it is never re-chosen with temperature or supply.
 - Sweep per instance: 1.08 / 1.20 / 1.32 V × −40, −15, 0, 25, 55, 85, 105,
-  125 °C (24 points; 1080 over all instances).
+  125 °C (24 points per corner, 1,080 points over all 45 corners).
 - Error `e = (f(V,T) − f_ref) / f_ref`. The trim residual is therefore included.
 - A bound `[−L, +L]` passes when every point of every instance is inside it.
   The result quotes the minimum and maximum `e`, with trim point, code held,
@@ -123,10 +123,11 @@ enabled segment is good, as defined in
 `T_final` is the mean period of the last 10 complete cycles of the same segment
 of the same run. A cycle is good when its *period* is within ± 5 % of `T_final`
 and it reaches at least 90 % of VDD and at most 10 % of VDD (limits included).
-Every enable segment must clear record 0006's non-start checks and meet the
-time limit for the target or stretch being assessed. Use CT supply,
-temperature, corners, load and stage, with the code held as in C5. Record 0006
-defines the disabled durations and the short-pulse check.
+Use the full C5 grid of 1,080 held-code points with CT load and stage.
+At each point, test the long disable and all four short disables defined in
+record 0006. Every enabled segment must clear its non-start and short-pulse
+checks and meet the time limit for the target or stretch being assessed.
+A missing point, failed simulation or incomplete segment prevents a pass.
 
 *Horizon.* For grading this row, every enabled segment lasts at least 4.0 µs
 after its rising `EN` crossing, in place of record 0006's 1.5 µs and 2 µs. This
@@ -136,11 +137,13 @@ three follow 4.0 µs plus 16, 32 and 48 ns of enabled time, and the final segmen
 lasts 4.0 µs. A segment with a shorter horizon is an incomplete grade. The runs
 already recorded under record 0006 are unchanged.
 
-**C7 — Output duty cycle.** Measure high time / period at 50 %-of-VDD crossings
-for every complete cycle in the last 1 µs of the first enabled segment, as in
-record 0006. Report the minimum and maximum. Every measured cycle must fall
-inside the stated interval, including its endpoints. Use CT supply,
-temperature, corners, load and stage, with the code held as in C5.
+**C7 — Output duty cycle.** Use the full C5 grid of 1,080 held-code points
+with CT load and stage. At each point, measure high time / period at 50 %-of-VDD
+crossings for every complete cycle in the last 1 µs of the first enabled segment
+of C6. Report the minimum and maximum per point and across the grid. Every
+cycle must fall inside the stated interval, including its endpoints. Each point
+requires a complete window with at least one complete cycle. A missing point,
+failed simulation, truncated window or zero cycles prevents a pass.
 
 **C8 — RMS period jitter.** Standard deviation of the period / mean period from
 device noise, by the method of
@@ -161,12 +164,12 @@ the schematic study.
 
 **C9 — Active supply current.** Mean current from the block's VDD over an integer
 number of steady cycles, including bias, trim bank, output buffer and the 20 fF
-load. CT supply, temperature, corners and stage, code held as in C5.
+load. Use the C5 held-code grid and CT stage.
 
 **C10 — Standby supply current.** Mean current from VDD with `EN` low, after
 successive averaging windows agree within a declared tolerance, including
-junction and gate leakage as modelled. CT supply, temperature, corners and
-stage; 20 fF load (it draws no DC current).
+junction and gate leakage as modelled. Use the C5 supply, temperature and
+corner grid with CT stage and load (the 20 fF draws no DC current).
 
 **C11 — Area.** Bounding box of the block including bias, trim bank and output
 stage, excluding pads and ESD, in µm², from a DRC-clean, LVS-matched layout.

@@ -132,7 +132,11 @@ def segment(w: Wave, vdd: float, t0: float, t1: float) -> dict:
 
 
 def duty(w: Wave, vdd: float, t1: float) -> dict:
-    rises, falls = window_edges(w, vdd / 2, t1 - 1e-6, t1)
+    """Measure complete cycles only when the trace covers the entire C7 window."""
+    start = t1 - 1e-6
+    if not w.t or w.t[0] > start or w.t[-1] < t1:
+        return {"cycles": 0, "per_cycle_pct": [], "min_pct": None, "max_pct": None}
+    rises, falls = window_edges(w, vdd / 2, start, t1)
     values = []
     for a, b in zip(rises, rises[1:]):
         fall = falls[bisect.bisect_right(falls, a)]

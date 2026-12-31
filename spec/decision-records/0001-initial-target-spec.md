@@ -23,15 +23,15 @@ retains the limits and tracks measured shortfalls as repair work.
 |---|---|---|---|
 | 1 | Supply, temperature | `PROPOSED` 1.2 V ± 10 %, −40 to 125 °C | process spec and DC headroom check below, extracted swing [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) |
 | 2 | Frequency | 16.0 MHz; stretch `OPEN` (draft: 32.0 MHz) | program choice |
-| 3 | Trim step | `PROPOSED`: ≤ 0.5 %, monotone; stretch `OPEN` (draft: ≤ 0.25 %) | design aim, arithmetic below; no population mismatch evidence |
+| 3 | Trim step | `PROPOSED`: ≤ 0.5 %, monotone; stretch `OPEN` (draft: ≤ 0.25 %) | design aim, single carry in #5, population study [#56](https://github.com/2AMLogic/sg13g2-rcosc/issues/56) |
 | 4 | Trim range | `PROPOSED` interior code in 1–254 within ± 0.5 % at calibration, span in MHz `OPEN` | schematic loads compared below, extracted trim range [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
 | 5 | Held-code error | `PROPOSED`: ± 2.5 %, stretch ± 1.2 % | schematic supply sweep exceeds both, repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48) |
 | 6 | Startup | `PROPOSED`: ≤ 2.0 µs, stretch ≤ 0.8 µs | draft design aims and untrimmed schematic study, #6 |
 | 7 | Duty cycle | `PROPOSED`: 48 % to 52 %, stretch 49 % to 51 %, 20 fF load | draft design aims and untrimmed schematic study, #6, follow-up #52 |
 | 8 | Jitter | `PROPOSED`: ≤ 0.1 % of the period, stretch ≤ 0.04 % | draft design aims and untrimmed schematic study, #9, follow-up #53 |
-| 9 | Active current | `OPEN` | #4 |
-| 10 | Standby current | `OPEN` | #6 |
-| 11 | Area | `OPEN` | #3, #5 |
+| 9 | Active current | `OPEN` | core study #4, full block [#57](https://github.com/2AMLogic/sg13g2-rcosc/issues/57) |
+| 10 | Standby current | `OPEN` | untrimmed study #6, full block [#57](https://github.com/2AMLogic/sg13g2-rcosc/issues/57) |
+| 11 | Area | `OPEN` | component sizing #3 and #5, full layout [#57](https://github.com/2AMLogic/sg13g2-rcosc/issues/57) |
 
 The draft numbers for rows 5 to 8 came from the
 [proposed 1.8 V Sky130 specification](https://github.com/2AMLogic/sky130-rcosc/blob/2355566caa2efd03cf72d71a5097e23c0b468fbd/spec/target-spec.md).
@@ -83,61 +83,71 @@ resistors and capacitors. Row 1 awaits 20 consecutive cycles reaching both
 
 ### Comparator headroom at 1.08 V, −40 °C
 
-Modelled characterization probe (one operating point per deck, schematic
-devices, not graded evidence): PDK 0.3.0, ngspice-47, `psp103.osdi`, `.temp -40`,
-`mos_ss` and `mos_tt`. Diode-connected devices at 5 µA: NMOS W/L = 5/0.5 µm,
-source 0.1 V above bulk (input device on a tail source); PMOS W/L = 10/0.5 µm.
+The balanced mirror branch carries 5 µA. The diode-connected load sets the
+drain voltage and the input transistor's source follows the swept gate.
+The threshold voltage alone cannot set the common-mode ceiling because the
+saturation voltage changes with bias. At each 1 mV step, require at least
+0.100 V across the ideal tail source and a nonnegative saturation margin
+for the input device. For NMOS the margin is `VDS − VDSS`, using PSP's
+operating-point `VDSS`. For PMOS use `VSD − |VDSS|`.
 
-| Quantity (V) | `mos_ss` | `mos_tt` |
-|---|---|---|
-| NMOS VGS, source lifted | 0.390 | 0.343 |
-| NMOS Vth, source lifted | 0.369 | 0.322 |
-| NMOS VGS, source grounded | 0.379 | 0.332 |
-| NMOS VDS,sat | 0.096 | 0.098 |
-| PMOS VSG | 0.491 | 0.446 |
-| PMOS \|Vth\| | 0.439 | 0.395 |
-| PMOS VSD,sat | 0.105 | 0.106 |
+| Input and load | Gate sweep (V) | Passing samples (V) | Limiting samples |
+|---|---|---|---|
+| `mos_ss` NMOS, diode-connected `mos_ss` PMOS | 0.400–0.970 | 0.487–0.935 | Tail headroom crosses 0.100 V between 0.486 and 0.487 V. Saturation margin crosses zero between 0.935 and 0.936 V. |
+| `mos_tt` NMOS, drain fixed at the slow PMOS voltage | 0.400–0.970 | 0.438–0.884 | Tail headroom crosses 0.100 V between 0.437 and 0.438 V. Saturation margin crosses zero between 0.884 and 0.885 V. |
+| `mos_ss` PMOS, diode-connected `mos_ss` NMOS | 0–0.490 | 0–0.480 | Tail headroom crosses 0.100 V between 0.480 and 0.481 V. |
 
-Input common-mode range of a single-stage comparator with a mirror load, with a
-0.1 V allowance for the tail device:
+At 0.935 and 0.936 V the slow NMOS margins are +0.426 and −0.445 mV.
+At 0.960 V, VDS is 79.89 mV and VDSS is 101.06 mV. The fixed-drain
+comparison uses 0.589094 V from the slow PMOS load. Its margins at
+0.884 and 0.885 V are +0.689 and −0.182 mV.
 
-- NMOS inputs: from `0.1 + VGSn` to `VDD − VSGp + Vthn`. At `mos_ss`:
-  0.49 to 0.96 V (0.45 to 0.89 of VDD). With typical NMOS and slow PMOS
-  (combined from the two columns, not a separate run): 0.44 to 0.91 V.
-- PMOS inputs: from `max(0, VGSn − |Vthp|)` to `VDD − VSDsat − VSGp`. At
-  `mos_ss`: 0 to 0.48 V.
+These DC results apply to the probe geometry only. The merged NMOS-input
+stage uses a 2/1 µm PMOS mirror with one tenth of the probe's PMOS W/L.
+Its common-mode ceiling, gain, delay, output swing and offset require
+checks on the actual circuit.
 
-The probe gives a DC input window for either polarity at the stated geometry
-and bias. The merged NMOS-input stage uses a 2/1 µm PMOS mirror with one tenth
-of the probe's PMOS W/L. Its common-mode ceiling requires an operating-point
-check at that geometry. Comparator delay, output swing, gain and offset require
-checks on the actual circuit under #4. Row 5 remains proposed and row 9 awaits
-a target.
+Replay with ngspice-47 and IHP SG13G2 0.3.0. Substitute the PDK's
+`libs.tech/ngspice` directory for `$P` and run `ngspice -b probe.cir`.
+The columns of `headroom.dat` are gate, source, drain, VDS, VDSS and
+saturation margin in volts. The NMOS tail voltage is `v(s)`.
 
-Deck for `mos_ss` (`$P` = the PDK's `libs.tech/ngspice`; for typical replace
-`mos_ss` with `mos_tt`):
-
-```
-* headroom probe
+```spice
+* Balanced 5 uA mirror branch
 .lib $P/models/cornerMOSlv.lib mos_ss
 .temp -40
-Vs s 0 0.1
-In1 0 gn 5u
-XMN gn gn s 0 sg13_lv_nmos w=5u l=0.5u
-In0 0 gn0 5u
-XMN0 gn0 gn0 0 0 sg13_lv_nmos w=5u l=0.5u
 Vdd vdd 0 1.08
-XMP gp gp vdd vdd sg13_lv_pmos w=10u l=0.5u
-Ip gp 0 5u
+Vcm g 0 0.960
+XMP d d vdd vdd sg13_lv_pmos w=10u l=0.5u
+XMN d g s 0 sg13_lv_nmos w=5u l=0.5u
+Ibranch s 0 5u
 .control
 pre_osdi $P/osdi/psp103.osdi $P/osdi/psp103_nqs.osdi
-op
-print v(gn)-v(s) v(gn0) v(vdd)-v(gp)
-print @n.xmn.nsg13_lv_nmos[vth] @n.xmn.nsg13_lv_nmos[vdss]
-print @n.xmp.nsg13_lv_pmos[vth] @n.xmp.nsg13_lv_pmos[vdss]
+save v(d) v(s) @n.xmn.nsg13_lv_nmos[vdss]
+dc Vcm 0.4 0.97 0.001
+let vds = v(d)-v(s)
+let vdss = @n.xmn.nsg13_lv_nmos[vdss]
+let margin = vds-vdss
+set wr_singlescale
+wrdata headroom.dat v(s) v(d) vds vdss margin
 .endc
 .end
 ```
+
+For the fixed-drain comparison, change `mos_ss` to `mos_tt` and replace
+`XMP` with `Vdrain d 0 0.589094`. For the PMOS check, keep `mos_ss` and
+replace the three branch cards with the following.
+
+```spice
+XMN d d 0 0 sg13_lv_nmos w=5u l=0.5u
+XMP d g s vdd sg13_lv_pmos w=10u l=0.5u
+Ibranch vdd s 5u
+```
+
+In the PMOS control block, replace `n.xmn.nsg13_lv_nmos` with
+`n.xmp.nsg13_lv_pmos` in both places, sweep `dc Vcm 0 0.49 0.001`, use
+`v(s)-v(d)` for the drain-source magnitude and take the absolute value
+of `vdss`. The tail voltage is `1.08 − v(s)`.
 
 ## Frequency
 
@@ -162,9 +172,10 @@ sweeps below cover three nominal joint corners. The 0.25 % stretch is `OPEN`.
 **Why row 3 is not ratified.** "Strictly monotone at every code" is a matching
 claim. C3 grades three deterministic joint corners, which do not include local
 mismatch, and the mismatch evidence so far (reconciliation below: one carry, 30
-samples) is not enough to set a population limit. The target is kept as written and is not weakened to what the corners can
-show. A later record ratifies it once #5 supplies mismatch evidence and that
-record defines the population, statistic and pass rule.
+samples) is insufficient to set a population limit.
+[#56](https://github.com/2AMLogic/sg13g2-rcosc/issues/56) tracks the population
+study and a new decision record defining the population, statistic and pass
+rule for review.
 
 For comparison, the ST STM32G431 HSI16 step is 0.2 / 0.3 / 0.4 % (min/typ/max)
 for codes that are not a multiple of 64, and −4 / −6 / −8 % at multiples of 64
@@ -344,8 +355,10 @@ used the untrimmed enabled oscillator schematic with 17.37 fF on the timing
 node, 20 fF on the output, typical resistor and capacitor models, and all five
 MOS corners at −40, 27 and 125 °C and 1.08, 1.20 and 1.32 V. The longest
 observed startup was 156.72 ns. Duty ranged from 43.585 % to 49.860 %, with
-18 of 45 points below the proposed 48 % minimum. C6 and C7 await measurements
-on the extracted circuit at held trim codes.
+18 of 45 points below the proposed 48 % minimum. C6 and C7 each require
+all 1,080 points of the C5 grid on the extracted circuit at held trim codes.
+C6 covers all five enabled segments per point. C7 requires at least one
+complete cycle in the full final microsecond of the first segment.
 [#52](https://github.com/2AMLogic/sg13g2-rcosc/issues/52) tracks the duty measurement
 on that circuit and the repair of a confirmed miss.
 
@@ -421,3 +434,9 @@ needs one, is therefore `PROPOSED`.
 - [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) tracks the extracted
   held-code frequency grade, [#52](https://github.com/2AMLogic/sg13g2-rcosc/issues/52)
   duty cycle and [#53](https://github.com/2AMLogic/sg13g2-rcosc/issues/53) jitter.
+- [#56](https://github.com/2AMLogic/sg13g2-rcosc/issues/56) tracks population
+  mismatch and a statistical rule for row 3.
+- [#57](https://github.com/2AMLogic/sg13g2-rcosc/issues/57) tracks active and
+  standby current on the extracted oscillator and the full layout bounding box
+  for rows 9–11. The input studies cover the core (#4), untrimmed standby (#6)
+  and component sizing (#3 and #5).

@@ -32,6 +32,17 @@ class Grading(unittest.TestCase):
         for value in result["per_cycle_pct"]:
             self.assertAlmostEqual(value, 50)
 
+    def test_duty_requires_a_complete_window_and_at_least_one_cycle(self):
+        for start, stop, oscillates in [(0, 90, True), (10, 100, True), (0, 100, False)]:
+            with self.subTest(start=start, stop=stop, oscillates=oscillates):
+                w = grade.Wave.__new__(grade.Wave)
+                w.t = [k * 1e-8 for k in range(start, stop + 1)]
+                w.sig = {"v(out)": [int(oscillates and k % 10 < 5) for k in range(len(w.t))]}
+                result = grade.duty(w, 1, 1e-6)
+                self.assertEqual(result["cycles"], 0)
+                self.assertIsNone(result["min_pct"])
+                self.assertIsNone(result["max_pct"])
+
     def test_ten_good_cycles_must_follow_the_end_of_startup(self):
         def settles(good_count):
             # Five slow cycles followed by a sequence with a settled 50 ns period.
