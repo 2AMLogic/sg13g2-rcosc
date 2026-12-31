@@ -25,13 +25,18 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def measurements(log, names):
+def finite_measurements(log, names):
     result = {}
     for name in names:
-        hits = re.findall(rf"^{name}[ \t]*=[ \t]*(\S+)(?:[ \t]+from=.*)?[ \t]*$", log, re.MULTILINE)
+        hits = re.findall(rf"^{name}[ \t]*=[ \t]*(\S+)(?:[ \t]+(?:from|at)=.*)?[ \t]*$", log, re.MULTILINE)
         if len(hits) != 1 or not math.isfinite(float(hits[0])):
             raise ValueError(f"expected one finite {name}")
         result[name] = float(hits[0])
+    return result
+
+
+def measurements(log, names):
+    result = finite_measurements(log, names)
     for edge in ("rise", "fall"):
         if not 0 < result[edge + "10"] < result[edge + "20"] < result[edge + "30"]:
             raise ValueError(f"invalid {edge} crossings")
@@ -50,22 +55,29 @@ def check_result(result, name, digest):
         raise ValueError(f"{name}: incomplete unit or unexpected deck")
 
 
-def unit_rows(root, stage, name, digest):
-    """Read one completed KLT unit for a full report or a labelled progress record."""
+def checked_streams(root, name, digest):
+    """Read both streams only from a successful unit with its matching deck copy."""
     check_result(json.loads((root / "unit.json").read_text())["result"], name, digest)
-    paired = stage in core.PAIRED_STAGES
-    rows = []
     if sha((root / (name + ".spice")).read_bytes()) != digest:
         raise ValueError(f"{name}: executed deck hash mismatch")
     stdout = (root / "stdout.bin").read_bytes()
-    log = stdout.decode(errors="replace")
-    diagnostic = log + "\n" + (root / "stderr.bin").read_text(errors="replace")
+    stderr = (root / "stderr.bin").read_bytes()
+    diagnostic = (stdout + b"\n" + stderr).decode(errors="replace")
     if re.search(
-        r"^\s*(?:Error|Fatal|doAnalyses:)|Unknown model type .* - ignored|timestep too small|: no such command available",
+        r"^\s*(?:Error|PPerror|Fatal|doAnalyses:)|Unknown model type .* - ignored|timestep too small|: no such command available",
         diagnostic,
         re.MULTILINE | re.IGNORECASE,
     ):
         raise ValueError(f"{name}: ngspice diagnostic in captured streams")
+    return stdout, stderr
+
+
+def unit_rows(root, stage, name, digest):
+    """Read one completed KLT unit for a full report or a labelled progress record."""
+    stdout, _ = checked_streams(root, name, digest)
+    log = stdout.decode(errors="replace")
+    paired = stage in core.PAIRED_STAGES
+    rows = []
     parts = re.split(r"^MEASURE_CODE (\d+)\s*$", log, flags=re.MULTILINE)
     if parts[1::2] != (["127", "128"] if paired else []):
         raise ValueError(f"{name}: unexpected sequence of trim codes")
@@ -83,18 +95,23 @@ def unit_rows(root, stage, name, digest):
     return rows
 
 
-def collect(work, stage):
-    directory = work / stage
+def successful_units(directory):
     report = json.loads((directory / "report.json").read_text())
     if report["engine"] != "ngspice" or report["status"] != "pass":
-        raise ValueError(f"{stage}: unsuccessful ngspice report")
+        raise ValueError(f"{directory}: unsuccessful ngspice report")
     units = {row["id"]: row for row in report["units"]}
     if (
         len(units) != len(report["units"])
         or report["unit_count"] != len(units)
         or report["passed"] != len(units)
     ):
-        raise ValueError(f"{stage}: incomplete or duplicate units")
+        raise ValueError(f"{directory}: incomplete or duplicate units")
+    return units
+
+
+def collect(work, stage):
+    directory = work / stage
+    units = successful_units(directory)
     rows = []
     for name, expected in core.stage_points(stage, work):
         digest = sha(expected.encode())

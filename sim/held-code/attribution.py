@@ -145,22 +145,28 @@ def write(base, work):
     for name, (text, ideal) in variants(base, h.BASE_CORE.read_text()).items():
         for corner in CORNERS:
             for vdd, temp in product(h.VDDS, TEMPS):
-                deck = h.deck(text, corner, CODE, vdd, temp, stop="3.6u")
+                deck = h.screen_deck(text, corner, CODE, vdd, temp, stop="3.6u")
                 if ideal:
                     deck = deck.replace(h.core.nominal_bank(CODE, False),
                                         h.core.nominal_bank(CODE, True))
                 entries.append((f"{name}.{h.point_id(corner, CODE, vdd, temp)}", deck))
-    h.write_request(work, entries)
+    h.write_request(work, entries, timeout=300)
 
 
 def grade(work):
     data = {}
+    units = h.collector.successful_units(work)
     for entry in json.loads((work / "request.json").read_text())["decks"]:
         name, point = entry["id"].split(".", 1)
         corner, _, vdd, temp = h.parse_id(point)
-        log = (work / "out" / entry["id"] / "stdout.bin").read_text(errors="replace")
-        a, b = h.measure(log, "rise10"), h.measure(log, "rise30")
-        data.setdefault(name, {})[(corner, vdd, temp)] = 20 / (b - a) if a and b else None
+        unit_id = entry["id"]
+        digest = h.collector.sha((work / entry["deck"]).read_bytes())
+        h.collector.check_result(units.pop(unit_id), unit_id, digest)
+        stdout, _ = h.collector.checked_streams(work / "out" / unit_id, unit_id, digest)
+        edges = h.collector.measurements(stdout.decode(errors="replace"), h.collector.EDGES)
+        data.setdefault(name, {})[(corner, vdd, temp)] = 20 / (edges["rise30"] - edges["rise10"])
+    if units or not data:
+        raise ValueError("unexpected or empty attribution coverage")
     result = {}
     for name, points in data.items():
         row = {"points": len(points), "no_oscillation": sum(f is None for f in points.values())}
