@@ -4,13 +4,13 @@ K {}
 V {}
 S {}
 E {}
-C {sg13g2_pr/rhigh.sym} 0 0 0 0 {name=XR1 w=0.5u l=88u m=1 b=0 body=0 model=rhigh}
+C {sg13g2_pr/rhigh.sym} 0 0 0 0 {name=XR1 w=0.5u l=66u m=1 b=0 body=0 model=rhigh}
 C {devices/lab_pin.sym} 0 -30 0 1 {name=pXR1_P lab=vdd}
 C {devices/lab_pin.sym} 0 30 0 1 {name=pXR1_M lab=vh}
-C {sg13g2_pr/rhigh.sym} 200 0 0 0 {name=XR2 w=0.5u l=88u m=1 b=0 body=0 model=rhigh}
+C {sg13g2_pr/rhigh.sym} 200 0 0 0 {name=XR2 w=0.5u l=132u m=1 b=0 body=0 model=rhigh}
 C {devices/lab_pin.sym} 200 -30 0 1 {name=pXR2_P lab=vh}
 C {devices/lab_pin.sym} 200 30 0 1 {name=pXR2_M lab=vl}
-C {sg13g2_pr/rhigh.sym} 400 0 0 0 {name=XR3 w=0.5u l=88u m=1 b=0 body=0 model=rhigh}
+C {sg13g2_pr/rhigh.sym} 400 0 0 0 {name=XR3 w=0.5u l=66u m=1 b=0 body=0 model=rhigh}
 C {devices/lab_pin.sym} 400 -30 0 1 {name=pXR3_P lab=vl}
 C {devices/lab_pin.sym} 400 30 0 1 {name=pXR3_M lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 600 0 0 0 {name=XCdh w=40u l=40u m=1 model=cap_cmim}

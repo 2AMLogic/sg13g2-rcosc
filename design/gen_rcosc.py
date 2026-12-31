@@ -19,8 +19,9 @@ schematic one.
 
 Hierarchy (see design/README.md for the net table):
     rcosc_core_bias R into an NMOS diode, PMOS diode fed by an NMOS copy
-    rcosc_refdiv   three equal rhigh segments: vh = 2/3 vdd, vl = 1/3 vdd
-    rcosc_cmp_n    NMOS-input pair, PMOS mirror load, inverter (high threshold)
+    rcosc_refdiv   1:2:1 rhigh ladder: vh = 3/4 vdd, vl = 1/4 vdd
+    rcosc_cmp_n    NMOS-input pair, PMOS mirror load, common-source second
+                   stage and two inverters (high threshold)
     rcosc_cmp_p    PMOS-input pair, NMOS mirror load, first stage only (low)
     rcosc_core     bias + refdiv + both comparators + NAND latch + drive
                    + rppd/cap_cmim timing network + output buffer
@@ -58,13 +59,24 @@ SYMBOL["pmos"] = "sg13g2_pr/sg13_lv_pmos.sym"
 #: the decision record.
 SIZING = {
     # bias: 10 uA at 1.2 V nominal through a 10u/0.5u diode
-    "rb": {"w": 0.5e-6, "l": 170e-6},          # rppd, 88.4 kOhm
+    "rb": {"w": 0.5e-6, "l": 110e-6},          # rppd, standalone core bias
     "mnb": {"w": 10e-6, "l": 0.5e-6},          # NMOS diode (tail bias nb)
     "mnp": {"w": 10e-6, "l": 0.5e-6},          # NMOS copy into the PMOS diode
     "mpb": {"w": 10e-6, "l": 0.5e-6},          # PMOS diode (tail bias nbp)
     # reference divider: three equal rhigh segments, 1.7 uA
     "rdiv": {"w": 0.5e-6, "l": 88e-6},         # rhigh, 239 kOhm each
     "cdec": {"w": 40e-6, "l": 40e-6},          # cap_cmim, 2.4 pF on each tap
+    # Standalone core (#48): 1:2:1 ladder (vh = 3/4, vl = 1/4 vdd), shorter
+    # comparator channels and a second stage on the high comparator.
+    "rdiv_outer": {"w": 0.5e-6, "l": 66e-6},
+    "rdiv_mid": {"w": 0.5e-6, "l": 132e-6},
+    "pair_core": {"w": 4e-6, "l": 0.25e-6},
+    "mirror_core": {"w": 2e-6, "l": 0.5e-6},
+    "ptail_core": {"w": 20e-6, "l": 1e-6},     # low comparator tail
+    "stage2_p": {"w": 2e-6, "l": 0.5e-6},
+    "stage2_n": {"w": 5e-6, "l": 0.5e-6},
+    "buf_h_p": {"w": 2e-6, "l": 0.13e-6},
+    "buf_h_n": {"w": 1e-6, "l": 0.13e-6},
     # Integrated variant: reduced tap capacitance for startup, new RC and bias.
     "cdec_en": {"w": 4e-6, "l": 4e-6},
     "rtim_en": {"w": 0.5e-6, "l": 60e-6},
@@ -84,8 +96,8 @@ SIZING = {
     "drv1_n": {"w": 1e-6, "l": 0.13e-6},
     "drv2_p": {"w": 16e-6, "l": 0.13e-6},
     "drv2_n": {"w": 8e-6, "l": 0.13e-6},
-    # timing network: R_tim 39.8 kOhm (rppd 78u/0.5u), C_tim 1.0 pF MIM
-    "rtim": {"w": 0.5e-6, "l": 78e-6},         # rppd
+    # timing network: R_tim rppd 50u/0.5u, C_tim 1.0 pF MIM
+    "rtim": {"w": 0.5e-6, "l": 50e-6},         # rppd
     "ctim": {"w": 25.8e-6, "l": 25.8e-6},      # cap_cmim, 1.0 pF
     # output buffer, 20 fF load at the pin
     "buf1_p": {"w": 4e-6, "l": 0.13e-6},
@@ -212,18 +224,17 @@ def gen_bias() -> None:
                  CELL_PINS["rcosc_core_bias"], CELL_BOX["rcosc_core_bias"])
 
 
-def _ladder(w: Sch, bottom: str, decap: dict) -> None:
-    r = SIZING["rdiv"]
-    w.res("rhigh", "XR1", r, "vdd", "vh")
-    w.res("rhigh", "XR2", r, "vh", "vl")
-    w.res("rhigh", "XR3", r, "vl", bottom)
+def _ladder(w: Sch, bottom: str, decap: dict, outer: dict, mid: dict) -> None:
+    w.res("rhigh", "XR1", outer, "vdd", "vh")
+    w.res("rhigh", "XR2", mid, "vh", "vl")
+    w.res("rhigh", "XR3", outer, "vl", bottom)
     w.cap("XCdh", decap, "vh", "vss")
     w.cap("XCdl", decap, "vl", "vss")
 
 
 def gen_refdiv() -> None:
     w = Sch()
-    _ladder(w, "vss", SIZING["cdec"])
+    _ladder(w, "vss", SIZING["cdec"], SIZING["rdiv_outer"], SIZING["rdiv_mid"])
     w.pin("ipin", "vdd", 0, -400)
     w.pin("opin", "vh", 200, -400)
     w.pin("opin", "vl", 400, -400)
@@ -233,7 +244,7 @@ def gen_refdiv() -> None:
 
 
 def _pair(w: Sch, kind: str, s: dict, pre: str, inp: str, ref: str, bias: str,
-          vdd: str, vss: str, inverter: bool) -> None:
+          vdd: str, vss: str, inverter: bool, stage2: bool = False) -> None:
     """A mirror-loaded pair with the moving input on the diode side.
 
     NMOS pair (kind nmos): sources at `tn`, tail NMOS to vss gated by `bias`
@@ -257,7 +268,17 @@ def _pair(w: Sch, kind: str, s: dict, pre: str, inp: str, ref: str, bias: str,
         w.fet("pmos", f"XM{pre}3", s["tail"], "tp", bias, vdd, vdd)
         w.fet("nmos", f"XM{pre}4", s["mirror"], "ob", "ob", vss, vss)
         w.fet("nmos", f"XM{pre}5", s["mirror"], oa, "ob", vss, vss)
-    if inverter:
+    if stage2:
+        # Common-source second stage: its trip point is where `oa` equals the
+        # mirror diode's voltage, so it follows the mirror over PVT. Two
+        # inverters restore the edge and the polarity.
+        w.fet("pmos", f"XM{pre}6", s["stage2_p"], "s2", "oa", vdd, vdd)
+        w.fet("nmos", f"XM{pre}7", s["stage2_n"], "s2", bias, vss, vss)
+        w.fet("pmos", f"XM{pre}8", s["buf_h_p"], "s3", "s2", vdd, vdd)
+        w.fet("nmos", f"XM{pre}9", s["buf_h_n"], "s3", "s2", vss, vss)
+        w.fet("pmos", f"XM{pre}10", s["buf_h_p"], "out", "s3", vdd, vdd)
+        w.fet("nmos", f"XM{pre}11", s["buf_h_n"], "out", "s3", vss, vss)
+    elif inverter:
         w.fet("pmos", f"XM{pre}6", s["inv_p"], "out", "oa", vdd, vdd)
         w.fet("nmos", f"XM{pre}7", s["inv_n"], "out", "oa", vss, vss)
 
@@ -268,7 +289,13 @@ def gen_cmp(cell: str, kind: str, pre: str, bias: str, inverter: bool,
     w = Sch()
     if enabled:
         s = {**s, "tail": s["ntail_en" if kind == "nmos" else "ptail_en"]}
-    _pair(w, kind, s, pre, "in", "ref", bias, "vdd", "vss", inverter)
+    else:
+        s = {**s, "pair": s["pair_core"], "mirror": s["mirror_core"]}
+        if kind == "pmos":
+            s["tail"] = s["ptail_core"]
+    # The second stage is the standalone core's high comparator only.
+    stage2 = inverter and not enabled
+    _pair(w, kind, s, pre, "in", "ref", bias, "vdd", "vss", inverter, stage2)
     w.pin("ipin", "vdd", 0, -400)
     w.pin("ipin", "in", 200, -400)
     w.pin("ipin", "ref", 400, -400)
@@ -349,7 +376,7 @@ def gen_enabled() -> None:
            "nbp": "pbias", "out": "ol", "eni": "eni", "enb": "enb"},
            CELL_PINS["rcosc_cmp_p_en"], 800, -250)
     # Open the bottom branch and reset all three ladder nodes high.
-    _ladder(w, "vbot", SIZING["cdec_en"])
+    _ladder(w, "vbot", SIZING["cdec_en"], SIZING["rdiv"], SIZING["rdiv"])
     w.fet("nmos", "XMfoot", SIZING["drv2_n"], "vbot", "eni", "vss", "vss")
     for node in ("vbot", "vl", "vh"):
         _clamp(w, node, high=True)

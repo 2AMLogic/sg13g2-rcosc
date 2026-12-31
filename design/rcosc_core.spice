@@ -21,7 +21,7 @@ XXMd1p d1 q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
 XXMd1n d1 q vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 XXMd2p drv d1 vdd vdd sg13_lv_pmos w=16u l=0.13u ng=1 m=1
 XXMd2n drv d1 vss vss sg13_lv_nmos w=8u l=0.13u ng=1 m=1
-XXRt drv cap 0 rppd w=0.5u l=78u m=1 b=0
+XXRt drv cap 0 rppd w=0.5u l=50u m=1 b=0
 XXCt cap vss cap_cmim w=25.8u l=ctim_l m=1
 XXMo1p o1 q vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
 XXMo1n o1 q vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
@@ -42,7 +42,7 @@ XXMo2n out o1 vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
 *.opin nb
 *.opin nbp
 *.iopin vss
-XXRb vdd nb 0 rppd w=0.5u l=170u m=1 b=0
+XXRb vdd nb 0 rppd w=0.5u l=110u m=1 b=0
 XXMnb nb nb vss vss sg13_lv_nmos w=10u l=0.5u ng=1 m=1
 XXMnp nbp nb vss vss sg13_lv_nmos w=10u l=0.5u ng=1 m=1
 XXMpb nbp nbp vdd vdd sg13_lv_pmos w=10u l=0.5u ng=1 m=1
@@ -57,9 +57,9 @@ XXMpb nbp nbp vdd vdd sg13_lv_pmos w=10u l=0.5u ng=1 m=1
 *.opin vh
 *.opin vl
 *.iopin vss
-XXR1 vdd vh 0 rhigh w=0.5u l=88u m=1 b=0
-XXR2 vh vl 0 rhigh w=0.5u l=88u m=1 b=0
-XXR3 vl vss 0 rhigh w=0.5u l=88u m=1 b=0
+XXR1 vdd vh 0 rhigh w=0.5u l=66u m=1 b=0
+XXR2 vh vl 0 rhigh w=0.5u l=132u m=1 b=0
+XXR3 vl vss 0 rhigh w=0.5u l=66u m=1 b=0
 XXCdh vh vss cap_cmim w=40u l=40u m=1
 XXCdl vl vss cap_cmim w=40u l=40u m=1
 .ends
@@ -75,13 +75,17 @@ XXCdl vl vss cap_cmim w=40u l=40u m=1
 *.ipin nb
 *.opin out
 *.iopin vss
-XXMh1 oa ref tn vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1
-XXMh2 ob in tn vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XXMh1 oa ref tn vss sg13_lv_nmos w=4u l=0.25u ng=1 m=1
+XXMh2 ob in tn vss sg13_lv_nmos w=4u l=0.25u ng=1 m=1
 XXMh3 tn nb vss vss sg13_lv_nmos w=10u l=1u ng=1 m=1
-XXMh4 ob ob vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1
-XXMh5 oa ob vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1
-XXMh6 out oa vdd vdd sg13_lv_pmos w=0.5u l=0.13u ng=1 m=1
-XXMh7 out oa vss vss sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
+XXMh4 ob ob vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1
+XXMh5 oa ob vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1
+XXMh6 s2 oa vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1
+XXMh7 s2 nb vss vss sg13_lv_nmos w=5u l=0.5u ng=1 m=1
+XXMh8 s3 s2 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMh9 s3 s2 vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMh10 out s3 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMh11 out s3 vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 .ends
 
 
@@ -95,10 +99,10 @@ XXMh7 out oa vss vss sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
 *.ipin nbp
 *.opin out
 *.iopin vss
-XXMl1 out ref tp vdd sg13_lv_pmos w=4u l=0.5u ng=1 m=1
-XXMl2 ob in tp vdd sg13_lv_pmos w=4u l=0.5u ng=1 m=1
-XXMl3 tp nbp vdd vdd sg13_lv_pmos w=10u l=1u ng=1 m=1
-XXMl4 ob ob vss vss sg13_lv_nmos w=2u l=1u ng=1 m=1
-XXMl5 out ob vss vss sg13_lv_nmos w=2u l=1u ng=1 m=1
+XXMl1 out ref tp vdd sg13_lv_pmos w=4u l=0.25u ng=1 m=1
+XXMl2 ob in tp vdd sg13_lv_pmos w=4u l=0.25u ng=1 m=1
+XXMl3 tp nbp vdd vdd sg13_lv_pmos w=20u l=1u ng=1 m=1
+XXMl4 ob ob vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XXMl5 out ob vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
 .ends
 
