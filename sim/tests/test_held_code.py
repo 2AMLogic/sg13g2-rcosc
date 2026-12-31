@@ -96,8 +96,8 @@ class HeldCodeGrading(unittest.TestCase):
         with self.assertRaises(ValueError):
             h.steady.bound(inverted, 1.2)
 
-    def test_selection_is_exhaustive_and_breaks_ties_by_code(self):
-        rows = [row(h.point_id(c, n, 1.2, 25), bracket(h.F_TARGET + (n - 60.5) * 2e4, 0))
+    def test_selection_is_exhaustive_and_refuses_an_undecided_code(self):
+        rows = [row(h.point_id(c, n, 1.2, 25), bracket(h.F_TARGET + (n - 60.4) * 2e4, 0))
                 if n < 255 else dict(id=h.point_id(c, n, 1.2, 25))
                 for c, n in product(h.core.CORNERS, range(h.core.CODES))]
         last = [dict(run(19.9e6), first=20 / 19.9e6)]

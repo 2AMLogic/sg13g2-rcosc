@@ -6,8 +6,12 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**Settled campaign status: incomplete, grade pending.** No full campaign has
-been run with the steady-state measurement below.
+**C5 status: not met; full campaign not run.** A
+[five-corner steady-state pilot](records/20261231-210000-52577ec/record.md)
+measures the revised core at −3.10 / +2.98 % (schematic, code held from 25 °C /
+1.20 V, 1.08–1.32 V, −40 to 125 °C, five joint MOS / R / C corners), outside
+±2.5 %. The 45-corner, 256-code campaign below has not been run with the
+steady-state measurement.
 
 **Every earlier frequency in `records/` is from an unsettled transient.** Those
 records started each run from the `.ic v(vc)=0` release and read a window 1 to
@@ -33,13 +37,14 @@ reduced bank). `steady.py` starts it on both sides of its equilibrium with
 
 A falling average means the node started above equilibrium, a rising one below.
 Frequency rises with the node voltage, so the steady-state frequency lies
-between the two. That interval is valid whatever the transient length; a longer
-horizon or more runs can only narrow it. A change below 20 µV has no direction:
+between the two, without any transient having to reach equilibrium. Both ends
+are then widened by 100 ppm: an independent long transient disagreed with the raw
+edge by 27 ppm. A change below 20 µV has no direction:
 it does not narrow the interval, and the search continues on both sides of it.
 
 | Status | Meaning |
 |---|---|
-| `converged` | interval width at most 100 ppm |
+| `converged` | raw interval width at most 100 ppm |
 | `too_wide` | bounded, but wider than 100 ppm (slow cold corners) |
 | `unbracketed` | one side of the equilibrium was never shown; no frequency |
 | `no_oscillation` | fewer than 21 rises in a run; no frequency |

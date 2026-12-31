@@ -10,7 +10,8 @@ the node on both sides of the equilibrium and bisects:
 * frequency increases with the node voltage, so the rising run reads at or below
   the steady-state frequency and the falling run at or above it.
 
-The result is an interval, valid however short each transient is. A run whose
+The result is an interval that does not require any transient to reach
+equilibrium; it is widened by MARGIN. A run whose
 drift is below DRIFT_FLOOR has no direction and never narrows the interval; the
 search continues on both sides of it. The bisection rests on the floating node being the only slow state.
 
@@ -26,8 +27,11 @@ WINDOW = 20
 TOLERANCE = 1e-4  # relative width of the frequency interval
 DRIFT_FLOOR = 2e-5  # V between the two averaging windows, 2.5 us apart
 # Initial node voltages that straddle the equilibrium before any bisection.
-X_LOW, X_HIGH = -0.60, -0.10
-MAX_RUNS = 14
+X_LOW, X_HIGH = -0.90, -0.10
+MAX_RUNS = 15
+# Numerical allowance added to both ends of the interval. A rising long transient
+# read 27 ppm above the raw upper edge (record 20261231-210000-52577ec).
+MARGIN = 1e-4
 MIN_GAP = 2e-3  # V; stop once neither side of the unresolved zone is wider
 STOP_US = 5
 EARLY_US, LATE_US = 1, 3.5
@@ -191,7 +195,8 @@ def bound(runs, vdd, floating=True):
         status = "converged" if f_high / f_low - 1 <= TOLERANCE else "unbracketed"
         if status == "unbracketed":
             return dict(status=status)
-        return dict(status=status, f_low=f_low, f_high=f_high, swing=swings(runs, vdd), runs=1)
+        return dict(status=status, f_low=f_low * (1 - MARGIN), f_high=f_high * (1 + MARGIN),
+                    swing=swings(runs, vdd), runs=1)
     low = high = None
     for run in runs:
         if run["count"] < WINDOW + 1:
@@ -214,5 +219,6 @@ def bound(runs, vdd, floating=True):
     if low["late"] > high["late"] or f_low > f_high * (1 + TOLERANCE):
         raise ValueError("bracket is inverted")
     status = "converged" if f_high / f_low - 1 <= TOLERANCE else "too_wide"
-    return dict(status=status, f_low=min(f_low, f_high), f_high=max(f_low, f_high), swing=swings((low, high), vdd),
+    return dict(status=status, f_low=min(f_low, f_high) * (1 - MARGIN),
+                f_high=max(f_low, f_high) * (1 + MARGIN), swing=swings((low, high), vdd),
                 node_low=low["late"], node_high=high["late"], runs=len(runs))

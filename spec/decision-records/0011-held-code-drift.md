@@ -58,7 +58,26 @@ including those above, are biased.
 The revision is kept because it removes the large temperature error. It is not
 the schematic that meets the target.
 
-## Tradeoffs
+## Steady state (2026-12-31, later than everything above)
+
+The slow drift is the floating bottom plate of each switched-off trim unit
+settling to its leakage equilibrium. Moving only that node's initial voltage
+moves the frequency, and bracketing it from both sides bounds the steady state
+(`sim/held-code/steady.py`, checked against independent 136 µs transients).
+
+The frequencies above were all read before equilibrium, about 1 % high at
+nominal, so their held codes are too high and their errors must not be quoted
+as steady state. A
+[five-corner pilot](../../sim/held-code/records/20261231-210000-52577ec/record.md)
+re-measures both cores with the steady-state method. It is not the C5 grade.
+
+This is circuit behaviour in the model, not only a simulation artefact: after
+enable, a part with these floating nodes would drift by about the same amount.
+How long that takes on silicon depends on leakage that no measurement here
+establishes. Holding the off-state nodes at a defined voltage is the obvious
+repair candidate; it has not been designed or simulated.
+
+
 
 - Supply current at the nominal point rises from 58.1 to 90.6 µA.
 - The wider window puts the comparators' inputs nearer the rails: the high
