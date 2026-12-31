@@ -88,10 +88,12 @@ The bisection is compared with long transients that simply run:
 A run from below should never read above the steady state. At 25 °C it reads
 27 ppm above the raw upper edge, so the raw edges are not exact to better than
 about that. `steady.py` widens every interval by 100 ppm on each side for this
-reason, and all bisection figures in the Result and contribution tables include that widening. It is checked at
-these two temperatures of one corner only; no independent long run at a
-low-supply limiting point is part of this record unless `long.csv` is present.
-The bisection also assumes a single slow state.
+reason, and all bisection figures in the Result and contribution tables include
+that widening. It is checked at these two temperatures of one corner only. **No
+independent long run at a low-supply limiting point, hot or cold, was
+obtained**: the `pilot.py long` batch job (18 decks, submitted 22:43 UTC) was
+still running when the session's time ran out, was cancelled, and contributes
+nothing here. The bisection also assumes a single slow state.
 
 Intervals wider than 100 ppm before widening are labelled `too_wide` (slow cold
 points; the widest reported here is under 500 ppm). They are still bounds, and
