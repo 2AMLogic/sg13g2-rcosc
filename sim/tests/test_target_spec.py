@@ -26,6 +26,17 @@ class TargetSpec(unittest.TestCase):
         self.assertTrue(spec, "The specification must contain numbered targets")
         self.assertEqual(readme, spec)
 
+    def test_initial_ratification_covers_only_the_calibration_reference(self):
+        spec = target_rows(ROOT / "spec/target-spec.md", "## Rows")
+        self.assertEqual(
+            {number for number, _, _, _, status in spec if status == "RATIFIED"},
+            {"2"},
+        )
+        pending_extraction = {
+            number: status for number, _, _, _, status in spec if number in ("1", "4")
+        }
+        self.assertEqual(pending_extraction, {"1": "PROPOSED", "4": "PROPOSED"})
+
     def test_initial_performance_targets_keep_the_draft_limits(self):
         spec = target_rows(ROOT / "spec/target-spec.md", "## Rows")
         targets = {

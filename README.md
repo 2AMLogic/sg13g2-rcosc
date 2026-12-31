@@ -36,8 +36,9 @@ schematic level** (decision record 0002, issue #4). Nothing has been taped out
 and nothing has been measured on silicon.
 
 The switched trim bank has also been simulated on that core. At 25 °C
-and 1.2 V the nearest measured settings for 16 MHz span codes 26–241
-across all 45 joint process corners. [Trim-bank measurements](sim/trim-bank/records/20261230-131945-5c49ccb/record.md)
+and 1.2 V the nearest measured settings for 16 MHz span codes 26–241 on the
+original bank and 30–198 after resizing, across all 45 joint process corners
+with the assumed bank wiring load. [Trim-span measurements](spec/decision-records/0010-trim-span-repair.md)
 
 **Not here yet, and not being built yet:**
 
@@ -73,10 +74,10 @@ test conditions and pass rules. The evidence behind the initial targets is in
 
 | # | Parameter | Target | Stretch | Status |
 |---|---|---|---|---|
-| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED |
+| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | PROPOSED |
 | 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED |
 | 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED |
-| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | RATIFIED |
+| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | PROPOSED |
 | 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | PROPOSED |
 | 6 | Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | PROPOSED |
 | 7 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | PROPOSED |
@@ -87,17 +88,19 @@ test conditions and pass rules. The evidence behind the initial targets is in
 
 No row has been shown to be met under the spec's extracted-netlist grading
 conditions. `OPEN` means a numerical target is still to be set. `PROPOSED`
-marks a design aim awaiting ratification. The supply tolerance is for a
-regulated 1.2 V core rail.
+marks a design aim awaiting ratification. The integrator supplies the regulated
+1.2 V core rail. Rows 1 and 4 await full-swing operation over the held-code
+grid and interior-code calibration on the extracted circuit, respectively.
 
-The schematic trim-bank study calibrated once at 25 °C and 1.20 V for each of
+The original schematic trim-bank study calibrated once at 25 °C and 1.20 V for each of
 45 joint MOS, resistor and capacitor corners, then held each code while
 sweeping 1.08, 1.20 and 1.32 V at 25 °C. Every corner exceeded the proposed
 ± 2.5 % limit against 16 MHz at one or more supplies. The worst absolute error
 was 6.513 %. Repair is tracked in [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48).
-At the same calibration point, the typical, fastest and slowest schematic
-corners fell short of the 1.73 trim-bank sizing ratio. The span and layout
-margin are tracked in [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49).
+At the same calibration point, 43 of 45 corners fell short of the separate
+1.73 trim-bank sizing ratio. Resizing the bank brought all 45 above 1.73
+under the assumed schematic loads. Extracted span and interior-code margin
+remain open under [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49).
 
 [Decision record 0002](spec/decision-records/0002-oscillator-core-and-delay-budget.md)
 reports 58 µA at `mos_tt`, 27 °C and 1.20 V, and 40 to 109 µA across five MOS

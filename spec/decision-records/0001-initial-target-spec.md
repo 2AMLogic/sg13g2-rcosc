@@ -1,6 +1,6 @@
 # 0001 — Initial target specification
 
-Status: RATIFIED for rows 1, 2 and 4 only. Rows 3 and 5 to 8 are PROPOSED,
+Status: RATIFIED for row 2 only. Rows 1 and 3 to 8 are PROPOSED,
 including the stretch values in rows 5 to 8. Rows 9 to 11 are OPEN.
 Date: 2026-12-28
 Issue: #1
@@ -9,10 +9,11 @@ review.
 
 ## Decision
 
-Adopt 1.2 V ± 10 % with `sg13_lv` devices over −40 to 125 °C, 16.0 MHz after
-trim, and the interior-code calibration rule in [`spec/target-spec.md`](../target-spec.md).
-Keep the monotone trim step and the draft limits for held-code error, startup,
-duty cycle and period jitter as proposed design aims. The
+Adopt 16.0 MHz as the calibration reference. The regulated 1.2 V ± 10 % rail
+over −40 to 125 °C and the interior-code calibration rule remain proposed
+until the extracted oscillator passes C1 and C4, respectively. The
+[target specification](../target-spec.md) also keeps monotone trim step,
+held-code accuracy, startup, duty cycle and period jitter as design aims. The
 [operator ruling of 2026-12-31](https://github.com/2AMLogic/sg13g2-rcosc/pull/10#issuecomment-8254706456)
 retains the limits and tracks measured shortfalls as repair work.
 
@@ -20,10 +21,10 @@ retains the limits and tracks measured shortfalls as repair work.
 
 | # | Row | Outcome | Basis |
 |---|---|---|---|
-| 1 | Supply, temperature | 1.2 V ± 10 %, −40 to 125 °C | process spec, DC headroom check below |
+| 1 | Supply, temperature | `PROPOSED` 1.2 V ± 10 %, −40 to 125 °C | process spec and DC headroom check below, extracted swing [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) |
 | 2 | Frequency | 16.0 MHz; stretch `OPEN` (draft: 32.0 MHz) | program choice |
 | 3 | Trim step | `PROPOSED`: ≤ 0.5 %, monotone; stretch `OPEN` (draft: ≤ 0.25 %) | design aim, arithmetic below; no population mismatch evidence |
-| 4 | Trim range | interior code in 1–254 within ± 0.5 % at calibration, span in MHz `OPEN` | schematic sizing shortfall below, repair [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
+| 4 | Trim range | `PROPOSED` interior code in 1–254 within ± 0.5 % at calibration, span in MHz `OPEN` | schematic loads compared below, extracted trim range [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
 | 5 | Held-code error | `PROPOSED`: ± 2.5 %, stretch ± 1.2 % | schematic supply sweep exceeds both, repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48) |
 | 6 | Startup | `PROPOSED`: ≤ 2.0 µs, stretch ≤ 0.8 µs | draft design aims and untrimmed schematic study, #6 |
 | 7 | Duty cycle | `PROPOSED`: 48 % to 52 %, stretch 49 % to 51 %, 20 fF load | draft design aims and untrimmed schematic study, #6, follow-up #52 |
@@ -70,6 +71,15 @@ grading up to 125 °C does not show that the block meets a current-density
 lifetime there; the layout has to set its current densities with that in mind.
 
 **Gate voltage.** PS limits `sg13_lv` VGS to 1.65 V at 125 °C; 1.32 V is inside.
+
+**Operating-envelope evidence.** The original trim-bank supply sweep recorded
+half-supply crossings at 135 held-code schematic points, all at 25 °C. The
+enable study covered temperature on the untrimmed schematic with typical
+resistors and capacitors. Row 1 awaits 20 consecutive cycles reaching both
+10 % and 90 % of VDD at each of the 1,080 extracted held-code points.
+[Trim-bank crossings](../../sim/trim-bank/records/20261230-131945-5c49ccb/supply.csv) ·
+[Enable study](../../sim/enable-startup/records/20261230-133702-9b1a96c/record.md) ·
+[Extracted swing and frequency verification](https://github.com/2AMLogic/sg13g2-rcosc/issues/50)
 
 ### Comparator headroom at 1.08 V, −40 °C
 
@@ -146,9 +156,8 @@ pair below spans −11.0 / +11.0 % in resistance (`rhigh` alone is ± 25 %, `rpp
 ± 10 %) and the capacitor ± 10 %, so `f ∝ 1/RC` spans a ratio of
 `(1.110·1.1)/(0.890·0.9) = 1.525`, which needs `ln 1.525 / ln 1.005 = 85` codes
 at 0.5 % and about 170 at 0.25 %,
-before MOS, delay, mismatch and layout margin. This is a proposed design limit;
-monotonicity with a real switch bank is not shown (#5), and the sibling designs
-had trouble with it. The 0.25 % stretch is `OPEN`.
+before MOS, delay, mismatch and layout margin. The real-switch schematic
+sweeps below cover three nominal joint corners. The 0.25 % stretch is `OPEN`.
 
 **Why row 3 is not ratified.** "Strictly monotone at every code" is a matching
 claim. C3 grades three deterministic joint corners, which do not include local
@@ -165,10 +174,8 @@ It is finer than the second, which is also a step backwards in frequency.
 **Operating codes.** Codes 0 to 255, the range
 [record 0005](0005-trim-bank.md) sizes the bank for and the trim-bank study
 characterizes. The trim word addresses 0 to 511, but nothing above 255 is
-characterized. Without a stated range, code 255 could be called interior: in the
-study's core-route-only load case (17.37 fF, ff/bcs/bcs) code 255 gives
-16.03626 MHz. If that code were selected, it would be inside the calibration
-tolerance but fail row 4. Only that endpoint was measured at that load.
+characterized. Within this range, selection of code 0 or 255 fails row 4
+even when its frequency is within tolerance.
 
 **Calibration tolerance, ± 0.5 %.** A design choice, not a result. Nearest-code
 selection leaves at most about half the local step when the target lies between
@@ -179,34 +186,49 @@ much coarser than the aim can still fail it.
 The interior-code rule keeps a code on either side of the calibration setting
 for each corner. The [GF180 sibling](https://github.com/2AMLogic/gf180-rcosc/blob/939dd0846008c5246337dc2fcae8cc08fb5105ce/README.md#L98-L109)
 sets a frequency span from its sourced process spread. Here, the span in MHz
-stays open pending the switched bank's extracted loading and the resolution of
-the sizing shortfall.
+stays open pending the switched bank's extracted endpoint measurements.
 
 ### Trim span shortfall
 
 [Decision record 0005](0005-trim-bank.md#span-needed-and-the-bits-that-follow)
 set a sizing goal of `f(0)/f(255) ≥ 1.73`, including a ± 5 % period allowance
-for layout. At 25 °C, 1.20 V and 20 fF output load, the schematic trim bank
+for layout. At 25 °C, 1.20 V and 20 fF output load, the original schematic trim bank
 with 50 fF on the timing node and 0.27 fF on each trim node measured
 1.6825 (tt/typ/typ), 1.6489 (ff/bcs/bcs) and 1.7090 (ss/wcs/wcs) at its three
 reference corners. The [endpoint crossings](../../sim/trim-bank/records/20261230-131945-5c49ccb/range.csv)
 give 1.6251 to 1.7336 over all 45 joint MOS, resistor and capacitor corners.
 43 of the 45 ratios fall below 1.73.
 
-Under those loads, the nearest *measured* codes at the calibration point run
-from 26 through 241, with a maximum residual of 0.1005 % against 16 MHz, inside
-the C4 limits in this schematic bench. The study measured all 256 codes at the
-three reference corners. At the other 42 it measured five neighbouring codes and,
-separately, the endpoints. That shows an interior code within tolerance, but not
-that it is the nearest over codes 0–255, which needs monotonicity at that corner
-or equivalent coverage. The extracted run must meet the full C2 selection rule.
-At ff/bcs/bcs, code 241 leaves 14 steps to code 255.
-The endpoint is 15.65425 MHz, about 2.16 % below 16 MHz. With the 17.37 fF
-core-route-only load, the same corner runs at 16.03626 MHz at code 255, so
-selecting that code there would fail row 4.
-The two load cases show how layout capacitance affects calibration headroom.
-[#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) tracks recovering the
-sizing margin and measuring the span on the extracted circuit.
+Under those loads the nearest measured codes ran from 26 to 241 across the
+45 corners. Using `f = 20 / (rise30 − rise10)`, the largest absolute residual
+of these interior codes was 0.1005 % against 16 MHz (tt/wcs/wcs, code 45).
+The closest of all 90 endpoints was 2.1609 % away (ff/bcs/bcs, code 255).
+At every corner an interior code therefore beats both endpoints. Even if an
+unmeasured code is closer or ties, it must be interior and within ± 0.5 %.
+This establishes both C4 inequalities for the original schematic at these
+loads. [Calibration crossings](../../sim/trim-bank/records/20261230-131945-5c49ccb/cal.csv) ·
+[Endpoint crossings](../../sim/trim-bank/records/20261230-131945-5c49ccb/range.csv)
+
+Complete 256-code sweeps identify the exact C2 code at the three reference
+corners. At the other 42, the five neighbouring measurements and two endpoints
+leave the exact winner open. The C5 sweep needs that winner at each corner
+because it holds the selected code as supply and temperature change.
+
+At ff/bcs/bcs, code 255 gives 15.65425 MHz with the 50 fF timing allowance
+and 16.03626 MHz with only the 17.37 fF core-route load. The shift crosses
+16 MHz. Circuit geometry also differs between studies. The trim bench uses a
+0.5 × 78 µm timing resistor and the enabled schematic uses 0.5 × 60 µm.
+Their results cannot establish calibration on the intended integrated block.
+[Load crossings](../../sim/trim-bank/records/20261230-131945-5c49ccb/loads.csv) ·
+[Trim-bench core](../../design/rcosc_core.spice) · [Enabled core](../../design/netlist/rcosc_enabled.spice)
+
+[Record 0010](0010-trim-span-repair.md) resized the bank and fixed MIM. Under
+the same nominal wiring allowances its schematic endpoint ratios reached
+1.819–1.966 at all 45 corners. With 150 fF on the timing node and 0.27 fF
+per trim node, ss/wcs/wcs selected code 0. Row 4 remains proposed until the
+intended integrated circuit has a DRC-clean, LVS-matched R+C extraction and
+its C2-selected codes meet both C4 limits at all 45 corners.
+[Extracted trim-range verification](https://github.com/2AMLogic/sg13g2-rcosc/issues/49)
 
 ## Held-code error budget
 
@@ -231,9 +253,9 @@ together. No root-sum-square and no cancellation between terms is credited.
 | Supply (thresholds, switches, charge path) | not in the sum | not in the sum | 25 °C schematic slice only, see reconciliation below | #4, #5 |
 | **Sum of the numbered terms, conditional on the trim residual** | **−1.26 %** | **+0.44 %** | | |
 
-The trim residual is not an evidenced bound: row 3 is only `PROPOSED`. The one
-ratified limit on it is C4's ± 0.5 %, which admits, for example, an interior
-nearest code at 16.064 MHz (+0.4 %). Every sum and headroom figure in this
+The ± 0.25 % trim residual assumes the proposed row 3 step. C4's proposed
+± 0.5 % limit admits, for example, an interior nearest code at 16.064 MHz
+(+0.4 %). Every sum and headroom figure in this
 section assumes ± 0.25 %. With ± 0.5 % instead, the graded-grid sum is
 −1.28 / +0.55 % (independent corners −1.51 / +0.69 %), each headroom shrinks by
 0.25 % per side, and the graded-grid terms alone exceed ± 1.2 % on the negative
@@ -295,7 +317,7 @@ on the timing node and 0.27 fF on each trim node. These capacitances model
 layout loading before extraction of the switched bank.
 
 **Held-code supply error.** At 25 °C, each of the 45 joint MOS, resistor and
-capacitor corners used its 1.20 V calibration code at 1.08, 1.20 and 1.32 V.
+capacitor corners held its nearest measured 1.20 V code at 1.08, 1.20 and 1.32 V.
 Against the 16.0 MHz reference of C5, error ranged from −6.165 % at
 fs/bcs/bcs, code 213, 1.08 V to +6.513 % at ff/wcs/wcs, code 75, 1.32 V.
 At tt/typ/typ, code 108 gives 15.3462 MHz at 1.08 V and 16.6770 MHz
@@ -374,7 +396,9 @@ other processes; the sibling's ratified bound is far wider.
 
 The catalog can list the 16 MHz calibration aim and the proposed row 5 limits
 with the disclosed schematic miss. A verified held-code accuracy claim
-requires the C5 evidence tracked in [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48).
+requires schematic repair and an extracted C5 grade.
+[Schematic repair](https://github.com/2AMLogic/sg13g2-rcosc/issues/48) ·
+[Extracted verification](https://github.com/2AMLogic/sg13g2-rcosc/issues/50)
 
 ## Verification conditions
 

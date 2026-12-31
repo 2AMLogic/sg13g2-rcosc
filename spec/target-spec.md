@@ -1,6 +1,6 @@
 # sg13g2-rcosc target specification
 
-Status: RATIFIED for rows 1, 2 and 4 only. Rows 3 and 5 to 8 are PROPOSED, including the stretch values in rows 5 to 8. Rows 9 to 11 are OPEN.
+Status: RATIFIED for row 2 only. Rows 1 and 3 to 8 are PROPOSED, including the stretch values in rows 5 to 8. Rows 9 to 11 are OPEN.
 
 Rationale, sources and arithmetic:
 [decision record 0001](decision-records/0001-initial-target-spec.md). This file
@@ -16,10 +16,10 @@ Stage).
 
 | # | Parameter | Target | Stretch | Status | Conditions | Evidence and follow-up |
 |---|---|---|---|---|---|---|
-| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED | C1 | comparator delay and supply sensitivity, #4 |
+| 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | PROPOSED | C1 | comparator delay, #4, extracted held-code swing [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) |
 | 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED | C2 | #4, #5 |
 | 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED | C3 | population mismatch evidence and a statistical rule, #5 |
-| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | RATIFIED | C4 | #5, span repair [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
+| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | PROPOSED | C4 | #5, extracted trim range [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
 | 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | PROPOSED | C5 | #3, #4, #5, held-code repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48), extracted grade [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) |
 | 6 | Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | PROPOSED | C6 | #6 |
 | 7 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | PROPOSED | C7 | #6, held-code follow-up [#52](https://github.com/2AMLogic/sg13g2-rcosc/issues/52) |
@@ -56,29 +56,25 @@ These apply to every row unless its own condition says otherwise.
 
 ## Conditions, measured quantities and pass rules
 
-**C1 — Supply and temperature range.** This row is the operating range over which
-other rows are graded; load, corners and stage are those of each graded row.
-It passes when both of these hold:
+**C1 — Supply and temperature range (proposed).** The integrator supplies a
+regulated 1.2 V core rail within ± 10 %. C2, the only ratified row, selects
+one code per joint corner at 25 °C and 1.20 V. C4 separately evaluates the
+proposed interior-code and residual limits at that calibration point.
 
-- every graded row passes over the whole range;
-- the block oscillates at every point of the C5 grid (24 supply and temperature
-  points on each of the 45 joint corners), with each corner's C2 code held. At
-  each point, at least 20 consecutive complete cycles (rising 50 %-of-VDD
-  crossing to the next) in steady state each reach at least 90 % of VDD and at
-  most 10 % of VDD. CT load and stage. This rule sets no frequency limit; that
-  is row 5.
-
-The ± 10 % is a
-tolerance on a regulated core rail, which the integrator's regulator has to
-meet. It is not a wide input-voltage range.
+For C1, hold each corner's C2 code and test oscillation on the extracted block
+with the CT load. C1 passes when all 1,080 points of the C5 grid (24 supply
+and temperature points at each of 45 joint corners) show at least 20 consecutive
+complete steady-state cycles. Each cycle, from one rising 50 %-of-VDD crossing
+to the next, must reach at least 90 % of VDD and fall to at most 10 % of VDD.
+Grade held-code frequency error separately under C5.
 
 **C2 — Output frequency after trim.** `f` is (number of full cycles) / (time
 between the first and last rising 50 %-of-VDD crossings) of the output, over at
 least 20 cycles in steady state. At 25 °C, 1.20 V, for each of the 45 joint
 corners, the operating code (CT) whose `f` is nearest 16.0 MHz is selected (a
-tie takes the lower code). 16.0 MHz is the
-calibration aim and the reference frequency; the accuracy of the result is
-row 5 and the residual at calibration is limited by C4. CT load and stage.
+tie takes the lower code). Row 2 sets the 16.0 MHz calibration reference.
+C4 proposes the limit for the residual at calibration and C5 proposes the
+limits for held-code error. CT load and stage.
 
 **C3 — Trim step (proposed).** At 25 °C, 1.20 V, CT load and stage. For every adjacent pair
 of operating codes (`c` = 0 to 254), `s = (f(c+1) − f(c)) / f(c)`, with `f` as in C2. Simulated at the typical,
@@ -89,18 +85,18 @@ boundary is reported, not graded. These deterministic corners cannot show
 monotonicity under local mismatch, so this rule is not sufficient to ratify the
 row (see CT, Statistics).
 
-**C4 — Trim range.** At 25 °C, 1.20 V, CT load and stage, all 45 joint corners,
+**C4 — Trim range (proposed).** At 25 °C, 1.20 V, CT load and stage, all 45 joint corners,
 selection as in C2. Passes when no selected code is 0 or 255 and
 each selected code has `|f/16 MHz − 1| ≤ 0.5 %`. This tolerance belongs to row 4
 and does not depend on row 3 being ratified.
 
-In the schematic trim-bank study, under its assumed loads, the nearest
-*measured* code at each corner was interior and within the calibration
-tolerance. All codes were measured at three corners only, so C2 selection over
-codes 0 to 255 is not established at the other 42. It fell short of the separate 1.73 sizing ratio from
-[record 0005](decision-records/0005-trim-bank.md#span-needed-and-the-bits-that-follow)
-at the three reference corners. The endpoint measurements and layout margin
-are documented in [record 0001](decision-records/0001-initial-target-spec.md#trim-span-shortfall).
+Under the original schematic bank's assumed loads, at all 45 corners a
+measured interior code was within 0.1005 % of 16 MHz and both endpoints were
+at least 2.1609 % away. Any nearest code therefore meets both C4 inequalities
+on that bench. The exact C2 code remains unresolved at the 42 corners without
+a full sweep. Row 4 awaits the same checks on the intended extracted circuit.
+[Record 0001](decision-records/0001-initial-target-spec.md#trim-span-shortfall)
+compares the original and revised bank and the effect of layout loading.
 
 **C5 — Held-code frequency error.**
 

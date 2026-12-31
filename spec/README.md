@@ -6,7 +6,7 @@ ratification status.
 
 | Record | Title | Status |
 |---|---|---|
-| [0001](decision-records/0001-initial-target-spec.md) | Initial target specification | RATIFIED for rows 1, 2 and 4 only |
+| [0001](decision-records/0001-initial-target-spec.md) | Initial target specification | RATIFIED for row 2 only |
 | [0002](decision-records/0002-oscillator-core-and-delay-budget.md) | Oscillator core: ratiometric two-comparator RC relaxation, sized so the comparator latency stays a minority of the period | proposed |
 | [0005](decision-records/0005-trim-bank.md) | Trim bank: a thermometer-coded capacitor bank switched to ground | proposed |
 | [0006](decision-records/0006-enable-startup-and-standby-definitions.md) | Definitions for enable, startup, short pulse, duty and standby | proposed |
