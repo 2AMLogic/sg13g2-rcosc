@@ -78,6 +78,16 @@ timing node. It uses the original fixed MIM, comparator delay, driver
 and solver shunt capacitance. The two benches have separate measurements
 and mismatch grades.
 
+## Span repair (#49)
+
+[Record](records/20261231-143026-ce60f8e/record.md) and [decision record 0010](../../spec/decision-records/0010-trim-span-repair.md)
+revise the unit MIM to 1.50 µm and the fixed MIM length to 9.5 µm.
+`span_campaign.py` runs the comparison on the batch fleet and `span_grade.py`
+regrades it from the committed CSVs.
+
+The generators above now read the revised values. To replay the decks of an
+earlier record, check out that record's recipe commit.
+
 ## Ideal-comparator bench
 
 The earlier runs below use the sizing and comparator model in
