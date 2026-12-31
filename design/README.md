@@ -51,9 +51,9 @@ the RC interval. See decision record 0002 and `sim/core-period-split/`.
 
 The optional `ctim_l` instance parameter sets the length of the fixed MIM
 on `cap`. Its default is 25.8 µm for standalone core measurements. The
-trimmed bench uses `Xcore vdd 0 out vc rcosc_core ctim_l=10.5u` and wires
+trimmed bench uses `Xcore vdd 0 out vc rcosc_core ctim_l=9.5u` and wires
 the trim bank's `vc` pin to the same timing node. This gives one fixed
-MIM of about 409 fF at the typical capacitor corner, in parallel with the
+MIM of about 370 fF at the typical capacitor corner (record 0010), in parallel with the
 bank. See the [integrated trim runbook](../sim/trim-bank/README.md).
 
 The `cap` pin is the timing node, brought out so the trim bank (issue #5)

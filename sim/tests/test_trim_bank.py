@@ -745,7 +745,7 @@ class IntegratedTrim(unittest.TestCase):
     def test_one_different_unit_disables_nominal_grouping(self):
         with tempfile.TemporaryDirectory() as tmp:
             changed = Path(tmp) / "bank.spice"
-            changed.write_text(NETLIST.read_text().replace("w=1.35u", "w=1.50u", 1))
+            changed.write_text(NETLIST.read_text().replace(f"w={load_design().UNIT}", "w=1.35u", 1))
             with mock.patch.object(self.core, "BANK", str(changed)):
                 with self.assertRaisesRegex(ValueError, "identical"):
                     self.core.nominal_bank(127, False)
@@ -786,7 +786,7 @@ class IntegratedTrim(unittest.TestCase):
                 suffix = "_mismatch" if mismatch else ""
                 sections = [line.split()[-1] for line in deck.splitlines() if line.startswith(".lib ")]
                 self.assertEqual(sections, [name + suffix for name in ("mos_tt", "res_typ", "cap_typ")])
-                self.assertEqual(deck.count(" cap_cmim w=1.35u l=1.35u m=1"), 512)  # bank and probe
+                self.assertEqual(deck.count(" cap_cmim w={0} l={0} m=1".format(load_design().UNIT)), 512)  # bank and probe
                 self.assertIn("setseed 123\nreset\nforeach code 127 128\nalter Vcode = $code", deck)
                 self.assertEqual(deck.count("\nreset\n"), 1)
                 self.assertEqual("Xcore vdd" in deck, not standin)

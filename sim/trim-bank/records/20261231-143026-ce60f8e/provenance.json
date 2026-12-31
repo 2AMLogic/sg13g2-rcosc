@@ -1,0 +1,157 @@
+{
+ "recipe_commit": "ce60f8e",
+ "backend": "klt sim --backend batch",
+ "model_dir": "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice",
+ "pdk_pin": {
+  "_comment": [
+   "IHP SG13G2, sg13_lv 1.2 V devices. Paths are relative to the variant directory.",
+   "model_lib / res_lib / cap_lib hold the mos_* / res_* / cap_* corner sections.",
+   "psp103 and psp103_nqs back the MOS model cards, r3_cmc the resistor models;",
+   "ngspice can silently drop a device whose library did not load, so the runner",
+   "fails any point whose log says so. The release pin is in toolchain.json."
+  ],
+  "name": "sg13g2",
+  "default_variant": "ihp-sg13g2",
+  "model_lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+  "res_lib": "libs.tech/ngspice/models/cornerRES.lib",
+  "cap_lib": "libs.tech/ngspice/models/cornerCAP.lib",
+  "osdi_dir": "libs.tech/ngspice/osdi",
+  "osdi": [
+   "psp103.osdi",
+   "psp103_nqs.osdi",
+   "r3_cmc.osdi"
+  ]
+ },
+ "stages": {
+  "screen": {
+   "units": 54,
+   "passed": 54,
+   "job": "klt-sim-6c8d8dcc16e8",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "c765b228281bc05be346b34fc0dd9c42f28fc0cdcad434864a31e101c572cea1",
+   "sharded": null
+  },
+  "loads": {
+   "units": 90,
+   "passed": 90,
+   "job": "klt-sim-56d24422f26d",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "33867c2739feb1b4600b12c1693d6e2413f90ae3cfe9052e0df2bf3a7bd92fd6",
+   "sharded": null
+  },
+  "loadcal": {
+   "units": 209,
+   "passed": 209,
+   "job": "klt-sim-fff8999396e1",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "66f2a189d806763d083c0077ee8e3e71b584381d31e5e530f8710ffa4ee64bbb",
+   "sharded": null
+  },
+  "range": {
+   "units": 180,
+   "passed": 180,
+   "job": "klt-sim-f7c3bdc7b3da",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "cace39158f4881af19aea6379b1d19ec3681f556a793b441058032adcaf9808d",
+   "sharded": null
+  },
+  "cal": {
+   "units": 450,
+   "passed": 450,
+   "job": "klt-sim-ccc739af74ca",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "22f5a5fd38c16b1bc72e1cba588e4a9ea578d8f337a0bb51ee4bbdcd978e0c58",
+   "sharded": null
+  },
+  "stress": {
+   "units": 180,
+   "passed": 180,
+   "job": "klt-sim-f51349aaef40",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "5232482310aab67b798239ff92f8be91ac5098d64f76c83f4a0cb72b3e84c98b",
+   "sharded": null
+  },
+  "stresscal": {
+   "units": 410,
+   "passed": 410,
+   "job": "klt-sim-4fe54e3f39b5",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "0d527a9cf500e253787f15619d1d42f529e40a44b5349fcdf1cd53ef1e044d7d",
+   "sharded": null
+  },
+  "sweep": {
+   "units": 768,
+   "passed": 768,
+   "job": "klt-sim-31678dea1d61",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "c7c8a4ec139dfa80a4dc8aa135fcb735030b8a3bae6c8ebef19ca40c6282cb3a",
+   "sharded": null
+  },
+  "expanded": {
+   "units": 12,
+   "passed": 12,
+   "job": "klt-sim-7736e9bbd75e",
+   "runner_klt": "0.10.9",
+   "client_klt": "0.10.18.dev19+gfea19da94d5e",
+   "engine": "ngspice-47",
+   "ngspice_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+   "pdk": "store:0.3.0",
+   "pdk_stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "report_sha256": "72c04b0d0ceca1479b4ee6b750e92eb79f9c755e122f9c619e7f642bcf048719",
+   "sharded": null
+  }
+ },
+ "files": {
+  "cal.csv": "dc5a85efe3ae2e33753bf19adf078006337886b0dc9967d49993e7918a0d4409",
+  "expanded.csv": "b8307b172827b9b3430725e68bda396e1c60ff5f4a6ab6dd3187a34f6ce0597d",
+  "grades.json": "70465b4bc15c77abd35395577e4870e150ef1824aa5e3f90fd0f660658594d7b",
+  "loadcal.csv": "2bf0cf8bee0d742fa49f8b34c41c78770bc5ed420204be16b033763e2dd461a2",
+  "loads.csv": "409d8005bd086e2604e2cec555f25628ff3c269002df7266f64b231cf3f28fdd",
+  "ngspice-evidence.tar.xz": "52619e6ddc0ee08d4610ff07482f01f5eaee7b01d0903d7e85b1fafea0ef6114",
+  "range.csv": "234426bb209d6ff7a6c11552ae72cb28e778176234139466b7e451a5be05ea9c",
+  "screen.csv": "926979d1a645e253f346c108d8ce43035bf73c8d008788f6549a1a835b57879e",
+  "stress.csv": "e25d4b3fec919961aebec7db058e14761d8ad849730ad077d9bcf0eb61d7e175",
+  "stresscal.csv": "3133c7543ea4ed74ef8ebe1c312e9d76e892d20a6071d6fc0bb964193827a877",
+  "sweep.csv": "f422f5b83559307c192c8d8b71bc3181b4e6179542d4132eba234209038c6068"
+ }
+}
