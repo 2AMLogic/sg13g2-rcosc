@@ -10,8 +10,18 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #61**: Record a partial held-code campaign (grade pending) and fix the settling test
+- **PR #10**: spec: initial targets and partial ratification of the 16 MHz calibration reference
+- **PR #58**: Revise the core to cut held-code drift (early-window screen only; no settled grade, ±2.5 % not met)
+- **PR #55**: sim(trim-bank): recover trim span at schematic stage (1.50 um units, 9.5 um fixed MIM)
+- **Issue #1** (closed): Take the draft target spec through EE and market review
+
 ### 2026-12-30
 
+- **PR #46**: Measure schematic period jitter and record why no bound is set yet (#9)
+- **Issue #9** (closed): Measure period jitter so the spec's jitter row can be set
 - **PR #44**: sim(enable-startup): complete integrated startup, ramp and standby evidence
 - **PR #43**: Integrate the capacitor trim bank and verify all 256 operating codes
 - **PR #25**: Integrate enable and bias startup with the #4 core; partial fleet grids (#6)
