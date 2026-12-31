@@ -29,11 +29,13 @@ timing node `cap` charges toward VDD and discharges toward ground through
 `vh` and `vl` taps of a three-segment `rhigh` divider. A NAND latch holds
 the direction and drives the timing resistor through two inverters.
 
-The ideal tap voltages are `2/3 VDD` and `1/3 VDD`. Instantaneous switching
-at those ratios gives an RC period of `2 R C ln 2`, independent of VDD.
+The ideal tap voltages are `3/4 VDD` and `1/4 VDD` (decision record 0011;
+record 0002 used `2/3` and `1/3`). Instantaneous switching at those ratios
+gives an RC period of `2 R C ln 3`, independent of VDD.
 In the simulated core the comparator trip points move relative to the taps,
 and each RC interval includes recovery from the previous overshoot or
-undershoot. At tt, 27 °C, typical R and C and 14.44 fF timing-node
+undershoot. For the #4 sizing of record 0002, at tt, 27 °C, typical R and C
+and 14.44 fF timing-node
 parasitic, raising VDD from 1.08 to 1.32 V shortens the RC time from 58.29
 to 55.04 ns. Direct latency accounts for 37% of the period change. The
 sweep measures the combined effect of trip-point motion and recovery within
@@ -41,11 +43,11 @@ the RC interval. See decision record 0002 and `sim/core-period-split/`.
 
 | Cell | Contents | Pins |
 |---|---|---|
-| `rcosc_core_bias` | `rppd` 88 kOhm into an NMOS diode (`nb`, 10 uA at 1.2 V); an NMOS copy feeds a PMOS diode (`nbp`); 10u/0.5u devices | `vdd vss nb nbp` |
-| `rcosc_refdiv` | three equal `rhigh` segments (0.5 x 88 um, 239 kOhm) and a 2.4 pF `cap_cmim` (40 x 40 um) on each tap | `vdd vss vh vl` |
-| `rcosc_cmp_n` | NMOS input pair 4/0.5, PMOS mirror load 2/1, NMOS tail 10/1, inverter 1.5n/0.5p; the moving input is on the diode side | `vdd vss in ref nb out` |
-| `rcosc_cmp_p` | PMOS input pair 4/0.5, NMOS mirror load 2/1, PMOS tail 10/1; the first stage drives the latch directly | `vdd vss in ref nbp out` |
-| `rcosc_core` | the four cells above, the NAND latch (2/1, 0.13 um), the drive (1u/2u then 8n/16p), `R_tim` `rppd` 0.5 x 78 um (39.8 kOhm), `C_tim` `cap_cmim` 25.8 x 25.8 um (1.0 pF), the output buffer (2n/4p then 4n/8p) | `vdd vss out cap` |
+| `rcosc_core_bias` | `rppd` 57 kOhm (0.5 x 110 um) into an NMOS diode (`nb`); an NMOS copy feeds a PMOS diode (`nbp`); 10u/0.5u devices | `vdd vss nb nbp` |
+| `rcosc_refdiv` | 1:2:1 `rhigh` ladder (0.5 um wide, 66 / 132 / 66 um) and a 2.4 pF `cap_cmim` (40 x 40 um) on each tap | `vdd vss vh vl` |
+| `rcosc_cmp_n` | NMOS input pair 4/0.25, PMOS mirror load 2/0.5, NMOS tail 10/1, PMOS common-source second stage 2/0.5 on an NMOS sink 5/0.5, two inverters 1n/2p; the moving input is on the diode side | `vdd vss in ref nb out` |
+| `rcosc_cmp_p` | PMOS input pair 4/0.25, NMOS mirror load 2/0.5, PMOS tail 20/1; the first stage drives the latch directly | `vdd vss in ref nbp out` |
+| `rcosc_core` | the four cells above, the NAND latch (2/1, 0.13 um), the drive (1u/2u then 8n/16p), `R_tim` `rppd` 0.5 x 50 um, `C_tim` `cap_cmim` 25.8 x 25.8 um (1.0 pF), the output buffer (2n/4p then 4n/8p) | `vdd vss out cap` |
 
 The optional `ctim_l` instance parameter sets the length of the fixed MIM
 on `cap`. Its default is 25.8 µm for standalone core measurements. The
@@ -59,7 +61,7 @@ and the testbenches can attach to it. The core has no ideal parts: the
 timing-node parasitic allowance and the 20 fF pin load are testbench
 elements.
 
-Netlist `design/rcosc_core.spice` (sha256 `8952569fa89d8da50afc7628b97242d03fc4a4c4cc05d328dd403a6bd2d6144e`):
+Netlist `design/rcosc_core.spice` (sha256 `86e036d6d3e701a43d088b9911984ca38edfd9649523b93b452eca9707f7e006`):
 
 ```
 XB  vdd vss nb nbp rcosc_core_bias
@@ -83,6 +85,10 @@ bias cell named `rcosc_bias`. Sizing lives in one place
 netlist are rebuilt together.
 
 ## Integrated oscillator
+
+The comparator, divider and timing changes of decision record 0011 apply to
+the standalone core only. `rcosc_enabled` keeps the earlier comparators,
+divider and skewed high-comparator inverter.
 
 `rcosc_enabled.sch` is the five-pin top sheet. Its generated netlist
 `netlist/rcosc_enabled.spice` includes all three child cells. Instantiate

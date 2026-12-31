@@ -1,0 +1,229 @@
+{
+ "circuit_commit": "da1691140697fe49dd1c3e639e6d3eda529f731f",
+ "baseline_commit": "af41e1a",
+ "core_sha256": "86e036d6d3e701a43d088b9911984ca38edfd9649523b93b452eca9707f7e006",
+ "bank_sha256": "c550874766e6aeab943c74cbbf9090756fd5cf27bc3a630b1de87245bf6e082b",
+ "baseline_core_sha256": "f330d314215c716a1e407ace9f53bbffcb9d59798a0b38310834c0a5057b66e9",
+ "pdk": "IHP-Open-PDK 0.3.0 (sim/toolchain.json)",
+ "model_files_sha256_local": {
+  "models/capacitors_mod.lib": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+  "models/capacitors_mod_mismatch.lib": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+  "models/capacitors_stat.lib": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a",
+  "models/cornerCAP.lib": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+  "models/cornerDIO.lib": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b",
+  "models/cornerHBT.lib": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462",
+  "models/cornerMOShv.lib": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+  "models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+  "models/diodes.lib": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8",
+  "models/resistors_mod.lib": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+  "models/resistors_mod_mismatch.lib": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+  "models/resistors_stat.lib": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+  "models/sg13g2_bondpad.lib": "19b3edd62d507bfaf03633b3dc3e89b4ab4d43187a309e8fc665cc5af28a0a4f",
+  "models/sg13g2_dschottky_nbl1_mod.lib": "a5b4771593fdc6942eee9f74c58c42dd7dc777cf18a56814ad51c670c47ba351",
+  "models/sg13g2_dschottky_nbl1_stat.lib": "730c857bbaabb0c7876eb21b9b60a6882955db388956d082615763559c61d262",
+  "models/sg13g2_esd.lib": "4a4fb26a87f64bc6ed807f161cc7b3afaeb8d5ca7230b08ebba728e805caa925",
+  "models/sg13g2_hbt_mod.lib": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79",
+  "models/sg13g2_hbt_mod_mismatch.lib": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2",
+  "models/sg13g2_hbt_stat.lib": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db",
+  "models/sg13g2_moshv_mismatch.lib": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+  "models/sg13g2_moshv_mod.lib": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+  "models/sg13g2_moshv_mod_mismatch.lib": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+  "models/sg13g2_moshv_parm.lib": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+  "models/sg13g2_moshv_stat.lib": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+  "models/sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+  "models/sg13g2_moslv_mod.lib": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+  "models/sg13g2_moslv_mod_mismatch.lib": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+  "models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+  "models/sg13g2_moslv_stat.lib": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+  "models/sg13g2_svaricaphv_mod.lib": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+  "models/sg13g2_svaricaphv_mod_mismatch.lib": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+  "osdi/mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+  "osdi/psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+  "osdi/psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+  "osdi/r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+ },
+ "model_sections": "mos_{tt,ff,ss,fs,sf} x res_{typ,bcs,wcs} x cap_{typ,bcs,wcs}",
+ "fleet_jobs": {
+  "baseline": [
+   "klt-sim-453fefcf4654",
+   "klt-sim-9ec961c36325",
+   "klt-sim-4e513f704099",
+   "klt-sim-2de97d0dbb8e"
+  ],
+  "range": [
+   "klt-sim-9227dc39f3c9"
+  ],
+  "cal": [
+   "klt-sim-a454e1aabedc"
+  ],
+  "sweep": [
+   "klt-sim-5736ccd8264f",
+   "klt-sim-5f699b5ad3d7"
+  ],
+  "grid": [
+   "klt-sim-8938faa9fd44",
+   "klt-sim-d8fb076333b3",
+   "klt-sim-50b0e3c7e8b1"
+  ],
+  "attribution": [
+   "klt-sim-ee2133796c8c"
+  ]
+ },
+ "fleet_environment": {
+  "baseline": {
+   "engine": "ngspice",
+   "engine_version": "47",
+   "ngspice_binary": null,
+   "klt_version": "0.10.9",
+   "max_workers": 16,
+   "engine_host": "worker",
+   "engine_build": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+    "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+    "probe": "ok",
+    "reason": null,
+    "binary_kind": "binary",
+    "launcher_target": null,
+    "launcher_target_sha256": null
+   },
+   "units": 1080,
+   "passed": 1080
+  },
+  "range": {
+   "engine": "ngspice",
+   "engine_version": "47",
+   "ngspice_binary": "/usr/local/bin/ngspice",
+   "klt_version": "0.10.9",
+   "max_workers": 16,
+   "threads_per_worker": 1,
+   "ngspice_init": {
+    "source": "thread_pin",
+    "lines": [
+     "set num_threads=1"
+    ],
+    "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+   },
+   "engine_host": "worker",
+   "engine_build": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+    "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+    "probe": "ok",
+    "reason": null,
+    "binary_kind": "binary",
+    "launcher_target": null,
+    "launcher_target_sha256": null
+   },
+   "units": 90,
+   "passed": 90
+  },
+  "cal": {
+   "engine": "ngspice",
+   "engine_version": "47",
+   "ngspice_binary": "/usr/local/bin/ngspice",
+   "klt_version": "0.10.9",
+   "max_workers": 16,
+   "threads_per_worker": 1,
+   "ngspice_init": {
+    "source": "thread_pin",
+    "lines": [
+     "set num_threads=1"
+    ],
+    "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+   },
+   "engine_host": "worker",
+   "engine_build": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+    "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+    "probe": "ok",
+    "reason": null,
+    "binary_kind": "binary",
+    "launcher_target": null,
+    "launcher_target_sha256": null
+   },
+   "units": 225,
+   "passed": 225
+  },
+  "sweep": {
+   "engine": "ngspice",
+   "engine_version": "47",
+   "ngspice_binary": null,
+   "klt_version": "0.10.9",
+   "max_workers": 16,
+   "engine_host": "worker",
+   "engine_build": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+    "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+    "probe": "ok",
+    "reason": null,
+    "binary_kind": "binary",
+    "launcher_target": null,
+    "launcher_target_sha256": null
+   },
+   "units": 768,
+   "passed": 768
+  },
+  "grid": {
+   "engine": "ngspice",
+   "engine_version": "47",
+   "ngspice_binary": null,
+   "klt_version": "0.10.9",
+   "max_workers": 16,
+   "engine_host": "worker",
+   "engine_build": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+    "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+    "probe": "ok",
+    "reason": null,
+    "binary_kind": "binary",
+    "launcher_target": null,
+    "launcher_target_sha256": null
+   },
+   "units": 1080,
+   "passed": 1080
+  },
+  "attribution": {
+   "engine": "ngspice",
+   "engine_version": "47",
+   "ngspice_binary": "/usr/local/bin/ngspice",
+   "klt_version": "0.10.9",
+   "max_workers": 16,
+   "threads_per_worker": 1,
+   "ngspice_init": {
+    "source": "thread_pin",
+    "lines": [
+     "set num_threads=1"
+    ],
+    "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+   },
+   "engine_host": "worker",
+   "engine_build": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+    "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+    "probe": "ok",
+    "reason": null,
+    "binary_kind": "binary",
+    "launcher_target": null,
+    "launcher_target_sha256": null
+   },
+   "units": 630,
+   "passed": 630
+  }
+ },
+ "artifacts_sha256": {
+  "attribution.json": "5f8725973017ef79895c8080a224184d1a3276b84c9f289928ed9852b365ee06",
+  "baseline/codes.json": "7a8be7c386c016a59b62ef96d90b32eed1b176ee8bdf6a346c997f564e9bcb61",
+  "baseline/grades.json": "36d8011e09218d42fbfd7d6825ec6d77d08f6eb140603138d790ac516ab2943a",
+  "baseline/grid.csv": "cf03bfbc5db5acdc5d9ce3be580c404041bc40a48d631a1ed4d781931e45d3c1",
+  "cal.csv": "f94a9ad4802ee14c4477f84ad019b0cd24a1e1af3b6e126ec9b3f1fce499529b",
+  "calibration.json": "f68fcf0ce277047d234e71f1de66ffa22de70173330fb979aadb68fbf1bef61a",
+  "codes.json": "8c1499b446fbb4593e29f33c8e5fd6a3e20dc50461cbb088ad2a2431a79f62dd",
+  "evidence.tar.xz": "70d0a2243d3895df255862f422ddd5f5f31c4aa1a69a4e3bac10c5bae89716f3",
+  "grades.json": "6220e38e58e0aadc7c1318e1fa579183ed009534885631ca6d41093d5356c876",
+  "grid.csv": "470c58d1c01142d1e535a2b572a3ae2af521e74c15f178942983c305a0688d1b",
+  "range.csv": "74f6638fe5371610b5ac604c3c73dc33b89207818633e2af3378735065dd21e1",
+  "settle.py": "207586f2d04656b88d469316ef21b8b19ab7067c0eaca23575b7de64ebf4dbbf",
+  "settle.txt": "06d8d9b86115266f9a86d90a4213303ad893e328876735f7b08bdce9eabb328f",
+  "sweep.csv": "3a9b1ba3ed84124c18b5964b1ba6d8eec86c157976e8c5f250ab8e8b6ea18426"
+ }
+}
