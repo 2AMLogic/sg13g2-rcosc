@@ -6,10 +6,11 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**Settled campaign status: incomplete, and already FAIL at ±2.5 %.** The
+**Settled campaign status: incomplete, grade pending.** The
 [partial settled campaign](records/20261231-194000-d8bbecd/record.md) has 420
-of 1,080 grid points; two corners with settled code selections miss the bound
-at 1.08 V. It also records a slow downward frequency drift, which the settling
+of 1,080 grid points; at the tested bracket winners of two corners, errors at
+1.08 V miss ±2.5 %. That is neither a 0–255 selection nor a proven steady
+state. It also records a slow downward frequency drift, which the settling
 test below can accept too early, and a rounding defect in that test, now fixed.
 #48 remains open.
 
@@ -27,7 +28,8 @@ of 0.1 ns. Each attempt starts from the bench's original `.ic` release.
 After delays of D and 2D µs, take the first 21 rising output crossings at
 half the actual supply in each window. Divide each window into two ten-cycle
 intervals, timed with `TRIG`/`TARG` because ngspice rounds a stored `WHEN`
-result to about seven digits. Accept the later window when the windows are disjoint and the
+result to about seven digits. The deck prints the four stored intervals and
+`collect` applies the same test to them. Accept the later window when the windows are disjoint and the
 longest of the four intervals divided by the shortest is ≤ 1.00002. The
 20 ppm tolerance is about 320 Hz at 16 MHz. Comparing separated windows
 also tests for drift between two locally steady intervals.

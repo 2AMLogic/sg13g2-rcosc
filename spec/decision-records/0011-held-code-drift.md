@@ -48,8 +48,10 @@ limitation were measured on the bank before record 0010 and are in the
 which graded −3.05 / +3.16 %.
 
 A later [partial settled campaign](../../sim/held-code/records/20261231-194000-d8bbecd/record.md)
-confirms the miss: at settled code selections, ss/wcs/typ and ss/bcs/wcs are
-below −2.5 % at 1.08 V (−2.96 % and −2.78 % at −40 °C). It also shows that
+measures misses at tested bracket winners: ss/wcs/typ and ss/bcs/wcs are
+below −2.5 % at 1.08 V (−2.96 % and −2.78 % at −40 °C). The settled grade is
+pending: the codes were not selected across 0–255, and these windows are not
+shown to be steady state. It also shows that
 frequency falls by up to 1.1 % after release, so early-window numbers,
 including those above, are biased.
 

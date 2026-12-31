@@ -26,6 +26,10 @@ def windows(log):
         delay, end, early, late = header.split()
         row = dict(delay_us=int(delay), endtime=float(end), early_rises=int(early),
                    late_rises=int(late), **h.collector.finite_measurements(body, h.settling.PROBES))
+        # These decks printed no intervals: difference the printed crossings.
+        for prefix, keys in (("early", h.settling.INTERVALS[:2]), ("rise", h.settling.INTERVALS[2:])):
+            for key, i in zip(keys, (0, 10)):
+                row[key] = row[f"{prefix}{i+10}"] - row[f"{prefix}{i}"]
         found.append((row, "HELD_DONE" in body))
     return found
 

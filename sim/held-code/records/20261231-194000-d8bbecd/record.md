@@ -1,8 +1,10 @@
 # Partial settled campaign on the revised core, and a settling-test defect (#48)
 
-**Verdict: FAIL at ±2.5 %. FAIL at the ±1.2 % stretch.** The campaign is
-incomplete, but two settled code selections already miss the bound. #48 stays
-open.
+**Settled grade: pending.** The campaign is incomplete. At the winners of two
+tested five-code brackets, measured errors at 1.08 V miss ±2.5 % and the
+±1.2 % stretch. These are not a settled C5 verdict: the codes were not selected
+across 0–255 and the frequencies are not shown to be steady state
+([below](#misses-at-tested-bracket-winners)). #48 stays open.
 
 **Conditions of every figure below.** Schematic, not extracted. Revised core
 (`design/rcosc_core.spice`, sha256 `86e036d6…f7e006`) on the bank of record
@@ -28,11 +30,11 @@ capacity. The [settling defect](#settling-test-defect) made this much worse. A
 missing unit contributes no frequency and no verdict. No 256-code sweep was
 run.
 
-## Misses at settled code selections
+## Misses at tested bracket winners
 
 Four corners have all five calibration codes within 20 ppm, with the nearest
-code inside the measured bracket (codes beyond it rest on monotonicity). Two
-of them have grid points at that code (24 points for ss/bcs/wcs, 12 for
+code inside the measured bracket. The other 251 codes were not run, so the
+winner rests on monotonicity. Two of these corners have grid points at that code (24 points for ss/bcs/wcs, 12 for
 ss/wcs/typ):
 
 | MOS / R / C | Code | Error at 25 °C, 1.20 V | Points below −2.5 % at 1.08 V | Of those, within 20 ppm |
@@ -42,7 +44,14 @@ ss/wcs/typ):
 
 The points within 20 ppm are at −40 to 25 °C: ss/wcs/typ −2.96 % and
 ss/bcs/wcs −2.78 % at −40 °C. The hot points are lower (to −3.43 %) and were
-still moving downward. The ±1.2 % stretch fails on the same points.
+still moving downward. The same points are outside ±1.2 %.
+
+**Why the grade is pending.** All ten nominal calibration runs in these two
+brackets, and the −2.96 % and −2.78 % cold points, stopped at D = 4 µs. The
+[same rule can stop early](#slow-drift): the first attempt of
+`tt-wcs-wcs-043-1.20--015` has 19.104 ppm spread, and its frequency at
+D = 64 µs is a further 515 ppm lower. #48 requires the code nearest 16 MHz
+across 0–255 and steady-state grid measurements.
 
 ## Other grid points
 
@@ -54,7 +63,7 @@ Across all 420 completed points, at the earlier screen's codes: 76 are below
 frequency at several of the screen's codes is at least 1.01 % low
 (ff/wcs/typ), so settled selection would pick lower codes and move those
 corners up. Only the two rows
-in the table above are tied to a settled selection. The earlier screen's high
+in the table above are tied to a tested bracket winner. The earlier screen's high
 side (to +3.23 %) does not appear in the completed points, but the coverage
 does not show that it is gone.
 
@@ -90,8 +99,11 @@ accepted in-deck are outside 20 ppm on recheck. `collect` rejects a whole
 campaign on such a disagreement.
 
 `settling.py` now compares `TRIG`/`TARG` intervals, which are differenced
-before rounding. `sim/tests/test_held_code.py` covers it with an ideal source
-after 64 µs; it fails on the previous generator. No PDK campaign has been run
+before rounding. The stored interval is itself rounded to seven digits, so the
+deck prints the four values it compares and `collect` decides from those.
+`sim/tests/test_held_code.py` covers both with ideal sources (a late window
+after 64 µs, and periods on each side of 20 ppm). `summarize.py` differences
+the printed crossings for these archived decks, which printed no intervals. No PDK campaign has been run
 with the fixed generator.
 
 Because the generator changed, replay
