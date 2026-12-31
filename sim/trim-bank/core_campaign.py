@@ -77,13 +77,17 @@ def cell_models():
     return caps.pop(), switches.pop()
 
 
+def bank_counts(code):
+    """Count the expanded bank's units by switch state."""
+    on = gates(code)
+    return Counter(pin in on for _, _, _, pin in trim_units())
+
+
 def nominal_bank(code, ideal, node_load=CPAR_UNIT):
     """Parallel copies: sense one cell at its actual voltage and mirror its input current."""
     cap, switch = cell_models()
-    on = gates(code)
-    counts = Counter(pin in on for _, _, _, pin in trim_units())
     cards = []
-    for closed, n in sorted(counts.items()):
+    for closed, n in sorted(bank_counts(code).items()):
         tag, gate = ("on", "vdd") if closed else ("off", "0")
         cards += [
             f"Vs{tag} vc top{tag} 0",

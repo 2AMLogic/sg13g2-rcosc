@@ -10,14 +10,13 @@ the node on both sides of the equilibrium and bisects:
 * frequency increases with the node voltage, so the rising run reads at or below
   the steady-state frequency and the falling run at or above it.
 
-The result is an interval that does not require any transient to reach
-equilibrium; it is widened by MARGIN. A run whose
-drift is below DRIFT_FLOOR has no direction and never narrows the interval; the
-search continues on both sides of it. The bisection rests on the floating node being the only slow state.
+The bisection estimates the interval without waiting for equilibrium and
+widens it by MARGIN. It assumes the floating node is the only slow state.
+When drift is below DRIFT_FLOOR, the interval remains unchanged and the
+search continues on both sides of that initial voltage.
 
-At the last code no unit is off and there is no such node. The deck then runs
-once and accepts it only if the periods of its two windows agree.
-See records for the longer independent transients that check this.
+The allowance is provisional pending independent validation at limiting points.
+See the records for the independent transients run so far.
 """
 
 import math
@@ -33,23 +32,23 @@ MAX_RUNS = 15
 # read 27 ppm above the raw upper edge (record 20261231-210000-52577ec).
 MARGIN = 1e-4
 MIN_GAP = 2e-3  # V; stop once neither side of the unresolved zone is wider
-STOP_US = 5
 EARLY_US, LATE_US = 1, 3.5
+# The slowest nominal endpoint in the same-bank screen was 9.20 MHz.
+# Allow for all 21 rises regardless of phase down to 6 MHz in the late window.
+STOP_US = 7
 AVERAGED_CYCLES = 16
 LEVELS = tuple(f"{level}{i}" for i in range(WINDOW) for level in ("lo", "hi"))
 VALUES = ("early", "late", "period", *LEVELS)
-STATUSES = ("converged", "too_wide", "unbracketed", "no_oscillation")
 
 
-def control(vdd, step="0.1n", floating=True):
-    """Nutmeg for the bisection. A floating deck defines .param x0 and uses it in .ic."""
+def control(vdd, step="0.1n"):
+    """Nutmeg for the bisection. The deck defines .param x0 and uses it in .ic."""
     half = f"{vdd / 2:g}"
     last = AVERAGED_CYCLES + 1
-    node = "boff" if floating else "vdd"
     averages = "\n".join(
         f"""    meas tran {name}a WHEN v(out)={half} RISE=1 TD={start}u
     meas tran {name}b WHEN v(out)={half} RISE={last} TD={start}u
-    meas tran {name} AVG v({node}) FROM=$&{name}a TO=$&{name}b"""
+    meas tran {name} AVG v(boff) FROM=$&{name}a TO=$&{name}b"""
         for name, start in (("early", EARLY_US), ("late", LATE_US))
     )
     cycles = [f"    meas tran r{i} WHEN v(out)={half} RISE={i+1} TD={LATE_US}u" for i in range(WINDOW + 1)]
@@ -59,12 +58,6 @@ def control(vdd, step="0.1n", floating=True):
     ]
     cycle_cards = "\n".join(cycles)
     prints = "\n".join(f"    print {name}" for name in VALUES)
-    if not floating:
-        averages += (f"\n    meas tran first TRIG v(out) VAL={half} RISE=1 TD={EARLY_US}u"
-                     f" TARG v(out) VAL={half} RISE={WINDOW+1} TD={EARLY_US}u")
-        prints += "\n    print first"
-    alter = "  alterparam x0 = $&x\n  reset" if floating else "  reset"
-    runs = MAX_RUNS if floating else 1
     return f"""set numdgt=15
 set measureprec=15
 let xlo = {X_LOW:g}
@@ -76,7 +69,7 @@ let stop = 0
 let dead = 0
 let dlo = 0
 let dhi = 0
-while (k < {runs}) and (stop = 0)
+while (k < {MAX_RUNS}) and (stop = 0)
   let x = (xlo + xhi) / 2
   if dead = 1
     if (dlo - xlo) > (xhi - dhi)
@@ -91,7 +84,8 @@ while (k < {runs}) and (stop = 0)
   if k = 1
     let x = xhi
   end
-{alter}
+  alterparam x0 = $&x
+  reset
   tran {step} {STOP_US}u 0 {step}
   let last = length(time)-1
   let prev = last-1
@@ -152,8 +146,8 @@ echo STEADY_DONE
 """
 
 
-def read_runs(log, floating=True):
-    """Parse every attempted run; only a silent run may lack measurements."""
+def read_runs(log):
+    """Parse every attempted run, including windows with too few rises."""
     body, done, _ = log.partition("STEADY_DONE")
     if not done:
         raise ValueError("unfinished bisection")
@@ -165,7 +159,7 @@ def read_runs(log, floating=True):
             raise ValueError("out-of-sequence bisection run")
         run = dict(x=float(x), count=int(count))
         if run["count"] >= WINDOW + 1:
-            for name in VALUES if floating else (*VALUES, "first"):
+            for name in VALUES:
                 hits = re.findall(rf"^{name} = (\S+)$", text, re.MULTILINE)
                 if len(hits) != 1 or not math.isfinite(float(hits[0])):
                     raise ValueError(f"expected one finite {name}")
@@ -181,26 +175,18 @@ def swings(runs, vdd):
                for run in runs for i in range(WINDOW))
 
 
-def bound(runs, vdd, floating=True):
+def bound(runs, vdd):
     """Recompute the interval from the printed values and check its assumptions.
 
     Returns status, the interval (Hz) when both sides were reached, and whether
     every cycle of the two bounding runs crossed 10 % and 90 % of the supply.
     """
-    if not floating:
-        run, = runs
-        if run["count"] < WINDOW + 1:
-            return dict(status="no_oscillation")
-        f_low, f_high = sorted(WINDOW / run[k] for k in ("first", "period"))
-        status = "converged" if f_high / f_low - 1 <= TOLERANCE else "unbracketed"
-        if status == "unbracketed":
-            return dict(status=status)
-        return dict(status=status, f_low=f_low * (1 - MARGIN), f_high=f_high * (1 + MARGIN),
-                    swing=swings(runs, vdd), runs=1)
     low = high = None
     for run in runs:
-        if run["count"] < WINDOW + 1:
+        if run["count"] == 0:
             return dict(status="no_oscillation")
+        if run["count"] < WINDOW + 1:
+            return dict(status="insufficient_cycles")
         if not run["period"] > 0:
             raise ValueError("invalid period")
         drift = run["late"] - run["early"]

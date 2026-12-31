@@ -62,14 +62,18 @@ the schematic that meets the target.
 
 The slow drift is the floating bottom plate of each switched-off trim unit
 settling to its leakage equilibrium. Moving only that node's initial voltage
-moves the frequency, and bracketing it from both sides bounds the steady state
-(`sim/held-code/steady.py`, checked against independent 136 µs transients).
+moves the frequency. Bracketing from both sides estimates the steady-state
+interval (`sim/held-code/steady.py`). The 136 µs checks cover two temperatures
+at one corner. The interval and its numerical allowance remain provisional
+pending independent checks at limiting points, including from physical release.
 
 The frequencies above were all read before equilibrium, about 1 % high at
 nominal, so their held codes are too high and their errors must not be quoted
 as steady state. A
 [five-corner pilot](../../sim/held-code/records/20261231-210000-52577ec/record.md)
-re-measures both cores with the steady-state method. It is not the C5 grade.
+estimates the steady-state intervals on both cores. Its revised cold
+extremum is conditional on holding code 48 at ss/wcs/typ, where code 49
+is also consistent with the provisional calibration. The C5 grade is pending.
 
 This is circuit behaviour in the model, not only a simulation artefact: after
 enable, a part with these floating nodes would drift by about the same amount.

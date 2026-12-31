@@ -7,7 +7,6 @@ See README.md for the two-core campaign and replay commands.
 import argparse
 import csv
 import json
-import math
 import re
 import sys
 from itertools import product
@@ -70,18 +69,13 @@ quit
 """
 
 
-def has_floating_node(code):
-    """Every code but the last leaves at least one unit switched off."""
-    return code < core.CODES - 1
-
-
 def deck(core_text, corner, code, vdd=1.2, temp=25, ctim=core.CTIM_LENGTH):
+    if not core.bank_counts(code)[False]:
+        raise ValueError(f"code {code}: the bank has no floating off-state node to measure")
     text = bench(core_text, corner, code, vdd, temp, ctim)
-    floating = has_floating_node(code)
-    if floating:
-        text = text.replace(".ic v(vc)=0", f".param x0={steady.X_LOW:g}\n.ic v(vc)=0 v(boff)={{x0}}")
-        text = text.replace(".save v(out) v(vc) i(vdd)", ".save v(out) v(boff)")
-    return text + steady.control(vdd, floating=floating) + "quit\n.endc\n.end\n"
+    text = text.replace(".ic v(vc)=0", f".param x0={steady.X_LOW:g}\n.ic v(vc)=0 v(boff)={{x0}}")
+    text = text.replace(".save v(out) v(vc) i(vdd)", ".save v(out) v(boff)")
+    return text + steady.control(vdd) + "quit\n.endc\n.end\n"
 
 
 def write_request(work, entries, timeout=3000):
@@ -103,8 +97,8 @@ FIELDS = ("status", "f_low", "f_high", "swing", "node_low", "node_high", "eviden
 
 def assess(row):
     """Recompute the interval from the retained runs; reject a row that disagrees."""
-    corner, code, vdd, _ = parse_id(row["id"])
-    result = steady.bound(json.loads(row["evidence"]), vdd, has_floating_node(code))
+    _, _, vdd, _ = parse_id(row["id"])
+    result = steady.bound(json.loads(row["evidence"]), vdd)
     for key in ("status", "f_low", "f_high", "swing"):
         if str(row.get(key, "")) != str(result.get(key, "")):
             raise ValueError(f"{row['id']}: {key} disagrees with the retained runs")
@@ -116,10 +110,9 @@ def assess(row):
 
 
 def make_row(name, log):
-    _, code, vdd, _ = parse_id(name)
-    floating = has_floating_node(code)
-    runs = steady.read_runs(log, floating)
-    result = steady.bound(runs, vdd, floating)
+    _, _, vdd, _ = parse_id(name)
+    runs = steady.read_runs(log)
+    result = steady.bound(runs, vdd)
     return dict(id=name, evidence=json.dumps(runs, separators=(",", ":")),
                 **{key: result.get(key, "") for key in FIELDS if key != "evidence"})
 
@@ -164,34 +157,53 @@ def validate_codes(codes):
 
 
 def require_points(rows, expected):
-    if len(rows) != len(expected) or {r["id"] for r in rows} != expected:
-        raise ValueError(f"expected {len(expected)} distinct campaign points")
+    actual = {r["id"] for r in rows}
+    if len(rows) != len(expected) or actual != expected:
+        raise ValueError(f"expected {len(expected)} distinct campaign points, got {len(rows)} rows "
+                         f"with {len(rows) - len(actual)} duplicates, {len(expected - actual)} missing "
+                         f"and {len(actual - expected)} unexpected IDs")
 
 
-def select_codes(rows):
-    """Nearest code to the target, only where the intervals are narrow enough to decide."""
-    expected = {point_id(c, n, 1.2, 25) for c in core.CORNERS for n in range(core.CODES)}
-    require_points(rows, expected)
+def nearest_candidates(intervals):
+    """Codes that can win for some set of frequencies allowed by the intervals."""
     distances = {}
+    for code, (f_low, f_high) in intervals.items():
+        low, high = f_low - F_TARGET, f_high - F_TARGET
+        nearest = 0 if low <= 0 <= high else min(abs(low), abs(high))
+        distances[code] = (nearest, max(abs(low), abs(high)))
+    # A code can win if its best case beats every rival's worst case.
+    # Comparing (distance, code) applies the lower-code rule at equality.
+    cutoff = min((far, code) for code, (_, far) in distances.items())
+    return sorted(code for code, (near, _) in distances.items() if (near, code) <= cutoff)
+
+
+def calibration_candidates(rows, code_ranges, *, bracket_target=False):
+    expected = {point_id(c, n, 1.2, 25) for c, codes in code_ranges.items() for n in codes}
+    require_points(rows, expected)
+    frequencies = {corner: {} for corner in code_ranges}
     for row in rows:
         corner, code, _, _ = parse_id(row["id"])
         status, interval = assess(row)
         if interval is None:
-            raise ValueError(f"{row['id']}: calibration frequency does not qualify ({status})")
-        low, high = (f - F_TARGET for f in interval)
-        nearest = 0 if low <= 0 <= high else min(abs(low), abs(high))
-        distances.setdefault(corner, {})[code] = (nearest, max(abs(low), abs(high)))
-    codes, unresolved = {}, []
-    for corner in core.CORNERS:
-        by_code = distances[corner]
-        best = min(by_code, key=lambda n: (sum(by_code[n]), n))
-        rivals = [n for n, (near, far) in by_code.items() if n != best
-                  and (near < by_code[best][1] and (near, far) != by_code[best])]
-        if rivals:
-            unresolved.append(f"{'-'.join(corner)}: {best} or {sorted(rivals)}")
-        codes[corner] = best
+            raise ValueError(f"{row['id']}: calibration has no usable interval ({status})")
+        frequencies[corner][code] = interval
+    candidates = {}
+    for corner, intervals in frequencies.items():
+        if bracket_target and not (min(high for _, high in intervals.values()) < F_TARGET
+                                   < max(low for low, _ in intervals.values())):
+            raise ValueError(f"{'-'.join(corner)}: calibration intervals do not bracket the target")
+        candidates[corner] = nearest_candidates(intervals)
+    return candidates
+
+
+def select_codes(rows):
+    """Select a code only if it is nearest throughout the provisional intervals."""
+    candidates = calibration_candidates(rows, dict.fromkeys(core.CORNERS, range(core.CODES)))
+    unresolved = [f"{'-'.join(corner)}: {possible}" for corner, possible in candidates.items()
+                  if len(possible) != 1]
     if unresolved:
         raise ValueError("code selection not resolved by the intervals: " + "; ".join(unresolved))
+    codes = {corner: possible[0] for corner, possible in candidates.items()}
     validate_codes(codes)
     return codes
 
@@ -204,40 +216,51 @@ def extrema(points):
     return None
 
 
+def grid_points(codes):
+    for corner, code in codes.items():
+        for vdd, temp in product(VDDS, TEMPS):
+            yield corner, code, vdd, temp
+
+
+def require_grid_points(rows, codes):
+    require_points(rows, {point_id(*point) for point in grid_points(codes)})
+
+
 def grade(rows, codes, bounds=(0.025, 0.012)):
-    """A point passes only if its whole interval is inside the bound."""
+    """Screen the grid against the bounds, pending validation of the method."""
     validate_codes(codes)
-    require_points(rows, {point_id(c, n, v, t) for c, n in codes.items()
-                          for v, t in product(VDDS, TEMPS)})
-    qualified, invalid = [], []
+    require_grid_points(rows, codes)
+    bounded, invalid = [], []
     for row in rows:
         corner, code, vdd, temp = parse_id(row["id"])
         status, interval = assess(row)
         point = dict(id=row["id"], corner="-".join(corner), code=code, vdd=vdd, temp=temp)
         if interval:
             low, high = (f / F_TARGET - 1 for f in interval)
-            qualified.append(dict(point, error_low=low, error_high=high))
+            bounded.append(dict(point, error_low=low, error_high=high))
         else:
             invalid.append(dict(point, reason=status))
     result = {
-        "points": len(rows), "qualifying_points": len(qualified),
-        "extremes": extrema(qualified),
-        "at_1p20v_25c": extrema([p for p in qualified if p["vdd"] == 1.2 and p["temp"] == 25]),
-        "supply_slice_25c": extrema([p for p in qualified if p["temp"] == 25]),
-        "temperature_slice_1p20v": extrema([p for p in qualified if p["vdd"] == 1.2]),
+        "points": len(rows), "bounded_points": len(bounded),
+        "extremes": extrema(bounded),
+        "at_1p20v_25c": extrema([p for p in bounded if p["vdd"] == 1.2 and p["temp"] == 25]),
+        "supply_slice_25c": extrema([p for p in bounded if p["temp"] == 25]),
+        "temperature_slice_1p20v": extrema([p for p in bounded if p["vdd"] == 1.2]),
         "bounds": {},
     }
     for bound in bounds:
         outside, undecided = [], []
-        for p in qualified:
+        for p in bounded:
             if p["error_low"] > bound or p["error_high"] < -bound:
                 outside.append(dict(p, reason="frequency"))
             elif p["error_high"] > bound or p["error_low"] < -bound:
                 undecided.append(dict(p, reason="interval_straddles_bound"))
         failures = invalid + undecided + sorted(
             outside, key=lambda p: -max(abs(p["error_low"]), abs(p["error_high"])))
+        # The numerical allowance still needs independent validation at the limits.
         result["bounds"][f"{bound:g}"] = {
-            "pass": not failures, "failing_points": len(failures), "measured_misses": len(outside),
+            "status": "provisional", "pass": False,
+            "failing_points": len(failures), "provisional_misses": len(outside),
             "corners_with_a_failure": len({p["corner"] for p in failures}),
             "failures": failures,
         }
@@ -246,9 +269,8 @@ def grade(rows, codes, bounds=(0.025, 0.012)):
 
 def grid_entries(core_text, codes, ctim=core.CTIM_LENGTH):
     validate_codes(codes)
-    for corner, code in codes.items():
-        for vdd, temp in product(VDDS, TEMPS):
-            yield point_id(corner, code, vdd, temp), deck(core_text, corner, code, vdd, temp, ctim)
+    for point in grid_points(codes):
+        yield point_id(*point), deck(core_text, *point, ctim=ctim)
 
 
 def calibration_entries(core_text, ctim=core.CTIM_LENGTH):
@@ -292,7 +314,7 @@ if __name__ == "__main__":
         result = grade(read(args.rows), read_codes(args.codes))
         args.out.write_text(json.dumps(result, indent=1) + "\n")
         for bound, outcome in result["bounds"].items():
-            print(bound, "PASS" if outcome["pass"] else "FAIL", outcome["failing_points"])
+            print(bound, outcome["status"].upper(), outcome["failing_points"])
         print(json.dumps(result["extremes"]))
     elif args.command == "select":
         codes = select_codes(read(args.rows))

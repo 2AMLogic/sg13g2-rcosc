@@ -11,12 +11,14 @@ from pathlib import Path
 from unittest import mock
 
 HERE = Path(__file__).resolve().parents[1]
+PILOT = HERE / "held-code/records/20261231-210000-52577ec"
 # Both the period-split and trim-bank benches have a script called analyze.py.
 # Reproduce this CLI's import path without changing the rest of discovery.
-with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", [str(HERE / "held-code"), *sys.path]):
+with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", [str(HERE / "held-code"), str(PILOT), *sys.path]):
     sys.modules.pop("analyze", None)
     sys.modules.pop("make_requests", None)
     import held_code as h
+    import pilot
 
 
 VDD = {"1.08": 1.08, "1.20": 1.2, "1.32": 1.32}
@@ -35,8 +37,8 @@ def bracket(hz=h.F_TARGET, half=2e-5):
 
 
 def row(name, runs):
-    code, vdd = h.parse_id(name)[1:3]
-    result = h.steady.bound(runs, vdd, h.has_floating_node(code))
+    vdd = h.parse_id(name)[2]
+    result = h.steady.bound(runs, vdd)
     return dict(id=name, evidence=json.dumps(runs),
                 **{k: result.get(k, "") for k in h.FIELDS if k != "evidence"})
 
@@ -60,7 +62,12 @@ class HeldCodeGrading(unittest.TestCase):
         self.grid[index] = row(self.grid[index]["id"], runs)
 
     def test_requires_45_interior_codes_and_1080_unique_points(self):
-        self.assertTrue(h.grade(self.grid, self.codes)["bounds"]["0.012"]["pass"])
+        result = h.grade(self.grid, self.codes)
+        self.assertEqual(result["bounded_points"], 1080)
+        for outcome in result["bounds"].values():
+            self.assertFalse(outcome["pass"])
+            self.assertEqual(outcome["status"], "provisional")
+            self.assertEqual(outcome["failing_points"], 0)
         with self.assertRaisesRegex(ValueError, "45 joint corners"):
             h.grade(self.grid[:24], {h.core.CORNERS[0]: 61})
         for bad in (0, 255, True, 61.5, "61"):
@@ -78,14 +85,15 @@ class HeldCodeGrading(unittest.TestCase):
         self.change(0, weak)
         self.change(24, [run(count=0)])
         self.change(25, [run(drift=0.0), run(drift=-1e-3)])
+        self.change(26, [run(count=16)])
         self.change(48, bracket(h.F_TARGET * 0.975, 1e-4))  # straddles -2.5 %
         self.change(-1, bracket(15.7e6))
         result = h.grade(self.grid, self.codes)
         wide, tight = (result["bounds"][s] for s in ("0.025", "0.012"))
-        self.assertEqual((wide["failing_points"], wide["measured_misses"]), (4, 0))
-        self.assertEqual((tight["failing_points"], tight["measured_misses"]), (5, 2))
+        self.assertEqual((wide["failing_points"], wide["provisional_misses"]), (5, 0))
+        self.assertEqual((tight["failing_points"], tight["provisional_misses"]), (6, 2))
         self.assertEqual(sorted(p["reason"] for p in wide["failures"]),
-                         ["interval_straddles_bound", "no_oscillation",
+                         ["insufficient_cycles", "interval_straddles_bound", "no_oscillation",
                           "swing_below_10_90", "unbracketed"])
 
     def test_rows_must_agree_with_their_retained_runs(self):
@@ -98,21 +106,76 @@ class HeldCodeGrading(unittest.TestCase):
 
     def test_selection_is_exhaustive_and_refuses_an_undecided_code(self):
         rows = [row(h.point_id(c, n, 1.2, 25), bracket(h.F_TARGET + (n - 60.4) * 2e4, 0))
-                if n < 255 else dict(id=h.point_id(c, n, 1.2, 25))
                 for c, n in product(h.core.CORNERS, range(h.core.CODES))]
-        last = [dict(run(19.9e6), first=20 / 19.9e6)]
-        for item in rows:
-            if h.parse_id(item["id"])[1] == 255:
-                result = h.steady.bound(last, 1.2, False)
-                item.update(evidence=json.dumps(last),
-                            **{k: result.get(k, "") for k in h.FIELDS if k != "evidence"})
         self.assertEqual(set(h.select_codes(rows).values()), {60})
         with self.assertRaisesRegex(ValueError, "distinct"):
             h.select_codes(rows[:-1])
         for n in (60, 61):
-            rows[n] = row(rows[n]["id"], bracket(h.F_TARGET + (n - 60.5) * 2e4, 2e-3))
+            rows[n] = row(rows[n]["id"], bracket(h.F_TARGET))
         with self.assertRaisesRegex(ValueError, "not resolved"):
             h.select_codes(rows)
+
+    def test_tie_rule_applies_at_exact_and_touching_distances(self):
+        f = h.F_TARGET
+        self.assertEqual(h.nearest_candidates({60: (f, f), 61: (f, f)}), [60])
+        self.assertEqual(h.nearest_candidates({60: (f + 1, f + 2), 61: (f + 2, f + 3)}), [60])
+        self.assertEqual(h.nearest_candidates({60: (f + 2, f + 3), 61: (f + 1, f + 2)}), [60, 61])
+
+
+class PilotReport(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.work = Path(tmp.name)
+        self.corner = ("ss", "wcs", "typ")
+        self.name = "revised"
+        self.grid = [row(h.point_id(*p), bracket()) for p in h.grid_points({self.corner: 48})]
+        self.write_stage("grid", self.grid)
+        self.cal = [row(h.point_id(self.corner, code, 1.2, 25), bracket(h.F_TARGET + offset, 4e-5))
+                    for code, offset in enumerate((85000, 21000, -23000, -65000), 47)]
+        self.write_stage("cal", self.cal)
+        ranges = mock.patch.object(pilot, "calibration_ranges", return_value={self.corner: range(47, 51)})
+        ranges.start()
+        self.addCleanup(ranges.stop)
+
+    def write_stage(self, stage, rows):
+        stage_dir = self.work / self.name / stage
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        h.write_rows(stage_dir / "rows.csv", rows)
+
+    def test_ambiguous_extreme_reports_held_code_and_rejects_stale_grid(self):
+        result = pilot.summary(self.work, self.name)
+        self.assertEqual(result["status"], "provisional")
+        self.assertEqual(result["corners"]["ss-wcs-typ"]["nearest_candidates"], [48, 49])
+        self.assertEqual(result["min"]["conditional_on_code"], 48)
+        self.cal[2] = row(self.cal[2]["id"], bracket(h.F_TARGET - 5000))
+        self.write_stage("cal", self.cal)
+        with self.assertRaisesRegex(ValueError, "24 distinct"):
+            pilot.summary(self.work, self.name)
+
+    def test_grid_rejects_duplicate_and_wrong_operating_points(self):
+        points = [
+            self.grid[1]["id"],
+            h.point_id(self.corner, 48, 1.09, -40),
+            h.point_id(self.corner, 48, 1.08, -41),
+            h.point_id(("tt", "typ", "typ"), 48, 1.08, -40),
+        ]
+        for point in points:
+            with self.subTest(point=point):
+                self.write_stage("grid", [dict(self.grid[0], id=point), *self.grid[1:]])
+                with self.assertRaisesRegex(ValueError, "24 distinct"):
+                    pilot.summary(self.work, self.name)
+
+    def test_retry_must_replace_a_distinct_unbracketed_point(self):
+        retry = self.grid[0]
+        self.grid[0] = row(retry["id"], [run(drift=0)])
+        self.write_stage("grid", self.grid)
+        self.write_stage("retry", [retry])
+        self.assertEqual(pilot.summary(self.work, self.name)["statuses"], {"converged": 24})
+        for bad in ([retry, retry], [self.grid[1]]):
+            self.write_stage("retry", bad)
+            with self.assertRaisesRegex(ValueError, "distinct unbracketed"):
+                pilot.summary(self.work, self.name)
 
 
 class HeldCodeCollector(unittest.TestCase):
@@ -120,21 +183,23 @@ class HeldCodeCollector(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.w = Path(tmp.name)
-        self.name = "tt-typ-typ-061-1.20-+025"
-        self.unit = self.w / "out" / self.name
+        self.install_unit("tt-typ-typ-061-1.20-+025", b"example\n", transcript(bracket()).encode())
+
+    def install_unit(self, name, deck, stdout, stderr=b""):
+        self.name = name
+        self.unit = self.w / "out" / name
         self.unit.mkdir(parents=True)
-        filename = self.name + ".spice"
-        data = b"example\n"
+        filename = name + ".spice"
         for parent in (self.w, self.unit):
-            (parent / filename).write_bytes(data)
-        self.result = dict(id=self.name, status="pass", deck_sha256=h.collector.sha(data),
+            (parent / filename).write_bytes(deck)
+        self.result = dict(id=name, status="pass", deck_sha256=h.collector.sha(deck),
                            timed_out=False, exit_code=0, missing_outputs=[])
         self.write_unit(self.result)
         (self.w / "request.json").write_text(json.dumps({"decks": [{"id": self.name, "deck": filename}]}))
         (self.w / "report.json").write_text(json.dumps(dict(engine="ngspice", status="pass",
                                                              passed=1, unit_count=1, units=[self.result])))
-        (self.unit / "stdout.bin").write_text(transcript(bracket()))
-        (self.unit / "stderr.bin").write_bytes(b"")
+        (self.unit / "stdout.bin").write_bytes(stdout)
+        (self.unit / "stderr.bin").write_bytes(stderr)
         self.csv = self.w / "rows.csv"
 
     def write_unit(self, result):
@@ -168,6 +233,40 @@ class HeldCodeCollector(unittest.TestCase):
                     "STEADY_DONE\n"):
             with self.assertRaises(ValueError):
                 h.make_row(self.name, log)
+
+    @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+    def test_collects_generated_slow_endpoint_with_its_off_group(self):
+        # Only the PDK device models and oscillator are replaced. The bench
+        # generates the real bank topology, initial condition and measurements.
+        stand_in = """\
+.subckt rcosc_core vdd vss out vc params: ctim_l=9.5u
+Vvc vc vss 0
+Vout out vss PULSE(0 1.2 5n 1n 1n 50n 108.75n)
+.ends
+.subckt cap_cmim top bottom params: w=1.5u l=1.5u m=1
+Cplate top bottom 1p
+.ends
+.subckt sg13_lv_nmos d g s b params: w=0.5u l=0.13u ng=1 m=1
+Bleak d s I={v(g,s)>0.6 ? v(d,s)/100 : (v(d,s)+0.35)/1e8}
+.ends
+"""
+        corner = ("ss", "wcs", "wcs")
+        code = 255
+        with mock.patch.object(h.core, "model_cards", return_value=""), mock.patch.object(h.core, "PRELOADS", ""):
+            deck = h.deck(stand_in, corner, code)
+        self.assertIn("Foff vc 0 Vsoff 255", deck)
+        self.assertIn(".ic v(vc)=0 v(boff)={x0}", deck)
+        path = self.w / "endpoint.spice"
+        path.write_text(deck)
+        sim = subprocess.run(["ngspice", "-b", path.name], cwd=self.w,
+                             capture_output=True, check=True, timeout=60)
+        self.install_unit(h.point_id(corner, code, 1.2, 25), path.read_bytes(), sim.stdout, sim.stderr)
+        h.collect(self.w, self.csv)
+        collected, = h.read(self.csv)
+        status, interval = h.assess(collected)
+        self.assertEqual(status, "converged")
+        self.assertLess(interval[0], 1 / 108.75e-9)
+        self.assertGreater(interval[1], 1 / 108.75e-9)
 
 
 @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
@@ -210,6 +309,12 @@ class NgspiceBisection(unittest.TestCase):
         _, result = self.bisect(1.0, 0.01)
         self.assertEqual(result["status"], "unbracketed")
         self.assertNotIn("f_low", result)
+
+    def test_short_measurement_window_is_distinct_from_silence(self):
+        for frequency, expected in ((4e6, "insufficient_cycles"), (0, "no_oscillation")):
+            with self.subTest(frequency=frequency), mock.patch.object(self, "F0", frequency):
+                _, result = self.bisect(100e-6, 0.02)
+                self.assertEqual(result, {"status": expected})
 
 
 if __name__ == "__main__":

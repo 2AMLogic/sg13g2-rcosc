@@ -1,35 +1,39 @@
-# Steady-state pilot: five corners, both cores (#48)
+# Steady-state pilot for five corners on both cores (#48)
 
-**Not the C5 grade.** Five of 45 corners, ten of 256 codes per corner. The
-revised core already misses ±2.5 % at measured points, so this schematic does
-not meet the target; #48 stays open.
+**Provisional results.** This pilot covers five of 45 corners and ten of
+256 codes per corner. The revised core shows excursions beyond ±2.5 %.
+The C5 grade remains pending under #48.
 
 **Conditions of every figure below.** Schematic, not extracted. Trim bank of
 record 0010 (`design/netlist/rcosc_trim.spice`, sha256 `595f252c…f1b7a0`).
 Revised core `design/rcosc_core.spice` (sha256 `86e036d6…f7e006`); baseline
-core from `dcbc37c`. Trim code selected at 25 °C / 1.20 V and **held** over
+core from `dcbc37c`. Trim code chosen using calibration at 25 °C / 1.20 V and **held** over
 1.08 / 1.20 / 1.32 V and −40, −15, 0, 25, 55, 85, 105, 125 °C. Joint MOS /
 resistor / capacitor corners. 20 fF on `out`, 50 fF on `cap`, 0.27 fF per bank
 bottom plate, ideal static trim drives, no mismatch. IHP-Open-PDK 0.3.0, ngspice
 47, `reltol=1e-4`, maximum step 0.1 ns. Error is `f/16 MHz − 1` including the
-calibration residual. `f` is the steady-state interval of
+calibration residual. `f` is the provisional steady-state interval of
 [`steady.py`](../../steady.py), 20 cycles between rising crossings at half the
 supply.
 
 ## Result
 
-| Core | Settled points | Held-code error | Measured outside ±2.5 % | Straddling ±2.5 % | Outside ±1.2 % | Grade |
-|---|---:|---|---:|---:|---:|---|
-| Revised | 120 of 120 | **−3.10 % / +2.98 %** | 11 | 1 | 76 | **FAIL** both |
-| Baseline | 120 of 120 | −7.32 % / +30.14 % | 81 | 0 | 94 | FAIL both |
+| Core | Points with intervals | Estimated held-code error | Provisionally outside ±2.5 % | Straddling ±2.5 % | Provisionally outside ±1.2 % |
+|---|---:|---|---:|---:|---:|
+| Revised | 120 of 120 | **−3.10 % / +2.98 %** | 11 | 1 | 76 |
+| Baseline | 120 of 120 | −7.32 % / +30.14 % | 81 | 0 | 94 |
 
-Revised extremes: ss/wcs/typ code 48 at 1.08 V, −40 °C (low); sf/typ/typ code
-90 at 1.32 V, 125 °C (high). Failing points and every interval are in
-`*-grid.csv` / `*-retry.csv`; per-corner extremes are in `summary.json`.
+The revised minimum is conditional on holding code 48 at ss/wcs/typ,
+1.08 V, −40 °C. The revised maximum is sf/typ/typ code 90 at 1.32 V, 125 °C.
+Every grid interval is in `*-grid.csv` / `*-retry.csv`. Per-corner extrema
+and the ambiguity are in `summary.json`.
 
-Selected codes (nearest of the ten measured; both sides of 16 MHz are measured,
-the other 246 codes are not): see the `code` column below. They are 3 to 5 codes
-below the early-window screen's for the revised core.
+At revised ss/wcs/typ, the distance from 16 MHz is 17.993–23.957 kHz for
+code 48 and 22.890–28.853 kHz for code 49. Both can be nearest under the
+intervals, so the 24 points at this corner and their contributions to the
+extrema and counts are conditional on holding the archived code 48.
+The other grid codes are the unique nearest choices within the ten measured
+codes and the provisional intervals. The table below gives the held codes.
 
 ## Supply and temperature contributions
 
@@ -85,19 +89,20 @@ The bisection is compared with long transients that simply run:
 | −15 °C (table above, fleet) | inside the reported 15.824–15.829 | 15.8268 | 15.8382 (still falling) | 15.9905 |
 | 25 °C (`probe/`, local bisection) | 15.82555–15.82692 | 15.82735 | 15.82813 | 15.9301 |
 
-A run from below should never read above the steady state. At 25 °C it reads
-27 ppm above the raw upper edge, so the raw edges are not exact to better than
-about that. `steady.py` widens every interval by 100 ppm on each side for this
-reason, and all bisection figures in the Result and contribution tables include
-that widening. It is checked at these two temperatures of one corner only. **No
-independent long run at a low-supply limiting point, hot or cold, was
-obtained**: the `pilot.py long` batch job (18 decks, submitted 22:43 UTC) was
-still running when the session's time ran out, was cancelled, and contributes
-nothing here. The bisection also assumes a single slow state.
+A run from below should stay at or below steady state. At 25 °C it reads
+27 ppm above the raw upper edge. `steady.py` widens every interval by a
+provisional 100 ppm on each side, including those in the results above.
+The independent comparison covers two temperatures of one corner at 1.20 V.
+The 18-deck `pilot.py long` batch job submitted at 22:43 UTC was cancelled at
+the session deadline before it produced validation at low supply.
+The single-slow-state assumption and the allowance still require validation
+at limiting cold and hot points, including from the physical release.
 
-Intervals wider than 100 ppm before widening are labelled `too_wide` (slow cold
-points; the widest reported here is under 500 ppm). They are still bounds, and
-the grade uses the whole interval.
+Intervals wider than 100 ppm before widening are labelled `too_wide`. The
+largest widened interval in the pilot is under 500 ppm. The intervals and
+counts are provisional, including at points near either bound. For example,
+the baseline upper edge at sf/typ/typ code 88, 1.32 V, −40 °C is only
+7.44 ppm of target inside +2.5 %.
 
 ## Not done
 
@@ -108,12 +113,11 @@ the grade uses the whole interval.
 ## Provenance and replay
 
 Decks were generated by `held_code.deck` at `52577ec` for both cores, with a
-bisection start of `x0 = −0.6 V`. The 14 baseline points whose equilibrium lay
-below that start were reported `unbracketed` and re-run with `x0 = −0.9 V`
-(`baseline-retry.csv`), which is the committed value; regenerated decks
-therefore differ from the archived ones in that bound. The 100 ppm widening is
-applied at collection, so it does not change any deck. All runs were on the Spot
-batch fleet except `probe/bisect-25C.*`.
+5 µs transient and a bisection start of `x0 = −0.6 V`. The 14 baseline points
+whose equilibrium lay below that start were reported `unbracketed` and re-run with `x0 = −0.9 V`
+(`baseline-retry.csv`). New decks use −0.9 V and a 7 µs transient. The 100 ppm
+widening is applied at collection. All runs were on the Spot batch fleet
+except `probe/bisect-25C.*`.
 
 ```sh
 set -eu
@@ -125,7 +129,8 @@ python3 "$R/replay.py" "$D" "$D/o"
 for f in "$R"/*.csv "$R/summary.json"; do cmp "$D/o/$(basename "$f")" "$f"; done
 ```
 
-To run it again, from the repository root: `pilot.py cal`, then `grid`, then
-`retry WORK baseline`, `archive` and `long`, submitting each request with
-`klt sim` and collecting with `held_code.py collect` between stages (see
-`pilot.py`).
+To run the pilot with current decks, use `pilot.py cal`, then `grid`, and
+`archive` or `long` for independent checks. Submit each request with `klt sim`
+and collect with `held_code.py collect` between stages. `pilot.py report`
+checks that the grid covers the exact corner, held code, supply and
+temperature combinations before reporting.

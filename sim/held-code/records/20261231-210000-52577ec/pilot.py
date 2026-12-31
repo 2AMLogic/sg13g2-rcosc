@@ -1,13 +1,13 @@
 """Five-corner steady-state pilot on the revised and unrevised cores.
 
     python3 pilot.py cal WORK             # decks: ten codes per corner, 25 C / 1.20 V
-    python3 pilot.py grid WORK            # decks: nearest code over 3 supplies x 8 temperatures
+    python3 pilot.py grid WORK            # decks: held code over 3 supplies x 8 temperatures
     python3 pilot.py retry WORK CORE...   # decks: grid points left unbracketed, start lowered
     python3 pilot.py long WORK            # decks: independent 136 us transients
     python3 pilot.py archive WORK         # decks: the archived premature acceptance
     python3 pilot.py report WORK OUT      # csv and summary.json from completed reports
 
-Not the C5 campaign: five of 45 corners, ten of 256 codes. It grades nothing as PASS.
+Provisional screen of five of 45 corners and ten of 256 codes.
 """
 import csv
 import json
@@ -15,7 +15,6 @@ import math
 import re
 import subprocess
 import sys
-from itertools import product
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -26,6 +25,8 @@ import held_code as h
 SCREEN = {"ss-wcs-typ": (52, 47), "ss-bcs-wcs": (97, 90), "fs-wcs-wcs": (43, 54),
           "sf-typ-typ": (93, 92), "tt-typ-typ": (93, 94)}
 CORES = ("revised", "baseline")
+# A diagnostic grid was run at this code before calibration ambiguity was identified.
+CONDITIONAL_CODES = {("revised", ("ss", "wcs", "typ")): 48}
 
 
 def core_text(name):
@@ -35,60 +36,70 @@ def core_text(name):
                           cwd=HERE, check=True, capture_output=True, text=True).stdout
 
 
+def calibration_ranges(name):
+    index = CORES.index(name)
+    return {tuple(corner.split("-")): range(codes[index] - 9, codes[index] + 1)
+            for corner, codes in SCREEN.items()}
+
+
 def cal_entries(name):
-    for corner, screen in SCREEN.items():
-        c, first = tuple(corner.split("-")), screen[CORES.index(name)]
-        for code in range(first - 9, first + 1):
-            yield h.point_id(c, code, 1.2, 25), h.deck(core_text(name), c, code)
+    text = core_text(name)
+    for corner, codes in calibration_ranges(name).items():
+        for code in codes:
+            yield h.point_id(corner, code, 1.2, 25), h.deck(text, corner, code)
 
 
 def rows(directory):
     return h.read(directory / "rows.csv")
 
 
-def grid_rows(work, name):
+def grid_rows(work, name, codes):
     """The grid, with each retried point taking the place of its unbracketed first attempt."""
-    table = {r["id"]: r for r in rows(work / name / "grid")}
+    grid = rows(work / name / "grid")
+    h.require_grid_points(grid, codes)
+    table = {r["id"]: r for r in grid}
     if (work / name / "retry").exists():
+        unbracketed = {r["id"] for r in grid if r["status"] == "unbracketed"}
         for row in rows(work / name / "retry"):
-            if table[row["id"]]["status"] != "unbracketed":
-                raise ValueError(f"{row['id']}: only unbracketed points may be retried")
+            if row["id"] not in unbracketed:
+                raise ValueError(f"{row['id']}: expected a retry of a distinct unbracketed grid point")
+            unbracketed.remove(row["id"])
             table[row["id"]] = row
     return list(table.values())
 
 
 def retry_entries(work, name):
     """Same circuit and method; only the module's lower starting voltage has moved."""
-    for row in rows(work / name / "grid"):
+    codes, _ = selection(work, name)
+    grid = rows(work / name / "grid")
+    h.require_grid_points(grid, codes)
+    for row in grid:
         if row["status"] == "unbracketed":
             corner, code, vdd, temp = h.parse_id(row["id"])
             yield row["id"], h.deck(core_text(name), corner, code, vdd, temp)
 
 
-def middle(row):
-    return (float(row["f_low"]) + float(row["f_high"])) / 2
-
-
-def nearest(work, name):
-    """Nearest code per corner; the measured codes must straddle the target."""
-    by_corner = {}
-    for row in rows(work / name / "cal"):
-        corner, code, _, _ = h.parse_id(row["id"])
-        if h.assess(row)[1] is None:
-            raise ValueError(f"{row['id']}: no frequency")
-        by_corner.setdefault(corner, {})[code] = middle(row)
+def selection(work, name):
+    """Resolve the nearest code where possible and identify conditional grids."""
+    candidates = h.calibration_candidates(rows(work / name / "cal"),
+                                          calibration_ranges(name), bracket_target=True)
     codes = {}
-    for corner, fs in by_corner.items():
-        if not min(fs.values()) < h.F_TARGET < max(fs.values()):
-            raise ValueError(f"{name} {corner}: target outside the measured codes")
-        codes[corner] = min(fs, key=lambda n: (abs(fs[n] - h.F_TARGET), n))
-    return codes
+    for corner, possible in candidates.items():
+        if len(possible) == 1:
+            codes[corner] = possible[0]
+        else:
+            code = CONDITIONAL_CODES.get((name, corner))
+            if code not in possible:
+                raise ValueError(f"{name} {'-'.join(corner)}: calibration unresolved between {possible}")
+            codes[corner] = code
+    return codes, candidates
 
 
 def grid_entries(work, name):
-    for corner, code in nearest(work, name).items():
-        for vdd, temp in product(h.VDDS, h.TEMPS):
-            yield h.point_id(corner, code, vdd, temp), h.deck(core_text(name), corner, code, vdd, temp)
+    codes, _ = selection(work, name)
+    text = core_text(name)
+    for point in h.grid_points(codes):
+        yield h.point_id(*point), h.deck(text, *point)
 
 
 # Cold, hot and nominal; low supply, nominal and high; off the calibration point.
@@ -123,13 +134,11 @@ def archive_entries():
 
 def long_entries(work):
     """Start 30 mV outside each end of the bisection interval and just run for 136 us."""
-    codes = nearest(work, "revised")
-    grid = {r["id"]: r for r in grid_rows(work, "revised")}
+    codes, _ = selection(work, "revised")
+    grid = {r["id"]: r for r in grid_rows(work, "revised", codes)}
     for corner, vdd, temp in LONG:
         c = tuple(corner.split("-"))
         name = h.point_id(c, codes[c], vdd, temp)
-        if name not in grid:
-            continue
         runs = json.loads(grid[name]["evidence"])
         falling = [r["x"] for r in runs if r["late"] - r["early"] < -h.steady.DRIFT_FLOOR][-1]
         rising = [r["x"] for r in runs if r["late"] - r["early"] > h.steady.DRIFT_FLOOR][-1]
@@ -166,12 +175,14 @@ def write_csv(path, table):
 
 
 def summary(work, name):
-    codes = nearest(work, name)
+    codes, candidates = selection(work, name)
     points = []
-    for row in grid_rows(work, name):
+    for row in grid_rows(work, name, codes):
         corner, code, vdd, temp = h.parse_id(row["id"])
         status, interval = h.assess(row)
         point = dict(id=row["id"], corner="-".join(corner), vdd=vdd, temp=temp, status=status)
+        if len(candidates[corner]) > 1:
+            point["conditional_on_code"] = code
         if interval:
             point.update(error_low=interval[0] / h.F_TARGET - 1, error_high=interval[1] / h.F_TARGET - 1)
         points.append(point)
@@ -180,19 +191,21 @@ def summary(work, name):
     for corner, code in codes.items():
         mine = [p for p in good if p["corner"] == "-".join(corner)]
         corners["-".join(corner)] = dict(
-            code=code, points=len(mine),
-            min_error=min(p["error_low"] for p in mine), max_error=max(p["error_high"] for p in mine))
+            code=code, nearest_candidates=candidates[corner], conditional=len(candidates[corner]) > 1,
+            points=len(mine), min_error=min((p["error_low"] for p in mine), default=None),
+            max_error=max((p["error_high"] for p in mine), default=None))
     statuses = {}
     for p in points:
         statuses[p["status"]] = statuses.get(p["status"], 0) + 1
     bounds = {f"{b:g}": dict(
-        measured_misses=sum(p["error_low"] > b or p["error_high"] < -b for p in good),
+        provisional_misses=sum(p["error_low"] > b or p["error_high"] < -b for p in good),
         straddling=sum(not (p["error_low"] > b or p["error_high"] < -b)
                        and (p["error_high"] > b or p["error_low"] < -b) for p in good))
         for b in (0.025, 0.012)}
-    return dict(points=len(points), statuses=statuses, corners=corners, bounds=bounds,
-                widest_interval_ppm=max((p["error_high"] - p["error_low"]) * 1e6 for p in good),
-                min=min(good, key=lambda p: p["error_low"]), max=max(good, key=lambda p: p["error_high"]))
+    extremes = h.extrema(good) or {"min": None, "max": None}
+    return dict(status="provisional", points=len(points), statuses=statuses, corners=corners, bounds=bounds,
+                widest_interval_ppm=max(((p["error_high"] - p["error_low"]) * 1e6 for p in good), default=None),
+                **extremes)
 
 
 def main():
@@ -213,7 +226,7 @@ def main():
     elif command == "report":
         out = Path(sys.argv[3])
         out.mkdir(parents=True, exist_ok=True)
-        result = {}
+        result = {name: summary(work, name) for name in CORES}
         for name in CORES:
             for stage in ("cal", "grid", "retry"):
                 if not (work / name / stage).exists():
@@ -222,7 +235,6 @@ def main():
                 # The full run-by-run evidence stays in the archived logs.
                 write_csv(out / f"{name}-{stage}.csv",
                           [{k: v for k, v in r.items() if k != "evidence"} for r in table])
-            result[name] = summary(work, name)
         if (work / "long" / "report.json").exists():
             write_csv(out / "long.csv", collect_long(work / "long"))
         if (work / "archive" / "report.json").exists():

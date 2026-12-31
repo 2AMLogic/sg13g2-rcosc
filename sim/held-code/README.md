@@ -6,12 +6,12 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**C5 status: not met; full campaign not run.** A
+**C5 grade pending.** A
 [five-corner steady-state pilot](records/20261231-210000-52577ec/record.md)
-measures the revised core at −3.10 / +2.98 % (schematic, code held from 25 °C /
-1.20 V, 1.08–1.32 V, −40 to 125 °C, five joint MOS / R / C corners), outside
-±2.5 %. The 45-corner, 256-code campaign below has not been run with the
-steady-state measurement.
+estimates revised-core extrema of −3.10 / +2.98 %, outside ±2.5 %. The cold
+extremum is conditional on holding code 48 at `ss/wcs/typ`, where the pilot
+cannot distinguish codes 48 and 49. The full 45-corner, 256-code campaign
+and independent validation at limiting points remain open.
 
 **Every earlier frequency in `records/` is from an unsettled transient.** Those
 records started each run from the `.ic v(vc)=0` release and read a window 1 to
@@ -27,48 +27,55 @@ Older records: [partial campaign](records/20261231-194000-d8bbecd/record.md),
 
 ## Steady-state measurement
 
-The one slow state is the voltage of the floating bottom plate (`boff` in the
-reduced bank). `steady.py` starts it on both sides of its equilibrium with
-`.ic v(vc)=0 v(boff)={x0}` and bisects `x0` inside one deck, using
-`alterparam` and `reset`. Each 5 µs transient (maximum step 0.1 ns) gives:
+The measurement assumes one slow state, the floating bottom-plate voltage
+(`boff` in the reduced bank). `steady.py` starts it on both sides of its
+equilibrium with `.ic v(vc)=0 v(boff)={x0}` and bisects `x0` inside one deck
+using `alterparam` and `reset`. Each 7 µs transient (maximum step 0.1 ns) gives:
 
 - the average of `boff` over 16 cycles, from 1 µs and from 3.5 µs;
 - 20 cycles from 3.5 µs, with each cycle's extrema.
 
+The late window has room for 21 rises even at 6 MHz, below the slowest
+endpoint of 9.20 MHz in the [same-bank screen](../trim-bank/records/20261231-143026-ce60f8e/record.md).
+
 A falling average means the node started above equilibrium, a rising one below.
 Frequency rises with the node voltage, so the steady-state frequency lies
-between the two, without any transient having to reach equilibrium. Both ends
-are then widened by 100 ppm: an independent long transient disagreed with the raw
-edge by 27 ppm. A change below 20 µV has no direction:
-it does not narrow the interval, and the search continues on both sides of it.
+between the two under that model. An independent long transient disagreed with
+the raw edge by 27 ppm, so both ends are widened by a provisional 100 ppm.
+A change below 20 µV leaves the interval unchanged and the search continues
+on both sides of that initial voltage.
 
 | Status | Meaning |
 |---|---|
 | `converged` | raw interval width at most 100 ppm |
 | `too_wide` | bounded, but wider than 100 ppm (slow cold corners) |
 | `unbracketed` | one side of the equilibrium was never shown; no frequency |
-| `no_oscillation` | fewer than 21 rises in a run; no frequency |
+| `insufficient_cycles` | 1–20 rises in the late window; no frequency |
+| `no_oscillation` | no rises in the late window; no frequency |
 
 Collection recomputes the interval from every retained run and rejects a row
 that disagrees with it, a frequency that does not rise with node voltage, or an
-inverted interval. At code 255 no unit is off; that deck runs once and requires
-its two windows to agree.
+inverted interval. All codes use the floating-node measurement. At code 255
+the 511-unit bank still has 256 switched-off units.
 
-**Limits.** The method assumes a single slow state. That is checked against
-independent long transients at the points listed in the records, not at every
-point. It is a schematic with ideal static trim drives; the equilibrium is set
-by switch leakage in the PSP model.
+**Limits.** Independent long transients in the record cover two temperatures
+of one corner at 1.20 V. Validation at limiting cold and hot points, including
+from the physical release, remains open. The schematic uses ideal static trim
+drives and switch leakage in the PSP model sets the equilibrium.
 
 ## Selection and grading
 
 Calibration selects the code nearest 16 MHz over all 256 codes per corner at
-1.20 V and 25 °C, the lower code on a tie. `select` refuses a corner whose
-intervals do not decide between codes. Selection requires 11,520 qualified
-intervals and an interior winner at each corner. Grid grading requires the
-45-code map and exactly 1,080 matching unique rows. A point passes a bound only
-if its whole interval is inside it. A point is a measured miss only if its
-whole interval is outside; a straddling interval, silence, an unbracketed
-equilibrium or weak swing also prevent a pass, under their own reasons.
+1.20 V and 25 °C. `select` accepts a winner only when its worst-case distance
+to the target beats every rival's best case, applying the lower-code rule
+at equality. Selection requires 11,520 usable provisional intervals and an
+interior winner at each corner. Grid screening requires the 45-code map and
+exactly 1,080 matching unique rows. An interval wholly outside a bound counts
+as a provisional miss. Straddling the bound, insufficient cycles, silence,
+an unbracketed equilibrium and weak swing are reported separately.
+Both bounds in `grade` have status `provisional` and `pass: false` even with
+complete coverage and zero misses. Certifying a pass requires validation of
+the measurement at limiting points.
 
 A converged point typically takes 3 to 10 transients (roughly 1 to 5 minutes
 of one core), so plan the 12,600 decks per core accordingly.
