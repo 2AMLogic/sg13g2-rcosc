@@ -3,12 +3,17 @@ measured-neighbour rule behind each selected code."""
 
 import sys
 import unittest
-from pathlib import Path
+from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "trim-bank"))
+from sim.tests.test_trim_bank import load_script
 
-import span_campaign as span  # noqa: E402
-import span_grade  # noqa: E402
+# Another bench also has a script named analyze.py, and these import by name.
+loaded = {}
+for script in ("analyze", "make_requests", "core_campaign", "collect_core", "span_campaign",
+               "span_grade"):
+    with mock.patch.dict(sys.modules, loaded):
+        loaded[script] = load_script(script)
+span, span_grade = loaded["span_campaign"], loaded["span_grade"]
 
 
 def deck(config, **kwargs):

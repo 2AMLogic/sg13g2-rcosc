@@ -53,8 +53,8 @@ C {devices/ipin.sym} -200 1800 0 0 {name=p45 lab=tf12}
 C {devices/ipin.sym} -200 1840 0 0 {name=p46 lab=tf13}
 C {devices/ipin.sym} -200 1880 0 0 {name=p47 lab=tf14}
 C {sg13g2_pr/cap_cmim.sym} 0 0 0 0 {name=CC0_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -74,8 +74,8 @@ C {devices/lab_pin.sym} 180 0 0 0 {name=l4 lab=tc0}
 C {devices/lab_pin.sym} 220 30 0 0 {name=l5 lab=vss}
 C {devices/lab_pin.sym} 220 0 0 0 {name=l6 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 0 0 0 {name=CC0_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -95,8 +95,8 @@ C {devices/lab_pin.sym} 580 0 0 0 {name=l10 lab=tc0}
 C {devices/lab_pin.sym} 620 30 0 0 {name=l11 lab=vss}
 C {devices/lab_pin.sym} 620 0 0 0 {name=l12 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 0 0 0 {name=CC0_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -116,8 +116,8 @@ C {devices/lab_pin.sym} 980 0 0 0 {name=l16 lab=tc0}
 C {devices/lab_pin.sym} 1020 30 0 0 {name=l17 lab=vss}
 C {devices/lab_pin.sym} 1020 0 0 0 {name=l18 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 0 0 0 {name=CC0_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -137,8 +137,8 @@ C {devices/lab_pin.sym} 1380 0 0 0 {name=l22 lab=tc0}
 C {devices/lab_pin.sym} 1420 30 0 0 {name=l23 lab=vss}
 C {devices/lab_pin.sym} 1420 0 0 0 {name=l24 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 160 0 0 {name=CC0_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -158,8 +158,8 @@ C {devices/lab_pin.sym} 180 160 0 0 {name=l28 lab=tc0}
 C {devices/lab_pin.sym} 220 190 0 0 {name=l29 lab=vss}
 C {devices/lab_pin.sym} 220 160 0 0 {name=l30 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 160 0 0 {name=CC0_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -179,8 +179,8 @@ C {devices/lab_pin.sym} 580 160 0 0 {name=l34 lab=tc0}
 C {devices/lab_pin.sym} 620 190 0 0 {name=l35 lab=vss}
 C {devices/lab_pin.sym} 620 160 0 0 {name=l36 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 160 0 0 {name=CC0_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -200,8 +200,8 @@ C {devices/lab_pin.sym} 980 160 0 0 {name=l40 lab=tc0}
 C {devices/lab_pin.sym} 1020 190 0 0 {name=l41 lab=vss}
 C {devices/lab_pin.sym} 1020 160 0 0 {name=l42 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 160 0 0 {name=CC0_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -221,8 +221,8 @@ C {devices/lab_pin.sym} 1380 160 0 0 {name=l46 lab=tc0}
 C {devices/lab_pin.sym} 1420 190 0 0 {name=l47 lab=vss}
 C {devices/lab_pin.sym} 1420 160 0 0 {name=l48 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 320 0 0 {name=CC0_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -242,8 +242,8 @@ C {devices/lab_pin.sym} 180 320 0 0 {name=l52 lab=tc0}
 C {devices/lab_pin.sym} 220 350 0 0 {name=l53 lab=vss}
 C {devices/lab_pin.sym} 220 320 0 0 {name=l54 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 320 0 0 {name=CC0_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -263,8 +263,8 @@ C {devices/lab_pin.sym} 580 320 0 0 {name=l58 lab=tc0}
 C {devices/lab_pin.sym} 620 350 0 0 {name=l59 lab=vss}
 C {devices/lab_pin.sym} 620 320 0 0 {name=l60 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 320 0 0 {name=CC0_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -284,8 +284,8 @@ C {devices/lab_pin.sym} 980 320 0 0 {name=l64 lab=tc0}
 C {devices/lab_pin.sym} 1020 350 0 0 {name=l65 lab=vss}
 C {devices/lab_pin.sym} 1020 320 0 0 {name=l66 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 320 0 0 {name=CC0_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -305,8 +305,8 @@ C {devices/lab_pin.sym} 1380 320 0 0 {name=l70 lab=tc0}
 C {devices/lab_pin.sym} 1420 350 0 0 {name=l71 lab=vss}
 C {devices/lab_pin.sym} 1420 320 0 0 {name=l72 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 480 0 0 {name=CC0_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -326,8 +326,8 @@ C {devices/lab_pin.sym} 180 480 0 0 {name=l76 lab=tc0}
 C {devices/lab_pin.sym} 220 510 0 0 {name=l77 lab=vss}
 C {devices/lab_pin.sym} 220 480 0 0 {name=l78 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 480 0 0 {name=CC0_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -347,8 +347,8 @@ C {devices/lab_pin.sym} 580 480 0 0 {name=l82 lab=tc0}
 C {devices/lab_pin.sym} 620 510 0 0 {name=l83 lab=vss}
 C {devices/lab_pin.sym} 620 480 0 0 {name=l84 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 480 0 0 {name=CC0_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -368,8 +368,8 @@ C {devices/lab_pin.sym} 980 480 0 0 {name=l88 lab=tc0}
 C {devices/lab_pin.sym} 1020 510 0 0 {name=l89 lab=vss}
 C {devices/lab_pin.sym} 1020 480 0 0 {name=l90 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 480 0 0 {name=CC0_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -389,8 +389,8 @@ C {devices/lab_pin.sym} 1380 480 0 0 {name=l94 lab=tc0}
 C {devices/lab_pin.sym} 1420 510 0 0 {name=l95 lab=vss}
 C {devices/lab_pin.sym} 1420 480 0 0 {name=l96 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 640 0 0 {name=CC1_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -410,8 +410,8 @@ C {devices/lab_pin.sym} 180 640 0 0 {name=l100 lab=tc1}
 C {devices/lab_pin.sym} 220 670 0 0 {name=l101 lab=vss}
 C {devices/lab_pin.sym} 220 640 0 0 {name=l102 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 640 0 0 {name=CC1_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -431,8 +431,8 @@ C {devices/lab_pin.sym} 580 640 0 0 {name=l106 lab=tc1}
 C {devices/lab_pin.sym} 620 670 0 0 {name=l107 lab=vss}
 C {devices/lab_pin.sym} 620 640 0 0 {name=l108 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 640 0 0 {name=CC1_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -452,8 +452,8 @@ C {devices/lab_pin.sym} 980 640 0 0 {name=l112 lab=tc1}
 C {devices/lab_pin.sym} 1020 670 0 0 {name=l113 lab=vss}
 C {devices/lab_pin.sym} 1020 640 0 0 {name=l114 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 640 0 0 {name=CC1_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -473,8 +473,8 @@ C {devices/lab_pin.sym} 1380 640 0 0 {name=l118 lab=tc1}
 C {devices/lab_pin.sym} 1420 670 0 0 {name=l119 lab=vss}
 C {devices/lab_pin.sym} 1420 640 0 0 {name=l120 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 800 0 0 {name=CC1_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -494,8 +494,8 @@ C {devices/lab_pin.sym} 180 800 0 0 {name=l124 lab=tc1}
 C {devices/lab_pin.sym} 220 830 0 0 {name=l125 lab=vss}
 C {devices/lab_pin.sym} 220 800 0 0 {name=l126 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 800 0 0 {name=CC1_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -515,8 +515,8 @@ C {devices/lab_pin.sym} 580 800 0 0 {name=l130 lab=tc1}
 C {devices/lab_pin.sym} 620 830 0 0 {name=l131 lab=vss}
 C {devices/lab_pin.sym} 620 800 0 0 {name=l132 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 800 0 0 {name=CC1_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -536,8 +536,8 @@ C {devices/lab_pin.sym} 980 800 0 0 {name=l136 lab=tc1}
 C {devices/lab_pin.sym} 1020 830 0 0 {name=l137 lab=vss}
 C {devices/lab_pin.sym} 1020 800 0 0 {name=l138 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 800 0 0 {name=CC1_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -557,8 +557,8 @@ C {devices/lab_pin.sym} 1380 800 0 0 {name=l142 lab=tc1}
 C {devices/lab_pin.sym} 1420 830 0 0 {name=l143 lab=vss}
 C {devices/lab_pin.sym} 1420 800 0 0 {name=l144 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 960 0 0 {name=CC1_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -578,8 +578,8 @@ C {devices/lab_pin.sym} 180 960 0 0 {name=l148 lab=tc1}
 C {devices/lab_pin.sym} 220 990 0 0 {name=l149 lab=vss}
 C {devices/lab_pin.sym} 220 960 0 0 {name=l150 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 960 0 0 {name=CC1_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -599,8 +599,8 @@ C {devices/lab_pin.sym} 580 960 0 0 {name=l154 lab=tc1}
 C {devices/lab_pin.sym} 620 990 0 0 {name=l155 lab=vss}
 C {devices/lab_pin.sym} 620 960 0 0 {name=l156 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 960 0 0 {name=CC1_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -620,8 +620,8 @@ C {devices/lab_pin.sym} 980 960 0 0 {name=l160 lab=tc1}
 C {devices/lab_pin.sym} 1020 990 0 0 {name=l161 lab=vss}
 C {devices/lab_pin.sym} 1020 960 0 0 {name=l162 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 960 0 0 {name=CC1_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -641,8 +641,8 @@ C {devices/lab_pin.sym} 1380 960 0 0 {name=l166 lab=tc1}
 C {devices/lab_pin.sym} 1420 990 0 0 {name=l167 lab=vss}
 C {devices/lab_pin.sym} 1420 960 0 0 {name=l168 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 1120 0 0 {name=CC1_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -662,8 +662,8 @@ C {devices/lab_pin.sym} 180 1120 0 0 {name=l172 lab=tc1}
 C {devices/lab_pin.sym} 220 1150 0 0 {name=l173 lab=vss}
 C {devices/lab_pin.sym} 220 1120 0 0 {name=l174 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 1120 0 0 {name=CC1_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -683,8 +683,8 @@ C {devices/lab_pin.sym} 580 1120 0 0 {name=l178 lab=tc1}
 C {devices/lab_pin.sym} 620 1150 0 0 {name=l179 lab=vss}
 C {devices/lab_pin.sym} 620 1120 0 0 {name=l180 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 1120 0 0 {name=CC1_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -704,8 +704,8 @@ C {devices/lab_pin.sym} 980 1120 0 0 {name=l184 lab=tc1}
 C {devices/lab_pin.sym} 1020 1150 0 0 {name=l185 lab=vss}
 C {devices/lab_pin.sym} 1020 1120 0 0 {name=l186 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 1120 0 0 {name=CC1_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -725,8 +725,8 @@ C {devices/lab_pin.sym} 1380 1120 0 0 {name=l190 lab=tc1}
 C {devices/lab_pin.sym} 1420 1150 0 0 {name=l191 lab=vss}
 C {devices/lab_pin.sym} 1420 1120 0 0 {name=l192 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 1280 0 0 {name=CC2_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -746,8 +746,8 @@ C {devices/lab_pin.sym} 180 1280 0 0 {name=l196 lab=tc2}
 C {devices/lab_pin.sym} 220 1310 0 0 {name=l197 lab=vss}
 C {devices/lab_pin.sym} 220 1280 0 0 {name=l198 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 1280 0 0 {name=CC2_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -767,8 +767,8 @@ C {devices/lab_pin.sym} 580 1280 0 0 {name=l202 lab=tc2}
 C {devices/lab_pin.sym} 620 1310 0 0 {name=l203 lab=vss}
 C {devices/lab_pin.sym} 620 1280 0 0 {name=l204 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 1280 0 0 {name=CC2_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -788,8 +788,8 @@ C {devices/lab_pin.sym} 980 1280 0 0 {name=l208 lab=tc2}
 C {devices/lab_pin.sym} 1020 1310 0 0 {name=l209 lab=vss}
 C {devices/lab_pin.sym} 1020 1280 0 0 {name=l210 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 1280 0 0 {name=CC2_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -809,8 +809,8 @@ C {devices/lab_pin.sym} 1380 1280 0 0 {name=l214 lab=tc2}
 C {devices/lab_pin.sym} 1420 1310 0 0 {name=l215 lab=vss}
 C {devices/lab_pin.sym} 1420 1280 0 0 {name=l216 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 1440 0 0 {name=CC2_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -830,8 +830,8 @@ C {devices/lab_pin.sym} 180 1440 0 0 {name=l220 lab=tc2}
 C {devices/lab_pin.sym} 220 1470 0 0 {name=l221 lab=vss}
 C {devices/lab_pin.sym} 220 1440 0 0 {name=l222 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 1440 0 0 {name=CC2_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -851,8 +851,8 @@ C {devices/lab_pin.sym} 580 1440 0 0 {name=l226 lab=tc2}
 C {devices/lab_pin.sym} 620 1470 0 0 {name=l227 lab=vss}
 C {devices/lab_pin.sym} 620 1440 0 0 {name=l228 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 1440 0 0 {name=CC2_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -872,8 +872,8 @@ C {devices/lab_pin.sym} 980 1440 0 0 {name=l232 lab=tc2}
 C {devices/lab_pin.sym} 1020 1470 0 0 {name=l233 lab=vss}
 C {devices/lab_pin.sym} 1020 1440 0 0 {name=l234 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 1440 0 0 {name=CC2_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -893,8 +893,8 @@ C {devices/lab_pin.sym} 1380 1440 0 0 {name=l238 lab=tc2}
 C {devices/lab_pin.sym} 1420 1470 0 0 {name=l239 lab=vss}
 C {devices/lab_pin.sym} 1420 1440 0 0 {name=l240 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 1600 0 0 {name=CC2_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -914,8 +914,8 @@ C {devices/lab_pin.sym} 180 1600 0 0 {name=l244 lab=tc2}
 C {devices/lab_pin.sym} 220 1630 0 0 {name=l245 lab=vss}
 C {devices/lab_pin.sym} 220 1600 0 0 {name=l246 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 1600 0 0 {name=CC2_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -935,8 +935,8 @@ C {devices/lab_pin.sym} 580 1600 0 0 {name=l250 lab=tc2}
 C {devices/lab_pin.sym} 620 1630 0 0 {name=l251 lab=vss}
 C {devices/lab_pin.sym} 620 1600 0 0 {name=l252 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 1600 0 0 {name=CC2_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -956,8 +956,8 @@ C {devices/lab_pin.sym} 980 1600 0 0 {name=l256 lab=tc2}
 C {devices/lab_pin.sym} 1020 1630 0 0 {name=l257 lab=vss}
 C {devices/lab_pin.sym} 1020 1600 0 0 {name=l258 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 1600 0 0 {name=CC2_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -977,8 +977,8 @@ C {devices/lab_pin.sym} 1380 1600 0 0 {name=l262 lab=tc2}
 C {devices/lab_pin.sym} 1420 1630 0 0 {name=l263 lab=vss}
 C {devices/lab_pin.sym} 1420 1600 0 0 {name=l264 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 1760 0 0 {name=CC2_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -998,8 +998,8 @@ C {devices/lab_pin.sym} 180 1760 0 0 {name=l268 lab=tc2}
 C {devices/lab_pin.sym} 220 1790 0 0 {name=l269 lab=vss}
 C {devices/lab_pin.sym} 220 1760 0 0 {name=l270 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 1760 0 0 {name=CC2_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1019,8 +1019,8 @@ C {devices/lab_pin.sym} 580 1760 0 0 {name=l274 lab=tc2}
 C {devices/lab_pin.sym} 620 1790 0 0 {name=l275 lab=vss}
 C {devices/lab_pin.sym} 620 1760 0 0 {name=l276 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 1760 0 0 {name=CC2_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1040,8 +1040,8 @@ C {devices/lab_pin.sym} 980 1760 0 0 {name=l280 lab=tc2}
 C {devices/lab_pin.sym} 1020 1790 0 0 {name=l281 lab=vss}
 C {devices/lab_pin.sym} 1020 1760 0 0 {name=l282 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 1760 0 0 {name=CC2_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1061,8 +1061,8 @@ C {devices/lab_pin.sym} 1380 1760 0 0 {name=l286 lab=tc2}
 C {devices/lab_pin.sym} 1420 1790 0 0 {name=l287 lab=vss}
 C {devices/lab_pin.sym} 1420 1760 0 0 {name=l288 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 1920 0 0 {name=CC3_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1082,8 +1082,8 @@ C {devices/lab_pin.sym} 180 1920 0 0 {name=l292 lab=tc3}
 C {devices/lab_pin.sym} 220 1950 0 0 {name=l293 lab=vss}
 C {devices/lab_pin.sym} 220 1920 0 0 {name=l294 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 1920 0 0 {name=CC3_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1103,8 +1103,8 @@ C {devices/lab_pin.sym} 580 1920 0 0 {name=l298 lab=tc3}
 C {devices/lab_pin.sym} 620 1950 0 0 {name=l299 lab=vss}
 C {devices/lab_pin.sym} 620 1920 0 0 {name=l300 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 1920 0 0 {name=CC3_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1124,8 +1124,8 @@ C {devices/lab_pin.sym} 980 1920 0 0 {name=l304 lab=tc3}
 C {devices/lab_pin.sym} 1020 1950 0 0 {name=l305 lab=vss}
 C {devices/lab_pin.sym} 1020 1920 0 0 {name=l306 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 1920 0 0 {name=CC3_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1145,8 +1145,8 @@ C {devices/lab_pin.sym} 1380 1920 0 0 {name=l310 lab=tc3}
 C {devices/lab_pin.sym} 1420 1950 0 0 {name=l311 lab=vss}
 C {devices/lab_pin.sym} 1420 1920 0 0 {name=l312 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 2080 0 0 {name=CC3_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1166,8 +1166,8 @@ C {devices/lab_pin.sym} 180 2080 0 0 {name=l316 lab=tc3}
 C {devices/lab_pin.sym} 220 2110 0 0 {name=l317 lab=vss}
 C {devices/lab_pin.sym} 220 2080 0 0 {name=l318 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 2080 0 0 {name=CC3_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1187,8 +1187,8 @@ C {devices/lab_pin.sym} 580 2080 0 0 {name=l322 lab=tc3}
 C {devices/lab_pin.sym} 620 2110 0 0 {name=l323 lab=vss}
 C {devices/lab_pin.sym} 620 2080 0 0 {name=l324 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 2080 0 0 {name=CC3_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1208,8 +1208,8 @@ C {devices/lab_pin.sym} 980 2080 0 0 {name=l328 lab=tc3}
 C {devices/lab_pin.sym} 1020 2110 0 0 {name=l329 lab=vss}
 C {devices/lab_pin.sym} 1020 2080 0 0 {name=l330 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 2080 0 0 {name=CC3_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1229,8 +1229,8 @@ C {devices/lab_pin.sym} 1380 2080 0 0 {name=l334 lab=tc3}
 C {devices/lab_pin.sym} 1420 2110 0 0 {name=l335 lab=vss}
 C {devices/lab_pin.sym} 1420 2080 0 0 {name=l336 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 2240 0 0 {name=CC3_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1250,8 +1250,8 @@ C {devices/lab_pin.sym} 180 2240 0 0 {name=l340 lab=tc3}
 C {devices/lab_pin.sym} 220 2270 0 0 {name=l341 lab=vss}
 C {devices/lab_pin.sym} 220 2240 0 0 {name=l342 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 2240 0 0 {name=CC3_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1271,8 +1271,8 @@ C {devices/lab_pin.sym} 580 2240 0 0 {name=l346 lab=tc3}
 C {devices/lab_pin.sym} 620 2270 0 0 {name=l347 lab=vss}
 C {devices/lab_pin.sym} 620 2240 0 0 {name=l348 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 2240 0 0 {name=CC3_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1292,8 +1292,8 @@ C {devices/lab_pin.sym} 980 2240 0 0 {name=l352 lab=tc3}
 C {devices/lab_pin.sym} 1020 2270 0 0 {name=l353 lab=vss}
 C {devices/lab_pin.sym} 1020 2240 0 0 {name=l354 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 2240 0 0 {name=CC3_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1313,8 +1313,8 @@ C {devices/lab_pin.sym} 1380 2240 0 0 {name=l358 lab=tc3}
 C {devices/lab_pin.sym} 1420 2270 0 0 {name=l359 lab=vss}
 C {devices/lab_pin.sym} 1420 2240 0 0 {name=l360 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 2400 0 0 {name=CC3_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1334,8 +1334,8 @@ C {devices/lab_pin.sym} 180 2400 0 0 {name=l364 lab=tc3}
 C {devices/lab_pin.sym} 220 2430 0 0 {name=l365 lab=vss}
 C {devices/lab_pin.sym} 220 2400 0 0 {name=l366 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 2400 0 0 {name=CC3_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1355,8 +1355,8 @@ C {devices/lab_pin.sym} 580 2400 0 0 {name=l370 lab=tc3}
 C {devices/lab_pin.sym} 620 2430 0 0 {name=l371 lab=vss}
 C {devices/lab_pin.sym} 620 2400 0 0 {name=l372 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 2400 0 0 {name=CC3_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1376,8 +1376,8 @@ C {devices/lab_pin.sym} 980 2400 0 0 {name=l376 lab=tc3}
 C {devices/lab_pin.sym} 1020 2430 0 0 {name=l377 lab=vss}
 C {devices/lab_pin.sym} 1020 2400 0 0 {name=l378 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 2400 0 0 {name=CC3_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1397,8 +1397,8 @@ C {devices/lab_pin.sym} 1380 2400 0 0 {name=l382 lab=tc3}
 C {devices/lab_pin.sym} 1420 2430 0 0 {name=l383 lab=vss}
 C {devices/lab_pin.sym} 1420 2400 0 0 {name=l384 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 2560 0 0 {name=CC4_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1418,8 +1418,8 @@ C {devices/lab_pin.sym} 180 2560 0 0 {name=l388 lab=tc4}
 C {devices/lab_pin.sym} 220 2590 0 0 {name=l389 lab=vss}
 C {devices/lab_pin.sym} 220 2560 0 0 {name=l390 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 2560 0 0 {name=CC4_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1439,8 +1439,8 @@ C {devices/lab_pin.sym} 580 2560 0 0 {name=l394 lab=tc4}
 C {devices/lab_pin.sym} 620 2590 0 0 {name=l395 lab=vss}
 C {devices/lab_pin.sym} 620 2560 0 0 {name=l396 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 2560 0 0 {name=CC4_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1460,8 +1460,8 @@ C {devices/lab_pin.sym} 980 2560 0 0 {name=l400 lab=tc4}
 C {devices/lab_pin.sym} 1020 2590 0 0 {name=l401 lab=vss}
 C {devices/lab_pin.sym} 1020 2560 0 0 {name=l402 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 2560 0 0 {name=CC4_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1481,8 +1481,8 @@ C {devices/lab_pin.sym} 1380 2560 0 0 {name=l406 lab=tc4}
 C {devices/lab_pin.sym} 1420 2590 0 0 {name=l407 lab=vss}
 C {devices/lab_pin.sym} 1420 2560 0 0 {name=l408 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 2720 0 0 {name=CC4_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1502,8 +1502,8 @@ C {devices/lab_pin.sym} 180 2720 0 0 {name=l412 lab=tc4}
 C {devices/lab_pin.sym} 220 2750 0 0 {name=l413 lab=vss}
 C {devices/lab_pin.sym} 220 2720 0 0 {name=l414 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 2720 0 0 {name=CC4_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1523,8 +1523,8 @@ C {devices/lab_pin.sym} 580 2720 0 0 {name=l418 lab=tc4}
 C {devices/lab_pin.sym} 620 2750 0 0 {name=l419 lab=vss}
 C {devices/lab_pin.sym} 620 2720 0 0 {name=l420 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 2720 0 0 {name=CC4_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1544,8 +1544,8 @@ C {devices/lab_pin.sym} 980 2720 0 0 {name=l424 lab=tc4}
 C {devices/lab_pin.sym} 1020 2750 0 0 {name=l425 lab=vss}
 C {devices/lab_pin.sym} 1020 2720 0 0 {name=l426 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 2720 0 0 {name=CC4_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1565,8 +1565,8 @@ C {devices/lab_pin.sym} 1380 2720 0 0 {name=l430 lab=tc4}
 C {devices/lab_pin.sym} 1420 2750 0 0 {name=l431 lab=vss}
 C {devices/lab_pin.sym} 1420 2720 0 0 {name=l432 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 2880 0 0 {name=CC4_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1586,8 +1586,8 @@ C {devices/lab_pin.sym} 180 2880 0 0 {name=l436 lab=tc4}
 C {devices/lab_pin.sym} 220 2910 0 0 {name=l437 lab=vss}
 C {devices/lab_pin.sym} 220 2880 0 0 {name=l438 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 2880 0 0 {name=CC4_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1607,8 +1607,8 @@ C {devices/lab_pin.sym} 580 2880 0 0 {name=l442 lab=tc4}
 C {devices/lab_pin.sym} 620 2910 0 0 {name=l443 lab=vss}
 C {devices/lab_pin.sym} 620 2880 0 0 {name=l444 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 2880 0 0 {name=CC4_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1628,8 +1628,8 @@ C {devices/lab_pin.sym} 980 2880 0 0 {name=l448 lab=tc4}
 C {devices/lab_pin.sym} 1020 2910 0 0 {name=l449 lab=vss}
 C {devices/lab_pin.sym} 1020 2880 0 0 {name=l450 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 2880 0 0 {name=CC4_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1649,8 +1649,8 @@ C {devices/lab_pin.sym} 1380 2880 0 0 {name=l454 lab=tc4}
 C {devices/lab_pin.sym} 1420 2910 0 0 {name=l455 lab=vss}
 C {devices/lab_pin.sym} 1420 2880 0 0 {name=l456 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 3040 0 0 {name=CC4_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1670,8 +1670,8 @@ C {devices/lab_pin.sym} 180 3040 0 0 {name=l460 lab=tc4}
 C {devices/lab_pin.sym} 220 3070 0 0 {name=l461 lab=vss}
 C {devices/lab_pin.sym} 220 3040 0 0 {name=l462 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 3040 0 0 {name=CC4_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1691,8 +1691,8 @@ C {devices/lab_pin.sym} 580 3040 0 0 {name=l466 lab=tc4}
 C {devices/lab_pin.sym} 620 3070 0 0 {name=l467 lab=vss}
 C {devices/lab_pin.sym} 620 3040 0 0 {name=l468 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 3040 0 0 {name=CC4_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1712,8 +1712,8 @@ C {devices/lab_pin.sym} 980 3040 0 0 {name=l472 lab=tc4}
 C {devices/lab_pin.sym} 1020 3070 0 0 {name=l473 lab=vss}
 C {devices/lab_pin.sym} 1020 3040 0 0 {name=l474 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 3040 0 0 {name=CC4_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1733,8 +1733,8 @@ C {devices/lab_pin.sym} 1380 3040 0 0 {name=l478 lab=tc4}
 C {devices/lab_pin.sym} 1420 3070 0 0 {name=l479 lab=vss}
 C {devices/lab_pin.sym} 1420 3040 0 0 {name=l480 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 3200 0 0 {name=CC5_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1754,8 +1754,8 @@ C {devices/lab_pin.sym} 180 3200 0 0 {name=l484 lab=tc5}
 C {devices/lab_pin.sym} 220 3230 0 0 {name=l485 lab=vss}
 C {devices/lab_pin.sym} 220 3200 0 0 {name=l486 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 3200 0 0 {name=CC5_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1775,8 +1775,8 @@ C {devices/lab_pin.sym} 580 3200 0 0 {name=l490 lab=tc5}
 C {devices/lab_pin.sym} 620 3230 0 0 {name=l491 lab=vss}
 C {devices/lab_pin.sym} 620 3200 0 0 {name=l492 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 3200 0 0 {name=CC5_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1796,8 +1796,8 @@ C {devices/lab_pin.sym} 980 3200 0 0 {name=l496 lab=tc5}
 C {devices/lab_pin.sym} 1020 3230 0 0 {name=l497 lab=vss}
 C {devices/lab_pin.sym} 1020 3200 0 0 {name=l498 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 3200 0 0 {name=CC5_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1817,8 +1817,8 @@ C {devices/lab_pin.sym} 1380 3200 0 0 {name=l502 lab=tc5}
 C {devices/lab_pin.sym} 1420 3230 0 0 {name=l503 lab=vss}
 C {devices/lab_pin.sym} 1420 3200 0 0 {name=l504 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 3360 0 0 {name=CC5_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1838,8 +1838,8 @@ C {devices/lab_pin.sym} 180 3360 0 0 {name=l508 lab=tc5}
 C {devices/lab_pin.sym} 220 3390 0 0 {name=l509 lab=vss}
 C {devices/lab_pin.sym} 220 3360 0 0 {name=l510 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 3360 0 0 {name=CC5_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1859,8 +1859,8 @@ C {devices/lab_pin.sym} 580 3360 0 0 {name=l514 lab=tc5}
 C {devices/lab_pin.sym} 620 3390 0 0 {name=l515 lab=vss}
 C {devices/lab_pin.sym} 620 3360 0 0 {name=l516 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 3360 0 0 {name=CC5_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1880,8 +1880,8 @@ C {devices/lab_pin.sym} 980 3360 0 0 {name=l520 lab=tc5}
 C {devices/lab_pin.sym} 1020 3390 0 0 {name=l521 lab=vss}
 C {devices/lab_pin.sym} 1020 3360 0 0 {name=l522 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 3360 0 0 {name=CC5_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1901,8 +1901,8 @@ C {devices/lab_pin.sym} 1380 3360 0 0 {name=l526 lab=tc5}
 C {devices/lab_pin.sym} 1420 3390 0 0 {name=l527 lab=vss}
 C {devices/lab_pin.sym} 1420 3360 0 0 {name=l528 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 3520 0 0 {name=CC5_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1922,8 +1922,8 @@ C {devices/lab_pin.sym} 180 3520 0 0 {name=l532 lab=tc5}
 C {devices/lab_pin.sym} 220 3550 0 0 {name=l533 lab=vss}
 C {devices/lab_pin.sym} 220 3520 0 0 {name=l534 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 3520 0 0 {name=CC5_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1943,8 +1943,8 @@ C {devices/lab_pin.sym} 580 3520 0 0 {name=l538 lab=tc5}
 C {devices/lab_pin.sym} 620 3550 0 0 {name=l539 lab=vss}
 C {devices/lab_pin.sym} 620 3520 0 0 {name=l540 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 3520 0 0 {name=CC5_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1964,8 +1964,8 @@ C {devices/lab_pin.sym} 980 3520 0 0 {name=l544 lab=tc5}
 C {devices/lab_pin.sym} 1020 3550 0 0 {name=l545 lab=vss}
 C {devices/lab_pin.sym} 1020 3520 0 0 {name=l546 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 3520 0 0 {name=CC5_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -1985,8 +1985,8 @@ C {devices/lab_pin.sym} 1380 3520 0 0 {name=l550 lab=tc5}
 C {devices/lab_pin.sym} 1420 3550 0 0 {name=l551 lab=vss}
 C {devices/lab_pin.sym} 1420 3520 0 0 {name=l552 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 3680 0 0 {name=CC5_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2006,8 +2006,8 @@ C {devices/lab_pin.sym} 180 3680 0 0 {name=l556 lab=tc5}
 C {devices/lab_pin.sym} 220 3710 0 0 {name=l557 lab=vss}
 C {devices/lab_pin.sym} 220 3680 0 0 {name=l558 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 3680 0 0 {name=CC5_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2027,8 +2027,8 @@ C {devices/lab_pin.sym} 580 3680 0 0 {name=l562 lab=tc5}
 C {devices/lab_pin.sym} 620 3710 0 0 {name=l563 lab=vss}
 C {devices/lab_pin.sym} 620 3680 0 0 {name=l564 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 3680 0 0 {name=CC5_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2048,8 +2048,8 @@ C {devices/lab_pin.sym} 980 3680 0 0 {name=l568 lab=tc5}
 C {devices/lab_pin.sym} 1020 3710 0 0 {name=l569 lab=vss}
 C {devices/lab_pin.sym} 1020 3680 0 0 {name=l570 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 3680 0 0 {name=CC5_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2069,8 +2069,8 @@ C {devices/lab_pin.sym} 1380 3680 0 0 {name=l574 lab=tc5}
 C {devices/lab_pin.sym} 1420 3710 0 0 {name=l575 lab=vss}
 C {devices/lab_pin.sym} 1420 3680 0 0 {name=l576 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 3840 0 0 {name=CC6_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2090,8 +2090,8 @@ C {devices/lab_pin.sym} 180 3840 0 0 {name=l580 lab=tc6}
 C {devices/lab_pin.sym} 220 3870 0 0 {name=l581 lab=vss}
 C {devices/lab_pin.sym} 220 3840 0 0 {name=l582 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 3840 0 0 {name=CC6_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2111,8 +2111,8 @@ C {devices/lab_pin.sym} 580 3840 0 0 {name=l586 lab=tc6}
 C {devices/lab_pin.sym} 620 3870 0 0 {name=l587 lab=vss}
 C {devices/lab_pin.sym} 620 3840 0 0 {name=l588 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 3840 0 0 {name=CC6_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2132,8 +2132,8 @@ C {devices/lab_pin.sym} 980 3840 0 0 {name=l592 lab=tc6}
 C {devices/lab_pin.sym} 1020 3870 0 0 {name=l593 lab=vss}
 C {devices/lab_pin.sym} 1020 3840 0 0 {name=l594 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 3840 0 0 {name=CC6_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2153,8 +2153,8 @@ C {devices/lab_pin.sym} 1380 3840 0 0 {name=l598 lab=tc6}
 C {devices/lab_pin.sym} 1420 3870 0 0 {name=l599 lab=vss}
 C {devices/lab_pin.sym} 1420 3840 0 0 {name=l600 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 4000 0 0 {name=CC6_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2174,8 +2174,8 @@ C {devices/lab_pin.sym} 180 4000 0 0 {name=l604 lab=tc6}
 C {devices/lab_pin.sym} 220 4030 0 0 {name=l605 lab=vss}
 C {devices/lab_pin.sym} 220 4000 0 0 {name=l606 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 4000 0 0 {name=CC6_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2195,8 +2195,8 @@ C {devices/lab_pin.sym} 580 4000 0 0 {name=l610 lab=tc6}
 C {devices/lab_pin.sym} 620 4030 0 0 {name=l611 lab=vss}
 C {devices/lab_pin.sym} 620 4000 0 0 {name=l612 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 4000 0 0 {name=CC6_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2216,8 +2216,8 @@ C {devices/lab_pin.sym} 980 4000 0 0 {name=l616 lab=tc6}
 C {devices/lab_pin.sym} 1020 4030 0 0 {name=l617 lab=vss}
 C {devices/lab_pin.sym} 1020 4000 0 0 {name=l618 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 4000 0 0 {name=CC6_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2237,8 +2237,8 @@ C {devices/lab_pin.sym} 1380 4000 0 0 {name=l622 lab=tc6}
 C {devices/lab_pin.sym} 1420 4030 0 0 {name=l623 lab=vss}
 C {devices/lab_pin.sym} 1420 4000 0 0 {name=l624 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 4160 0 0 {name=CC6_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2258,8 +2258,8 @@ C {devices/lab_pin.sym} 180 4160 0 0 {name=l628 lab=tc6}
 C {devices/lab_pin.sym} 220 4190 0 0 {name=l629 lab=vss}
 C {devices/lab_pin.sym} 220 4160 0 0 {name=l630 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 4160 0 0 {name=CC6_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2279,8 +2279,8 @@ C {devices/lab_pin.sym} 580 4160 0 0 {name=l634 lab=tc6}
 C {devices/lab_pin.sym} 620 4190 0 0 {name=l635 lab=vss}
 C {devices/lab_pin.sym} 620 4160 0 0 {name=l636 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 4160 0 0 {name=CC6_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2300,8 +2300,8 @@ C {devices/lab_pin.sym} 980 4160 0 0 {name=l640 lab=tc6}
 C {devices/lab_pin.sym} 1020 4190 0 0 {name=l641 lab=vss}
 C {devices/lab_pin.sym} 1020 4160 0 0 {name=l642 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 4160 0 0 {name=CC6_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2321,8 +2321,8 @@ C {devices/lab_pin.sym} 1380 4160 0 0 {name=l646 lab=tc6}
 C {devices/lab_pin.sym} 1420 4190 0 0 {name=l647 lab=vss}
 C {devices/lab_pin.sym} 1420 4160 0 0 {name=l648 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 4320 0 0 {name=CC6_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2342,8 +2342,8 @@ C {devices/lab_pin.sym} 180 4320 0 0 {name=l652 lab=tc6}
 C {devices/lab_pin.sym} 220 4350 0 0 {name=l653 lab=vss}
 C {devices/lab_pin.sym} 220 4320 0 0 {name=l654 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 4320 0 0 {name=CC6_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2363,8 +2363,8 @@ C {devices/lab_pin.sym} 580 4320 0 0 {name=l658 lab=tc6}
 C {devices/lab_pin.sym} 620 4350 0 0 {name=l659 lab=vss}
 C {devices/lab_pin.sym} 620 4320 0 0 {name=l660 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 4320 0 0 {name=CC6_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2384,8 +2384,8 @@ C {devices/lab_pin.sym} 980 4320 0 0 {name=l664 lab=tc6}
 C {devices/lab_pin.sym} 1020 4350 0 0 {name=l665 lab=vss}
 C {devices/lab_pin.sym} 1020 4320 0 0 {name=l666 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 4320 0 0 {name=CC6_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2405,8 +2405,8 @@ C {devices/lab_pin.sym} 1380 4320 0 0 {name=l670 lab=tc6}
 C {devices/lab_pin.sym} 1420 4350 0 0 {name=l671 lab=vss}
 C {devices/lab_pin.sym} 1420 4320 0 0 {name=l672 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 4480 0 0 {name=CC7_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2426,8 +2426,8 @@ C {devices/lab_pin.sym} 180 4480 0 0 {name=l676 lab=tc7}
 C {devices/lab_pin.sym} 220 4510 0 0 {name=l677 lab=vss}
 C {devices/lab_pin.sym} 220 4480 0 0 {name=l678 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 4480 0 0 {name=CC7_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2447,8 +2447,8 @@ C {devices/lab_pin.sym} 580 4480 0 0 {name=l682 lab=tc7}
 C {devices/lab_pin.sym} 620 4510 0 0 {name=l683 lab=vss}
 C {devices/lab_pin.sym} 620 4480 0 0 {name=l684 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 4480 0 0 {name=CC7_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2468,8 +2468,8 @@ C {devices/lab_pin.sym} 980 4480 0 0 {name=l688 lab=tc7}
 C {devices/lab_pin.sym} 1020 4510 0 0 {name=l689 lab=vss}
 C {devices/lab_pin.sym} 1020 4480 0 0 {name=l690 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 4480 0 0 {name=CC7_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2489,8 +2489,8 @@ C {devices/lab_pin.sym} 1380 4480 0 0 {name=l694 lab=tc7}
 C {devices/lab_pin.sym} 1420 4510 0 0 {name=l695 lab=vss}
 C {devices/lab_pin.sym} 1420 4480 0 0 {name=l696 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 4640 0 0 {name=CC7_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2510,8 +2510,8 @@ C {devices/lab_pin.sym} 180 4640 0 0 {name=l700 lab=tc7}
 C {devices/lab_pin.sym} 220 4670 0 0 {name=l701 lab=vss}
 C {devices/lab_pin.sym} 220 4640 0 0 {name=l702 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 4640 0 0 {name=CC7_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2531,8 +2531,8 @@ C {devices/lab_pin.sym} 580 4640 0 0 {name=l706 lab=tc7}
 C {devices/lab_pin.sym} 620 4670 0 0 {name=l707 lab=vss}
 C {devices/lab_pin.sym} 620 4640 0 0 {name=l708 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 4640 0 0 {name=CC7_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2552,8 +2552,8 @@ C {devices/lab_pin.sym} 980 4640 0 0 {name=l712 lab=tc7}
 C {devices/lab_pin.sym} 1020 4670 0 0 {name=l713 lab=vss}
 C {devices/lab_pin.sym} 1020 4640 0 0 {name=l714 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 4640 0 0 {name=CC7_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2573,8 +2573,8 @@ C {devices/lab_pin.sym} 1380 4640 0 0 {name=l718 lab=tc7}
 C {devices/lab_pin.sym} 1420 4670 0 0 {name=l719 lab=vss}
 C {devices/lab_pin.sym} 1420 4640 0 0 {name=l720 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 4800 0 0 {name=CC7_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2594,8 +2594,8 @@ C {devices/lab_pin.sym} 180 4800 0 0 {name=l724 lab=tc7}
 C {devices/lab_pin.sym} 220 4830 0 0 {name=l725 lab=vss}
 C {devices/lab_pin.sym} 220 4800 0 0 {name=l726 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 4800 0 0 {name=CC7_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2615,8 +2615,8 @@ C {devices/lab_pin.sym} 580 4800 0 0 {name=l730 lab=tc7}
 C {devices/lab_pin.sym} 620 4830 0 0 {name=l731 lab=vss}
 C {devices/lab_pin.sym} 620 4800 0 0 {name=l732 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 4800 0 0 {name=CC7_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2636,8 +2636,8 @@ C {devices/lab_pin.sym} 980 4800 0 0 {name=l736 lab=tc7}
 C {devices/lab_pin.sym} 1020 4830 0 0 {name=l737 lab=vss}
 C {devices/lab_pin.sym} 1020 4800 0 0 {name=l738 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 4800 0 0 {name=CC7_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2657,8 +2657,8 @@ C {devices/lab_pin.sym} 1380 4800 0 0 {name=l742 lab=tc7}
 C {devices/lab_pin.sym} 1420 4830 0 0 {name=l743 lab=vss}
 C {devices/lab_pin.sym} 1420 4800 0 0 {name=l744 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 4960 0 0 {name=CC7_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2678,8 +2678,8 @@ C {devices/lab_pin.sym} 180 4960 0 0 {name=l748 lab=tc7}
 C {devices/lab_pin.sym} 220 4990 0 0 {name=l749 lab=vss}
 C {devices/lab_pin.sym} 220 4960 0 0 {name=l750 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 4960 0 0 {name=CC7_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2699,8 +2699,8 @@ C {devices/lab_pin.sym} 580 4960 0 0 {name=l754 lab=tc7}
 C {devices/lab_pin.sym} 620 4990 0 0 {name=l755 lab=vss}
 C {devices/lab_pin.sym} 620 4960 0 0 {name=l756 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 4960 0 0 {name=CC7_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2720,8 +2720,8 @@ C {devices/lab_pin.sym} 980 4960 0 0 {name=l760 lab=tc7}
 C {devices/lab_pin.sym} 1020 4990 0 0 {name=l761 lab=vss}
 C {devices/lab_pin.sym} 1020 4960 0 0 {name=l762 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 4960 0 0 {name=CC7_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2741,8 +2741,8 @@ C {devices/lab_pin.sym} 1380 4960 0 0 {name=l766 lab=tc7}
 C {devices/lab_pin.sym} 1420 4990 0 0 {name=l767 lab=vss}
 C {devices/lab_pin.sym} 1420 4960 0 0 {name=l768 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 5120 0 0 {name=CC8_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2762,8 +2762,8 @@ C {devices/lab_pin.sym} 180 5120 0 0 {name=l772 lab=tc8}
 C {devices/lab_pin.sym} 220 5150 0 0 {name=l773 lab=vss}
 C {devices/lab_pin.sym} 220 5120 0 0 {name=l774 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 5120 0 0 {name=CC8_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2783,8 +2783,8 @@ C {devices/lab_pin.sym} 580 5120 0 0 {name=l778 lab=tc8}
 C {devices/lab_pin.sym} 620 5150 0 0 {name=l779 lab=vss}
 C {devices/lab_pin.sym} 620 5120 0 0 {name=l780 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 5120 0 0 {name=CC8_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2804,8 +2804,8 @@ C {devices/lab_pin.sym} 980 5120 0 0 {name=l784 lab=tc8}
 C {devices/lab_pin.sym} 1020 5150 0 0 {name=l785 lab=vss}
 C {devices/lab_pin.sym} 1020 5120 0 0 {name=l786 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 5120 0 0 {name=CC8_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2825,8 +2825,8 @@ C {devices/lab_pin.sym} 1380 5120 0 0 {name=l790 lab=tc8}
 C {devices/lab_pin.sym} 1420 5150 0 0 {name=l791 lab=vss}
 C {devices/lab_pin.sym} 1420 5120 0 0 {name=l792 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 5280 0 0 {name=CC8_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2846,8 +2846,8 @@ C {devices/lab_pin.sym} 180 5280 0 0 {name=l796 lab=tc8}
 C {devices/lab_pin.sym} 220 5310 0 0 {name=l797 lab=vss}
 C {devices/lab_pin.sym} 220 5280 0 0 {name=l798 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 5280 0 0 {name=CC8_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2867,8 +2867,8 @@ C {devices/lab_pin.sym} 580 5280 0 0 {name=l802 lab=tc8}
 C {devices/lab_pin.sym} 620 5310 0 0 {name=l803 lab=vss}
 C {devices/lab_pin.sym} 620 5280 0 0 {name=l804 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 5280 0 0 {name=CC8_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2888,8 +2888,8 @@ C {devices/lab_pin.sym} 980 5280 0 0 {name=l808 lab=tc8}
 C {devices/lab_pin.sym} 1020 5310 0 0 {name=l809 lab=vss}
 C {devices/lab_pin.sym} 1020 5280 0 0 {name=l810 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 5280 0 0 {name=CC8_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2909,8 +2909,8 @@ C {devices/lab_pin.sym} 1380 5280 0 0 {name=l814 lab=tc8}
 C {devices/lab_pin.sym} 1420 5310 0 0 {name=l815 lab=vss}
 C {devices/lab_pin.sym} 1420 5280 0 0 {name=l816 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 5440 0 0 {name=CC8_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2930,8 +2930,8 @@ C {devices/lab_pin.sym} 180 5440 0 0 {name=l820 lab=tc8}
 C {devices/lab_pin.sym} 220 5470 0 0 {name=l821 lab=vss}
 C {devices/lab_pin.sym} 220 5440 0 0 {name=l822 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 5440 0 0 {name=CC8_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2951,8 +2951,8 @@ C {devices/lab_pin.sym} 580 5440 0 0 {name=l826 lab=tc8}
 C {devices/lab_pin.sym} 620 5470 0 0 {name=l827 lab=vss}
 C {devices/lab_pin.sym} 620 5440 0 0 {name=l828 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 5440 0 0 {name=CC8_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2972,8 +2972,8 @@ C {devices/lab_pin.sym} 980 5440 0 0 {name=l832 lab=tc8}
 C {devices/lab_pin.sym} 1020 5470 0 0 {name=l833 lab=vss}
 C {devices/lab_pin.sym} 1020 5440 0 0 {name=l834 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 5440 0 0 {name=CC8_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -2993,8 +2993,8 @@ C {devices/lab_pin.sym} 1380 5440 0 0 {name=l838 lab=tc8}
 C {devices/lab_pin.sym} 1420 5470 0 0 {name=l839 lab=vss}
 C {devices/lab_pin.sym} 1420 5440 0 0 {name=l840 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 5600 0 0 {name=CC8_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3014,8 +3014,8 @@ C {devices/lab_pin.sym} 180 5600 0 0 {name=l844 lab=tc8}
 C {devices/lab_pin.sym} 220 5630 0 0 {name=l845 lab=vss}
 C {devices/lab_pin.sym} 220 5600 0 0 {name=l846 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 5600 0 0 {name=CC8_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3035,8 +3035,8 @@ C {devices/lab_pin.sym} 580 5600 0 0 {name=l850 lab=tc8}
 C {devices/lab_pin.sym} 620 5630 0 0 {name=l851 lab=vss}
 C {devices/lab_pin.sym} 620 5600 0 0 {name=l852 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 5600 0 0 {name=CC8_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3056,8 +3056,8 @@ C {devices/lab_pin.sym} 980 5600 0 0 {name=l856 lab=tc8}
 C {devices/lab_pin.sym} 1020 5630 0 0 {name=l857 lab=vss}
 C {devices/lab_pin.sym} 1020 5600 0 0 {name=l858 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 5600 0 0 {name=CC8_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3077,8 +3077,8 @@ C {devices/lab_pin.sym} 1380 5600 0 0 {name=l862 lab=tc8}
 C {devices/lab_pin.sym} 1420 5630 0 0 {name=l863 lab=vss}
 C {devices/lab_pin.sym} 1420 5600 0 0 {name=l864 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 5760 0 0 {name=CC9_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3098,8 +3098,8 @@ C {devices/lab_pin.sym} 180 5760 0 0 {name=l868 lab=tc9}
 C {devices/lab_pin.sym} 220 5790 0 0 {name=l869 lab=vss}
 C {devices/lab_pin.sym} 220 5760 0 0 {name=l870 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 5760 0 0 {name=CC9_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3119,8 +3119,8 @@ C {devices/lab_pin.sym} 580 5760 0 0 {name=l874 lab=tc9}
 C {devices/lab_pin.sym} 620 5790 0 0 {name=l875 lab=vss}
 C {devices/lab_pin.sym} 620 5760 0 0 {name=l876 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 5760 0 0 {name=CC9_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3140,8 +3140,8 @@ C {devices/lab_pin.sym} 980 5760 0 0 {name=l880 lab=tc9}
 C {devices/lab_pin.sym} 1020 5790 0 0 {name=l881 lab=vss}
 C {devices/lab_pin.sym} 1020 5760 0 0 {name=l882 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 5760 0 0 {name=CC9_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3161,8 +3161,8 @@ C {devices/lab_pin.sym} 1380 5760 0 0 {name=l886 lab=tc9}
 C {devices/lab_pin.sym} 1420 5790 0 0 {name=l887 lab=vss}
 C {devices/lab_pin.sym} 1420 5760 0 0 {name=l888 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 5920 0 0 {name=CC9_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3182,8 +3182,8 @@ C {devices/lab_pin.sym} 180 5920 0 0 {name=l892 lab=tc9}
 C {devices/lab_pin.sym} 220 5950 0 0 {name=l893 lab=vss}
 C {devices/lab_pin.sym} 220 5920 0 0 {name=l894 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 5920 0 0 {name=CC9_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3203,8 +3203,8 @@ C {devices/lab_pin.sym} 580 5920 0 0 {name=l898 lab=tc9}
 C {devices/lab_pin.sym} 620 5950 0 0 {name=l899 lab=vss}
 C {devices/lab_pin.sym} 620 5920 0 0 {name=l900 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 5920 0 0 {name=CC9_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3224,8 +3224,8 @@ C {devices/lab_pin.sym} 980 5920 0 0 {name=l904 lab=tc9}
 C {devices/lab_pin.sym} 1020 5950 0 0 {name=l905 lab=vss}
 C {devices/lab_pin.sym} 1020 5920 0 0 {name=l906 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 5920 0 0 {name=CC9_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3245,8 +3245,8 @@ C {devices/lab_pin.sym} 1380 5920 0 0 {name=l910 lab=tc9}
 C {devices/lab_pin.sym} 1420 5950 0 0 {name=l911 lab=vss}
 C {devices/lab_pin.sym} 1420 5920 0 0 {name=l912 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 6080 0 0 {name=CC9_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3266,8 +3266,8 @@ C {devices/lab_pin.sym} 180 6080 0 0 {name=l916 lab=tc9}
 C {devices/lab_pin.sym} 220 6110 0 0 {name=l917 lab=vss}
 C {devices/lab_pin.sym} 220 6080 0 0 {name=l918 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 6080 0 0 {name=CC9_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3287,8 +3287,8 @@ C {devices/lab_pin.sym} 580 6080 0 0 {name=l922 lab=tc9}
 C {devices/lab_pin.sym} 620 6110 0 0 {name=l923 lab=vss}
 C {devices/lab_pin.sym} 620 6080 0 0 {name=l924 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 6080 0 0 {name=CC9_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3308,8 +3308,8 @@ C {devices/lab_pin.sym} 980 6080 0 0 {name=l928 lab=tc9}
 C {devices/lab_pin.sym} 1020 6110 0 0 {name=l929 lab=vss}
 C {devices/lab_pin.sym} 1020 6080 0 0 {name=l930 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 6080 0 0 {name=CC9_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3329,8 +3329,8 @@ C {devices/lab_pin.sym} 1380 6080 0 0 {name=l934 lab=tc9}
 C {devices/lab_pin.sym} 1420 6110 0 0 {name=l935 lab=vss}
 C {devices/lab_pin.sym} 1420 6080 0 0 {name=l936 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 6240 0 0 {name=CC9_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3350,8 +3350,8 @@ C {devices/lab_pin.sym} 180 6240 0 0 {name=l940 lab=tc9}
 C {devices/lab_pin.sym} 220 6270 0 0 {name=l941 lab=vss}
 C {devices/lab_pin.sym} 220 6240 0 0 {name=l942 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 6240 0 0 {name=CC9_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3371,8 +3371,8 @@ C {devices/lab_pin.sym} 580 6240 0 0 {name=l946 lab=tc9}
 C {devices/lab_pin.sym} 620 6270 0 0 {name=l947 lab=vss}
 C {devices/lab_pin.sym} 620 6240 0 0 {name=l948 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 6240 0 0 {name=CC9_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3392,8 +3392,8 @@ C {devices/lab_pin.sym} 980 6240 0 0 {name=l952 lab=tc9}
 C {devices/lab_pin.sym} 1020 6270 0 0 {name=l953 lab=vss}
 C {devices/lab_pin.sym} 1020 6240 0 0 {name=l954 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 6240 0 0 {name=CC9_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3413,8 +3413,8 @@ C {devices/lab_pin.sym} 1380 6240 0 0 {name=l958 lab=tc9}
 C {devices/lab_pin.sym} 1420 6270 0 0 {name=l959 lab=vss}
 C {devices/lab_pin.sym} 1420 6240 0 0 {name=l960 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 6400 0 0 {name=CC10_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3434,8 +3434,8 @@ C {devices/lab_pin.sym} 180 6400 0 0 {name=l964 lab=tc10}
 C {devices/lab_pin.sym} 220 6430 0 0 {name=l965 lab=vss}
 C {devices/lab_pin.sym} 220 6400 0 0 {name=l966 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 6400 0 0 {name=CC10_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3455,8 +3455,8 @@ C {devices/lab_pin.sym} 580 6400 0 0 {name=l970 lab=tc10}
 C {devices/lab_pin.sym} 620 6430 0 0 {name=l971 lab=vss}
 C {devices/lab_pin.sym} 620 6400 0 0 {name=l972 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 6400 0 0 {name=CC10_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3476,8 +3476,8 @@ C {devices/lab_pin.sym} 980 6400 0 0 {name=l976 lab=tc10}
 C {devices/lab_pin.sym} 1020 6430 0 0 {name=l977 lab=vss}
 C {devices/lab_pin.sym} 1020 6400 0 0 {name=l978 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 6400 0 0 {name=CC10_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3497,8 +3497,8 @@ C {devices/lab_pin.sym} 1380 6400 0 0 {name=l982 lab=tc10}
 C {devices/lab_pin.sym} 1420 6430 0 0 {name=l983 lab=vss}
 C {devices/lab_pin.sym} 1420 6400 0 0 {name=l984 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 6560 0 0 {name=CC10_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3518,8 +3518,8 @@ C {devices/lab_pin.sym} 180 6560 0 0 {name=l988 lab=tc10}
 C {devices/lab_pin.sym} 220 6590 0 0 {name=l989 lab=vss}
 C {devices/lab_pin.sym} 220 6560 0 0 {name=l990 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 6560 0 0 {name=CC10_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3539,8 +3539,8 @@ C {devices/lab_pin.sym} 580 6560 0 0 {name=l994 lab=tc10}
 C {devices/lab_pin.sym} 620 6590 0 0 {name=l995 lab=vss}
 C {devices/lab_pin.sym} 620 6560 0 0 {name=l996 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 6560 0 0 {name=CC10_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3560,8 +3560,8 @@ C {devices/lab_pin.sym} 980 6560 0 0 {name=l1000 lab=tc10}
 C {devices/lab_pin.sym} 1020 6590 0 0 {name=l1001 lab=vss}
 C {devices/lab_pin.sym} 1020 6560 0 0 {name=l1002 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 6560 0 0 {name=CC10_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3581,8 +3581,8 @@ C {devices/lab_pin.sym} 1380 6560 0 0 {name=l1006 lab=tc10}
 C {devices/lab_pin.sym} 1420 6590 0 0 {name=l1007 lab=vss}
 C {devices/lab_pin.sym} 1420 6560 0 0 {name=l1008 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 6720 0 0 {name=CC10_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3602,8 +3602,8 @@ C {devices/lab_pin.sym} 180 6720 0 0 {name=l1012 lab=tc10}
 C {devices/lab_pin.sym} 220 6750 0 0 {name=l1013 lab=vss}
 C {devices/lab_pin.sym} 220 6720 0 0 {name=l1014 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 6720 0 0 {name=CC10_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3623,8 +3623,8 @@ C {devices/lab_pin.sym} 580 6720 0 0 {name=l1018 lab=tc10}
 C {devices/lab_pin.sym} 620 6750 0 0 {name=l1019 lab=vss}
 C {devices/lab_pin.sym} 620 6720 0 0 {name=l1020 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 6720 0 0 {name=CC10_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3644,8 +3644,8 @@ C {devices/lab_pin.sym} 980 6720 0 0 {name=l1024 lab=tc10}
 C {devices/lab_pin.sym} 1020 6750 0 0 {name=l1025 lab=vss}
 C {devices/lab_pin.sym} 1020 6720 0 0 {name=l1026 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 6720 0 0 {name=CC10_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3665,8 +3665,8 @@ C {devices/lab_pin.sym} 1380 6720 0 0 {name=l1030 lab=tc10}
 C {devices/lab_pin.sym} 1420 6750 0 0 {name=l1031 lab=vss}
 C {devices/lab_pin.sym} 1420 6720 0 0 {name=l1032 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 6880 0 0 {name=CC10_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3686,8 +3686,8 @@ C {devices/lab_pin.sym} 180 6880 0 0 {name=l1036 lab=tc10}
 C {devices/lab_pin.sym} 220 6910 0 0 {name=l1037 lab=vss}
 C {devices/lab_pin.sym} 220 6880 0 0 {name=l1038 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 6880 0 0 {name=CC10_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3707,8 +3707,8 @@ C {devices/lab_pin.sym} 580 6880 0 0 {name=l1042 lab=tc10}
 C {devices/lab_pin.sym} 620 6910 0 0 {name=l1043 lab=vss}
 C {devices/lab_pin.sym} 620 6880 0 0 {name=l1044 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 6880 0 0 {name=CC10_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3728,8 +3728,8 @@ C {devices/lab_pin.sym} 980 6880 0 0 {name=l1048 lab=tc10}
 C {devices/lab_pin.sym} 1020 6910 0 0 {name=l1049 lab=vss}
 C {devices/lab_pin.sym} 1020 6880 0 0 {name=l1050 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 6880 0 0 {name=CC10_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3749,8 +3749,8 @@ C {devices/lab_pin.sym} 1380 6880 0 0 {name=l1054 lab=tc10}
 C {devices/lab_pin.sym} 1420 6910 0 0 {name=l1055 lab=vss}
 C {devices/lab_pin.sym} 1420 6880 0 0 {name=l1056 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 7040 0 0 {name=CC11_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3770,8 +3770,8 @@ C {devices/lab_pin.sym} 180 7040 0 0 {name=l1060 lab=tc11}
 C {devices/lab_pin.sym} 220 7070 0 0 {name=l1061 lab=vss}
 C {devices/lab_pin.sym} 220 7040 0 0 {name=l1062 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 7040 0 0 {name=CC11_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3791,8 +3791,8 @@ C {devices/lab_pin.sym} 580 7040 0 0 {name=l1066 lab=tc11}
 C {devices/lab_pin.sym} 620 7070 0 0 {name=l1067 lab=vss}
 C {devices/lab_pin.sym} 620 7040 0 0 {name=l1068 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 7040 0 0 {name=CC11_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3812,8 +3812,8 @@ C {devices/lab_pin.sym} 980 7040 0 0 {name=l1072 lab=tc11}
 C {devices/lab_pin.sym} 1020 7070 0 0 {name=l1073 lab=vss}
 C {devices/lab_pin.sym} 1020 7040 0 0 {name=l1074 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 7040 0 0 {name=CC11_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3833,8 +3833,8 @@ C {devices/lab_pin.sym} 1380 7040 0 0 {name=l1078 lab=tc11}
 C {devices/lab_pin.sym} 1420 7070 0 0 {name=l1079 lab=vss}
 C {devices/lab_pin.sym} 1420 7040 0 0 {name=l1080 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 7200 0 0 {name=CC11_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3854,8 +3854,8 @@ C {devices/lab_pin.sym} 180 7200 0 0 {name=l1084 lab=tc11}
 C {devices/lab_pin.sym} 220 7230 0 0 {name=l1085 lab=vss}
 C {devices/lab_pin.sym} 220 7200 0 0 {name=l1086 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 7200 0 0 {name=CC11_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3875,8 +3875,8 @@ C {devices/lab_pin.sym} 580 7200 0 0 {name=l1090 lab=tc11}
 C {devices/lab_pin.sym} 620 7230 0 0 {name=l1091 lab=vss}
 C {devices/lab_pin.sym} 620 7200 0 0 {name=l1092 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 7200 0 0 {name=CC11_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3896,8 +3896,8 @@ C {devices/lab_pin.sym} 980 7200 0 0 {name=l1096 lab=tc11}
 C {devices/lab_pin.sym} 1020 7230 0 0 {name=l1097 lab=vss}
 C {devices/lab_pin.sym} 1020 7200 0 0 {name=l1098 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 7200 0 0 {name=CC11_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3917,8 +3917,8 @@ C {devices/lab_pin.sym} 1380 7200 0 0 {name=l1102 lab=tc11}
 C {devices/lab_pin.sym} 1420 7230 0 0 {name=l1103 lab=vss}
 C {devices/lab_pin.sym} 1420 7200 0 0 {name=l1104 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 7360 0 0 {name=CC11_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3938,8 +3938,8 @@ C {devices/lab_pin.sym} 180 7360 0 0 {name=l1108 lab=tc11}
 C {devices/lab_pin.sym} 220 7390 0 0 {name=l1109 lab=vss}
 C {devices/lab_pin.sym} 220 7360 0 0 {name=l1110 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 7360 0 0 {name=CC11_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3959,8 +3959,8 @@ C {devices/lab_pin.sym} 580 7360 0 0 {name=l1114 lab=tc11}
 C {devices/lab_pin.sym} 620 7390 0 0 {name=l1115 lab=vss}
 C {devices/lab_pin.sym} 620 7360 0 0 {name=l1116 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 7360 0 0 {name=CC11_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -3980,8 +3980,8 @@ C {devices/lab_pin.sym} 980 7360 0 0 {name=l1120 lab=tc11}
 C {devices/lab_pin.sym} 1020 7390 0 0 {name=l1121 lab=vss}
 C {devices/lab_pin.sym} 1020 7360 0 0 {name=l1122 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 7360 0 0 {name=CC11_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4001,8 +4001,8 @@ C {devices/lab_pin.sym} 1380 7360 0 0 {name=l1126 lab=tc11}
 C {devices/lab_pin.sym} 1420 7390 0 0 {name=l1127 lab=vss}
 C {devices/lab_pin.sym} 1420 7360 0 0 {name=l1128 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 7520 0 0 {name=CC11_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4022,8 +4022,8 @@ C {devices/lab_pin.sym} 180 7520 0 0 {name=l1132 lab=tc11}
 C {devices/lab_pin.sym} 220 7550 0 0 {name=l1133 lab=vss}
 C {devices/lab_pin.sym} 220 7520 0 0 {name=l1134 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 7520 0 0 {name=CC11_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4043,8 +4043,8 @@ C {devices/lab_pin.sym} 580 7520 0 0 {name=l1138 lab=tc11}
 C {devices/lab_pin.sym} 620 7550 0 0 {name=l1139 lab=vss}
 C {devices/lab_pin.sym} 620 7520 0 0 {name=l1140 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 7520 0 0 {name=CC11_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4064,8 +4064,8 @@ C {devices/lab_pin.sym} 980 7520 0 0 {name=l1144 lab=tc11}
 C {devices/lab_pin.sym} 1020 7550 0 0 {name=l1145 lab=vss}
 C {devices/lab_pin.sym} 1020 7520 0 0 {name=l1146 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 7520 0 0 {name=CC11_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4085,8 +4085,8 @@ C {devices/lab_pin.sym} 1380 7520 0 0 {name=l1150 lab=tc11}
 C {devices/lab_pin.sym} 1420 7550 0 0 {name=l1151 lab=vss}
 C {devices/lab_pin.sym} 1420 7520 0 0 {name=l1152 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 7680 0 0 {name=CC12_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4106,8 +4106,8 @@ C {devices/lab_pin.sym} 180 7680 0 0 {name=l1156 lab=tc12}
 C {devices/lab_pin.sym} 220 7710 0 0 {name=l1157 lab=vss}
 C {devices/lab_pin.sym} 220 7680 0 0 {name=l1158 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 7680 0 0 {name=CC12_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4127,8 +4127,8 @@ C {devices/lab_pin.sym} 580 7680 0 0 {name=l1162 lab=tc12}
 C {devices/lab_pin.sym} 620 7710 0 0 {name=l1163 lab=vss}
 C {devices/lab_pin.sym} 620 7680 0 0 {name=l1164 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 7680 0 0 {name=CC12_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4148,8 +4148,8 @@ C {devices/lab_pin.sym} 980 7680 0 0 {name=l1168 lab=tc12}
 C {devices/lab_pin.sym} 1020 7710 0 0 {name=l1169 lab=vss}
 C {devices/lab_pin.sym} 1020 7680 0 0 {name=l1170 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 7680 0 0 {name=CC12_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4169,8 +4169,8 @@ C {devices/lab_pin.sym} 1380 7680 0 0 {name=l1174 lab=tc12}
 C {devices/lab_pin.sym} 1420 7710 0 0 {name=l1175 lab=vss}
 C {devices/lab_pin.sym} 1420 7680 0 0 {name=l1176 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 7840 0 0 {name=CC12_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4190,8 +4190,8 @@ C {devices/lab_pin.sym} 180 7840 0 0 {name=l1180 lab=tc12}
 C {devices/lab_pin.sym} 220 7870 0 0 {name=l1181 lab=vss}
 C {devices/lab_pin.sym} 220 7840 0 0 {name=l1182 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 7840 0 0 {name=CC12_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4211,8 +4211,8 @@ C {devices/lab_pin.sym} 580 7840 0 0 {name=l1186 lab=tc12}
 C {devices/lab_pin.sym} 620 7870 0 0 {name=l1187 lab=vss}
 C {devices/lab_pin.sym} 620 7840 0 0 {name=l1188 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 7840 0 0 {name=CC12_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4232,8 +4232,8 @@ C {devices/lab_pin.sym} 980 7840 0 0 {name=l1192 lab=tc12}
 C {devices/lab_pin.sym} 1020 7870 0 0 {name=l1193 lab=vss}
 C {devices/lab_pin.sym} 1020 7840 0 0 {name=l1194 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 7840 0 0 {name=CC12_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4253,8 +4253,8 @@ C {devices/lab_pin.sym} 1380 7840 0 0 {name=l1198 lab=tc12}
 C {devices/lab_pin.sym} 1420 7870 0 0 {name=l1199 lab=vss}
 C {devices/lab_pin.sym} 1420 7840 0 0 {name=l1200 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 8000 0 0 {name=CC12_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4274,8 +4274,8 @@ C {devices/lab_pin.sym} 180 8000 0 0 {name=l1204 lab=tc12}
 C {devices/lab_pin.sym} 220 8030 0 0 {name=l1205 lab=vss}
 C {devices/lab_pin.sym} 220 8000 0 0 {name=l1206 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 8000 0 0 {name=CC12_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4295,8 +4295,8 @@ C {devices/lab_pin.sym} 580 8000 0 0 {name=l1210 lab=tc12}
 C {devices/lab_pin.sym} 620 8030 0 0 {name=l1211 lab=vss}
 C {devices/lab_pin.sym} 620 8000 0 0 {name=l1212 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 8000 0 0 {name=CC12_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4316,8 +4316,8 @@ C {devices/lab_pin.sym} 980 8000 0 0 {name=l1216 lab=tc12}
 C {devices/lab_pin.sym} 1020 8030 0 0 {name=l1217 lab=vss}
 C {devices/lab_pin.sym} 1020 8000 0 0 {name=l1218 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 8000 0 0 {name=CC12_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4337,8 +4337,8 @@ C {devices/lab_pin.sym} 1380 8000 0 0 {name=l1222 lab=tc12}
 C {devices/lab_pin.sym} 1420 8030 0 0 {name=l1223 lab=vss}
 C {devices/lab_pin.sym} 1420 8000 0 0 {name=l1224 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 8160 0 0 {name=CC12_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4358,8 +4358,8 @@ C {devices/lab_pin.sym} 180 8160 0 0 {name=l1228 lab=tc12}
 C {devices/lab_pin.sym} 220 8190 0 0 {name=l1229 lab=vss}
 C {devices/lab_pin.sym} 220 8160 0 0 {name=l1230 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 8160 0 0 {name=CC12_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4379,8 +4379,8 @@ C {devices/lab_pin.sym} 580 8160 0 0 {name=l1234 lab=tc12}
 C {devices/lab_pin.sym} 620 8190 0 0 {name=l1235 lab=vss}
 C {devices/lab_pin.sym} 620 8160 0 0 {name=l1236 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 8160 0 0 {name=CC12_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4400,8 +4400,8 @@ C {devices/lab_pin.sym} 980 8160 0 0 {name=l1240 lab=tc12}
 C {devices/lab_pin.sym} 1020 8190 0 0 {name=l1241 lab=vss}
 C {devices/lab_pin.sym} 1020 8160 0 0 {name=l1242 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 8160 0 0 {name=CC12_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4421,8 +4421,8 @@ C {devices/lab_pin.sym} 1380 8160 0 0 {name=l1246 lab=tc12}
 C {devices/lab_pin.sym} 1420 8190 0 0 {name=l1247 lab=vss}
 C {devices/lab_pin.sym} 1420 8160 0 0 {name=l1248 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 8320 0 0 {name=CC13_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4442,8 +4442,8 @@ C {devices/lab_pin.sym} 180 8320 0 0 {name=l1252 lab=tc13}
 C {devices/lab_pin.sym} 220 8350 0 0 {name=l1253 lab=vss}
 C {devices/lab_pin.sym} 220 8320 0 0 {name=l1254 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 8320 0 0 {name=CC13_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4463,8 +4463,8 @@ C {devices/lab_pin.sym} 580 8320 0 0 {name=l1258 lab=tc13}
 C {devices/lab_pin.sym} 620 8350 0 0 {name=l1259 lab=vss}
 C {devices/lab_pin.sym} 620 8320 0 0 {name=l1260 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 8320 0 0 {name=CC13_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4484,8 +4484,8 @@ C {devices/lab_pin.sym} 980 8320 0 0 {name=l1264 lab=tc13}
 C {devices/lab_pin.sym} 1020 8350 0 0 {name=l1265 lab=vss}
 C {devices/lab_pin.sym} 1020 8320 0 0 {name=l1266 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 8320 0 0 {name=CC13_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4505,8 +4505,8 @@ C {devices/lab_pin.sym} 1380 8320 0 0 {name=l1270 lab=tc13}
 C {devices/lab_pin.sym} 1420 8350 0 0 {name=l1271 lab=vss}
 C {devices/lab_pin.sym} 1420 8320 0 0 {name=l1272 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 8480 0 0 {name=CC13_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4526,8 +4526,8 @@ C {devices/lab_pin.sym} 180 8480 0 0 {name=l1276 lab=tc13}
 C {devices/lab_pin.sym} 220 8510 0 0 {name=l1277 lab=vss}
 C {devices/lab_pin.sym} 220 8480 0 0 {name=l1278 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 8480 0 0 {name=CC13_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4547,8 +4547,8 @@ C {devices/lab_pin.sym} 580 8480 0 0 {name=l1282 lab=tc13}
 C {devices/lab_pin.sym} 620 8510 0 0 {name=l1283 lab=vss}
 C {devices/lab_pin.sym} 620 8480 0 0 {name=l1284 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 8480 0 0 {name=CC13_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4568,8 +4568,8 @@ C {devices/lab_pin.sym} 980 8480 0 0 {name=l1288 lab=tc13}
 C {devices/lab_pin.sym} 1020 8510 0 0 {name=l1289 lab=vss}
 C {devices/lab_pin.sym} 1020 8480 0 0 {name=l1290 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 8480 0 0 {name=CC13_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4589,8 +4589,8 @@ C {devices/lab_pin.sym} 1380 8480 0 0 {name=l1294 lab=tc13}
 C {devices/lab_pin.sym} 1420 8510 0 0 {name=l1295 lab=vss}
 C {devices/lab_pin.sym} 1420 8480 0 0 {name=l1296 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 8640 0 0 {name=CC13_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4610,8 +4610,8 @@ C {devices/lab_pin.sym} 180 8640 0 0 {name=l1300 lab=tc13}
 C {devices/lab_pin.sym} 220 8670 0 0 {name=l1301 lab=vss}
 C {devices/lab_pin.sym} 220 8640 0 0 {name=l1302 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 8640 0 0 {name=CC13_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4631,8 +4631,8 @@ C {devices/lab_pin.sym} 580 8640 0 0 {name=l1306 lab=tc13}
 C {devices/lab_pin.sym} 620 8670 0 0 {name=l1307 lab=vss}
 C {devices/lab_pin.sym} 620 8640 0 0 {name=l1308 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 8640 0 0 {name=CC13_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4652,8 +4652,8 @@ C {devices/lab_pin.sym} 980 8640 0 0 {name=l1312 lab=tc13}
 C {devices/lab_pin.sym} 1020 8670 0 0 {name=l1313 lab=vss}
 C {devices/lab_pin.sym} 1020 8640 0 0 {name=l1314 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 8640 0 0 {name=CC13_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4673,8 +4673,8 @@ C {devices/lab_pin.sym} 1380 8640 0 0 {name=l1318 lab=tc13}
 C {devices/lab_pin.sym} 1420 8670 0 0 {name=l1319 lab=vss}
 C {devices/lab_pin.sym} 1420 8640 0 0 {name=l1320 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 8800 0 0 {name=CC13_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4694,8 +4694,8 @@ C {devices/lab_pin.sym} 180 8800 0 0 {name=l1324 lab=tc13}
 C {devices/lab_pin.sym} 220 8830 0 0 {name=l1325 lab=vss}
 C {devices/lab_pin.sym} 220 8800 0 0 {name=l1326 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 8800 0 0 {name=CC13_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4715,8 +4715,8 @@ C {devices/lab_pin.sym} 580 8800 0 0 {name=l1330 lab=tc13}
 C {devices/lab_pin.sym} 620 8830 0 0 {name=l1331 lab=vss}
 C {devices/lab_pin.sym} 620 8800 0 0 {name=l1332 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 8800 0 0 {name=CC13_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4736,8 +4736,8 @@ C {devices/lab_pin.sym} 980 8800 0 0 {name=l1336 lab=tc13}
 C {devices/lab_pin.sym} 1020 8830 0 0 {name=l1337 lab=vss}
 C {devices/lab_pin.sym} 1020 8800 0 0 {name=l1338 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 8800 0 0 {name=CC13_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4757,8 +4757,8 @@ C {devices/lab_pin.sym} 1380 8800 0 0 {name=l1342 lab=tc13}
 C {devices/lab_pin.sym} 1420 8830 0 0 {name=l1343 lab=vss}
 C {devices/lab_pin.sym} 1420 8800 0 0 {name=l1344 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 8960 0 0 {name=CC14_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4778,8 +4778,8 @@ C {devices/lab_pin.sym} 180 8960 0 0 {name=l1348 lab=tc14}
 C {devices/lab_pin.sym} 220 8990 0 0 {name=l1349 lab=vss}
 C {devices/lab_pin.sym} 220 8960 0 0 {name=l1350 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 8960 0 0 {name=CC14_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4799,8 +4799,8 @@ C {devices/lab_pin.sym} 580 8960 0 0 {name=l1354 lab=tc14}
 C {devices/lab_pin.sym} 620 8990 0 0 {name=l1355 lab=vss}
 C {devices/lab_pin.sym} 620 8960 0 0 {name=l1356 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 8960 0 0 {name=CC14_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4820,8 +4820,8 @@ C {devices/lab_pin.sym} 980 8960 0 0 {name=l1360 lab=tc14}
 C {devices/lab_pin.sym} 1020 8990 0 0 {name=l1361 lab=vss}
 C {devices/lab_pin.sym} 1020 8960 0 0 {name=l1362 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 8960 0 0 {name=CC14_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4841,8 +4841,8 @@ C {devices/lab_pin.sym} 1380 8960 0 0 {name=l1366 lab=tc14}
 C {devices/lab_pin.sym} 1420 8990 0 0 {name=l1367 lab=vss}
 C {devices/lab_pin.sym} 1420 8960 0 0 {name=l1368 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 9120 0 0 {name=CC14_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4862,8 +4862,8 @@ C {devices/lab_pin.sym} 180 9120 0 0 {name=l1372 lab=tc14}
 C {devices/lab_pin.sym} 220 9150 0 0 {name=l1373 lab=vss}
 C {devices/lab_pin.sym} 220 9120 0 0 {name=l1374 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 9120 0 0 {name=CC14_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4883,8 +4883,8 @@ C {devices/lab_pin.sym} 580 9120 0 0 {name=l1378 lab=tc14}
 C {devices/lab_pin.sym} 620 9150 0 0 {name=l1379 lab=vss}
 C {devices/lab_pin.sym} 620 9120 0 0 {name=l1380 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 9120 0 0 {name=CC14_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4904,8 +4904,8 @@ C {devices/lab_pin.sym} 980 9120 0 0 {name=l1384 lab=tc14}
 C {devices/lab_pin.sym} 1020 9150 0 0 {name=l1385 lab=vss}
 C {devices/lab_pin.sym} 1020 9120 0 0 {name=l1386 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 9120 0 0 {name=CC14_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4925,8 +4925,8 @@ C {devices/lab_pin.sym} 1380 9120 0 0 {name=l1390 lab=tc14}
 C {devices/lab_pin.sym} 1420 9150 0 0 {name=l1391 lab=vss}
 C {devices/lab_pin.sym} 1420 9120 0 0 {name=l1392 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 9280 0 0 {name=CC14_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4946,8 +4946,8 @@ C {devices/lab_pin.sym} 180 9280 0 0 {name=l1396 lab=tc14}
 C {devices/lab_pin.sym} 220 9310 0 0 {name=l1397 lab=vss}
 C {devices/lab_pin.sym} 220 9280 0 0 {name=l1398 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 9280 0 0 {name=CC14_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4967,8 +4967,8 @@ C {devices/lab_pin.sym} 580 9280 0 0 {name=l1402 lab=tc14}
 C {devices/lab_pin.sym} 620 9310 0 0 {name=l1403 lab=vss}
 C {devices/lab_pin.sym} 620 9280 0 0 {name=l1404 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 9280 0 0 {name=CC14_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -4988,8 +4988,8 @@ C {devices/lab_pin.sym} 980 9280 0 0 {name=l1408 lab=tc14}
 C {devices/lab_pin.sym} 1020 9310 0 0 {name=l1409 lab=vss}
 C {devices/lab_pin.sym} 1020 9280 0 0 {name=l1410 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 9280 0 0 {name=CC14_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5009,8 +5009,8 @@ C {devices/lab_pin.sym} 1380 9280 0 0 {name=l1414 lab=tc14}
 C {devices/lab_pin.sym} 1420 9310 0 0 {name=l1415 lab=vss}
 C {devices/lab_pin.sym} 1420 9280 0 0 {name=l1416 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 9440 0 0 {name=CC14_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5030,8 +5030,8 @@ C {devices/lab_pin.sym} 180 9440 0 0 {name=l1420 lab=tc14}
 C {devices/lab_pin.sym} 220 9470 0 0 {name=l1421 lab=vss}
 C {devices/lab_pin.sym} 220 9440 0 0 {name=l1422 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 9440 0 0 {name=CC14_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5051,8 +5051,8 @@ C {devices/lab_pin.sym} 580 9440 0 0 {name=l1426 lab=tc14}
 C {devices/lab_pin.sym} 620 9470 0 0 {name=l1427 lab=vss}
 C {devices/lab_pin.sym} 620 9440 0 0 {name=l1428 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 9440 0 0 {name=CC14_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5072,8 +5072,8 @@ C {devices/lab_pin.sym} 980 9440 0 0 {name=l1432 lab=tc14}
 C {devices/lab_pin.sym} 1020 9470 0 0 {name=l1433 lab=vss}
 C {devices/lab_pin.sym} 1020 9440 0 0 {name=l1434 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 9440 0 0 {name=CC14_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5093,8 +5093,8 @@ C {devices/lab_pin.sym} 1380 9440 0 0 {name=l1438 lab=tc14}
 C {devices/lab_pin.sym} 1420 9470 0 0 {name=l1439 lab=vss}
 C {devices/lab_pin.sym} 1420 9440 0 0 {name=l1440 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 9600 0 0 {name=CC15_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5114,8 +5114,8 @@ C {devices/lab_pin.sym} 180 9600 0 0 {name=l1444 lab=tc15}
 C {devices/lab_pin.sym} 220 9630 0 0 {name=l1445 lab=vss}
 C {devices/lab_pin.sym} 220 9600 0 0 {name=l1446 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 9600 0 0 {name=CC15_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5135,8 +5135,8 @@ C {devices/lab_pin.sym} 580 9600 0 0 {name=l1450 lab=tc15}
 C {devices/lab_pin.sym} 620 9630 0 0 {name=l1451 lab=vss}
 C {devices/lab_pin.sym} 620 9600 0 0 {name=l1452 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 9600 0 0 {name=CC15_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5156,8 +5156,8 @@ C {devices/lab_pin.sym} 980 9600 0 0 {name=l1456 lab=tc15}
 C {devices/lab_pin.sym} 1020 9630 0 0 {name=l1457 lab=vss}
 C {devices/lab_pin.sym} 1020 9600 0 0 {name=l1458 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 9600 0 0 {name=CC15_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5177,8 +5177,8 @@ C {devices/lab_pin.sym} 1380 9600 0 0 {name=l1462 lab=tc15}
 C {devices/lab_pin.sym} 1420 9630 0 0 {name=l1463 lab=vss}
 C {devices/lab_pin.sym} 1420 9600 0 0 {name=l1464 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 9760 0 0 {name=CC15_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5198,8 +5198,8 @@ C {devices/lab_pin.sym} 180 9760 0 0 {name=l1468 lab=tc15}
 C {devices/lab_pin.sym} 220 9790 0 0 {name=l1469 lab=vss}
 C {devices/lab_pin.sym} 220 9760 0 0 {name=l1470 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 9760 0 0 {name=CC15_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5219,8 +5219,8 @@ C {devices/lab_pin.sym} 580 9760 0 0 {name=l1474 lab=tc15}
 C {devices/lab_pin.sym} 620 9790 0 0 {name=l1475 lab=vss}
 C {devices/lab_pin.sym} 620 9760 0 0 {name=l1476 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 9760 0 0 {name=CC15_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5240,8 +5240,8 @@ C {devices/lab_pin.sym} 980 9760 0 0 {name=l1480 lab=tc15}
 C {devices/lab_pin.sym} 1020 9790 0 0 {name=l1481 lab=vss}
 C {devices/lab_pin.sym} 1020 9760 0 0 {name=l1482 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 9760 0 0 {name=CC15_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5261,8 +5261,8 @@ C {devices/lab_pin.sym} 1380 9760 0 0 {name=l1486 lab=tc15}
 C {devices/lab_pin.sym} 1420 9790 0 0 {name=l1487 lab=vss}
 C {devices/lab_pin.sym} 1420 9760 0 0 {name=l1488 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 9920 0 0 {name=CC15_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5282,8 +5282,8 @@ C {devices/lab_pin.sym} 180 9920 0 0 {name=l1492 lab=tc15}
 C {devices/lab_pin.sym} 220 9950 0 0 {name=l1493 lab=vss}
 C {devices/lab_pin.sym} 220 9920 0 0 {name=l1494 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 9920 0 0 {name=CC15_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5303,8 +5303,8 @@ C {devices/lab_pin.sym} 580 9920 0 0 {name=l1498 lab=tc15}
 C {devices/lab_pin.sym} 620 9950 0 0 {name=l1499 lab=vss}
 C {devices/lab_pin.sym} 620 9920 0 0 {name=l1500 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 9920 0 0 {name=CC15_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5324,8 +5324,8 @@ C {devices/lab_pin.sym} 980 9920 0 0 {name=l1504 lab=tc15}
 C {devices/lab_pin.sym} 1020 9950 0 0 {name=l1505 lab=vss}
 C {devices/lab_pin.sym} 1020 9920 0 0 {name=l1506 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 9920 0 0 {name=CC15_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5345,8 +5345,8 @@ C {devices/lab_pin.sym} 1380 9920 0 0 {name=l1510 lab=tc15}
 C {devices/lab_pin.sym} 1420 9950 0 0 {name=l1511 lab=vss}
 C {devices/lab_pin.sym} 1420 9920 0 0 {name=l1512 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 10080 0 0 {name=CC15_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5366,8 +5366,8 @@ C {devices/lab_pin.sym} 180 10080 0 0 {name=l1516 lab=tc15}
 C {devices/lab_pin.sym} 220 10110 0 0 {name=l1517 lab=vss}
 C {devices/lab_pin.sym} 220 10080 0 0 {name=l1518 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 10080 0 0 {name=CC15_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5387,8 +5387,8 @@ C {devices/lab_pin.sym} 580 10080 0 0 {name=l1522 lab=tc15}
 C {devices/lab_pin.sym} 620 10110 0 0 {name=l1523 lab=vss}
 C {devices/lab_pin.sym} 620 10080 0 0 {name=l1524 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 10080 0 0 {name=CC15_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5408,8 +5408,8 @@ C {devices/lab_pin.sym} 980 10080 0 0 {name=l1528 lab=tc15}
 C {devices/lab_pin.sym} 1020 10110 0 0 {name=l1529 lab=vss}
 C {devices/lab_pin.sym} 1020 10080 0 0 {name=l1530 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 10080 0 0 {name=CC15_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5429,8 +5429,8 @@ C {devices/lab_pin.sym} 1380 10080 0 0 {name=l1534 lab=tc15}
 C {devices/lab_pin.sym} 1420 10110 0 0 {name=l1535 lab=vss}
 C {devices/lab_pin.sym} 1420 10080 0 0 {name=l1536 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 10240 0 0 {name=CC16_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5450,8 +5450,8 @@ C {devices/lab_pin.sym} 180 10240 0 0 {name=l1540 lab=tc16}
 C {devices/lab_pin.sym} 220 10270 0 0 {name=l1541 lab=vss}
 C {devices/lab_pin.sym} 220 10240 0 0 {name=l1542 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 10240 0 0 {name=CC16_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5471,8 +5471,8 @@ C {devices/lab_pin.sym} 580 10240 0 0 {name=l1546 lab=tc16}
 C {devices/lab_pin.sym} 620 10270 0 0 {name=l1547 lab=vss}
 C {devices/lab_pin.sym} 620 10240 0 0 {name=l1548 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 10240 0 0 {name=CC16_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5492,8 +5492,8 @@ C {devices/lab_pin.sym} 980 10240 0 0 {name=l1552 lab=tc16}
 C {devices/lab_pin.sym} 1020 10270 0 0 {name=l1553 lab=vss}
 C {devices/lab_pin.sym} 1020 10240 0 0 {name=l1554 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 10240 0 0 {name=CC16_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5513,8 +5513,8 @@ C {devices/lab_pin.sym} 1380 10240 0 0 {name=l1558 lab=tc16}
 C {devices/lab_pin.sym} 1420 10270 0 0 {name=l1559 lab=vss}
 C {devices/lab_pin.sym} 1420 10240 0 0 {name=l1560 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 10400 0 0 {name=CC16_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5534,8 +5534,8 @@ C {devices/lab_pin.sym} 180 10400 0 0 {name=l1564 lab=tc16}
 C {devices/lab_pin.sym} 220 10430 0 0 {name=l1565 lab=vss}
 C {devices/lab_pin.sym} 220 10400 0 0 {name=l1566 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 10400 0 0 {name=CC16_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5555,8 +5555,8 @@ C {devices/lab_pin.sym} 580 10400 0 0 {name=l1570 lab=tc16}
 C {devices/lab_pin.sym} 620 10430 0 0 {name=l1571 lab=vss}
 C {devices/lab_pin.sym} 620 10400 0 0 {name=l1572 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 10400 0 0 {name=CC16_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5576,8 +5576,8 @@ C {devices/lab_pin.sym} 980 10400 0 0 {name=l1576 lab=tc16}
 C {devices/lab_pin.sym} 1020 10430 0 0 {name=l1577 lab=vss}
 C {devices/lab_pin.sym} 1020 10400 0 0 {name=l1578 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 10400 0 0 {name=CC16_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5597,8 +5597,8 @@ C {devices/lab_pin.sym} 1380 10400 0 0 {name=l1582 lab=tc16}
 C {devices/lab_pin.sym} 1420 10430 0 0 {name=l1583 lab=vss}
 C {devices/lab_pin.sym} 1420 10400 0 0 {name=l1584 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 10560 0 0 {name=CC16_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5618,8 +5618,8 @@ C {devices/lab_pin.sym} 180 10560 0 0 {name=l1588 lab=tc16}
 C {devices/lab_pin.sym} 220 10590 0 0 {name=l1589 lab=vss}
 C {devices/lab_pin.sym} 220 10560 0 0 {name=l1590 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 10560 0 0 {name=CC16_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5639,8 +5639,8 @@ C {devices/lab_pin.sym} 580 10560 0 0 {name=l1594 lab=tc16}
 C {devices/lab_pin.sym} 620 10590 0 0 {name=l1595 lab=vss}
 C {devices/lab_pin.sym} 620 10560 0 0 {name=l1596 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 10560 0 0 {name=CC16_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5660,8 +5660,8 @@ C {devices/lab_pin.sym} 980 10560 0 0 {name=l1600 lab=tc16}
 C {devices/lab_pin.sym} 1020 10590 0 0 {name=l1601 lab=vss}
 C {devices/lab_pin.sym} 1020 10560 0 0 {name=l1602 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 10560 0 0 {name=CC16_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5681,8 +5681,8 @@ C {devices/lab_pin.sym} 1380 10560 0 0 {name=l1606 lab=tc16}
 C {devices/lab_pin.sym} 1420 10590 0 0 {name=l1607 lab=vss}
 C {devices/lab_pin.sym} 1420 10560 0 0 {name=l1608 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 10720 0 0 {name=CC16_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5702,8 +5702,8 @@ C {devices/lab_pin.sym} 180 10720 0 0 {name=l1612 lab=tc16}
 C {devices/lab_pin.sym} 220 10750 0 0 {name=l1613 lab=vss}
 C {devices/lab_pin.sym} 220 10720 0 0 {name=l1614 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 10720 0 0 {name=CC16_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5723,8 +5723,8 @@ C {devices/lab_pin.sym} 580 10720 0 0 {name=l1618 lab=tc16}
 C {devices/lab_pin.sym} 620 10750 0 0 {name=l1619 lab=vss}
 C {devices/lab_pin.sym} 620 10720 0 0 {name=l1620 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 10720 0 0 {name=CC16_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5744,8 +5744,8 @@ C {devices/lab_pin.sym} 980 10720 0 0 {name=l1624 lab=tc16}
 C {devices/lab_pin.sym} 1020 10750 0 0 {name=l1625 lab=vss}
 C {devices/lab_pin.sym} 1020 10720 0 0 {name=l1626 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 10720 0 0 {name=CC16_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5765,8 +5765,8 @@ C {devices/lab_pin.sym} 1380 10720 0 0 {name=l1630 lab=tc16}
 C {devices/lab_pin.sym} 1420 10750 0 0 {name=l1631 lab=vss}
 C {devices/lab_pin.sym} 1420 10720 0 0 {name=l1632 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 10880 0 0 {name=CC17_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5786,8 +5786,8 @@ C {devices/lab_pin.sym} 180 10880 0 0 {name=l1636 lab=tc17}
 C {devices/lab_pin.sym} 220 10910 0 0 {name=l1637 lab=vss}
 C {devices/lab_pin.sym} 220 10880 0 0 {name=l1638 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 10880 0 0 {name=CC17_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5807,8 +5807,8 @@ C {devices/lab_pin.sym} 580 10880 0 0 {name=l1642 lab=tc17}
 C {devices/lab_pin.sym} 620 10910 0 0 {name=l1643 lab=vss}
 C {devices/lab_pin.sym} 620 10880 0 0 {name=l1644 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 10880 0 0 {name=CC17_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5828,8 +5828,8 @@ C {devices/lab_pin.sym} 980 10880 0 0 {name=l1648 lab=tc17}
 C {devices/lab_pin.sym} 1020 10910 0 0 {name=l1649 lab=vss}
 C {devices/lab_pin.sym} 1020 10880 0 0 {name=l1650 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 10880 0 0 {name=CC17_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5849,8 +5849,8 @@ C {devices/lab_pin.sym} 1380 10880 0 0 {name=l1654 lab=tc17}
 C {devices/lab_pin.sym} 1420 10910 0 0 {name=l1655 lab=vss}
 C {devices/lab_pin.sym} 1420 10880 0 0 {name=l1656 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 11040 0 0 {name=CC17_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5870,8 +5870,8 @@ C {devices/lab_pin.sym} 180 11040 0 0 {name=l1660 lab=tc17}
 C {devices/lab_pin.sym} 220 11070 0 0 {name=l1661 lab=vss}
 C {devices/lab_pin.sym} 220 11040 0 0 {name=l1662 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 11040 0 0 {name=CC17_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5891,8 +5891,8 @@ C {devices/lab_pin.sym} 580 11040 0 0 {name=l1666 lab=tc17}
 C {devices/lab_pin.sym} 620 11070 0 0 {name=l1667 lab=vss}
 C {devices/lab_pin.sym} 620 11040 0 0 {name=l1668 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 11040 0 0 {name=CC17_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5912,8 +5912,8 @@ C {devices/lab_pin.sym} 980 11040 0 0 {name=l1672 lab=tc17}
 C {devices/lab_pin.sym} 1020 11070 0 0 {name=l1673 lab=vss}
 C {devices/lab_pin.sym} 1020 11040 0 0 {name=l1674 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 11040 0 0 {name=CC17_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5933,8 +5933,8 @@ C {devices/lab_pin.sym} 1380 11040 0 0 {name=l1678 lab=tc17}
 C {devices/lab_pin.sym} 1420 11070 0 0 {name=l1679 lab=vss}
 C {devices/lab_pin.sym} 1420 11040 0 0 {name=l1680 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 11200 0 0 {name=CC17_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5954,8 +5954,8 @@ C {devices/lab_pin.sym} 180 11200 0 0 {name=l1684 lab=tc17}
 C {devices/lab_pin.sym} 220 11230 0 0 {name=l1685 lab=vss}
 C {devices/lab_pin.sym} 220 11200 0 0 {name=l1686 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 11200 0 0 {name=CC17_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5975,8 +5975,8 @@ C {devices/lab_pin.sym} 580 11200 0 0 {name=l1690 lab=tc17}
 C {devices/lab_pin.sym} 620 11230 0 0 {name=l1691 lab=vss}
 C {devices/lab_pin.sym} 620 11200 0 0 {name=l1692 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 11200 0 0 {name=CC17_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -5996,8 +5996,8 @@ C {devices/lab_pin.sym} 980 11200 0 0 {name=l1696 lab=tc17}
 C {devices/lab_pin.sym} 1020 11230 0 0 {name=l1697 lab=vss}
 C {devices/lab_pin.sym} 1020 11200 0 0 {name=l1698 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 11200 0 0 {name=CC17_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6017,8 +6017,8 @@ C {devices/lab_pin.sym} 1380 11200 0 0 {name=l1702 lab=tc17}
 C {devices/lab_pin.sym} 1420 11230 0 0 {name=l1703 lab=vss}
 C {devices/lab_pin.sym} 1420 11200 0 0 {name=l1704 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 11360 0 0 {name=CC17_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6038,8 +6038,8 @@ C {devices/lab_pin.sym} 180 11360 0 0 {name=l1708 lab=tc17}
 C {devices/lab_pin.sym} 220 11390 0 0 {name=l1709 lab=vss}
 C {devices/lab_pin.sym} 220 11360 0 0 {name=l1710 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 11360 0 0 {name=CC17_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6059,8 +6059,8 @@ C {devices/lab_pin.sym} 580 11360 0 0 {name=l1714 lab=tc17}
 C {devices/lab_pin.sym} 620 11390 0 0 {name=l1715 lab=vss}
 C {devices/lab_pin.sym} 620 11360 0 0 {name=l1716 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 11360 0 0 {name=CC17_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6080,8 +6080,8 @@ C {devices/lab_pin.sym} 980 11360 0 0 {name=l1720 lab=tc17}
 C {devices/lab_pin.sym} 1020 11390 0 0 {name=l1721 lab=vss}
 C {devices/lab_pin.sym} 1020 11360 0 0 {name=l1722 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 11360 0 0 {name=CC17_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6101,8 +6101,8 @@ C {devices/lab_pin.sym} 1380 11360 0 0 {name=l1726 lab=tc17}
 C {devices/lab_pin.sym} 1420 11390 0 0 {name=l1727 lab=vss}
 C {devices/lab_pin.sym} 1420 11360 0 0 {name=l1728 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 11520 0 0 {name=CC18_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6122,8 +6122,8 @@ C {devices/lab_pin.sym} 180 11520 0 0 {name=l1732 lab=tc18}
 C {devices/lab_pin.sym} 220 11550 0 0 {name=l1733 lab=vss}
 C {devices/lab_pin.sym} 220 11520 0 0 {name=l1734 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 11520 0 0 {name=CC18_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6143,8 +6143,8 @@ C {devices/lab_pin.sym} 580 11520 0 0 {name=l1738 lab=tc18}
 C {devices/lab_pin.sym} 620 11550 0 0 {name=l1739 lab=vss}
 C {devices/lab_pin.sym} 620 11520 0 0 {name=l1740 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 11520 0 0 {name=CC18_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6164,8 +6164,8 @@ C {devices/lab_pin.sym} 980 11520 0 0 {name=l1744 lab=tc18}
 C {devices/lab_pin.sym} 1020 11550 0 0 {name=l1745 lab=vss}
 C {devices/lab_pin.sym} 1020 11520 0 0 {name=l1746 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 11520 0 0 {name=CC18_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6185,8 +6185,8 @@ C {devices/lab_pin.sym} 1380 11520 0 0 {name=l1750 lab=tc18}
 C {devices/lab_pin.sym} 1420 11550 0 0 {name=l1751 lab=vss}
 C {devices/lab_pin.sym} 1420 11520 0 0 {name=l1752 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 11680 0 0 {name=CC18_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6206,8 +6206,8 @@ C {devices/lab_pin.sym} 180 11680 0 0 {name=l1756 lab=tc18}
 C {devices/lab_pin.sym} 220 11710 0 0 {name=l1757 lab=vss}
 C {devices/lab_pin.sym} 220 11680 0 0 {name=l1758 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 11680 0 0 {name=CC18_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6227,8 +6227,8 @@ C {devices/lab_pin.sym} 580 11680 0 0 {name=l1762 lab=tc18}
 C {devices/lab_pin.sym} 620 11710 0 0 {name=l1763 lab=vss}
 C {devices/lab_pin.sym} 620 11680 0 0 {name=l1764 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 11680 0 0 {name=CC18_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6248,8 +6248,8 @@ C {devices/lab_pin.sym} 980 11680 0 0 {name=l1768 lab=tc18}
 C {devices/lab_pin.sym} 1020 11710 0 0 {name=l1769 lab=vss}
 C {devices/lab_pin.sym} 1020 11680 0 0 {name=l1770 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 11680 0 0 {name=CC18_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6269,8 +6269,8 @@ C {devices/lab_pin.sym} 1380 11680 0 0 {name=l1774 lab=tc18}
 C {devices/lab_pin.sym} 1420 11710 0 0 {name=l1775 lab=vss}
 C {devices/lab_pin.sym} 1420 11680 0 0 {name=l1776 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 11840 0 0 {name=CC18_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6290,8 +6290,8 @@ C {devices/lab_pin.sym} 180 11840 0 0 {name=l1780 lab=tc18}
 C {devices/lab_pin.sym} 220 11870 0 0 {name=l1781 lab=vss}
 C {devices/lab_pin.sym} 220 11840 0 0 {name=l1782 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 11840 0 0 {name=CC18_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6311,8 +6311,8 @@ C {devices/lab_pin.sym} 580 11840 0 0 {name=l1786 lab=tc18}
 C {devices/lab_pin.sym} 620 11870 0 0 {name=l1787 lab=vss}
 C {devices/lab_pin.sym} 620 11840 0 0 {name=l1788 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 11840 0 0 {name=CC18_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6332,8 +6332,8 @@ C {devices/lab_pin.sym} 980 11840 0 0 {name=l1792 lab=tc18}
 C {devices/lab_pin.sym} 1020 11870 0 0 {name=l1793 lab=vss}
 C {devices/lab_pin.sym} 1020 11840 0 0 {name=l1794 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 11840 0 0 {name=CC18_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6353,8 +6353,8 @@ C {devices/lab_pin.sym} 1380 11840 0 0 {name=l1798 lab=tc18}
 C {devices/lab_pin.sym} 1420 11870 0 0 {name=l1799 lab=vss}
 C {devices/lab_pin.sym} 1420 11840 0 0 {name=l1800 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 12000 0 0 {name=CC18_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6374,8 +6374,8 @@ C {devices/lab_pin.sym} 180 12000 0 0 {name=l1804 lab=tc18}
 C {devices/lab_pin.sym} 220 12030 0 0 {name=l1805 lab=vss}
 C {devices/lab_pin.sym} 220 12000 0 0 {name=l1806 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 12000 0 0 {name=CC18_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6395,8 +6395,8 @@ C {devices/lab_pin.sym} 580 12000 0 0 {name=l1810 lab=tc18}
 C {devices/lab_pin.sym} 620 12030 0 0 {name=l1811 lab=vss}
 C {devices/lab_pin.sym} 620 12000 0 0 {name=l1812 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 12000 0 0 {name=CC18_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6416,8 +6416,8 @@ C {devices/lab_pin.sym} 980 12000 0 0 {name=l1816 lab=tc18}
 C {devices/lab_pin.sym} 1020 12030 0 0 {name=l1817 lab=vss}
 C {devices/lab_pin.sym} 1020 12000 0 0 {name=l1818 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 12000 0 0 {name=CC18_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6437,8 +6437,8 @@ C {devices/lab_pin.sym} 1380 12000 0 0 {name=l1822 lab=tc18}
 C {devices/lab_pin.sym} 1420 12030 0 0 {name=l1823 lab=vss}
 C {devices/lab_pin.sym} 1420 12000 0 0 {name=l1824 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 12160 0 0 {name=CC19_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6458,8 +6458,8 @@ C {devices/lab_pin.sym} 180 12160 0 0 {name=l1828 lab=tc19}
 C {devices/lab_pin.sym} 220 12190 0 0 {name=l1829 lab=vss}
 C {devices/lab_pin.sym} 220 12160 0 0 {name=l1830 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 12160 0 0 {name=CC19_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6479,8 +6479,8 @@ C {devices/lab_pin.sym} 580 12160 0 0 {name=l1834 lab=tc19}
 C {devices/lab_pin.sym} 620 12190 0 0 {name=l1835 lab=vss}
 C {devices/lab_pin.sym} 620 12160 0 0 {name=l1836 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 12160 0 0 {name=CC19_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6500,8 +6500,8 @@ C {devices/lab_pin.sym} 980 12160 0 0 {name=l1840 lab=tc19}
 C {devices/lab_pin.sym} 1020 12190 0 0 {name=l1841 lab=vss}
 C {devices/lab_pin.sym} 1020 12160 0 0 {name=l1842 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 12160 0 0 {name=CC19_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6521,8 +6521,8 @@ C {devices/lab_pin.sym} 1380 12160 0 0 {name=l1846 lab=tc19}
 C {devices/lab_pin.sym} 1420 12190 0 0 {name=l1847 lab=vss}
 C {devices/lab_pin.sym} 1420 12160 0 0 {name=l1848 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 12320 0 0 {name=CC19_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6542,8 +6542,8 @@ C {devices/lab_pin.sym} 180 12320 0 0 {name=l1852 lab=tc19}
 C {devices/lab_pin.sym} 220 12350 0 0 {name=l1853 lab=vss}
 C {devices/lab_pin.sym} 220 12320 0 0 {name=l1854 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 12320 0 0 {name=CC19_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6563,8 +6563,8 @@ C {devices/lab_pin.sym} 580 12320 0 0 {name=l1858 lab=tc19}
 C {devices/lab_pin.sym} 620 12350 0 0 {name=l1859 lab=vss}
 C {devices/lab_pin.sym} 620 12320 0 0 {name=l1860 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 12320 0 0 {name=CC19_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6584,8 +6584,8 @@ C {devices/lab_pin.sym} 980 12320 0 0 {name=l1864 lab=tc19}
 C {devices/lab_pin.sym} 1020 12350 0 0 {name=l1865 lab=vss}
 C {devices/lab_pin.sym} 1020 12320 0 0 {name=l1866 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 12320 0 0 {name=CC19_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6605,8 +6605,8 @@ C {devices/lab_pin.sym} 1380 12320 0 0 {name=l1870 lab=tc19}
 C {devices/lab_pin.sym} 1420 12350 0 0 {name=l1871 lab=vss}
 C {devices/lab_pin.sym} 1420 12320 0 0 {name=l1872 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 12480 0 0 {name=CC19_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6626,8 +6626,8 @@ C {devices/lab_pin.sym} 180 12480 0 0 {name=l1876 lab=tc19}
 C {devices/lab_pin.sym} 220 12510 0 0 {name=l1877 lab=vss}
 C {devices/lab_pin.sym} 220 12480 0 0 {name=l1878 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 12480 0 0 {name=CC19_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6647,8 +6647,8 @@ C {devices/lab_pin.sym} 580 12480 0 0 {name=l1882 lab=tc19}
 C {devices/lab_pin.sym} 620 12510 0 0 {name=l1883 lab=vss}
 C {devices/lab_pin.sym} 620 12480 0 0 {name=l1884 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 12480 0 0 {name=CC19_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6668,8 +6668,8 @@ C {devices/lab_pin.sym} 980 12480 0 0 {name=l1888 lab=tc19}
 C {devices/lab_pin.sym} 1020 12510 0 0 {name=l1889 lab=vss}
 C {devices/lab_pin.sym} 1020 12480 0 0 {name=l1890 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 12480 0 0 {name=CC19_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6689,8 +6689,8 @@ C {devices/lab_pin.sym} 1380 12480 0 0 {name=l1894 lab=tc19}
 C {devices/lab_pin.sym} 1420 12510 0 0 {name=l1895 lab=vss}
 C {devices/lab_pin.sym} 1420 12480 0 0 {name=l1896 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 12640 0 0 {name=CC19_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6710,8 +6710,8 @@ C {devices/lab_pin.sym} 180 12640 0 0 {name=l1900 lab=tc19}
 C {devices/lab_pin.sym} 220 12670 0 0 {name=l1901 lab=vss}
 C {devices/lab_pin.sym} 220 12640 0 0 {name=l1902 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 12640 0 0 {name=CC19_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6731,8 +6731,8 @@ C {devices/lab_pin.sym} 580 12640 0 0 {name=l1906 lab=tc19}
 C {devices/lab_pin.sym} 620 12670 0 0 {name=l1907 lab=vss}
 C {devices/lab_pin.sym} 620 12640 0 0 {name=l1908 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 12640 0 0 {name=CC19_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6752,8 +6752,8 @@ C {devices/lab_pin.sym} 980 12640 0 0 {name=l1912 lab=tc19}
 C {devices/lab_pin.sym} 1020 12670 0 0 {name=l1913 lab=vss}
 C {devices/lab_pin.sym} 1020 12640 0 0 {name=l1914 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 12640 0 0 {name=CC19_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6773,8 +6773,8 @@ C {devices/lab_pin.sym} 1380 12640 0 0 {name=l1918 lab=tc19}
 C {devices/lab_pin.sym} 1420 12670 0 0 {name=l1919 lab=vss}
 C {devices/lab_pin.sym} 1420 12640 0 0 {name=l1920 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 12800 0 0 {name=CC20_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6794,8 +6794,8 @@ C {devices/lab_pin.sym} 180 12800 0 0 {name=l1924 lab=tc20}
 C {devices/lab_pin.sym} 220 12830 0 0 {name=l1925 lab=vss}
 C {devices/lab_pin.sym} 220 12800 0 0 {name=l1926 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 12800 0 0 {name=CC20_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6815,8 +6815,8 @@ C {devices/lab_pin.sym} 580 12800 0 0 {name=l1930 lab=tc20}
 C {devices/lab_pin.sym} 620 12830 0 0 {name=l1931 lab=vss}
 C {devices/lab_pin.sym} 620 12800 0 0 {name=l1932 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 12800 0 0 {name=CC20_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6836,8 +6836,8 @@ C {devices/lab_pin.sym} 980 12800 0 0 {name=l1936 lab=tc20}
 C {devices/lab_pin.sym} 1020 12830 0 0 {name=l1937 lab=vss}
 C {devices/lab_pin.sym} 1020 12800 0 0 {name=l1938 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 12800 0 0 {name=CC20_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6857,8 +6857,8 @@ C {devices/lab_pin.sym} 1380 12800 0 0 {name=l1942 lab=tc20}
 C {devices/lab_pin.sym} 1420 12830 0 0 {name=l1943 lab=vss}
 C {devices/lab_pin.sym} 1420 12800 0 0 {name=l1944 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 12960 0 0 {name=CC20_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6878,8 +6878,8 @@ C {devices/lab_pin.sym} 180 12960 0 0 {name=l1948 lab=tc20}
 C {devices/lab_pin.sym} 220 12990 0 0 {name=l1949 lab=vss}
 C {devices/lab_pin.sym} 220 12960 0 0 {name=l1950 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 12960 0 0 {name=CC20_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6899,8 +6899,8 @@ C {devices/lab_pin.sym} 580 12960 0 0 {name=l1954 lab=tc20}
 C {devices/lab_pin.sym} 620 12990 0 0 {name=l1955 lab=vss}
 C {devices/lab_pin.sym} 620 12960 0 0 {name=l1956 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 12960 0 0 {name=CC20_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6920,8 +6920,8 @@ C {devices/lab_pin.sym} 980 12960 0 0 {name=l1960 lab=tc20}
 C {devices/lab_pin.sym} 1020 12990 0 0 {name=l1961 lab=vss}
 C {devices/lab_pin.sym} 1020 12960 0 0 {name=l1962 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 12960 0 0 {name=CC20_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6941,8 +6941,8 @@ C {devices/lab_pin.sym} 1380 12960 0 0 {name=l1966 lab=tc20}
 C {devices/lab_pin.sym} 1420 12990 0 0 {name=l1967 lab=vss}
 C {devices/lab_pin.sym} 1420 12960 0 0 {name=l1968 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 13120 0 0 {name=CC20_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6962,8 +6962,8 @@ C {devices/lab_pin.sym} 180 13120 0 0 {name=l1972 lab=tc20}
 C {devices/lab_pin.sym} 220 13150 0 0 {name=l1973 lab=vss}
 C {devices/lab_pin.sym} 220 13120 0 0 {name=l1974 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 13120 0 0 {name=CC20_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -6983,8 +6983,8 @@ C {devices/lab_pin.sym} 580 13120 0 0 {name=l1978 lab=tc20}
 C {devices/lab_pin.sym} 620 13150 0 0 {name=l1979 lab=vss}
 C {devices/lab_pin.sym} 620 13120 0 0 {name=l1980 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 13120 0 0 {name=CC20_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7004,8 +7004,8 @@ C {devices/lab_pin.sym} 980 13120 0 0 {name=l1984 lab=tc20}
 C {devices/lab_pin.sym} 1020 13150 0 0 {name=l1985 lab=vss}
 C {devices/lab_pin.sym} 1020 13120 0 0 {name=l1986 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 13120 0 0 {name=CC20_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7025,8 +7025,8 @@ C {devices/lab_pin.sym} 1380 13120 0 0 {name=l1990 lab=tc20}
 C {devices/lab_pin.sym} 1420 13150 0 0 {name=l1991 lab=vss}
 C {devices/lab_pin.sym} 1420 13120 0 0 {name=l1992 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 13280 0 0 {name=CC20_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7046,8 +7046,8 @@ C {devices/lab_pin.sym} 180 13280 0 0 {name=l1996 lab=tc20}
 C {devices/lab_pin.sym} 220 13310 0 0 {name=l1997 lab=vss}
 C {devices/lab_pin.sym} 220 13280 0 0 {name=l1998 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 13280 0 0 {name=CC20_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7067,8 +7067,8 @@ C {devices/lab_pin.sym} 580 13280 0 0 {name=l2002 lab=tc20}
 C {devices/lab_pin.sym} 620 13310 0 0 {name=l2003 lab=vss}
 C {devices/lab_pin.sym} 620 13280 0 0 {name=l2004 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 13280 0 0 {name=CC20_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7088,8 +7088,8 @@ C {devices/lab_pin.sym} 980 13280 0 0 {name=l2008 lab=tc20}
 C {devices/lab_pin.sym} 1020 13310 0 0 {name=l2009 lab=vss}
 C {devices/lab_pin.sym} 1020 13280 0 0 {name=l2010 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 13280 0 0 {name=CC20_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7109,8 +7109,8 @@ C {devices/lab_pin.sym} 1380 13280 0 0 {name=l2014 lab=tc20}
 C {devices/lab_pin.sym} 1420 13310 0 0 {name=l2015 lab=vss}
 C {devices/lab_pin.sym} 1420 13280 0 0 {name=l2016 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 13440 0 0 {name=CC21_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7130,8 +7130,8 @@ C {devices/lab_pin.sym} 180 13440 0 0 {name=l2020 lab=tc21}
 C {devices/lab_pin.sym} 220 13470 0 0 {name=l2021 lab=vss}
 C {devices/lab_pin.sym} 220 13440 0 0 {name=l2022 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 13440 0 0 {name=CC21_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7151,8 +7151,8 @@ C {devices/lab_pin.sym} 580 13440 0 0 {name=l2026 lab=tc21}
 C {devices/lab_pin.sym} 620 13470 0 0 {name=l2027 lab=vss}
 C {devices/lab_pin.sym} 620 13440 0 0 {name=l2028 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 13440 0 0 {name=CC21_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7172,8 +7172,8 @@ C {devices/lab_pin.sym} 980 13440 0 0 {name=l2032 lab=tc21}
 C {devices/lab_pin.sym} 1020 13470 0 0 {name=l2033 lab=vss}
 C {devices/lab_pin.sym} 1020 13440 0 0 {name=l2034 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 13440 0 0 {name=CC21_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7193,8 +7193,8 @@ C {devices/lab_pin.sym} 1380 13440 0 0 {name=l2038 lab=tc21}
 C {devices/lab_pin.sym} 1420 13470 0 0 {name=l2039 lab=vss}
 C {devices/lab_pin.sym} 1420 13440 0 0 {name=l2040 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 13600 0 0 {name=CC21_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7214,8 +7214,8 @@ C {devices/lab_pin.sym} 180 13600 0 0 {name=l2044 lab=tc21}
 C {devices/lab_pin.sym} 220 13630 0 0 {name=l2045 lab=vss}
 C {devices/lab_pin.sym} 220 13600 0 0 {name=l2046 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 13600 0 0 {name=CC21_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7235,8 +7235,8 @@ C {devices/lab_pin.sym} 580 13600 0 0 {name=l2050 lab=tc21}
 C {devices/lab_pin.sym} 620 13630 0 0 {name=l2051 lab=vss}
 C {devices/lab_pin.sym} 620 13600 0 0 {name=l2052 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 13600 0 0 {name=CC21_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7256,8 +7256,8 @@ C {devices/lab_pin.sym} 980 13600 0 0 {name=l2056 lab=tc21}
 C {devices/lab_pin.sym} 1020 13630 0 0 {name=l2057 lab=vss}
 C {devices/lab_pin.sym} 1020 13600 0 0 {name=l2058 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 13600 0 0 {name=CC21_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7277,8 +7277,8 @@ C {devices/lab_pin.sym} 1380 13600 0 0 {name=l2062 lab=tc21}
 C {devices/lab_pin.sym} 1420 13630 0 0 {name=l2063 lab=vss}
 C {devices/lab_pin.sym} 1420 13600 0 0 {name=l2064 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 13760 0 0 {name=CC21_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7298,8 +7298,8 @@ C {devices/lab_pin.sym} 180 13760 0 0 {name=l2068 lab=tc21}
 C {devices/lab_pin.sym} 220 13790 0 0 {name=l2069 lab=vss}
 C {devices/lab_pin.sym} 220 13760 0 0 {name=l2070 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 13760 0 0 {name=CC21_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7319,8 +7319,8 @@ C {devices/lab_pin.sym} 580 13760 0 0 {name=l2074 lab=tc21}
 C {devices/lab_pin.sym} 620 13790 0 0 {name=l2075 lab=vss}
 C {devices/lab_pin.sym} 620 13760 0 0 {name=l2076 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 13760 0 0 {name=CC21_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7340,8 +7340,8 @@ C {devices/lab_pin.sym} 980 13760 0 0 {name=l2080 lab=tc21}
 C {devices/lab_pin.sym} 1020 13790 0 0 {name=l2081 lab=vss}
 C {devices/lab_pin.sym} 1020 13760 0 0 {name=l2082 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 13760 0 0 {name=CC21_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7361,8 +7361,8 @@ C {devices/lab_pin.sym} 1380 13760 0 0 {name=l2086 lab=tc21}
 C {devices/lab_pin.sym} 1420 13790 0 0 {name=l2087 lab=vss}
 C {devices/lab_pin.sym} 1420 13760 0 0 {name=l2088 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 13920 0 0 {name=CC21_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7382,8 +7382,8 @@ C {devices/lab_pin.sym} 180 13920 0 0 {name=l2092 lab=tc21}
 C {devices/lab_pin.sym} 220 13950 0 0 {name=l2093 lab=vss}
 C {devices/lab_pin.sym} 220 13920 0 0 {name=l2094 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 13920 0 0 {name=CC21_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7403,8 +7403,8 @@ C {devices/lab_pin.sym} 580 13920 0 0 {name=l2098 lab=tc21}
 C {devices/lab_pin.sym} 620 13950 0 0 {name=l2099 lab=vss}
 C {devices/lab_pin.sym} 620 13920 0 0 {name=l2100 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 13920 0 0 {name=CC21_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7424,8 +7424,8 @@ C {devices/lab_pin.sym} 980 13920 0 0 {name=l2104 lab=tc21}
 C {devices/lab_pin.sym} 1020 13950 0 0 {name=l2105 lab=vss}
 C {devices/lab_pin.sym} 1020 13920 0 0 {name=l2106 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 13920 0 0 {name=CC21_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7445,8 +7445,8 @@ C {devices/lab_pin.sym} 1380 13920 0 0 {name=l2110 lab=tc21}
 C {devices/lab_pin.sym} 1420 13950 0 0 {name=l2111 lab=vss}
 C {devices/lab_pin.sym} 1420 13920 0 0 {name=l2112 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 14080 0 0 {name=CC22_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7466,8 +7466,8 @@ C {devices/lab_pin.sym} 180 14080 0 0 {name=l2116 lab=tc22}
 C {devices/lab_pin.sym} 220 14110 0 0 {name=l2117 lab=vss}
 C {devices/lab_pin.sym} 220 14080 0 0 {name=l2118 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 14080 0 0 {name=CC22_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7487,8 +7487,8 @@ C {devices/lab_pin.sym} 580 14080 0 0 {name=l2122 lab=tc22}
 C {devices/lab_pin.sym} 620 14110 0 0 {name=l2123 lab=vss}
 C {devices/lab_pin.sym} 620 14080 0 0 {name=l2124 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 14080 0 0 {name=CC22_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7508,8 +7508,8 @@ C {devices/lab_pin.sym} 980 14080 0 0 {name=l2128 lab=tc22}
 C {devices/lab_pin.sym} 1020 14110 0 0 {name=l2129 lab=vss}
 C {devices/lab_pin.sym} 1020 14080 0 0 {name=l2130 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 14080 0 0 {name=CC22_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7529,8 +7529,8 @@ C {devices/lab_pin.sym} 1380 14080 0 0 {name=l2134 lab=tc22}
 C {devices/lab_pin.sym} 1420 14110 0 0 {name=l2135 lab=vss}
 C {devices/lab_pin.sym} 1420 14080 0 0 {name=l2136 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 14240 0 0 {name=CC22_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7550,8 +7550,8 @@ C {devices/lab_pin.sym} 180 14240 0 0 {name=l2140 lab=tc22}
 C {devices/lab_pin.sym} 220 14270 0 0 {name=l2141 lab=vss}
 C {devices/lab_pin.sym} 220 14240 0 0 {name=l2142 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 14240 0 0 {name=CC22_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7571,8 +7571,8 @@ C {devices/lab_pin.sym} 580 14240 0 0 {name=l2146 lab=tc22}
 C {devices/lab_pin.sym} 620 14270 0 0 {name=l2147 lab=vss}
 C {devices/lab_pin.sym} 620 14240 0 0 {name=l2148 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 14240 0 0 {name=CC22_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7592,8 +7592,8 @@ C {devices/lab_pin.sym} 980 14240 0 0 {name=l2152 lab=tc22}
 C {devices/lab_pin.sym} 1020 14270 0 0 {name=l2153 lab=vss}
 C {devices/lab_pin.sym} 1020 14240 0 0 {name=l2154 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 14240 0 0 {name=CC22_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7613,8 +7613,8 @@ C {devices/lab_pin.sym} 1380 14240 0 0 {name=l2158 lab=tc22}
 C {devices/lab_pin.sym} 1420 14270 0 0 {name=l2159 lab=vss}
 C {devices/lab_pin.sym} 1420 14240 0 0 {name=l2160 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 14400 0 0 {name=CC22_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7634,8 +7634,8 @@ C {devices/lab_pin.sym} 180 14400 0 0 {name=l2164 lab=tc22}
 C {devices/lab_pin.sym} 220 14430 0 0 {name=l2165 lab=vss}
 C {devices/lab_pin.sym} 220 14400 0 0 {name=l2166 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 14400 0 0 {name=CC22_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7655,8 +7655,8 @@ C {devices/lab_pin.sym} 580 14400 0 0 {name=l2170 lab=tc22}
 C {devices/lab_pin.sym} 620 14430 0 0 {name=l2171 lab=vss}
 C {devices/lab_pin.sym} 620 14400 0 0 {name=l2172 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 14400 0 0 {name=CC22_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7676,8 +7676,8 @@ C {devices/lab_pin.sym} 980 14400 0 0 {name=l2176 lab=tc22}
 C {devices/lab_pin.sym} 1020 14430 0 0 {name=l2177 lab=vss}
 C {devices/lab_pin.sym} 1020 14400 0 0 {name=l2178 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 14400 0 0 {name=CC22_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7697,8 +7697,8 @@ C {devices/lab_pin.sym} 1380 14400 0 0 {name=l2182 lab=tc22}
 C {devices/lab_pin.sym} 1420 14430 0 0 {name=l2183 lab=vss}
 C {devices/lab_pin.sym} 1420 14400 0 0 {name=l2184 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 14560 0 0 {name=CC22_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7718,8 +7718,8 @@ C {devices/lab_pin.sym} 180 14560 0 0 {name=l2188 lab=tc22}
 C {devices/lab_pin.sym} 220 14590 0 0 {name=l2189 lab=vss}
 C {devices/lab_pin.sym} 220 14560 0 0 {name=l2190 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 14560 0 0 {name=CC22_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7739,8 +7739,8 @@ C {devices/lab_pin.sym} 580 14560 0 0 {name=l2194 lab=tc22}
 C {devices/lab_pin.sym} 620 14590 0 0 {name=l2195 lab=vss}
 C {devices/lab_pin.sym} 620 14560 0 0 {name=l2196 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 14560 0 0 {name=CC22_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7760,8 +7760,8 @@ C {devices/lab_pin.sym} 980 14560 0 0 {name=l2200 lab=tc22}
 C {devices/lab_pin.sym} 1020 14590 0 0 {name=l2201 lab=vss}
 C {devices/lab_pin.sym} 1020 14560 0 0 {name=l2202 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 14560 0 0 {name=CC22_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7781,8 +7781,8 @@ C {devices/lab_pin.sym} 1380 14560 0 0 {name=l2206 lab=tc22}
 C {devices/lab_pin.sym} 1420 14590 0 0 {name=l2207 lab=vss}
 C {devices/lab_pin.sym} 1420 14560 0 0 {name=l2208 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 14720 0 0 {name=CC23_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7802,8 +7802,8 @@ C {devices/lab_pin.sym} 180 14720 0 0 {name=l2212 lab=tc23}
 C {devices/lab_pin.sym} 220 14750 0 0 {name=l2213 lab=vss}
 C {devices/lab_pin.sym} 220 14720 0 0 {name=l2214 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 14720 0 0 {name=CC23_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7823,8 +7823,8 @@ C {devices/lab_pin.sym} 580 14720 0 0 {name=l2218 lab=tc23}
 C {devices/lab_pin.sym} 620 14750 0 0 {name=l2219 lab=vss}
 C {devices/lab_pin.sym} 620 14720 0 0 {name=l2220 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 14720 0 0 {name=CC23_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7844,8 +7844,8 @@ C {devices/lab_pin.sym} 980 14720 0 0 {name=l2224 lab=tc23}
 C {devices/lab_pin.sym} 1020 14750 0 0 {name=l2225 lab=vss}
 C {devices/lab_pin.sym} 1020 14720 0 0 {name=l2226 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 14720 0 0 {name=CC23_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7865,8 +7865,8 @@ C {devices/lab_pin.sym} 1380 14720 0 0 {name=l2230 lab=tc23}
 C {devices/lab_pin.sym} 1420 14750 0 0 {name=l2231 lab=vss}
 C {devices/lab_pin.sym} 1420 14720 0 0 {name=l2232 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 14880 0 0 {name=CC23_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7886,8 +7886,8 @@ C {devices/lab_pin.sym} 180 14880 0 0 {name=l2236 lab=tc23}
 C {devices/lab_pin.sym} 220 14910 0 0 {name=l2237 lab=vss}
 C {devices/lab_pin.sym} 220 14880 0 0 {name=l2238 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 14880 0 0 {name=CC23_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7907,8 +7907,8 @@ C {devices/lab_pin.sym} 580 14880 0 0 {name=l2242 lab=tc23}
 C {devices/lab_pin.sym} 620 14910 0 0 {name=l2243 lab=vss}
 C {devices/lab_pin.sym} 620 14880 0 0 {name=l2244 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 14880 0 0 {name=CC23_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7928,8 +7928,8 @@ C {devices/lab_pin.sym} 980 14880 0 0 {name=l2248 lab=tc23}
 C {devices/lab_pin.sym} 1020 14910 0 0 {name=l2249 lab=vss}
 C {devices/lab_pin.sym} 1020 14880 0 0 {name=l2250 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 14880 0 0 {name=CC23_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7949,8 +7949,8 @@ C {devices/lab_pin.sym} 1380 14880 0 0 {name=l2254 lab=tc23}
 C {devices/lab_pin.sym} 1420 14910 0 0 {name=l2255 lab=vss}
 C {devices/lab_pin.sym} 1420 14880 0 0 {name=l2256 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 15040 0 0 {name=CC23_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7970,8 +7970,8 @@ C {devices/lab_pin.sym} 180 15040 0 0 {name=l2260 lab=tc23}
 C {devices/lab_pin.sym} 220 15070 0 0 {name=l2261 lab=vss}
 C {devices/lab_pin.sym} 220 15040 0 0 {name=l2262 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 15040 0 0 {name=CC23_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -7991,8 +7991,8 @@ C {devices/lab_pin.sym} 580 15040 0 0 {name=l2266 lab=tc23}
 C {devices/lab_pin.sym} 620 15070 0 0 {name=l2267 lab=vss}
 C {devices/lab_pin.sym} 620 15040 0 0 {name=l2268 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 15040 0 0 {name=CC23_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8012,8 +8012,8 @@ C {devices/lab_pin.sym} 980 15040 0 0 {name=l2272 lab=tc23}
 C {devices/lab_pin.sym} 1020 15070 0 0 {name=l2273 lab=vss}
 C {devices/lab_pin.sym} 1020 15040 0 0 {name=l2274 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 15040 0 0 {name=CC23_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8033,8 +8033,8 @@ C {devices/lab_pin.sym} 1380 15040 0 0 {name=l2278 lab=tc23}
 C {devices/lab_pin.sym} 1420 15070 0 0 {name=l2279 lab=vss}
 C {devices/lab_pin.sym} 1420 15040 0 0 {name=l2280 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 15200 0 0 {name=CC23_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8054,8 +8054,8 @@ C {devices/lab_pin.sym} 180 15200 0 0 {name=l2284 lab=tc23}
 C {devices/lab_pin.sym} 220 15230 0 0 {name=l2285 lab=vss}
 C {devices/lab_pin.sym} 220 15200 0 0 {name=l2286 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 15200 0 0 {name=CC23_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8075,8 +8075,8 @@ C {devices/lab_pin.sym} 580 15200 0 0 {name=l2290 lab=tc23}
 C {devices/lab_pin.sym} 620 15230 0 0 {name=l2291 lab=vss}
 C {devices/lab_pin.sym} 620 15200 0 0 {name=l2292 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 15200 0 0 {name=CC23_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8096,8 +8096,8 @@ C {devices/lab_pin.sym} 980 15200 0 0 {name=l2296 lab=tc23}
 C {devices/lab_pin.sym} 1020 15230 0 0 {name=l2297 lab=vss}
 C {devices/lab_pin.sym} 1020 15200 0 0 {name=l2298 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 15200 0 0 {name=CC23_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8117,8 +8117,8 @@ C {devices/lab_pin.sym} 1380 15200 0 0 {name=l2302 lab=tc23}
 C {devices/lab_pin.sym} 1420 15230 0 0 {name=l2303 lab=vss}
 C {devices/lab_pin.sym} 1420 15200 0 0 {name=l2304 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 15360 0 0 {name=CC24_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8138,8 +8138,8 @@ C {devices/lab_pin.sym} 180 15360 0 0 {name=l2308 lab=tc24}
 C {devices/lab_pin.sym} 220 15390 0 0 {name=l2309 lab=vss}
 C {devices/lab_pin.sym} 220 15360 0 0 {name=l2310 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 15360 0 0 {name=CC24_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8159,8 +8159,8 @@ C {devices/lab_pin.sym} 580 15360 0 0 {name=l2314 lab=tc24}
 C {devices/lab_pin.sym} 620 15390 0 0 {name=l2315 lab=vss}
 C {devices/lab_pin.sym} 620 15360 0 0 {name=l2316 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 15360 0 0 {name=CC24_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8180,8 +8180,8 @@ C {devices/lab_pin.sym} 980 15360 0 0 {name=l2320 lab=tc24}
 C {devices/lab_pin.sym} 1020 15390 0 0 {name=l2321 lab=vss}
 C {devices/lab_pin.sym} 1020 15360 0 0 {name=l2322 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 15360 0 0 {name=CC24_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8201,8 +8201,8 @@ C {devices/lab_pin.sym} 1380 15360 0 0 {name=l2326 lab=tc24}
 C {devices/lab_pin.sym} 1420 15390 0 0 {name=l2327 lab=vss}
 C {devices/lab_pin.sym} 1420 15360 0 0 {name=l2328 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 15520 0 0 {name=CC24_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8222,8 +8222,8 @@ C {devices/lab_pin.sym} 180 15520 0 0 {name=l2332 lab=tc24}
 C {devices/lab_pin.sym} 220 15550 0 0 {name=l2333 lab=vss}
 C {devices/lab_pin.sym} 220 15520 0 0 {name=l2334 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 15520 0 0 {name=CC24_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8243,8 +8243,8 @@ C {devices/lab_pin.sym} 580 15520 0 0 {name=l2338 lab=tc24}
 C {devices/lab_pin.sym} 620 15550 0 0 {name=l2339 lab=vss}
 C {devices/lab_pin.sym} 620 15520 0 0 {name=l2340 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 15520 0 0 {name=CC24_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8264,8 +8264,8 @@ C {devices/lab_pin.sym} 980 15520 0 0 {name=l2344 lab=tc24}
 C {devices/lab_pin.sym} 1020 15550 0 0 {name=l2345 lab=vss}
 C {devices/lab_pin.sym} 1020 15520 0 0 {name=l2346 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 15520 0 0 {name=CC24_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8285,8 +8285,8 @@ C {devices/lab_pin.sym} 1380 15520 0 0 {name=l2350 lab=tc24}
 C {devices/lab_pin.sym} 1420 15550 0 0 {name=l2351 lab=vss}
 C {devices/lab_pin.sym} 1420 15520 0 0 {name=l2352 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 15680 0 0 {name=CC24_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8306,8 +8306,8 @@ C {devices/lab_pin.sym} 180 15680 0 0 {name=l2356 lab=tc24}
 C {devices/lab_pin.sym} 220 15710 0 0 {name=l2357 lab=vss}
 C {devices/lab_pin.sym} 220 15680 0 0 {name=l2358 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 15680 0 0 {name=CC24_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8327,8 +8327,8 @@ C {devices/lab_pin.sym} 580 15680 0 0 {name=l2362 lab=tc24}
 C {devices/lab_pin.sym} 620 15710 0 0 {name=l2363 lab=vss}
 C {devices/lab_pin.sym} 620 15680 0 0 {name=l2364 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 15680 0 0 {name=CC24_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8348,8 +8348,8 @@ C {devices/lab_pin.sym} 980 15680 0 0 {name=l2368 lab=tc24}
 C {devices/lab_pin.sym} 1020 15710 0 0 {name=l2369 lab=vss}
 C {devices/lab_pin.sym} 1020 15680 0 0 {name=l2370 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 15680 0 0 {name=CC24_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8369,8 +8369,8 @@ C {devices/lab_pin.sym} 1380 15680 0 0 {name=l2374 lab=tc24}
 C {devices/lab_pin.sym} 1420 15710 0 0 {name=l2375 lab=vss}
 C {devices/lab_pin.sym} 1420 15680 0 0 {name=l2376 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 15840 0 0 {name=CC24_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8390,8 +8390,8 @@ C {devices/lab_pin.sym} 180 15840 0 0 {name=l2380 lab=tc24}
 C {devices/lab_pin.sym} 220 15870 0 0 {name=l2381 lab=vss}
 C {devices/lab_pin.sym} 220 15840 0 0 {name=l2382 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 15840 0 0 {name=CC24_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8411,8 +8411,8 @@ C {devices/lab_pin.sym} 580 15840 0 0 {name=l2386 lab=tc24}
 C {devices/lab_pin.sym} 620 15870 0 0 {name=l2387 lab=vss}
 C {devices/lab_pin.sym} 620 15840 0 0 {name=l2388 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 15840 0 0 {name=CC24_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8432,8 +8432,8 @@ C {devices/lab_pin.sym} 980 15840 0 0 {name=l2392 lab=tc24}
 C {devices/lab_pin.sym} 1020 15870 0 0 {name=l2393 lab=vss}
 C {devices/lab_pin.sym} 1020 15840 0 0 {name=l2394 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 15840 0 0 {name=CC24_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8453,8 +8453,8 @@ C {devices/lab_pin.sym} 1380 15840 0 0 {name=l2398 lab=tc24}
 C {devices/lab_pin.sym} 1420 15870 0 0 {name=l2399 lab=vss}
 C {devices/lab_pin.sym} 1420 15840 0 0 {name=l2400 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 16000 0 0 {name=CC25_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8474,8 +8474,8 @@ C {devices/lab_pin.sym} 180 16000 0 0 {name=l2404 lab=tc25}
 C {devices/lab_pin.sym} 220 16030 0 0 {name=l2405 lab=vss}
 C {devices/lab_pin.sym} 220 16000 0 0 {name=l2406 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 16000 0 0 {name=CC25_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8495,8 +8495,8 @@ C {devices/lab_pin.sym} 580 16000 0 0 {name=l2410 lab=tc25}
 C {devices/lab_pin.sym} 620 16030 0 0 {name=l2411 lab=vss}
 C {devices/lab_pin.sym} 620 16000 0 0 {name=l2412 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 16000 0 0 {name=CC25_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8516,8 +8516,8 @@ C {devices/lab_pin.sym} 980 16000 0 0 {name=l2416 lab=tc25}
 C {devices/lab_pin.sym} 1020 16030 0 0 {name=l2417 lab=vss}
 C {devices/lab_pin.sym} 1020 16000 0 0 {name=l2418 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 16000 0 0 {name=CC25_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8537,8 +8537,8 @@ C {devices/lab_pin.sym} 1380 16000 0 0 {name=l2422 lab=tc25}
 C {devices/lab_pin.sym} 1420 16030 0 0 {name=l2423 lab=vss}
 C {devices/lab_pin.sym} 1420 16000 0 0 {name=l2424 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 16160 0 0 {name=CC25_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8558,8 +8558,8 @@ C {devices/lab_pin.sym} 180 16160 0 0 {name=l2428 lab=tc25}
 C {devices/lab_pin.sym} 220 16190 0 0 {name=l2429 lab=vss}
 C {devices/lab_pin.sym} 220 16160 0 0 {name=l2430 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 16160 0 0 {name=CC25_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8579,8 +8579,8 @@ C {devices/lab_pin.sym} 580 16160 0 0 {name=l2434 lab=tc25}
 C {devices/lab_pin.sym} 620 16190 0 0 {name=l2435 lab=vss}
 C {devices/lab_pin.sym} 620 16160 0 0 {name=l2436 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 16160 0 0 {name=CC25_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8600,8 +8600,8 @@ C {devices/lab_pin.sym} 980 16160 0 0 {name=l2440 lab=tc25}
 C {devices/lab_pin.sym} 1020 16190 0 0 {name=l2441 lab=vss}
 C {devices/lab_pin.sym} 1020 16160 0 0 {name=l2442 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 16160 0 0 {name=CC25_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8621,8 +8621,8 @@ C {devices/lab_pin.sym} 1380 16160 0 0 {name=l2446 lab=tc25}
 C {devices/lab_pin.sym} 1420 16190 0 0 {name=l2447 lab=vss}
 C {devices/lab_pin.sym} 1420 16160 0 0 {name=l2448 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 16320 0 0 {name=CC25_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8642,8 +8642,8 @@ C {devices/lab_pin.sym} 180 16320 0 0 {name=l2452 lab=tc25}
 C {devices/lab_pin.sym} 220 16350 0 0 {name=l2453 lab=vss}
 C {devices/lab_pin.sym} 220 16320 0 0 {name=l2454 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 16320 0 0 {name=CC25_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8663,8 +8663,8 @@ C {devices/lab_pin.sym} 580 16320 0 0 {name=l2458 lab=tc25}
 C {devices/lab_pin.sym} 620 16350 0 0 {name=l2459 lab=vss}
 C {devices/lab_pin.sym} 620 16320 0 0 {name=l2460 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 16320 0 0 {name=CC25_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8684,8 +8684,8 @@ C {devices/lab_pin.sym} 980 16320 0 0 {name=l2464 lab=tc25}
 C {devices/lab_pin.sym} 1020 16350 0 0 {name=l2465 lab=vss}
 C {devices/lab_pin.sym} 1020 16320 0 0 {name=l2466 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 16320 0 0 {name=CC25_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8705,8 +8705,8 @@ C {devices/lab_pin.sym} 1380 16320 0 0 {name=l2470 lab=tc25}
 C {devices/lab_pin.sym} 1420 16350 0 0 {name=l2471 lab=vss}
 C {devices/lab_pin.sym} 1420 16320 0 0 {name=l2472 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 16480 0 0 {name=CC25_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8726,8 +8726,8 @@ C {devices/lab_pin.sym} 180 16480 0 0 {name=l2476 lab=tc25}
 C {devices/lab_pin.sym} 220 16510 0 0 {name=l2477 lab=vss}
 C {devices/lab_pin.sym} 220 16480 0 0 {name=l2478 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 16480 0 0 {name=CC25_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8747,8 +8747,8 @@ C {devices/lab_pin.sym} 580 16480 0 0 {name=l2482 lab=tc25}
 C {devices/lab_pin.sym} 620 16510 0 0 {name=l2483 lab=vss}
 C {devices/lab_pin.sym} 620 16480 0 0 {name=l2484 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 16480 0 0 {name=CC25_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8768,8 +8768,8 @@ C {devices/lab_pin.sym} 980 16480 0 0 {name=l2488 lab=tc25}
 C {devices/lab_pin.sym} 1020 16510 0 0 {name=l2489 lab=vss}
 C {devices/lab_pin.sym} 1020 16480 0 0 {name=l2490 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 16480 0 0 {name=CC25_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8789,8 +8789,8 @@ C {devices/lab_pin.sym} 1380 16480 0 0 {name=l2494 lab=tc25}
 C {devices/lab_pin.sym} 1420 16510 0 0 {name=l2495 lab=vss}
 C {devices/lab_pin.sym} 1420 16480 0 0 {name=l2496 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 16640 0 0 {name=CC26_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8810,8 +8810,8 @@ C {devices/lab_pin.sym} 180 16640 0 0 {name=l2500 lab=tc26}
 C {devices/lab_pin.sym} 220 16670 0 0 {name=l2501 lab=vss}
 C {devices/lab_pin.sym} 220 16640 0 0 {name=l2502 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 16640 0 0 {name=CC26_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8831,8 +8831,8 @@ C {devices/lab_pin.sym} 580 16640 0 0 {name=l2506 lab=tc26}
 C {devices/lab_pin.sym} 620 16670 0 0 {name=l2507 lab=vss}
 C {devices/lab_pin.sym} 620 16640 0 0 {name=l2508 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 16640 0 0 {name=CC26_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8852,8 +8852,8 @@ C {devices/lab_pin.sym} 980 16640 0 0 {name=l2512 lab=tc26}
 C {devices/lab_pin.sym} 1020 16670 0 0 {name=l2513 lab=vss}
 C {devices/lab_pin.sym} 1020 16640 0 0 {name=l2514 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 16640 0 0 {name=CC26_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8873,8 +8873,8 @@ C {devices/lab_pin.sym} 1380 16640 0 0 {name=l2518 lab=tc26}
 C {devices/lab_pin.sym} 1420 16670 0 0 {name=l2519 lab=vss}
 C {devices/lab_pin.sym} 1420 16640 0 0 {name=l2520 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 16800 0 0 {name=CC26_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8894,8 +8894,8 @@ C {devices/lab_pin.sym} 180 16800 0 0 {name=l2524 lab=tc26}
 C {devices/lab_pin.sym} 220 16830 0 0 {name=l2525 lab=vss}
 C {devices/lab_pin.sym} 220 16800 0 0 {name=l2526 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 16800 0 0 {name=CC26_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8915,8 +8915,8 @@ C {devices/lab_pin.sym} 580 16800 0 0 {name=l2530 lab=tc26}
 C {devices/lab_pin.sym} 620 16830 0 0 {name=l2531 lab=vss}
 C {devices/lab_pin.sym} 620 16800 0 0 {name=l2532 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 16800 0 0 {name=CC26_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8936,8 +8936,8 @@ C {devices/lab_pin.sym} 980 16800 0 0 {name=l2536 lab=tc26}
 C {devices/lab_pin.sym} 1020 16830 0 0 {name=l2537 lab=vss}
 C {devices/lab_pin.sym} 1020 16800 0 0 {name=l2538 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 16800 0 0 {name=CC26_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8957,8 +8957,8 @@ C {devices/lab_pin.sym} 1380 16800 0 0 {name=l2542 lab=tc26}
 C {devices/lab_pin.sym} 1420 16830 0 0 {name=l2543 lab=vss}
 C {devices/lab_pin.sym} 1420 16800 0 0 {name=l2544 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 16960 0 0 {name=CC26_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8978,8 +8978,8 @@ C {devices/lab_pin.sym} 180 16960 0 0 {name=l2548 lab=tc26}
 C {devices/lab_pin.sym} 220 16990 0 0 {name=l2549 lab=vss}
 C {devices/lab_pin.sym} 220 16960 0 0 {name=l2550 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 16960 0 0 {name=CC26_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -8999,8 +8999,8 @@ C {devices/lab_pin.sym} 580 16960 0 0 {name=l2554 lab=tc26}
 C {devices/lab_pin.sym} 620 16990 0 0 {name=l2555 lab=vss}
 C {devices/lab_pin.sym} 620 16960 0 0 {name=l2556 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 16960 0 0 {name=CC26_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9020,8 +9020,8 @@ C {devices/lab_pin.sym} 980 16960 0 0 {name=l2560 lab=tc26}
 C {devices/lab_pin.sym} 1020 16990 0 0 {name=l2561 lab=vss}
 C {devices/lab_pin.sym} 1020 16960 0 0 {name=l2562 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 16960 0 0 {name=CC26_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9041,8 +9041,8 @@ C {devices/lab_pin.sym} 1380 16960 0 0 {name=l2566 lab=tc26}
 C {devices/lab_pin.sym} 1420 16990 0 0 {name=l2567 lab=vss}
 C {devices/lab_pin.sym} 1420 16960 0 0 {name=l2568 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 17120 0 0 {name=CC26_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9062,8 +9062,8 @@ C {devices/lab_pin.sym} 180 17120 0 0 {name=l2572 lab=tc26}
 C {devices/lab_pin.sym} 220 17150 0 0 {name=l2573 lab=vss}
 C {devices/lab_pin.sym} 220 17120 0 0 {name=l2574 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 17120 0 0 {name=CC26_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9083,8 +9083,8 @@ C {devices/lab_pin.sym} 580 17120 0 0 {name=l2578 lab=tc26}
 C {devices/lab_pin.sym} 620 17150 0 0 {name=l2579 lab=vss}
 C {devices/lab_pin.sym} 620 17120 0 0 {name=l2580 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 17120 0 0 {name=CC26_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9104,8 +9104,8 @@ C {devices/lab_pin.sym} 980 17120 0 0 {name=l2584 lab=tc26}
 C {devices/lab_pin.sym} 1020 17150 0 0 {name=l2585 lab=vss}
 C {devices/lab_pin.sym} 1020 17120 0 0 {name=l2586 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 17120 0 0 {name=CC26_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9125,8 +9125,8 @@ C {devices/lab_pin.sym} 1380 17120 0 0 {name=l2590 lab=tc26}
 C {devices/lab_pin.sym} 1420 17150 0 0 {name=l2591 lab=vss}
 C {devices/lab_pin.sym} 1420 17120 0 0 {name=l2592 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 17280 0 0 {name=CC27_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9146,8 +9146,8 @@ C {devices/lab_pin.sym} 180 17280 0 0 {name=l2596 lab=tc27}
 C {devices/lab_pin.sym} 220 17310 0 0 {name=l2597 lab=vss}
 C {devices/lab_pin.sym} 220 17280 0 0 {name=l2598 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 17280 0 0 {name=CC27_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9167,8 +9167,8 @@ C {devices/lab_pin.sym} 580 17280 0 0 {name=l2602 lab=tc27}
 C {devices/lab_pin.sym} 620 17310 0 0 {name=l2603 lab=vss}
 C {devices/lab_pin.sym} 620 17280 0 0 {name=l2604 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 17280 0 0 {name=CC27_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9188,8 +9188,8 @@ C {devices/lab_pin.sym} 980 17280 0 0 {name=l2608 lab=tc27}
 C {devices/lab_pin.sym} 1020 17310 0 0 {name=l2609 lab=vss}
 C {devices/lab_pin.sym} 1020 17280 0 0 {name=l2610 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 17280 0 0 {name=CC27_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9209,8 +9209,8 @@ C {devices/lab_pin.sym} 1380 17280 0 0 {name=l2614 lab=tc27}
 C {devices/lab_pin.sym} 1420 17310 0 0 {name=l2615 lab=vss}
 C {devices/lab_pin.sym} 1420 17280 0 0 {name=l2616 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 17440 0 0 {name=CC27_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9230,8 +9230,8 @@ C {devices/lab_pin.sym} 180 17440 0 0 {name=l2620 lab=tc27}
 C {devices/lab_pin.sym} 220 17470 0 0 {name=l2621 lab=vss}
 C {devices/lab_pin.sym} 220 17440 0 0 {name=l2622 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 17440 0 0 {name=CC27_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9251,8 +9251,8 @@ C {devices/lab_pin.sym} 580 17440 0 0 {name=l2626 lab=tc27}
 C {devices/lab_pin.sym} 620 17470 0 0 {name=l2627 lab=vss}
 C {devices/lab_pin.sym} 620 17440 0 0 {name=l2628 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 17440 0 0 {name=CC27_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9272,8 +9272,8 @@ C {devices/lab_pin.sym} 980 17440 0 0 {name=l2632 lab=tc27}
 C {devices/lab_pin.sym} 1020 17470 0 0 {name=l2633 lab=vss}
 C {devices/lab_pin.sym} 1020 17440 0 0 {name=l2634 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 17440 0 0 {name=CC27_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9293,8 +9293,8 @@ C {devices/lab_pin.sym} 1380 17440 0 0 {name=l2638 lab=tc27}
 C {devices/lab_pin.sym} 1420 17470 0 0 {name=l2639 lab=vss}
 C {devices/lab_pin.sym} 1420 17440 0 0 {name=l2640 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 17600 0 0 {name=CC27_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9314,8 +9314,8 @@ C {devices/lab_pin.sym} 180 17600 0 0 {name=l2644 lab=tc27}
 C {devices/lab_pin.sym} 220 17630 0 0 {name=l2645 lab=vss}
 C {devices/lab_pin.sym} 220 17600 0 0 {name=l2646 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 17600 0 0 {name=CC27_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9335,8 +9335,8 @@ C {devices/lab_pin.sym} 580 17600 0 0 {name=l2650 lab=tc27}
 C {devices/lab_pin.sym} 620 17630 0 0 {name=l2651 lab=vss}
 C {devices/lab_pin.sym} 620 17600 0 0 {name=l2652 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 17600 0 0 {name=CC27_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9356,8 +9356,8 @@ C {devices/lab_pin.sym} 980 17600 0 0 {name=l2656 lab=tc27}
 C {devices/lab_pin.sym} 1020 17630 0 0 {name=l2657 lab=vss}
 C {devices/lab_pin.sym} 1020 17600 0 0 {name=l2658 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 17600 0 0 {name=CC27_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9377,8 +9377,8 @@ C {devices/lab_pin.sym} 1380 17600 0 0 {name=l2662 lab=tc27}
 C {devices/lab_pin.sym} 1420 17630 0 0 {name=l2663 lab=vss}
 C {devices/lab_pin.sym} 1420 17600 0 0 {name=l2664 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 17760 0 0 {name=CC27_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9398,8 +9398,8 @@ C {devices/lab_pin.sym} 180 17760 0 0 {name=l2668 lab=tc27}
 C {devices/lab_pin.sym} 220 17790 0 0 {name=l2669 lab=vss}
 C {devices/lab_pin.sym} 220 17760 0 0 {name=l2670 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 17760 0 0 {name=CC27_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9419,8 +9419,8 @@ C {devices/lab_pin.sym} 580 17760 0 0 {name=l2674 lab=tc27}
 C {devices/lab_pin.sym} 620 17790 0 0 {name=l2675 lab=vss}
 C {devices/lab_pin.sym} 620 17760 0 0 {name=l2676 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 17760 0 0 {name=CC27_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9440,8 +9440,8 @@ C {devices/lab_pin.sym} 980 17760 0 0 {name=l2680 lab=tc27}
 C {devices/lab_pin.sym} 1020 17790 0 0 {name=l2681 lab=vss}
 C {devices/lab_pin.sym} 1020 17760 0 0 {name=l2682 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 17760 0 0 {name=CC27_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9461,8 +9461,8 @@ C {devices/lab_pin.sym} 1380 17760 0 0 {name=l2686 lab=tc27}
 C {devices/lab_pin.sym} 1420 17790 0 0 {name=l2687 lab=vss}
 C {devices/lab_pin.sym} 1420 17760 0 0 {name=l2688 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 17920 0 0 {name=CC28_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9482,8 +9482,8 @@ C {devices/lab_pin.sym} 180 17920 0 0 {name=l2692 lab=tc28}
 C {devices/lab_pin.sym} 220 17950 0 0 {name=l2693 lab=vss}
 C {devices/lab_pin.sym} 220 17920 0 0 {name=l2694 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 17920 0 0 {name=CC28_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9503,8 +9503,8 @@ C {devices/lab_pin.sym} 580 17920 0 0 {name=l2698 lab=tc28}
 C {devices/lab_pin.sym} 620 17950 0 0 {name=l2699 lab=vss}
 C {devices/lab_pin.sym} 620 17920 0 0 {name=l2700 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 17920 0 0 {name=CC28_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9524,8 +9524,8 @@ C {devices/lab_pin.sym} 980 17920 0 0 {name=l2704 lab=tc28}
 C {devices/lab_pin.sym} 1020 17950 0 0 {name=l2705 lab=vss}
 C {devices/lab_pin.sym} 1020 17920 0 0 {name=l2706 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 17920 0 0 {name=CC28_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9545,8 +9545,8 @@ C {devices/lab_pin.sym} 1380 17920 0 0 {name=l2710 lab=tc28}
 C {devices/lab_pin.sym} 1420 17950 0 0 {name=l2711 lab=vss}
 C {devices/lab_pin.sym} 1420 17920 0 0 {name=l2712 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 18080 0 0 {name=CC28_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9566,8 +9566,8 @@ C {devices/lab_pin.sym} 180 18080 0 0 {name=l2716 lab=tc28}
 C {devices/lab_pin.sym} 220 18110 0 0 {name=l2717 lab=vss}
 C {devices/lab_pin.sym} 220 18080 0 0 {name=l2718 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 18080 0 0 {name=CC28_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9587,8 +9587,8 @@ C {devices/lab_pin.sym} 580 18080 0 0 {name=l2722 lab=tc28}
 C {devices/lab_pin.sym} 620 18110 0 0 {name=l2723 lab=vss}
 C {devices/lab_pin.sym} 620 18080 0 0 {name=l2724 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 18080 0 0 {name=CC28_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9608,8 +9608,8 @@ C {devices/lab_pin.sym} 980 18080 0 0 {name=l2728 lab=tc28}
 C {devices/lab_pin.sym} 1020 18110 0 0 {name=l2729 lab=vss}
 C {devices/lab_pin.sym} 1020 18080 0 0 {name=l2730 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 18080 0 0 {name=CC28_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9629,8 +9629,8 @@ C {devices/lab_pin.sym} 1380 18080 0 0 {name=l2734 lab=tc28}
 C {devices/lab_pin.sym} 1420 18110 0 0 {name=l2735 lab=vss}
 C {devices/lab_pin.sym} 1420 18080 0 0 {name=l2736 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 18240 0 0 {name=CC28_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9650,8 +9650,8 @@ C {devices/lab_pin.sym} 180 18240 0 0 {name=l2740 lab=tc28}
 C {devices/lab_pin.sym} 220 18270 0 0 {name=l2741 lab=vss}
 C {devices/lab_pin.sym} 220 18240 0 0 {name=l2742 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 18240 0 0 {name=CC28_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9671,8 +9671,8 @@ C {devices/lab_pin.sym} 580 18240 0 0 {name=l2746 lab=tc28}
 C {devices/lab_pin.sym} 620 18270 0 0 {name=l2747 lab=vss}
 C {devices/lab_pin.sym} 620 18240 0 0 {name=l2748 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 18240 0 0 {name=CC28_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9692,8 +9692,8 @@ C {devices/lab_pin.sym} 980 18240 0 0 {name=l2752 lab=tc28}
 C {devices/lab_pin.sym} 1020 18270 0 0 {name=l2753 lab=vss}
 C {devices/lab_pin.sym} 1020 18240 0 0 {name=l2754 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 18240 0 0 {name=CC28_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9713,8 +9713,8 @@ C {devices/lab_pin.sym} 1380 18240 0 0 {name=l2758 lab=tc28}
 C {devices/lab_pin.sym} 1420 18270 0 0 {name=l2759 lab=vss}
 C {devices/lab_pin.sym} 1420 18240 0 0 {name=l2760 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 18400 0 0 {name=CC28_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9734,8 +9734,8 @@ C {devices/lab_pin.sym} 180 18400 0 0 {name=l2764 lab=tc28}
 C {devices/lab_pin.sym} 220 18430 0 0 {name=l2765 lab=vss}
 C {devices/lab_pin.sym} 220 18400 0 0 {name=l2766 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 18400 0 0 {name=CC28_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9755,8 +9755,8 @@ C {devices/lab_pin.sym} 580 18400 0 0 {name=l2770 lab=tc28}
 C {devices/lab_pin.sym} 620 18430 0 0 {name=l2771 lab=vss}
 C {devices/lab_pin.sym} 620 18400 0 0 {name=l2772 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 18400 0 0 {name=CC28_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9776,8 +9776,8 @@ C {devices/lab_pin.sym} 980 18400 0 0 {name=l2776 lab=tc28}
 C {devices/lab_pin.sym} 1020 18430 0 0 {name=l2777 lab=vss}
 C {devices/lab_pin.sym} 1020 18400 0 0 {name=l2778 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 18400 0 0 {name=CC28_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9797,8 +9797,8 @@ C {devices/lab_pin.sym} 1380 18400 0 0 {name=l2782 lab=tc28}
 C {devices/lab_pin.sym} 1420 18430 0 0 {name=l2783 lab=vss}
 C {devices/lab_pin.sym} 1420 18400 0 0 {name=l2784 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 18560 0 0 {name=CC29_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9818,8 +9818,8 @@ C {devices/lab_pin.sym} 180 18560 0 0 {name=l2788 lab=tc29}
 C {devices/lab_pin.sym} 220 18590 0 0 {name=l2789 lab=vss}
 C {devices/lab_pin.sym} 220 18560 0 0 {name=l2790 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 18560 0 0 {name=CC29_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9839,8 +9839,8 @@ C {devices/lab_pin.sym} 580 18560 0 0 {name=l2794 lab=tc29}
 C {devices/lab_pin.sym} 620 18590 0 0 {name=l2795 lab=vss}
 C {devices/lab_pin.sym} 620 18560 0 0 {name=l2796 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 18560 0 0 {name=CC29_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9860,8 +9860,8 @@ C {devices/lab_pin.sym} 980 18560 0 0 {name=l2800 lab=tc29}
 C {devices/lab_pin.sym} 1020 18590 0 0 {name=l2801 lab=vss}
 C {devices/lab_pin.sym} 1020 18560 0 0 {name=l2802 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 18560 0 0 {name=CC29_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9881,8 +9881,8 @@ C {devices/lab_pin.sym} 1380 18560 0 0 {name=l2806 lab=tc29}
 C {devices/lab_pin.sym} 1420 18590 0 0 {name=l2807 lab=vss}
 C {devices/lab_pin.sym} 1420 18560 0 0 {name=l2808 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 18720 0 0 {name=CC29_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9902,8 +9902,8 @@ C {devices/lab_pin.sym} 180 18720 0 0 {name=l2812 lab=tc29}
 C {devices/lab_pin.sym} 220 18750 0 0 {name=l2813 lab=vss}
 C {devices/lab_pin.sym} 220 18720 0 0 {name=l2814 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 18720 0 0 {name=CC29_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9923,8 +9923,8 @@ C {devices/lab_pin.sym} 580 18720 0 0 {name=l2818 lab=tc29}
 C {devices/lab_pin.sym} 620 18750 0 0 {name=l2819 lab=vss}
 C {devices/lab_pin.sym} 620 18720 0 0 {name=l2820 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 18720 0 0 {name=CC29_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9944,8 +9944,8 @@ C {devices/lab_pin.sym} 980 18720 0 0 {name=l2824 lab=tc29}
 C {devices/lab_pin.sym} 1020 18750 0 0 {name=l2825 lab=vss}
 C {devices/lab_pin.sym} 1020 18720 0 0 {name=l2826 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 18720 0 0 {name=CC29_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9965,8 +9965,8 @@ C {devices/lab_pin.sym} 1380 18720 0 0 {name=l2830 lab=tc29}
 C {devices/lab_pin.sym} 1420 18750 0 0 {name=l2831 lab=vss}
 C {devices/lab_pin.sym} 1420 18720 0 0 {name=l2832 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 18880 0 0 {name=CC29_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -9986,8 +9986,8 @@ C {devices/lab_pin.sym} 180 18880 0 0 {name=l2836 lab=tc29}
 C {devices/lab_pin.sym} 220 18910 0 0 {name=l2837 lab=vss}
 C {devices/lab_pin.sym} 220 18880 0 0 {name=l2838 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 18880 0 0 {name=CC29_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10007,8 +10007,8 @@ C {devices/lab_pin.sym} 580 18880 0 0 {name=l2842 lab=tc29}
 C {devices/lab_pin.sym} 620 18910 0 0 {name=l2843 lab=vss}
 C {devices/lab_pin.sym} 620 18880 0 0 {name=l2844 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 18880 0 0 {name=CC29_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10028,8 +10028,8 @@ C {devices/lab_pin.sym} 980 18880 0 0 {name=l2848 lab=tc29}
 C {devices/lab_pin.sym} 1020 18910 0 0 {name=l2849 lab=vss}
 C {devices/lab_pin.sym} 1020 18880 0 0 {name=l2850 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 18880 0 0 {name=CC29_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10049,8 +10049,8 @@ C {devices/lab_pin.sym} 1380 18880 0 0 {name=l2854 lab=tc29}
 C {devices/lab_pin.sym} 1420 18910 0 0 {name=l2855 lab=vss}
 C {devices/lab_pin.sym} 1420 18880 0 0 {name=l2856 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 19040 0 0 {name=CC29_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10070,8 +10070,8 @@ C {devices/lab_pin.sym} 180 19040 0 0 {name=l2860 lab=tc29}
 C {devices/lab_pin.sym} 220 19070 0 0 {name=l2861 lab=vss}
 C {devices/lab_pin.sym} 220 19040 0 0 {name=l2862 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 19040 0 0 {name=CC29_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10091,8 +10091,8 @@ C {devices/lab_pin.sym} 580 19040 0 0 {name=l2866 lab=tc29}
 C {devices/lab_pin.sym} 620 19070 0 0 {name=l2867 lab=vss}
 C {devices/lab_pin.sym} 620 19040 0 0 {name=l2868 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 19040 0 0 {name=CC29_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10112,8 +10112,8 @@ C {devices/lab_pin.sym} 980 19040 0 0 {name=l2872 lab=tc29}
 C {devices/lab_pin.sym} 1020 19070 0 0 {name=l2873 lab=vss}
 C {devices/lab_pin.sym} 1020 19040 0 0 {name=l2874 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 19040 0 0 {name=CC29_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10133,8 +10133,8 @@ C {devices/lab_pin.sym} 1380 19040 0 0 {name=l2878 lab=tc29}
 C {devices/lab_pin.sym} 1420 19070 0 0 {name=l2879 lab=vss}
 C {devices/lab_pin.sym} 1420 19040 0 0 {name=l2880 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 19200 0 0 {name=CC30_0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10154,8 +10154,8 @@ C {devices/lab_pin.sym} 180 19200 0 0 {name=l2884 lab=tc30}
 C {devices/lab_pin.sym} 220 19230 0 0 {name=l2885 lab=vss}
 C {devices/lab_pin.sym} 220 19200 0 0 {name=l2886 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 19200 0 0 {name=CC30_1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10175,8 +10175,8 @@ C {devices/lab_pin.sym} 580 19200 0 0 {name=l2890 lab=tc30}
 C {devices/lab_pin.sym} 620 19230 0 0 {name=l2891 lab=vss}
 C {devices/lab_pin.sym} 620 19200 0 0 {name=l2892 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 19200 0 0 {name=CC30_2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10196,8 +10196,8 @@ C {devices/lab_pin.sym} 980 19200 0 0 {name=l2896 lab=tc30}
 C {devices/lab_pin.sym} 1020 19230 0 0 {name=l2897 lab=vss}
 C {devices/lab_pin.sym} 1020 19200 0 0 {name=l2898 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 19200 0 0 {name=CC30_3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10217,8 +10217,8 @@ C {devices/lab_pin.sym} 1380 19200 0 0 {name=l2902 lab=tc30}
 C {devices/lab_pin.sym} 1420 19230 0 0 {name=l2903 lab=vss}
 C {devices/lab_pin.sym} 1420 19200 0 0 {name=l2904 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 19360 0 0 {name=CC30_4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10238,8 +10238,8 @@ C {devices/lab_pin.sym} 180 19360 0 0 {name=l2908 lab=tc30}
 C {devices/lab_pin.sym} 220 19390 0 0 {name=l2909 lab=vss}
 C {devices/lab_pin.sym} 220 19360 0 0 {name=l2910 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 19360 0 0 {name=CC30_5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10259,8 +10259,8 @@ C {devices/lab_pin.sym} 580 19360 0 0 {name=l2914 lab=tc30}
 C {devices/lab_pin.sym} 620 19390 0 0 {name=l2915 lab=vss}
 C {devices/lab_pin.sym} 620 19360 0 0 {name=l2916 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 19360 0 0 {name=CC30_6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10280,8 +10280,8 @@ C {devices/lab_pin.sym} 980 19360 0 0 {name=l2920 lab=tc30}
 C {devices/lab_pin.sym} 1020 19390 0 0 {name=l2921 lab=vss}
 C {devices/lab_pin.sym} 1020 19360 0 0 {name=l2922 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 19360 0 0 {name=CC30_7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10301,8 +10301,8 @@ C {devices/lab_pin.sym} 1380 19360 0 0 {name=l2926 lab=tc30}
 C {devices/lab_pin.sym} 1420 19390 0 0 {name=l2927 lab=vss}
 C {devices/lab_pin.sym} 1420 19360 0 0 {name=l2928 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 19520 0 0 {name=CC30_8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10322,8 +10322,8 @@ C {devices/lab_pin.sym} 180 19520 0 0 {name=l2932 lab=tc30}
 C {devices/lab_pin.sym} 220 19550 0 0 {name=l2933 lab=vss}
 C {devices/lab_pin.sym} 220 19520 0 0 {name=l2934 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 19520 0 0 {name=CC30_9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10343,8 +10343,8 @@ C {devices/lab_pin.sym} 580 19520 0 0 {name=l2938 lab=tc30}
 C {devices/lab_pin.sym} 620 19550 0 0 {name=l2939 lab=vss}
 C {devices/lab_pin.sym} 620 19520 0 0 {name=l2940 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 19520 0 0 {name=CC30_10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10364,8 +10364,8 @@ C {devices/lab_pin.sym} 980 19520 0 0 {name=l2944 lab=tc30}
 C {devices/lab_pin.sym} 1020 19550 0 0 {name=l2945 lab=vss}
 C {devices/lab_pin.sym} 1020 19520 0 0 {name=l2946 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 19520 0 0 {name=CC30_11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10385,8 +10385,8 @@ C {devices/lab_pin.sym} 1380 19520 0 0 {name=l2950 lab=tc30}
 C {devices/lab_pin.sym} 1420 19550 0 0 {name=l2951 lab=vss}
 C {devices/lab_pin.sym} 1420 19520 0 0 {name=l2952 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 19680 0 0 {name=CC30_12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10406,8 +10406,8 @@ C {devices/lab_pin.sym} 180 19680 0 0 {name=l2956 lab=tc30}
 C {devices/lab_pin.sym} 220 19710 0 0 {name=l2957 lab=vss}
 C {devices/lab_pin.sym} 220 19680 0 0 {name=l2958 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 19680 0 0 {name=CC30_13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10427,8 +10427,8 @@ C {devices/lab_pin.sym} 580 19680 0 0 {name=l2962 lab=tc30}
 C {devices/lab_pin.sym} 620 19710 0 0 {name=l2963 lab=vss}
 C {devices/lab_pin.sym} 620 19680 0 0 {name=l2964 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 19680 0 0 {name=CC30_14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10448,8 +10448,8 @@ C {devices/lab_pin.sym} 980 19680 0 0 {name=l2968 lab=tc30}
 C {devices/lab_pin.sym} 1020 19710 0 0 {name=l2969 lab=vss}
 C {devices/lab_pin.sym} 1020 19680 0 0 {name=l2970 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 19680 0 0 {name=CC30_15
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10469,8 +10469,8 @@ C {devices/lab_pin.sym} 1380 19680 0 0 {name=l2974 lab=tc30}
 C {devices/lab_pin.sym} 1420 19710 0 0 {name=l2975 lab=vss}
 C {devices/lab_pin.sym} 1420 19680 0 0 {name=l2976 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 19840 0 0 {name=CF0
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10490,8 +10490,8 @@ C {devices/lab_pin.sym} 180 19840 0 0 {name=l2980 lab=tf0}
 C {devices/lab_pin.sym} 220 19870 0 0 {name=l2981 lab=vss}
 C {devices/lab_pin.sym} 220 19840 0 0 {name=l2982 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 19840 0 0 {name=CF1
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10511,8 +10511,8 @@ C {devices/lab_pin.sym} 580 19840 0 0 {name=l2986 lab=tf1}
 C {devices/lab_pin.sym} 620 19870 0 0 {name=l2987 lab=vss}
 C {devices/lab_pin.sym} 620 19840 0 0 {name=l2988 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 19840 0 0 {name=CF2
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10532,8 +10532,8 @@ C {devices/lab_pin.sym} 980 19840 0 0 {name=l2992 lab=tf2}
 C {devices/lab_pin.sym} 1020 19870 0 0 {name=l2993 lab=vss}
 C {devices/lab_pin.sym} 1020 19840 0 0 {name=l2994 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 19840 0 0 {name=CF3
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10553,8 +10553,8 @@ C {devices/lab_pin.sym} 1380 19840 0 0 {name=l2998 lab=tf3}
 C {devices/lab_pin.sym} 1420 19870 0 0 {name=l2999 lab=vss}
 C {devices/lab_pin.sym} 1420 19840 0 0 {name=l3000 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 20000 0 0 {name=CF4
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10574,8 +10574,8 @@ C {devices/lab_pin.sym} 180 20000 0 0 {name=l3004 lab=tf4}
 C {devices/lab_pin.sym} 220 20030 0 0 {name=l3005 lab=vss}
 C {devices/lab_pin.sym} 220 20000 0 0 {name=l3006 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 20000 0 0 {name=CF5
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10595,8 +10595,8 @@ C {devices/lab_pin.sym} 580 20000 0 0 {name=l3010 lab=tf5}
 C {devices/lab_pin.sym} 620 20030 0 0 {name=l3011 lab=vss}
 C {devices/lab_pin.sym} 620 20000 0 0 {name=l3012 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 20000 0 0 {name=CF6
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10616,8 +10616,8 @@ C {devices/lab_pin.sym} 980 20000 0 0 {name=l3016 lab=tf6}
 C {devices/lab_pin.sym} 1020 20030 0 0 {name=l3017 lab=vss}
 C {devices/lab_pin.sym} 1020 20000 0 0 {name=l3018 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 20000 0 0 {name=CF7
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10637,8 +10637,8 @@ C {devices/lab_pin.sym} 1380 20000 0 0 {name=l3022 lab=tf7}
 C {devices/lab_pin.sym} 1420 20030 0 0 {name=l3023 lab=vss}
 C {devices/lab_pin.sym} 1420 20000 0 0 {name=l3024 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 20160 0 0 {name=CF8
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10658,8 +10658,8 @@ C {devices/lab_pin.sym} 180 20160 0 0 {name=l3028 lab=tf8}
 C {devices/lab_pin.sym} 220 20190 0 0 {name=l3029 lab=vss}
 C {devices/lab_pin.sym} 220 20160 0 0 {name=l3030 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 20160 0 0 {name=CF9
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10679,8 +10679,8 @@ C {devices/lab_pin.sym} 580 20160 0 0 {name=l3034 lab=tf9}
 C {devices/lab_pin.sym} 620 20190 0 0 {name=l3035 lab=vss}
 C {devices/lab_pin.sym} 620 20160 0 0 {name=l3036 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 20160 0 0 {name=CF10
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10700,8 +10700,8 @@ C {devices/lab_pin.sym} 980 20160 0 0 {name=l3040 lab=tf10}
 C {devices/lab_pin.sym} 1020 20190 0 0 {name=l3041 lab=vss}
 C {devices/lab_pin.sym} 1020 20160 0 0 {name=l3042 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 1200 20160 0 0 {name=CF11
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10721,8 +10721,8 @@ C {devices/lab_pin.sym} 1380 20160 0 0 {name=l3046 lab=tf11}
 C {devices/lab_pin.sym} 1420 20190 0 0 {name=l3047 lab=vss}
 C {devices/lab_pin.sym} 1420 20160 0 0 {name=l3048 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 0 20320 0 0 {name=CF12
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10742,8 +10742,8 @@ C {devices/lab_pin.sym} 180 20320 0 0 {name=l3052 lab=tf12}
 C {devices/lab_pin.sym} 220 20350 0 0 {name=l3053 lab=vss}
 C {devices/lab_pin.sym} 220 20320 0 0 {name=l3054 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 400 20320 0 0 {name=CF13
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
@@ -10763,8 +10763,8 @@ C {devices/lab_pin.sym} 580 20320 0 0 {name=l3058 lab=tf13}
 C {devices/lab_pin.sym} 620 20350 0 0 {name=l3059 lab=vss}
 C {devices/lab_pin.sym} 620 20320 0 0 {name=l3060 lab=vss}
 C {sg13g2_pr/cap_cmim.sym} 800 20320 0 0 {name=CF14
-w=1.35u
-l=1.35u
+w=1.50u
+l=1.50u
 m=1
 model=cap_cmim
 spiceprefix=X
