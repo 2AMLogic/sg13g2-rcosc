@@ -1,0 +1,72 @@
+# 0010 — Core revision to reduce held-code drift
+
+- **Status**: proposed
+- **Date**: 2026-12-31
+- **Issue**: #48
+- **Classification**: design record. It changes circuit devices and sets or
+  relaxes no spec row or bound. The ±2.5 % bound and ±1.2 % stretch stay
+  proposed.
+
+## Problem
+
+On the schematic the held-code error was −7.79 / +33.65 % over supply and
+temperature (25 °C slice: −6.17 / +6.51 %). Measured substitutions put most of
+it in the high comparator: its pair output cannot fall below the tail node,
+which rises with temperature towards the threshold of the skewed 1.5n/0.5p
+output inverter, so the comparator trips early (83 mV at ff/wcs/wcs, 125 °C).
+
+## Decision
+
+In the standalone core (`design/rcosc_core.spice`):
+
+| Change | From | To |
+|---|---|---|
+| High comparator output | skewed inverter | PMOS common-source stage (2/0.5) on an NMOS sink (5/0.5), two inverters |
+| Comparator pair / mirror length | 0.5 / 1 µm | 0.25 / 0.5 µm |
+| Bias resistor `rppd` length | 170 µm | 110 µm |
+| Ladder `rhigh` | 88 / 88 / 88 µm (⅔, ⅓ VDD) | 66 / 132 / 66 µm (¾, ¼ VDD) |
+| `R_tim` `rppd` length | 78 µm | 50 µm |
+| Low comparator tail width | 10 µm | 20 µm |
+
+The trim bank and `C_tim` are unchanged. `rcosc_enabled` is unchanged.
+
+## Measured result
+
+Schematic, code held from 25 °C / 1.20 V, 45 joint corners, 1.08–1.32 V,
+−40–125 °C: **−3.05 / +3.16 %, FAIL** at ±2.5 % (83 of 1,080 points) and at
+±1.2 %. See the
+[record](../../sim/held-code/records/20261231-152500-da16911/record.md), with
+the per-step before/after table and the settling limitation on hot points.
+
+The revision is kept because it removes the large temperature error. It is not
+the schematic that meets the target.
+
+## Tradeoffs
+
+- Supply current at the nominal point rises from 58.1 to 90.6 µA.
+- The wider window puts the comparators' inputs nearer the rails: the high
+  reference reaches 0.99 V at 1.32 V, the low one 0.27 V at 1.08 V. A ⅘ / ⅕
+  window did worse in the screen (−5.0 / +6.9 % on the subset).
+- `R_tim` is shorter, so its end resistance is a larger share. Record 0007's
+  resistor pair was sized for 39.8 kOhm and would need sizing again.
+- The extracted-circuit allowance stays 50 fF on `cap`. Comparator internal
+  nodes are now faster and unextracted, so layout parasitics matter more.
+- Mismatch of the new second stage is not simulated.
+- Startup was run only with the `.ic` release of the trim bench. Records from
+  `sim/core-period-split/`, `sim/trim-bank/` and `sim/period-jitter/` describe
+  the earlier core.
+
+## Alternatives screened
+
+Single-supply-and-temperature-subset screens, not graded evidence: more bias
+current alone; a beta-multiplier bias; other second-stage sizes; wider input
+pairs; a delay capacitor; larger drive devices. None brought the subset inside
+±2.5 %.
+
+## Open
+
+- The low-supply failures: comparator delay still changes the overshoot
+  fraction with supply. Candidates are a supply-independent bias with resized
+  tails, or a delay term that rises with supply.
+- A measurement window that is steady at hot, and the cause of the slow drift.
+- `rcosc_enabled` has the same skewed high-comparator inverter.
