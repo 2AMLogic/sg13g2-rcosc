@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "design"))
 
 # the bank's topology: block size, control pins and units
-from gen_schematics import BLOCK, COARSE_PINS, CONTROL_PINS, FINE_PINS, NCOARSE, NFINE, trim_units
+from gen_schematics import BLOCK, COARSE_PINS, CONTROL_PINS, FINE_PINS, NCOARSE, NFINE, UNIT, trim_units
 
 CODES = 256
 F_TARGET = 16e6
@@ -102,7 +102,7 @@ def probes(cap_source: str = "Icp 0 cp PWL(0 0 10n 0 10.01n 10n 200n 10n)") -> s
 Vrp vrp 0 {{vdd_val}}
 XRP vrp 0 0 rppd w={R_TIM[0]} l={R_TIM[1]} m=1 b=0
 {cap_source}
-XCP cp 0 cap_cmim w=1.35u l=1.35u m=1
+XCP cp 0 cap_cmim w={UNIT} l={UNIT} m=1
 Vsp sp 0 0.1
 Vgp gp 0 {{vdd_val}}
 XMP sp gp 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1"""

@@ -37,7 +37,7 @@ from make_requests import (
 CORE = HERE.parents[1] / "design/rcosc_core.spice"
 CORNERS = list(product(MOS, PASSIVE, PASSIVE))
 MODEL_DIR = "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice"
-CTIM_LENGTH = "10.5u"
+CTIM_LENGTH = "9.5u"  # record 0010
 SUPPLIES = analyze.HOLD_VDDS
 SEED = 20251229
 SAMPLES = analyze.MC_SAMPLES

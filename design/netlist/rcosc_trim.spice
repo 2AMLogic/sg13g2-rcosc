@@ -1,5 +1,5 @@
 ** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
-** sch_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-5/design/rcosc_trim.sch
+** sch_path: /home/ubuntu/GitHub/sg13g2-rcosc/.loom/worktrees/issue-49/design/rcosc_trim.sch
 .subckt rcosc_trim vc vss tc0 tc1 tc2 tc3 tc4 tc5 tc6 tc7 tc8 tc9 tc10 tc11 tc12 tc13 tc14 tc15 tc16 tc17 tc18 tc19 tc20 tc21
 + tc22 tc23 tc24 tc25 tc26 tc27 tc28 tc29 tc30 tf0 tf1 tf2 tf3 tf4 tf5 tf6 tf7 tf8 tf9 tf10 tf11 tf12 tf13 tf14
 *.iopin vc
@@ -50,1026 +50,1026 @@
 *.ipin tf12
 *.ipin tf13
 *.ipin tf14
-XCC0_0 vc nc0_0 cap_cmim w=1.35u l=1.35u m=1
+XCC0_0 vc nc0_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_0 nc0_0 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_1 vc nc0_1 cap_cmim w=1.35u l=1.35u m=1
+XCC0_1 vc nc0_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_1 nc0_1 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_2 vc nc0_2 cap_cmim w=1.35u l=1.35u m=1
+XCC0_2 vc nc0_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_2 nc0_2 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_3 vc nc0_3 cap_cmim w=1.35u l=1.35u m=1
+XCC0_3 vc nc0_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_3 nc0_3 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_4 vc nc0_4 cap_cmim w=1.35u l=1.35u m=1
+XCC0_4 vc nc0_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_4 nc0_4 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_5 vc nc0_5 cap_cmim w=1.35u l=1.35u m=1
+XCC0_5 vc nc0_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_5 nc0_5 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_6 vc nc0_6 cap_cmim w=1.35u l=1.35u m=1
+XCC0_6 vc nc0_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_6 nc0_6 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_7 vc nc0_7 cap_cmim w=1.35u l=1.35u m=1
+XCC0_7 vc nc0_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_7 nc0_7 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_8 vc nc0_8 cap_cmim w=1.35u l=1.35u m=1
+XCC0_8 vc nc0_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_8 nc0_8 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_9 vc nc0_9 cap_cmim w=1.35u l=1.35u m=1
+XCC0_9 vc nc0_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_9 nc0_9 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_10 vc nc0_10 cap_cmim w=1.35u l=1.35u m=1
+XCC0_10 vc nc0_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_10 nc0_10 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_11 vc nc0_11 cap_cmim w=1.35u l=1.35u m=1
+XCC0_11 vc nc0_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_11 nc0_11 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_12 vc nc0_12 cap_cmim w=1.35u l=1.35u m=1
+XCC0_12 vc nc0_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_12 nc0_12 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_13 vc nc0_13 cap_cmim w=1.35u l=1.35u m=1
+XCC0_13 vc nc0_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_13 nc0_13 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_14 vc nc0_14 cap_cmim w=1.35u l=1.35u m=1
+XCC0_14 vc nc0_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_14 nc0_14 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC0_15 vc nc0_15 cap_cmim w=1.35u l=1.35u m=1
+XCC0_15 vc nc0_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC0_15 nc0_15 tc0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_0 vc nc1_0 cap_cmim w=1.35u l=1.35u m=1
+XCC1_0 vc nc1_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_0 nc1_0 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_1 vc nc1_1 cap_cmim w=1.35u l=1.35u m=1
+XCC1_1 vc nc1_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_1 nc1_1 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_2 vc nc1_2 cap_cmim w=1.35u l=1.35u m=1
+XCC1_2 vc nc1_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_2 nc1_2 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_3 vc nc1_3 cap_cmim w=1.35u l=1.35u m=1
+XCC1_3 vc nc1_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_3 nc1_3 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_4 vc nc1_4 cap_cmim w=1.35u l=1.35u m=1
+XCC1_4 vc nc1_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_4 nc1_4 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_5 vc nc1_5 cap_cmim w=1.35u l=1.35u m=1
+XCC1_5 vc nc1_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_5 nc1_5 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_6 vc nc1_6 cap_cmim w=1.35u l=1.35u m=1
+XCC1_6 vc nc1_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_6 nc1_6 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_7 vc nc1_7 cap_cmim w=1.35u l=1.35u m=1
+XCC1_7 vc nc1_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_7 nc1_7 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_8 vc nc1_8 cap_cmim w=1.35u l=1.35u m=1
+XCC1_8 vc nc1_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_8 nc1_8 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_9 vc nc1_9 cap_cmim w=1.35u l=1.35u m=1
+XCC1_9 vc nc1_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_9 nc1_9 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_10 vc nc1_10 cap_cmim w=1.35u l=1.35u m=1
+XCC1_10 vc nc1_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_10 nc1_10 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_11 vc nc1_11 cap_cmim w=1.35u l=1.35u m=1
+XCC1_11 vc nc1_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_11 nc1_11 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_12 vc nc1_12 cap_cmim w=1.35u l=1.35u m=1
+XCC1_12 vc nc1_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_12 nc1_12 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_13 vc nc1_13 cap_cmim w=1.35u l=1.35u m=1
+XCC1_13 vc nc1_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_13 nc1_13 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_14 vc nc1_14 cap_cmim w=1.35u l=1.35u m=1
+XCC1_14 vc nc1_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_14 nc1_14 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC1_15 vc nc1_15 cap_cmim w=1.35u l=1.35u m=1
+XCC1_15 vc nc1_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC1_15 nc1_15 tc1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_0 vc nc2_0 cap_cmim w=1.35u l=1.35u m=1
+XCC2_0 vc nc2_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_0 nc2_0 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_1 vc nc2_1 cap_cmim w=1.35u l=1.35u m=1
+XCC2_1 vc nc2_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_1 nc2_1 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_2 vc nc2_2 cap_cmim w=1.35u l=1.35u m=1
+XCC2_2 vc nc2_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_2 nc2_2 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_3 vc nc2_3 cap_cmim w=1.35u l=1.35u m=1
+XCC2_3 vc nc2_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_3 nc2_3 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_4 vc nc2_4 cap_cmim w=1.35u l=1.35u m=1
+XCC2_4 vc nc2_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_4 nc2_4 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_5 vc nc2_5 cap_cmim w=1.35u l=1.35u m=1
+XCC2_5 vc nc2_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_5 nc2_5 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_6 vc nc2_6 cap_cmim w=1.35u l=1.35u m=1
+XCC2_6 vc nc2_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_6 nc2_6 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_7 vc nc2_7 cap_cmim w=1.35u l=1.35u m=1
+XCC2_7 vc nc2_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_7 nc2_7 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_8 vc nc2_8 cap_cmim w=1.35u l=1.35u m=1
+XCC2_8 vc nc2_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_8 nc2_8 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_9 vc nc2_9 cap_cmim w=1.35u l=1.35u m=1
+XCC2_9 vc nc2_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_9 nc2_9 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_10 vc nc2_10 cap_cmim w=1.35u l=1.35u m=1
+XCC2_10 vc nc2_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_10 nc2_10 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_11 vc nc2_11 cap_cmim w=1.35u l=1.35u m=1
+XCC2_11 vc nc2_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_11 nc2_11 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_12 vc nc2_12 cap_cmim w=1.35u l=1.35u m=1
+XCC2_12 vc nc2_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_12 nc2_12 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_13 vc nc2_13 cap_cmim w=1.35u l=1.35u m=1
+XCC2_13 vc nc2_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_13 nc2_13 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_14 vc nc2_14 cap_cmim w=1.35u l=1.35u m=1
+XCC2_14 vc nc2_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_14 nc2_14 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC2_15 vc nc2_15 cap_cmim w=1.35u l=1.35u m=1
+XCC2_15 vc nc2_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC2_15 nc2_15 tc2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_0 vc nc3_0 cap_cmim w=1.35u l=1.35u m=1
+XCC3_0 vc nc3_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_0 nc3_0 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_1 vc nc3_1 cap_cmim w=1.35u l=1.35u m=1
+XCC3_1 vc nc3_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_1 nc3_1 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_2 vc nc3_2 cap_cmim w=1.35u l=1.35u m=1
+XCC3_2 vc nc3_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_2 nc3_2 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_3 vc nc3_3 cap_cmim w=1.35u l=1.35u m=1
+XCC3_3 vc nc3_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_3 nc3_3 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_4 vc nc3_4 cap_cmim w=1.35u l=1.35u m=1
+XCC3_4 vc nc3_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_4 nc3_4 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_5 vc nc3_5 cap_cmim w=1.35u l=1.35u m=1
+XCC3_5 vc nc3_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_5 nc3_5 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_6 vc nc3_6 cap_cmim w=1.35u l=1.35u m=1
+XCC3_6 vc nc3_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_6 nc3_6 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_7 vc nc3_7 cap_cmim w=1.35u l=1.35u m=1
+XCC3_7 vc nc3_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_7 nc3_7 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_8 vc nc3_8 cap_cmim w=1.35u l=1.35u m=1
+XCC3_8 vc nc3_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_8 nc3_8 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_9 vc nc3_9 cap_cmim w=1.35u l=1.35u m=1
+XCC3_9 vc nc3_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_9 nc3_9 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_10 vc nc3_10 cap_cmim w=1.35u l=1.35u m=1
+XCC3_10 vc nc3_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_10 nc3_10 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_11 vc nc3_11 cap_cmim w=1.35u l=1.35u m=1
+XCC3_11 vc nc3_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_11 nc3_11 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_12 vc nc3_12 cap_cmim w=1.35u l=1.35u m=1
+XCC3_12 vc nc3_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_12 nc3_12 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_13 vc nc3_13 cap_cmim w=1.35u l=1.35u m=1
+XCC3_13 vc nc3_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_13 nc3_13 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_14 vc nc3_14 cap_cmim w=1.35u l=1.35u m=1
+XCC3_14 vc nc3_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_14 nc3_14 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC3_15 vc nc3_15 cap_cmim w=1.35u l=1.35u m=1
+XCC3_15 vc nc3_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC3_15 nc3_15 tc3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_0 vc nc4_0 cap_cmim w=1.35u l=1.35u m=1
+XCC4_0 vc nc4_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_0 nc4_0 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_1 vc nc4_1 cap_cmim w=1.35u l=1.35u m=1
+XCC4_1 vc nc4_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_1 nc4_1 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_2 vc nc4_2 cap_cmim w=1.35u l=1.35u m=1
+XCC4_2 vc nc4_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_2 nc4_2 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_3 vc nc4_3 cap_cmim w=1.35u l=1.35u m=1
+XCC4_3 vc nc4_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_3 nc4_3 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_4 vc nc4_4 cap_cmim w=1.35u l=1.35u m=1
+XCC4_4 vc nc4_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_4 nc4_4 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_5 vc nc4_5 cap_cmim w=1.35u l=1.35u m=1
+XCC4_5 vc nc4_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_5 nc4_5 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_6 vc nc4_6 cap_cmim w=1.35u l=1.35u m=1
+XCC4_6 vc nc4_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_6 nc4_6 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_7 vc nc4_7 cap_cmim w=1.35u l=1.35u m=1
+XCC4_7 vc nc4_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_7 nc4_7 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_8 vc nc4_8 cap_cmim w=1.35u l=1.35u m=1
+XCC4_8 vc nc4_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_8 nc4_8 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_9 vc nc4_9 cap_cmim w=1.35u l=1.35u m=1
+XCC4_9 vc nc4_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_9 nc4_9 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_10 vc nc4_10 cap_cmim w=1.35u l=1.35u m=1
+XCC4_10 vc nc4_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_10 nc4_10 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_11 vc nc4_11 cap_cmim w=1.35u l=1.35u m=1
+XCC4_11 vc nc4_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_11 nc4_11 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_12 vc nc4_12 cap_cmim w=1.35u l=1.35u m=1
+XCC4_12 vc nc4_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_12 nc4_12 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_13 vc nc4_13 cap_cmim w=1.35u l=1.35u m=1
+XCC4_13 vc nc4_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_13 nc4_13 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_14 vc nc4_14 cap_cmim w=1.35u l=1.35u m=1
+XCC4_14 vc nc4_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_14 nc4_14 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC4_15 vc nc4_15 cap_cmim w=1.35u l=1.35u m=1
+XCC4_15 vc nc4_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC4_15 nc4_15 tc4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_0 vc nc5_0 cap_cmim w=1.35u l=1.35u m=1
+XCC5_0 vc nc5_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_0 nc5_0 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_1 vc nc5_1 cap_cmim w=1.35u l=1.35u m=1
+XCC5_1 vc nc5_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_1 nc5_1 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_2 vc nc5_2 cap_cmim w=1.35u l=1.35u m=1
+XCC5_2 vc nc5_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_2 nc5_2 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_3 vc nc5_3 cap_cmim w=1.35u l=1.35u m=1
+XCC5_3 vc nc5_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_3 nc5_3 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_4 vc nc5_4 cap_cmim w=1.35u l=1.35u m=1
+XCC5_4 vc nc5_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_4 nc5_4 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_5 vc nc5_5 cap_cmim w=1.35u l=1.35u m=1
+XCC5_5 vc nc5_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_5 nc5_5 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_6 vc nc5_6 cap_cmim w=1.35u l=1.35u m=1
+XCC5_6 vc nc5_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_6 nc5_6 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_7 vc nc5_7 cap_cmim w=1.35u l=1.35u m=1
+XCC5_7 vc nc5_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_7 nc5_7 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_8 vc nc5_8 cap_cmim w=1.35u l=1.35u m=1
+XCC5_8 vc nc5_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_8 nc5_8 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_9 vc nc5_9 cap_cmim w=1.35u l=1.35u m=1
+XCC5_9 vc nc5_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_9 nc5_9 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_10 vc nc5_10 cap_cmim w=1.35u l=1.35u m=1
+XCC5_10 vc nc5_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_10 nc5_10 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_11 vc nc5_11 cap_cmim w=1.35u l=1.35u m=1
+XCC5_11 vc nc5_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_11 nc5_11 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_12 vc nc5_12 cap_cmim w=1.35u l=1.35u m=1
+XCC5_12 vc nc5_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_12 nc5_12 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_13 vc nc5_13 cap_cmim w=1.35u l=1.35u m=1
+XCC5_13 vc nc5_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_13 nc5_13 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_14 vc nc5_14 cap_cmim w=1.35u l=1.35u m=1
+XCC5_14 vc nc5_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_14 nc5_14 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC5_15 vc nc5_15 cap_cmim w=1.35u l=1.35u m=1
+XCC5_15 vc nc5_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC5_15 nc5_15 tc5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_0 vc nc6_0 cap_cmim w=1.35u l=1.35u m=1
+XCC6_0 vc nc6_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_0 nc6_0 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_1 vc nc6_1 cap_cmim w=1.35u l=1.35u m=1
+XCC6_1 vc nc6_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_1 nc6_1 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_2 vc nc6_2 cap_cmim w=1.35u l=1.35u m=1
+XCC6_2 vc nc6_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_2 nc6_2 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_3 vc nc6_3 cap_cmim w=1.35u l=1.35u m=1
+XCC6_3 vc nc6_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_3 nc6_3 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_4 vc nc6_4 cap_cmim w=1.35u l=1.35u m=1
+XCC6_4 vc nc6_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_4 nc6_4 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_5 vc nc6_5 cap_cmim w=1.35u l=1.35u m=1
+XCC6_5 vc nc6_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_5 nc6_5 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_6 vc nc6_6 cap_cmim w=1.35u l=1.35u m=1
+XCC6_6 vc nc6_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_6 nc6_6 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_7 vc nc6_7 cap_cmim w=1.35u l=1.35u m=1
+XCC6_7 vc nc6_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_7 nc6_7 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_8 vc nc6_8 cap_cmim w=1.35u l=1.35u m=1
+XCC6_8 vc nc6_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_8 nc6_8 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_9 vc nc6_9 cap_cmim w=1.35u l=1.35u m=1
+XCC6_9 vc nc6_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_9 nc6_9 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_10 vc nc6_10 cap_cmim w=1.35u l=1.35u m=1
+XCC6_10 vc nc6_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_10 nc6_10 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_11 vc nc6_11 cap_cmim w=1.35u l=1.35u m=1
+XCC6_11 vc nc6_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_11 nc6_11 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_12 vc nc6_12 cap_cmim w=1.35u l=1.35u m=1
+XCC6_12 vc nc6_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_12 nc6_12 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_13 vc nc6_13 cap_cmim w=1.35u l=1.35u m=1
+XCC6_13 vc nc6_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_13 nc6_13 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_14 vc nc6_14 cap_cmim w=1.35u l=1.35u m=1
+XCC6_14 vc nc6_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_14 nc6_14 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC6_15 vc nc6_15 cap_cmim w=1.35u l=1.35u m=1
+XCC6_15 vc nc6_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC6_15 nc6_15 tc6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_0 vc nc7_0 cap_cmim w=1.35u l=1.35u m=1
+XCC7_0 vc nc7_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_0 nc7_0 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_1 vc nc7_1 cap_cmim w=1.35u l=1.35u m=1
+XCC7_1 vc nc7_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_1 nc7_1 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_2 vc nc7_2 cap_cmim w=1.35u l=1.35u m=1
+XCC7_2 vc nc7_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_2 nc7_2 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_3 vc nc7_3 cap_cmim w=1.35u l=1.35u m=1
+XCC7_3 vc nc7_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_3 nc7_3 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_4 vc nc7_4 cap_cmim w=1.35u l=1.35u m=1
+XCC7_4 vc nc7_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_4 nc7_4 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_5 vc nc7_5 cap_cmim w=1.35u l=1.35u m=1
+XCC7_5 vc nc7_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_5 nc7_5 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_6 vc nc7_6 cap_cmim w=1.35u l=1.35u m=1
+XCC7_6 vc nc7_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_6 nc7_6 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_7 vc nc7_7 cap_cmim w=1.35u l=1.35u m=1
+XCC7_7 vc nc7_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_7 nc7_7 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_8 vc nc7_8 cap_cmim w=1.35u l=1.35u m=1
+XCC7_8 vc nc7_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_8 nc7_8 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_9 vc nc7_9 cap_cmim w=1.35u l=1.35u m=1
+XCC7_9 vc nc7_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_9 nc7_9 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_10 vc nc7_10 cap_cmim w=1.35u l=1.35u m=1
+XCC7_10 vc nc7_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_10 nc7_10 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_11 vc nc7_11 cap_cmim w=1.35u l=1.35u m=1
+XCC7_11 vc nc7_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_11 nc7_11 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_12 vc nc7_12 cap_cmim w=1.35u l=1.35u m=1
+XCC7_12 vc nc7_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_12 nc7_12 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_13 vc nc7_13 cap_cmim w=1.35u l=1.35u m=1
+XCC7_13 vc nc7_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_13 nc7_13 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_14 vc nc7_14 cap_cmim w=1.35u l=1.35u m=1
+XCC7_14 vc nc7_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_14 nc7_14 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC7_15 vc nc7_15 cap_cmim w=1.35u l=1.35u m=1
+XCC7_15 vc nc7_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC7_15 nc7_15 tc7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_0 vc nc8_0 cap_cmim w=1.35u l=1.35u m=1
+XCC8_0 vc nc8_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_0 nc8_0 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_1 vc nc8_1 cap_cmim w=1.35u l=1.35u m=1
+XCC8_1 vc nc8_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_1 nc8_1 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_2 vc nc8_2 cap_cmim w=1.35u l=1.35u m=1
+XCC8_2 vc nc8_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_2 nc8_2 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_3 vc nc8_3 cap_cmim w=1.35u l=1.35u m=1
+XCC8_3 vc nc8_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_3 nc8_3 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_4 vc nc8_4 cap_cmim w=1.35u l=1.35u m=1
+XCC8_4 vc nc8_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_4 nc8_4 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_5 vc nc8_5 cap_cmim w=1.35u l=1.35u m=1
+XCC8_5 vc nc8_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_5 nc8_5 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_6 vc nc8_6 cap_cmim w=1.35u l=1.35u m=1
+XCC8_6 vc nc8_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_6 nc8_6 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_7 vc nc8_7 cap_cmim w=1.35u l=1.35u m=1
+XCC8_7 vc nc8_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_7 nc8_7 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_8 vc nc8_8 cap_cmim w=1.35u l=1.35u m=1
+XCC8_8 vc nc8_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_8 nc8_8 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_9 vc nc8_9 cap_cmim w=1.35u l=1.35u m=1
+XCC8_9 vc nc8_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_9 nc8_9 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_10 vc nc8_10 cap_cmim w=1.35u l=1.35u m=1
+XCC8_10 vc nc8_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_10 nc8_10 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_11 vc nc8_11 cap_cmim w=1.35u l=1.35u m=1
+XCC8_11 vc nc8_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_11 nc8_11 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_12 vc nc8_12 cap_cmim w=1.35u l=1.35u m=1
+XCC8_12 vc nc8_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_12 nc8_12 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_13 vc nc8_13 cap_cmim w=1.35u l=1.35u m=1
+XCC8_13 vc nc8_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_13 nc8_13 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_14 vc nc8_14 cap_cmim w=1.35u l=1.35u m=1
+XCC8_14 vc nc8_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_14 nc8_14 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC8_15 vc nc8_15 cap_cmim w=1.35u l=1.35u m=1
+XCC8_15 vc nc8_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC8_15 nc8_15 tc8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_0 vc nc9_0 cap_cmim w=1.35u l=1.35u m=1
+XCC9_0 vc nc9_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_0 nc9_0 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_1 vc nc9_1 cap_cmim w=1.35u l=1.35u m=1
+XCC9_1 vc nc9_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_1 nc9_1 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_2 vc nc9_2 cap_cmim w=1.35u l=1.35u m=1
+XCC9_2 vc nc9_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_2 nc9_2 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_3 vc nc9_3 cap_cmim w=1.35u l=1.35u m=1
+XCC9_3 vc nc9_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_3 nc9_3 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_4 vc nc9_4 cap_cmim w=1.35u l=1.35u m=1
+XCC9_4 vc nc9_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_4 nc9_4 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_5 vc nc9_5 cap_cmim w=1.35u l=1.35u m=1
+XCC9_5 vc nc9_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_5 nc9_5 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_6 vc nc9_6 cap_cmim w=1.35u l=1.35u m=1
+XCC9_6 vc nc9_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_6 nc9_6 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_7 vc nc9_7 cap_cmim w=1.35u l=1.35u m=1
+XCC9_7 vc nc9_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_7 nc9_7 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_8 vc nc9_8 cap_cmim w=1.35u l=1.35u m=1
+XCC9_8 vc nc9_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_8 nc9_8 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_9 vc nc9_9 cap_cmim w=1.35u l=1.35u m=1
+XCC9_9 vc nc9_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_9 nc9_9 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_10 vc nc9_10 cap_cmim w=1.35u l=1.35u m=1
+XCC9_10 vc nc9_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_10 nc9_10 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_11 vc nc9_11 cap_cmim w=1.35u l=1.35u m=1
+XCC9_11 vc nc9_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_11 nc9_11 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_12 vc nc9_12 cap_cmim w=1.35u l=1.35u m=1
+XCC9_12 vc nc9_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_12 nc9_12 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_13 vc nc9_13 cap_cmim w=1.35u l=1.35u m=1
+XCC9_13 vc nc9_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_13 nc9_13 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_14 vc nc9_14 cap_cmim w=1.35u l=1.35u m=1
+XCC9_14 vc nc9_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_14 nc9_14 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC9_15 vc nc9_15 cap_cmim w=1.35u l=1.35u m=1
+XCC9_15 vc nc9_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC9_15 nc9_15 tc9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_0 vc nc10_0 cap_cmim w=1.35u l=1.35u m=1
+XCC10_0 vc nc10_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_0 nc10_0 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_1 vc nc10_1 cap_cmim w=1.35u l=1.35u m=1
+XCC10_1 vc nc10_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_1 nc10_1 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_2 vc nc10_2 cap_cmim w=1.35u l=1.35u m=1
+XCC10_2 vc nc10_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_2 nc10_2 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_3 vc nc10_3 cap_cmim w=1.35u l=1.35u m=1
+XCC10_3 vc nc10_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_3 nc10_3 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_4 vc nc10_4 cap_cmim w=1.35u l=1.35u m=1
+XCC10_4 vc nc10_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_4 nc10_4 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_5 vc nc10_5 cap_cmim w=1.35u l=1.35u m=1
+XCC10_5 vc nc10_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_5 nc10_5 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_6 vc nc10_6 cap_cmim w=1.35u l=1.35u m=1
+XCC10_6 vc nc10_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_6 nc10_6 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_7 vc nc10_7 cap_cmim w=1.35u l=1.35u m=1
+XCC10_7 vc nc10_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_7 nc10_7 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_8 vc nc10_8 cap_cmim w=1.35u l=1.35u m=1
+XCC10_8 vc nc10_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_8 nc10_8 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_9 vc nc10_9 cap_cmim w=1.35u l=1.35u m=1
+XCC10_9 vc nc10_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_9 nc10_9 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_10 vc nc10_10 cap_cmim w=1.35u l=1.35u m=1
+XCC10_10 vc nc10_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_10 nc10_10 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_11 vc nc10_11 cap_cmim w=1.35u l=1.35u m=1
+XCC10_11 vc nc10_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_11 nc10_11 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_12 vc nc10_12 cap_cmim w=1.35u l=1.35u m=1
+XCC10_12 vc nc10_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_12 nc10_12 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_13 vc nc10_13 cap_cmim w=1.35u l=1.35u m=1
+XCC10_13 vc nc10_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_13 nc10_13 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_14 vc nc10_14 cap_cmim w=1.35u l=1.35u m=1
+XCC10_14 vc nc10_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_14 nc10_14 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC10_15 vc nc10_15 cap_cmim w=1.35u l=1.35u m=1
+XCC10_15 vc nc10_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC10_15 nc10_15 tc10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_0 vc nc11_0 cap_cmim w=1.35u l=1.35u m=1
+XCC11_0 vc nc11_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_0 nc11_0 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_1 vc nc11_1 cap_cmim w=1.35u l=1.35u m=1
+XCC11_1 vc nc11_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_1 nc11_1 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_2 vc nc11_2 cap_cmim w=1.35u l=1.35u m=1
+XCC11_2 vc nc11_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_2 nc11_2 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_3 vc nc11_3 cap_cmim w=1.35u l=1.35u m=1
+XCC11_3 vc nc11_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_3 nc11_3 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_4 vc nc11_4 cap_cmim w=1.35u l=1.35u m=1
+XCC11_4 vc nc11_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_4 nc11_4 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_5 vc nc11_5 cap_cmim w=1.35u l=1.35u m=1
+XCC11_5 vc nc11_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_5 nc11_5 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_6 vc nc11_6 cap_cmim w=1.35u l=1.35u m=1
+XCC11_6 vc nc11_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_6 nc11_6 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_7 vc nc11_7 cap_cmim w=1.35u l=1.35u m=1
+XCC11_7 vc nc11_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_7 nc11_7 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_8 vc nc11_8 cap_cmim w=1.35u l=1.35u m=1
+XCC11_8 vc nc11_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_8 nc11_8 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_9 vc nc11_9 cap_cmim w=1.35u l=1.35u m=1
+XCC11_9 vc nc11_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_9 nc11_9 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_10 vc nc11_10 cap_cmim w=1.35u l=1.35u m=1
+XCC11_10 vc nc11_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_10 nc11_10 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_11 vc nc11_11 cap_cmim w=1.35u l=1.35u m=1
+XCC11_11 vc nc11_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_11 nc11_11 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_12 vc nc11_12 cap_cmim w=1.35u l=1.35u m=1
+XCC11_12 vc nc11_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_12 nc11_12 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_13 vc nc11_13 cap_cmim w=1.35u l=1.35u m=1
+XCC11_13 vc nc11_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_13 nc11_13 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_14 vc nc11_14 cap_cmim w=1.35u l=1.35u m=1
+XCC11_14 vc nc11_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_14 nc11_14 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC11_15 vc nc11_15 cap_cmim w=1.35u l=1.35u m=1
+XCC11_15 vc nc11_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC11_15 nc11_15 tc11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_0 vc nc12_0 cap_cmim w=1.35u l=1.35u m=1
+XCC12_0 vc nc12_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_0 nc12_0 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_1 vc nc12_1 cap_cmim w=1.35u l=1.35u m=1
+XCC12_1 vc nc12_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_1 nc12_1 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_2 vc nc12_2 cap_cmim w=1.35u l=1.35u m=1
+XCC12_2 vc nc12_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_2 nc12_2 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_3 vc nc12_3 cap_cmim w=1.35u l=1.35u m=1
+XCC12_3 vc nc12_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_3 nc12_3 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_4 vc nc12_4 cap_cmim w=1.35u l=1.35u m=1
+XCC12_4 vc nc12_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_4 nc12_4 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_5 vc nc12_5 cap_cmim w=1.35u l=1.35u m=1
+XCC12_5 vc nc12_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_5 nc12_5 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_6 vc nc12_6 cap_cmim w=1.35u l=1.35u m=1
+XCC12_6 vc nc12_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_6 nc12_6 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_7 vc nc12_7 cap_cmim w=1.35u l=1.35u m=1
+XCC12_7 vc nc12_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_7 nc12_7 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_8 vc nc12_8 cap_cmim w=1.35u l=1.35u m=1
+XCC12_8 vc nc12_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_8 nc12_8 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_9 vc nc12_9 cap_cmim w=1.35u l=1.35u m=1
+XCC12_9 vc nc12_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_9 nc12_9 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_10 vc nc12_10 cap_cmim w=1.35u l=1.35u m=1
+XCC12_10 vc nc12_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_10 nc12_10 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_11 vc nc12_11 cap_cmim w=1.35u l=1.35u m=1
+XCC12_11 vc nc12_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_11 nc12_11 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_12 vc nc12_12 cap_cmim w=1.35u l=1.35u m=1
+XCC12_12 vc nc12_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_12 nc12_12 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_13 vc nc12_13 cap_cmim w=1.35u l=1.35u m=1
+XCC12_13 vc nc12_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_13 nc12_13 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_14 vc nc12_14 cap_cmim w=1.35u l=1.35u m=1
+XCC12_14 vc nc12_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_14 nc12_14 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC12_15 vc nc12_15 cap_cmim w=1.35u l=1.35u m=1
+XCC12_15 vc nc12_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC12_15 nc12_15 tc12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_0 vc nc13_0 cap_cmim w=1.35u l=1.35u m=1
+XCC13_0 vc nc13_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_0 nc13_0 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_1 vc nc13_1 cap_cmim w=1.35u l=1.35u m=1
+XCC13_1 vc nc13_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_1 nc13_1 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_2 vc nc13_2 cap_cmim w=1.35u l=1.35u m=1
+XCC13_2 vc nc13_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_2 nc13_2 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_3 vc nc13_3 cap_cmim w=1.35u l=1.35u m=1
+XCC13_3 vc nc13_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_3 nc13_3 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_4 vc nc13_4 cap_cmim w=1.35u l=1.35u m=1
+XCC13_4 vc nc13_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_4 nc13_4 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_5 vc nc13_5 cap_cmim w=1.35u l=1.35u m=1
+XCC13_5 vc nc13_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_5 nc13_5 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_6 vc nc13_6 cap_cmim w=1.35u l=1.35u m=1
+XCC13_6 vc nc13_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_6 nc13_6 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_7 vc nc13_7 cap_cmim w=1.35u l=1.35u m=1
+XCC13_7 vc nc13_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_7 nc13_7 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_8 vc nc13_8 cap_cmim w=1.35u l=1.35u m=1
+XCC13_8 vc nc13_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_8 nc13_8 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_9 vc nc13_9 cap_cmim w=1.35u l=1.35u m=1
+XCC13_9 vc nc13_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_9 nc13_9 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_10 vc nc13_10 cap_cmim w=1.35u l=1.35u m=1
+XCC13_10 vc nc13_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_10 nc13_10 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_11 vc nc13_11 cap_cmim w=1.35u l=1.35u m=1
+XCC13_11 vc nc13_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_11 nc13_11 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_12 vc nc13_12 cap_cmim w=1.35u l=1.35u m=1
+XCC13_12 vc nc13_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_12 nc13_12 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_13 vc nc13_13 cap_cmim w=1.35u l=1.35u m=1
+XCC13_13 vc nc13_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_13 nc13_13 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_14 vc nc13_14 cap_cmim w=1.35u l=1.35u m=1
+XCC13_14 vc nc13_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_14 nc13_14 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC13_15 vc nc13_15 cap_cmim w=1.35u l=1.35u m=1
+XCC13_15 vc nc13_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC13_15 nc13_15 tc13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_0 vc nc14_0 cap_cmim w=1.35u l=1.35u m=1
+XCC14_0 vc nc14_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_0 nc14_0 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_1 vc nc14_1 cap_cmim w=1.35u l=1.35u m=1
+XCC14_1 vc nc14_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_1 nc14_1 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_2 vc nc14_2 cap_cmim w=1.35u l=1.35u m=1
+XCC14_2 vc nc14_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_2 nc14_2 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_3 vc nc14_3 cap_cmim w=1.35u l=1.35u m=1
+XCC14_3 vc nc14_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_3 nc14_3 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_4 vc nc14_4 cap_cmim w=1.35u l=1.35u m=1
+XCC14_4 vc nc14_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_4 nc14_4 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_5 vc nc14_5 cap_cmim w=1.35u l=1.35u m=1
+XCC14_5 vc nc14_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_5 nc14_5 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_6 vc nc14_6 cap_cmim w=1.35u l=1.35u m=1
+XCC14_6 vc nc14_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_6 nc14_6 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_7 vc nc14_7 cap_cmim w=1.35u l=1.35u m=1
+XCC14_7 vc nc14_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_7 nc14_7 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_8 vc nc14_8 cap_cmim w=1.35u l=1.35u m=1
+XCC14_8 vc nc14_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_8 nc14_8 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_9 vc nc14_9 cap_cmim w=1.35u l=1.35u m=1
+XCC14_9 vc nc14_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_9 nc14_9 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_10 vc nc14_10 cap_cmim w=1.35u l=1.35u m=1
+XCC14_10 vc nc14_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_10 nc14_10 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_11 vc nc14_11 cap_cmim w=1.35u l=1.35u m=1
+XCC14_11 vc nc14_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_11 nc14_11 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_12 vc nc14_12 cap_cmim w=1.35u l=1.35u m=1
+XCC14_12 vc nc14_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_12 nc14_12 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_13 vc nc14_13 cap_cmim w=1.35u l=1.35u m=1
+XCC14_13 vc nc14_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_13 nc14_13 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_14 vc nc14_14 cap_cmim w=1.35u l=1.35u m=1
+XCC14_14 vc nc14_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_14 nc14_14 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC14_15 vc nc14_15 cap_cmim w=1.35u l=1.35u m=1
+XCC14_15 vc nc14_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC14_15 nc14_15 tc14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_0 vc nc15_0 cap_cmim w=1.35u l=1.35u m=1
+XCC15_0 vc nc15_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_0 nc15_0 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_1 vc nc15_1 cap_cmim w=1.35u l=1.35u m=1
+XCC15_1 vc nc15_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_1 nc15_1 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_2 vc nc15_2 cap_cmim w=1.35u l=1.35u m=1
+XCC15_2 vc nc15_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_2 nc15_2 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_3 vc nc15_3 cap_cmim w=1.35u l=1.35u m=1
+XCC15_3 vc nc15_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_3 nc15_3 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_4 vc nc15_4 cap_cmim w=1.35u l=1.35u m=1
+XCC15_4 vc nc15_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_4 nc15_4 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_5 vc nc15_5 cap_cmim w=1.35u l=1.35u m=1
+XCC15_5 vc nc15_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_5 nc15_5 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_6 vc nc15_6 cap_cmim w=1.35u l=1.35u m=1
+XCC15_6 vc nc15_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_6 nc15_6 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_7 vc nc15_7 cap_cmim w=1.35u l=1.35u m=1
+XCC15_7 vc nc15_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_7 nc15_7 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_8 vc nc15_8 cap_cmim w=1.35u l=1.35u m=1
+XCC15_8 vc nc15_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_8 nc15_8 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_9 vc nc15_9 cap_cmim w=1.35u l=1.35u m=1
+XCC15_9 vc nc15_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_9 nc15_9 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_10 vc nc15_10 cap_cmim w=1.35u l=1.35u m=1
+XCC15_10 vc nc15_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_10 nc15_10 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_11 vc nc15_11 cap_cmim w=1.35u l=1.35u m=1
+XCC15_11 vc nc15_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_11 nc15_11 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_12 vc nc15_12 cap_cmim w=1.35u l=1.35u m=1
+XCC15_12 vc nc15_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_12 nc15_12 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_13 vc nc15_13 cap_cmim w=1.35u l=1.35u m=1
+XCC15_13 vc nc15_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_13 nc15_13 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_14 vc nc15_14 cap_cmim w=1.35u l=1.35u m=1
+XCC15_14 vc nc15_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_14 nc15_14 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC15_15 vc nc15_15 cap_cmim w=1.35u l=1.35u m=1
+XCC15_15 vc nc15_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC15_15 nc15_15 tc15 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_0 vc nc16_0 cap_cmim w=1.35u l=1.35u m=1
+XCC16_0 vc nc16_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_0 nc16_0 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_1 vc nc16_1 cap_cmim w=1.35u l=1.35u m=1
+XCC16_1 vc nc16_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_1 nc16_1 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_2 vc nc16_2 cap_cmim w=1.35u l=1.35u m=1
+XCC16_2 vc nc16_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_2 nc16_2 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_3 vc nc16_3 cap_cmim w=1.35u l=1.35u m=1
+XCC16_3 vc nc16_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_3 nc16_3 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_4 vc nc16_4 cap_cmim w=1.35u l=1.35u m=1
+XCC16_4 vc nc16_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_4 nc16_4 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_5 vc nc16_5 cap_cmim w=1.35u l=1.35u m=1
+XCC16_5 vc nc16_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_5 nc16_5 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_6 vc nc16_6 cap_cmim w=1.35u l=1.35u m=1
+XCC16_6 vc nc16_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_6 nc16_6 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_7 vc nc16_7 cap_cmim w=1.35u l=1.35u m=1
+XCC16_7 vc nc16_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_7 nc16_7 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_8 vc nc16_8 cap_cmim w=1.35u l=1.35u m=1
+XCC16_8 vc nc16_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_8 nc16_8 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_9 vc nc16_9 cap_cmim w=1.35u l=1.35u m=1
+XCC16_9 vc nc16_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_9 nc16_9 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_10 vc nc16_10 cap_cmim w=1.35u l=1.35u m=1
+XCC16_10 vc nc16_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_10 nc16_10 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_11 vc nc16_11 cap_cmim w=1.35u l=1.35u m=1
+XCC16_11 vc nc16_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_11 nc16_11 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_12 vc nc16_12 cap_cmim w=1.35u l=1.35u m=1
+XCC16_12 vc nc16_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_12 nc16_12 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_13 vc nc16_13 cap_cmim w=1.35u l=1.35u m=1
+XCC16_13 vc nc16_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_13 nc16_13 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_14 vc nc16_14 cap_cmim w=1.35u l=1.35u m=1
+XCC16_14 vc nc16_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_14 nc16_14 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC16_15 vc nc16_15 cap_cmim w=1.35u l=1.35u m=1
+XCC16_15 vc nc16_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC16_15 nc16_15 tc16 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_0 vc nc17_0 cap_cmim w=1.35u l=1.35u m=1
+XCC17_0 vc nc17_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_0 nc17_0 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_1 vc nc17_1 cap_cmim w=1.35u l=1.35u m=1
+XCC17_1 vc nc17_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_1 nc17_1 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_2 vc nc17_2 cap_cmim w=1.35u l=1.35u m=1
+XCC17_2 vc nc17_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_2 nc17_2 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_3 vc nc17_3 cap_cmim w=1.35u l=1.35u m=1
+XCC17_3 vc nc17_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_3 nc17_3 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_4 vc nc17_4 cap_cmim w=1.35u l=1.35u m=1
+XCC17_4 vc nc17_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_4 nc17_4 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_5 vc nc17_5 cap_cmim w=1.35u l=1.35u m=1
+XCC17_5 vc nc17_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_5 nc17_5 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_6 vc nc17_6 cap_cmim w=1.35u l=1.35u m=1
+XCC17_6 vc nc17_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_6 nc17_6 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_7 vc nc17_7 cap_cmim w=1.35u l=1.35u m=1
+XCC17_7 vc nc17_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_7 nc17_7 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_8 vc nc17_8 cap_cmim w=1.35u l=1.35u m=1
+XCC17_8 vc nc17_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_8 nc17_8 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_9 vc nc17_9 cap_cmim w=1.35u l=1.35u m=1
+XCC17_9 vc nc17_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_9 nc17_9 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_10 vc nc17_10 cap_cmim w=1.35u l=1.35u m=1
+XCC17_10 vc nc17_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_10 nc17_10 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_11 vc nc17_11 cap_cmim w=1.35u l=1.35u m=1
+XCC17_11 vc nc17_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_11 nc17_11 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_12 vc nc17_12 cap_cmim w=1.35u l=1.35u m=1
+XCC17_12 vc nc17_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_12 nc17_12 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_13 vc nc17_13 cap_cmim w=1.35u l=1.35u m=1
+XCC17_13 vc nc17_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_13 nc17_13 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_14 vc nc17_14 cap_cmim w=1.35u l=1.35u m=1
+XCC17_14 vc nc17_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_14 nc17_14 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC17_15 vc nc17_15 cap_cmim w=1.35u l=1.35u m=1
+XCC17_15 vc nc17_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC17_15 nc17_15 tc17 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_0 vc nc18_0 cap_cmim w=1.35u l=1.35u m=1
+XCC18_0 vc nc18_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_0 nc18_0 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_1 vc nc18_1 cap_cmim w=1.35u l=1.35u m=1
+XCC18_1 vc nc18_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_1 nc18_1 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_2 vc nc18_2 cap_cmim w=1.35u l=1.35u m=1
+XCC18_2 vc nc18_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_2 nc18_2 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_3 vc nc18_3 cap_cmim w=1.35u l=1.35u m=1
+XCC18_3 vc nc18_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_3 nc18_3 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_4 vc nc18_4 cap_cmim w=1.35u l=1.35u m=1
+XCC18_4 vc nc18_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_4 nc18_4 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_5 vc nc18_5 cap_cmim w=1.35u l=1.35u m=1
+XCC18_5 vc nc18_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_5 nc18_5 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_6 vc nc18_6 cap_cmim w=1.35u l=1.35u m=1
+XCC18_6 vc nc18_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_6 nc18_6 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_7 vc nc18_7 cap_cmim w=1.35u l=1.35u m=1
+XCC18_7 vc nc18_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_7 nc18_7 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_8 vc nc18_8 cap_cmim w=1.35u l=1.35u m=1
+XCC18_8 vc nc18_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_8 nc18_8 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_9 vc nc18_9 cap_cmim w=1.35u l=1.35u m=1
+XCC18_9 vc nc18_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_9 nc18_9 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_10 vc nc18_10 cap_cmim w=1.35u l=1.35u m=1
+XCC18_10 vc nc18_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_10 nc18_10 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_11 vc nc18_11 cap_cmim w=1.35u l=1.35u m=1
+XCC18_11 vc nc18_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_11 nc18_11 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_12 vc nc18_12 cap_cmim w=1.35u l=1.35u m=1
+XCC18_12 vc nc18_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_12 nc18_12 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_13 vc nc18_13 cap_cmim w=1.35u l=1.35u m=1
+XCC18_13 vc nc18_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_13 nc18_13 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_14 vc nc18_14 cap_cmim w=1.35u l=1.35u m=1
+XCC18_14 vc nc18_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_14 nc18_14 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC18_15 vc nc18_15 cap_cmim w=1.35u l=1.35u m=1
+XCC18_15 vc nc18_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC18_15 nc18_15 tc18 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_0 vc nc19_0 cap_cmim w=1.35u l=1.35u m=1
+XCC19_0 vc nc19_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_0 nc19_0 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_1 vc nc19_1 cap_cmim w=1.35u l=1.35u m=1
+XCC19_1 vc nc19_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_1 nc19_1 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_2 vc nc19_2 cap_cmim w=1.35u l=1.35u m=1
+XCC19_2 vc nc19_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_2 nc19_2 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_3 vc nc19_3 cap_cmim w=1.35u l=1.35u m=1
+XCC19_3 vc nc19_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_3 nc19_3 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_4 vc nc19_4 cap_cmim w=1.35u l=1.35u m=1
+XCC19_4 vc nc19_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_4 nc19_4 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_5 vc nc19_5 cap_cmim w=1.35u l=1.35u m=1
+XCC19_5 vc nc19_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_5 nc19_5 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_6 vc nc19_6 cap_cmim w=1.35u l=1.35u m=1
+XCC19_6 vc nc19_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_6 nc19_6 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_7 vc nc19_7 cap_cmim w=1.35u l=1.35u m=1
+XCC19_7 vc nc19_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_7 nc19_7 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_8 vc nc19_8 cap_cmim w=1.35u l=1.35u m=1
+XCC19_8 vc nc19_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_8 nc19_8 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_9 vc nc19_9 cap_cmim w=1.35u l=1.35u m=1
+XCC19_9 vc nc19_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_9 nc19_9 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_10 vc nc19_10 cap_cmim w=1.35u l=1.35u m=1
+XCC19_10 vc nc19_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_10 nc19_10 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_11 vc nc19_11 cap_cmim w=1.35u l=1.35u m=1
+XCC19_11 vc nc19_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_11 nc19_11 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_12 vc nc19_12 cap_cmim w=1.35u l=1.35u m=1
+XCC19_12 vc nc19_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_12 nc19_12 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_13 vc nc19_13 cap_cmim w=1.35u l=1.35u m=1
+XCC19_13 vc nc19_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_13 nc19_13 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_14 vc nc19_14 cap_cmim w=1.35u l=1.35u m=1
+XCC19_14 vc nc19_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_14 nc19_14 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC19_15 vc nc19_15 cap_cmim w=1.35u l=1.35u m=1
+XCC19_15 vc nc19_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC19_15 nc19_15 tc19 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_0 vc nc20_0 cap_cmim w=1.35u l=1.35u m=1
+XCC20_0 vc nc20_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_0 nc20_0 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_1 vc nc20_1 cap_cmim w=1.35u l=1.35u m=1
+XCC20_1 vc nc20_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_1 nc20_1 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_2 vc nc20_2 cap_cmim w=1.35u l=1.35u m=1
+XCC20_2 vc nc20_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_2 nc20_2 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_3 vc nc20_3 cap_cmim w=1.35u l=1.35u m=1
+XCC20_3 vc nc20_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_3 nc20_3 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_4 vc nc20_4 cap_cmim w=1.35u l=1.35u m=1
+XCC20_4 vc nc20_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_4 nc20_4 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_5 vc nc20_5 cap_cmim w=1.35u l=1.35u m=1
+XCC20_5 vc nc20_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_5 nc20_5 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_6 vc nc20_6 cap_cmim w=1.35u l=1.35u m=1
+XCC20_6 vc nc20_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_6 nc20_6 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_7 vc nc20_7 cap_cmim w=1.35u l=1.35u m=1
+XCC20_7 vc nc20_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_7 nc20_7 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_8 vc nc20_8 cap_cmim w=1.35u l=1.35u m=1
+XCC20_8 vc nc20_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_8 nc20_8 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_9 vc nc20_9 cap_cmim w=1.35u l=1.35u m=1
+XCC20_9 vc nc20_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_9 nc20_9 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_10 vc nc20_10 cap_cmim w=1.35u l=1.35u m=1
+XCC20_10 vc nc20_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_10 nc20_10 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_11 vc nc20_11 cap_cmim w=1.35u l=1.35u m=1
+XCC20_11 vc nc20_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_11 nc20_11 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_12 vc nc20_12 cap_cmim w=1.35u l=1.35u m=1
+XCC20_12 vc nc20_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_12 nc20_12 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_13 vc nc20_13 cap_cmim w=1.35u l=1.35u m=1
+XCC20_13 vc nc20_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_13 nc20_13 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_14 vc nc20_14 cap_cmim w=1.35u l=1.35u m=1
+XCC20_14 vc nc20_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_14 nc20_14 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC20_15 vc nc20_15 cap_cmim w=1.35u l=1.35u m=1
+XCC20_15 vc nc20_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC20_15 nc20_15 tc20 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_0 vc nc21_0 cap_cmim w=1.35u l=1.35u m=1
+XCC21_0 vc nc21_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_0 nc21_0 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_1 vc nc21_1 cap_cmim w=1.35u l=1.35u m=1
+XCC21_1 vc nc21_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_1 nc21_1 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_2 vc nc21_2 cap_cmim w=1.35u l=1.35u m=1
+XCC21_2 vc nc21_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_2 nc21_2 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_3 vc nc21_3 cap_cmim w=1.35u l=1.35u m=1
+XCC21_3 vc nc21_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_3 nc21_3 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_4 vc nc21_4 cap_cmim w=1.35u l=1.35u m=1
+XCC21_4 vc nc21_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_4 nc21_4 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_5 vc nc21_5 cap_cmim w=1.35u l=1.35u m=1
+XCC21_5 vc nc21_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_5 nc21_5 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_6 vc nc21_6 cap_cmim w=1.35u l=1.35u m=1
+XCC21_6 vc nc21_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_6 nc21_6 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_7 vc nc21_7 cap_cmim w=1.35u l=1.35u m=1
+XCC21_7 vc nc21_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_7 nc21_7 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_8 vc nc21_8 cap_cmim w=1.35u l=1.35u m=1
+XCC21_8 vc nc21_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_8 nc21_8 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_9 vc nc21_9 cap_cmim w=1.35u l=1.35u m=1
+XCC21_9 vc nc21_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_9 nc21_9 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_10 vc nc21_10 cap_cmim w=1.35u l=1.35u m=1
+XCC21_10 vc nc21_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_10 nc21_10 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_11 vc nc21_11 cap_cmim w=1.35u l=1.35u m=1
+XCC21_11 vc nc21_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_11 nc21_11 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_12 vc nc21_12 cap_cmim w=1.35u l=1.35u m=1
+XCC21_12 vc nc21_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_12 nc21_12 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_13 vc nc21_13 cap_cmim w=1.35u l=1.35u m=1
+XCC21_13 vc nc21_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_13 nc21_13 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_14 vc nc21_14 cap_cmim w=1.35u l=1.35u m=1
+XCC21_14 vc nc21_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_14 nc21_14 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC21_15 vc nc21_15 cap_cmim w=1.35u l=1.35u m=1
+XCC21_15 vc nc21_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC21_15 nc21_15 tc21 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_0 vc nc22_0 cap_cmim w=1.35u l=1.35u m=1
+XCC22_0 vc nc22_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_0 nc22_0 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_1 vc nc22_1 cap_cmim w=1.35u l=1.35u m=1
+XCC22_1 vc nc22_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_1 nc22_1 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_2 vc nc22_2 cap_cmim w=1.35u l=1.35u m=1
+XCC22_2 vc nc22_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_2 nc22_2 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_3 vc nc22_3 cap_cmim w=1.35u l=1.35u m=1
+XCC22_3 vc nc22_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_3 nc22_3 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_4 vc nc22_4 cap_cmim w=1.35u l=1.35u m=1
+XCC22_4 vc nc22_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_4 nc22_4 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_5 vc nc22_5 cap_cmim w=1.35u l=1.35u m=1
+XCC22_5 vc nc22_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_5 nc22_5 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_6 vc nc22_6 cap_cmim w=1.35u l=1.35u m=1
+XCC22_6 vc nc22_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_6 nc22_6 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_7 vc nc22_7 cap_cmim w=1.35u l=1.35u m=1
+XCC22_7 vc nc22_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_7 nc22_7 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_8 vc nc22_8 cap_cmim w=1.35u l=1.35u m=1
+XCC22_8 vc nc22_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_8 nc22_8 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_9 vc nc22_9 cap_cmim w=1.35u l=1.35u m=1
+XCC22_9 vc nc22_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_9 nc22_9 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_10 vc nc22_10 cap_cmim w=1.35u l=1.35u m=1
+XCC22_10 vc nc22_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_10 nc22_10 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_11 vc nc22_11 cap_cmim w=1.35u l=1.35u m=1
+XCC22_11 vc nc22_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_11 nc22_11 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_12 vc nc22_12 cap_cmim w=1.35u l=1.35u m=1
+XCC22_12 vc nc22_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_12 nc22_12 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_13 vc nc22_13 cap_cmim w=1.35u l=1.35u m=1
+XCC22_13 vc nc22_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_13 nc22_13 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_14 vc nc22_14 cap_cmim w=1.35u l=1.35u m=1
+XCC22_14 vc nc22_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_14 nc22_14 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC22_15 vc nc22_15 cap_cmim w=1.35u l=1.35u m=1
+XCC22_15 vc nc22_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC22_15 nc22_15 tc22 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_0 vc nc23_0 cap_cmim w=1.35u l=1.35u m=1
+XCC23_0 vc nc23_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_0 nc23_0 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_1 vc nc23_1 cap_cmim w=1.35u l=1.35u m=1
+XCC23_1 vc nc23_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_1 nc23_1 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_2 vc nc23_2 cap_cmim w=1.35u l=1.35u m=1
+XCC23_2 vc nc23_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_2 nc23_2 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_3 vc nc23_3 cap_cmim w=1.35u l=1.35u m=1
+XCC23_3 vc nc23_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_3 nc23_3 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_4 vc nc23_4 cap_cmim w=1.35u l=1.35u m=1
+XCC23_4 vc nc23_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_4 nc23_4 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_5 vc nc23_5 cap_cmim w=1.35u l=1.35u m=1
+XCC23_5 vc nc23_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_5 nc23_5 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_6 vc nc23_6 cap_cmim w=1.35u l=1.35u m=1
+XCC23_6 vc nc23_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_6 nc23_6 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_7 vc nc23_7 cap_cmim w=1.35u l=1.35u m=1
+XCC23_7 vc nc23_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_7 nc23_7 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_8 vc nc23_8 cap_cmim w=1.35u l=1.35u m=1
+XCC23_8 vc nc23_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_8 nc23_8 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_9 vc nc23_9 cap_cmim w=1.35u l=1.35u m=1
+XCC23_9 vc nc23_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_9 nc23_9 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_10 vc nc23_10 cap_cmim w=1.35u l=1.35u m=1
+XCC23_10 vc nc23_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_10 nc23_10 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_11 vc nc23_11 cap_cmim w=1.35u l=1.35u m=1
+XCC23_11 vc nc23_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_11 nc23_11 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_12 vc nc23_12 cap_cmim w=1.35u l=1.35u m=1
+XCC23_12 vc nc23_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_12 nc23_12 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_13 vc nc23_13 cap_cmim w=1.35u l=1.35u m=1
+XCC23_13 vc nc23_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_13 nc23_13 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_14 vc nc23_14 cap_cmim w=1.35u l=1.35u m=1
+XCC23_14 vc nc23_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_14 nc23_14 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC23_15 vc nc23_15 cap_cmim w=1.35u l=1.35u m=1
+XCC23_15 vc nc23_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC23_15 nc23_15 tc23 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_0 vc nc24_0 cap_cmim w=1.35u l=1.35u m=1
+XCC24_0 vc nc24_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_0 nc24_0 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_1 vc nc24_1 cap_cmim w=1.35u l=1.35u m=1
+XCC24_1 vc nc24_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_1 nc24_1 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_2 vc nc24_2 cap_cmim w=1.35u l=1.35u m=1
+XCC24_2 vc nc24_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_2 nc24_2 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_3 vc nc24_3 cap_cmim w=1.35u l=1.35u m=1
+XCC24_3 vc nc24_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_3 nc24_3 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_4 vc nc24_4 cap_cmim w=1.35u l=1.35u m=1
+XCC24_4 vc nc24_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_4 nc24_4 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_5 vc nc24_5 cap_cmim w=1.35u l=1.35u m=1
+XCC24_5 vc nc24_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_5 nc24_5 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_6 vc nc24_6 cap_cmim w=1.35u l=1.35u m=1
+XCC24_6 vc nc24_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_6 nc24_6 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_7 vc nc24_7 cap_cmim w=1.35u l=1.35u m=1
+XCC24_7 vc nc24_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_7 nc24_7 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_8 vc nc24_8 cap_cmim w=1.35u l=1.35u m=1
+XCC24_8 vc nc24_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_8 nc24_8 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_9 vc nc24_9 cap_cmim w=1.35u l=1.35u m=1
+XCC24_9 vc nc24_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_9 nc24_9 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_10 vc nc24_10 cap_cmim w=1.35u l=1.35u m=1
+XCC24_10 vc nc24_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_10 nc24_10 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_11 vc nc24_11 cap_cmim w=1.35u l=1.35u m=1
+XCC24_11 vc nc24_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_11 nc24_11 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_12 vc nc24_12 cap_cmim w=1.35u l=1.35u m=1
+XCC24_12 vc nc24_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_12 nc24_12 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_13 vc nc24_13 cap_cmim w=1.35u l=1.35u m=1
+XCC24_13 vc nc24_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_13 nc24_13 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_14 vc nc24_14 cap_cmim w=1.35u l=1.35u m=1
+XCC24_14 vc nc24_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_14 nc24_14 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC24_15 vc nc24_15 cap_cmim w=1.35u l=1.35u m=1
+XCC24_15 vc nc24_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC24_15 nc24_15 tc24 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_0 vc nc25_0 cap_cmim w=1.35u l=1.35u m=1
+XCC25_0 vc nc25_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_0 nc25_0 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_1 vc nc25_1 cap_cmim w=1.35u l=1.35u m=1
+XCC25_1 vc nc25_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_1 nc25_1 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_2 vc nc25_2 cap_cmim w=1.35u l=1.35u m=1
+XCC25_2 vc nc25_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_2 nc25_2 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_3 vc nc25_3 cap_cmim w=1.35u l=1.35u m=1
+XCC25_3 vc nc25_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_3 nc25_3 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_4 vc nc25_4 cap_cmim w=1.35u l=1.35u m=1
+XCC25_4 vc nc25_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_4 nc25_4 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_5 vc nc25_5 cap_cmim w=1.35u l=1.35u m=1
+XCC25_5 vc nc25_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_5 nc25_5 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_6 vc nc25_6 cap_cmim w=1.35u l=1.35u m=1
+XCC25_6 vc nc25_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_6 nc25_6 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_7 vc nc25_7 cap_cmim w=1.35u l=1.35u m=1
+XCC25_7 vc nc25_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_7 nc25_7 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_8 vc nc25_8 cap_cmim w=1.35u l=1.35u m=1
+XCC25_8 vc nc25_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_8 nc25_8 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_9 vc nc25_9 cap_cmim w=1.35u l=1.35u m=1
+XCC25_9 vc nc25_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_9 nc25_9 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_10 vc nc25_10 cap_cmim w=1.35u l=1.35u m=1
+XCC25_10 vc nc25_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_10 nc25_10 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_11 vc nc25_11 cap_cmim w=1.35u l=1.35u m=1
+XCC25_11 vc nc25_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_11 nc25_11 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_12 vc nc25_12 cap_cmim w=1.35u l=1.35u m=1
+XCC25_12 vc nc25_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_12 nc25_12 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_13 vc nc25_13 cap_cmim w=1.35u l=1.35u m=1
+XCC25_13 vc nc25_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_13 nc25_13 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_14 vc nc25_14 cap_cmim w=1.35u l=1.35u m=1
+XCC25_14 vc nc25_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_14 nc25_14 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC25_15 vc nc25_15 cap_cmim w=1.35u l=1.35u m=1
+XCC25_15 vc nc25_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC25_15 nc25_15 tc25 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_0 vc nc26_0 cap_cmim w=1.35u l=1.35u m=1
+XCC26_0 vc nc26_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_0 nc26_0 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_1 vc nc26_1 cap_cmim w=1.35u l=1.35u m=1
+XCC26_1 vc nc26_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_1 nc26_1 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_2 vc nc26_2 cap_cmim w=1.35u l=1.35u m=1
+XCC26_2 vc nc26_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_2 nc26_2 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_3 vc nc26_3 cap_cmim w=1.35u l=1.35u m=1
+XCC26_3 vc nc26_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_3 nc26_3 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_4 vc nc26_4 cap_cmim w=1.35u l=1.35u m=1
+XCC26_4 vc nc26_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_4 nc26_4 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_5 vc nc26_5 cap_cmim w=1.35u l=1.35u m=1
+XCC26_5 vc nc26_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_5 nc26_5 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_6 vc nc26_6 cap_cmim w=1.35u l=1.35u m=1
+XCC26_6 vc nc26_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_6 nc26_6 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_7 vc nc26_7 cap_cmim w=1.35u l=1.35u m=1
+XCC26_7 vc nc26_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_7 nc26_7 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_8 vc nc26_8 cap_cmim w=1.35u l=1.35u m=1
+XCC26_8 vc nc26_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_8 nc26_8 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_9 vc nc26_9 cap_cmim w=1.35u l=1.35u m=1
+XCC26_9 vc nc26_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_9 nc26_9 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_10 vc nc26_10 cap_cmim w=1.35u l=1.35u m=1
+XCC26_10 vc nc26_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_10 nc26_10 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_11 vc nc26_11 cap_cmim w=1.35u l=1.35u m=1
+XCC26_11 vc nc26_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_11 nc26_11 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_12 vc nc26_12 cap_cmim w=1.35u l=1.35u m=1
+XCC26_12 vc nc26_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_12 nc26_12 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_13 vc nc26_13 cap_cmim w=1.35u l=1.35u m=1
+XCC26_13 vc nc26_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_13 nc26_13 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_14 vc nc26_14 cap_cmim w=1.35u l=1.35u m=1
+XCC26_14 vc nc26_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_14 nc26_14 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC26_15 vc nc26_15 cap_cmim w=1.35u l=1.35u m=1
+XCC26_15 vc nc26_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC26_15 nc26_15 tc26 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_0 vc nc27_0 cap_cmim w=1.35u l=1.35u m=1
+XCC27_0 vc nc27_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_0 nc27_0 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_1 vc nc27_1 cap_cmim w=1.35u l=1.35u m=1
+XCC27_1 vc nc27_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_1 nc27_1 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_2 vc nc27_2 cap_cmim w=1.35u l=1.35u m=1
+XCC27_2 vc nc27_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_2 nc27_2 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_3 vc nc27_3 cap_cmim w=1.35u l=1.35u m=1
+XCC27_3 vc nc27_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_3 nc27_3 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_4 vc nc27_4 cap_cmim w=1.35u l=1.35u m=1
+XCC27_4 vc nc27_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_4 nc27_4 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_5 vc nc27_5 cap_cmim w=1.35u l=1.35u m=1
+XCC27_5 vc nc27_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_5 nc27_5 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_6 vc nc27_6 cap_cmim w=1.35u l=1.35u m=1
+XCC27_6 vc nc27_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_6 nc27_6 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_7 vc nc27_7 cap_cmim w=1.35u l=1.35u m=1
+XCC27_7 vc nc27_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_7 nc27_7 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_8 vc nc27_8 cap_cmim w=1.35u l=1.35u m=1
+XCC27_8 vc nc27_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_8 nc27_8 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_9 vc nc27_9 cap_cmim w=1.35u l=1.35u m=1
+XCC27_9 vc nc27_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_9 nc27_9 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_10 vc nc27_10 cap_cmim w=1.35u l=1.35u m=1
+XCC27_10 vc nc27_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_10 nc27_10 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_11 vc nc27_11 cap_cmim w=1.35u l=1.35u m=1
+XCC27_11 vc nc27_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_11 nc27_11 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_12 vc nc27_12 cap_cmim w=1.35u l=1.35u m=1
+XCC27_12 vc nc27_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_12 nc27_12 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_13 vc nc27_13 cap_cmim w=1.35u l=1.35u m=1
+XCC27_13 vc nc27_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_13 nc27_13 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_14 vc nc27_14 cap_cmim w=1.35u l=1.35u m=1
+XCC27_14 vc nc27_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_14 nc27_14 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC27_15 vc nc27_15 cap_cmim w=1.35u l=1.35u m=1
+XCC27_15 vc nc27_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC27_15 nc27_15 tc27 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_0 vc nc28_0 cap_cmim w=1.35u l=1.35u m=1
+XCC28_0 vc nc28_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_0 nc28_0 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_1 vc nc28_1 cap_cmim w=1.35u l=1.35u m=1
+XCC28_1 vc nc28_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_1 nc28_1 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_2 vc nc28_2 cap_cmim w=1.35u l=1.35u m=1
+XCC28_2 vc nc28_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_2 nc28_2 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_3 vc nc28_3 cap_cmim w=1.35u l=1.35u m=1
+XCC28_3 vc nc28_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_3 nc28_3 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_4 vc nc28_4 cap_cmim w=1.35u l=1.35u m=1
+XCC28_4 vc nc28_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_4 nc28_4 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_5 vc nc28_5 cap_cmim w=1.35u l=1.35u m=1
+XCC28_5 vc nc28_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_5 nc28_5 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_6 vc nc28_6 cap_cmim w=1.35u l=1.35u m=1
+XCC28_6 vc nc28_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_6 nc28_6 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_7 vc nc28_7 cap_cmim w=1.35u l=1.35u m=1
+XCC28_7 vc nc28_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_7 nc28_7 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_8 vc nc28_8 cap_cmim w=1.35u l=1.35u m=1
+XCC28_8 vc nc28_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_8 nc28_8 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_9 vc nc28_9 cap_cmim w=1.35u l=1.35u m=1
+XCC28_9 vc nc28_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_9 nc28_9 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_10 vc nc28_10 cap_cmim w=1.35u l=1.35u m=1
+XCC28_10 vc nc28_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_10 nc28_10 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_11 vc nc28_11 cap_cmim w=1.35u l=1.35u m=1
+XCC28_11 vc nc28_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_11 nc28_11 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_12 vc nc28_12 cap_cmim w=1.35u l=1.35u m=1
+XCC28_12 vc nc28_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_12 nc28_12 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_13 vc nc28_13 cap_cmim w=1.35u l=1.35u m=1
+XCC28_13 vc nc28_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_13 nc28_13 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_14 vc nc28_14 cap_cmim w=1.35u l=1.35u m=1
+XCC28_14 vc nc28_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_14 nc28_14 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC28_15 vc nc28_15 cap_cmim w=1.35u l=1.35u m=1
+XCC28_15 vc nc28_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC28_15 nc28_15 tc28 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_0 vc nc29_0 cap_cmim w=1.35u l=1.35u m=1
+XCC29_0 vc nc29_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_0 nc29_0 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_1 vc nc29_1 cap_cmim w=1.35u l=1.35u m=1
+XCC29_1 vc nc29_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_1 nc29_1 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_2 vc nc29_2 cap_cmim w=1.35u l=1.35u m=1
+XCC29_2 vc nc29_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_2 nc29_2 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_3 vc nc29_3 cap_cmim w=1.35u l=1.35u m=1
+XCC29_3 vc nc29_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_3 nc29_3 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_4 vc nc29_4 cap_cmim w=1.35u l=1.35u m=1
+XCC29_4 vc nc29_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_4 nc29_4 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_5 vc nc29_5 cap_cmim w=1.35u l=1.35u m=1
+XCC29_5 vc nc29_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_5 nc29_5 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_6 vc nc29_6 cap_cmim w=1.35u l=1.35u m=1
+XCC29_6 vc nc29_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_6 nc29_6 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_7 vc nc29_7 cap_cmim w=1.35u l=1.35u m=1
+XCC29_7 vc nc29_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_7 nc29_7 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_8 vc nc29_8 cap_cmim w=1.35u l=1.35u m=1
+XCC29_8 vc nc29_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_8 nc29_8 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_9 vc nc29_9 cap_cmim w=1.35u l=1.35u m=1
+XCC29_9 vc nc29_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_9 nc29_9 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_10 vc nc29_10 cap_cmim w=1.35u l=1.35u m=1
+XCC29_10 vc nc29_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_10 nc29_10 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_11 vc nc29_11 cap_cmim w=1.35u l=1.35u m=1
+XCC29_11 vc nc29_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_11 nc29_11 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_12 vc nc29_12 cap_cmim w=1.35u l=1.35u m=1
+XCC29_12 vc nc29_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_12 nc29_12 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_13 vc nc29_13 cap_cmim w=1.35u l=1.35u m=1
+XCC29_13 vc nc29_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_13 nc29_13 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_14 vc nc29_14 cap_cmim w=1.35u l=1.35u m=1
+XCC29_14 vc nc29_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_14 nc29_14 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC29_15 vc nc29_15 cap_cmim w=1.35u l=1.35u m=1
+XCC29_15 vc nc29_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC29_15 nc29_15 tc29 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_0 vc nc30_0 cap_cmim w=1.35u l=1.35u m=1
+XCC30_0 vc nc30_0 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_0 nc30_0 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_1 vc nc30_1 cap_cmim w=1.35u l=1.35u m=1
+XCC30_1 vc nc30_1 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_1 nc30_1 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_2 vc nc30_2 cap_cmim w=1.35u l=1.35u m=1
+XCC30_2 vc nc30_2 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_2 nc30_2 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_3 vc nc30_3 cap_cmim w=1.35u l=1.35u m=1
+XCC30_3 vc nc30_3 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_3 nc30_3 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_4 vc nc30_4 cap_cmim w=1.35u l=1.35u m=1
+XCC30_4 vc nc30_4 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_4 nc30_4 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_5 vc nc30_5 cap_cmim w=1.35u l=1.35u m=1
+XCC30_5 vc nc30_5 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_5 nc30_5 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_6 vc nc30_6 cap_cmim w=1.35u l=1.35u m=1
+XCC30_6 vc nc30_6 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_6 nc30_6 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_7 vc nc30_7 cap_cmim w=1.35u l=1.35u m=1
+XCC30_7 vc nc30_7 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_7 nc30_7 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_8 vc nc30_8 cap_cmim w=1.35u l=1.35u m=1
+XCC30_8 vc nc30_8 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_8 nc30_8 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_9 vc nc30_9 cap_cmim w=1.35u l=1.35u m=1
+XCC30_9 vc nc30_9 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_9 nc30_9 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_10 vc nc30_10 cap_cmim w=1.35u l=1.35u m=1
+XCC30_10 vc nc30_10 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_10 nc30_10 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_11 vc nc30_11 cap_cmim w=1.35u l=1.35u m=1
+XCC30_11 vc nc30_11 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_11 nc30_11 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_12 vc nc30_12 cap_cmim w=1.35u l=1.35u m=1
+XCC30_12 vc nc30_12 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_12 nc30_12 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_13 vc nc30_13 cap_cmim w=1.35u l=1.35u m=1
+XCC30_13 vc nc30_13 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_13 nc30_13 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_14 vc nc30_14 cap_cmim w=1.35u l=1.35u m=1
+XCC30_14 vc nc30_14 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_14 nc30_14 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCC30_15 vc nc30_15 cap_cmim w=1.35u l=1.35u m=1
+XCC30_15 vc nc30_15 cap_cmim w=1.50u l=1.50u m=1
 XMNC30_15 nc30_15 tc30 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF0 vc nf0 cap_cmim w=1.35u l=1.35u m=1
+XCF0 vc nf0 cap_cmim w=1.50u l=1.50u m=1
 XMNF0 nf0 tf0 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF1 vc nf1 cap_cmim w=1.35u l=1.35u m=1
+XCF1 vc nf1 cap_cmim w=1.50u l=1.50u m=1
 XMNF1 nf1 tf1 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF2 vc nf2 cap_cmim w=1.35u l=1.35u m=1
+XCF2 vc nf2 cap_cmim w=1.50u l=1.50u m=1
 XMNF2 nf2 tf2 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF3 vc nf3 cap_cmim w=1.35u l=1.35u m=1
+XCF3 vc nf3 cap_cmim w=1.50u l=1.50u m=1
 XMNF3 nf3 tf3 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF4 vc nf4 cap_cmim w=1.35u l=1.35u m=1
+XCF4 vc nf4 cap_cmim w=1.50u l=1.50u m=1
 XMNF4 nf4 tf4 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF5 vc nf5 cap_cmim w=1.35u l=1.35u m=1
+XCF5 vc nf5 cap_cmim w=1.50u l=1.50u m=1
 XMNF5 nf5 tf5 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF6 vc nf6 cap_cmim w=1.35u l=1.35u m=1
+XCF6 vc nf6 cap_cmim w=1.50u l=1.50u m=1
 XMNF6 nf6 tf6 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF7 vc nf7 cap_cmim w=1.35u l=1.35u m=1
+XCF7 vc nf7 cap_cmim w=1.50u l=1.50u m=1
 XMNF7 nf7 tf7 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF8 vc nf8 cap_cmim w=1.35u l=1.35u m=1
+XCF8 vc nf8 cap_cmim w=1.50u l=1.50u m=1
 XMNF8 nf8 tf8 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF9 vc nf9 cap_cmim w=1.35u l=1.35u m=1
+XCF9 vc nf9 cap_cmim w=1.50u l=1.50u m=1
 XMNF9 nf9 tf9 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF10 vc nf10 cap_cmim w=1.35u l=1.35u m=1
+XCF10 vc nf10 cap_cmim w=1.50u l=1.50u m=1
 XMNF10 nf10 tf10 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF11 vc nf11 cap_cmim w=1.35u l=1.35u m=1
+XCF11 vc nf11 cap_cmim w=1.50u l=1.50u m=1
 XMNF11 nf11 tf11 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF12 vc nf12 cap_cmim w=1.35u l=1.35u m=1
+XCF12 vc nf12 cap_cmim w=1.50u l=1.50u m=1
 XMNF12 nf12 tf12 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF13 vc nf13 cap_cmim w=1.35u l=1.35u m=1
+XCF13 vc nf13 cap_cmim w=1.50u l=1.50u m=1
 XMNF13 nf13 tf13 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-XCF14 vc nf14 cap_cmim w=1.35u l=1.35u m=1
+XCF14 vc nf14 cap_cmim w=1.50u l=1.50u m=1
 XMNF14 nf14 tf14 vss vss sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
 .ends

@@ -12,6 +12,10 @@ Revised on 2026-12-29 under #5 after the segment-boundary probe (one
 switch per unit, `C_fix` re-sized). Written while the fleet runs were
 queued; every number below is from the runs named, or is marked estimated.
 
+The unit size and the fixed MIM length below are revised by
+[record 0010](0010-trim-span-repair.md). The measurements in this record are
+of the 1.35 µm unit.
+
 ## Decision
 
 **Capacitor trim, fully thermometer-coded, switched to ground by NMOS.**
