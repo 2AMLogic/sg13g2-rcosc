@@ -197,3 +197,18 @@ class NgspiceWindow(unittest.TestCase):
         self.assertEqual(row["delay_us"], 8)
         self.assertAlmostEqual(h.frequency(row) / 1e6, 1 / 0.06, places=7)
         self.assertEqual(h.assess(row, 1.2), "swing_below_10_90")
+
+
+@unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+class NgspiceLateWindow(unittest.TestCase):
+    def test_periodic_source_passes_late_in_a_long_transient(self):
+        # ngspice stores a WHEN result to about seven digits. After 64 us that
+        # rounding alone exceeds the settling tolerance.
+        deck = ("late window\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
+                "Vout out 0 PULSE(0 1.2 0 1n 1n 30.25n 62.5137n)\nRout out 0 1k\n.control\n"
+                + h.settling.measurements(1.2, "0.1n", (64,)) + "quit\n.endc\n.end\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "late.spice").write_text(deck)
+            p = subprocess.run(["ngspice", "-b", "late.spice"], cwd=tmp, text=True,
+                               capture_output=True, check=True, timeout=600)
+        self.assertIn("\nHELD_DONE\n", p.stdout, p.stdout[-2000:])

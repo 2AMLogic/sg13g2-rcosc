@@ -35,6 +35,15 @@ def measurements(vdd, step, delays=DELAYS_US):
             cycle_cards.append(
                 f"meas tran {name}{i} {op} v(out) FROM=$&rise{i} TO=$&rise{i+1}"
             )
+    # ngspice keeps a WHEN result to about seven digits: 0.1 ns of rounding on a
+    # crossing after 100 us, far more than the tolerance. A TRIG/TARG interval
+    # is measured before it is stored, so the deck compares these instead.
+    for name, prefix, delay, start in (("a", "early", "first", 0), ("b", "early", "first", 10),
+                                       ("c", "rise", "second", 0), ("d", "rise", "second", 10)):
+        probe_cards.append(
+            f"meas tran {name} TRIG v(out) VAL={half} RISE={start+1} TD=$&{delay}"
+            f" TARG v(out) VAL={half} RISE={start+11} TD=$&{delay}"
+        )
     probes = "\n".join(probe_cards)
     cycles = "\n".join(cycle_cards)
     # Scalar variables in 'const' survive the transient plot changes.
@@ -56,10 +65,6 @@ foreach delay {' '.join(map(str, delays))}
   echo HELD_WINDOW $delay $&endtime $&count1 $&count2
   if (count1 ge 21) and (count2 ge 21)
     {probes}
-    let a = early10 - early0
-    let b = early20 - early10
-    let c = rise10 - rise0
-    let d = rise20 - rise10
     let shortest = min(min(a,b),min(c,d))
     let longest = max(max(a,b),max(c,d))
     if (early20 le rise0) and ((longest/shortest - 1) le {TOLERANCE:g})

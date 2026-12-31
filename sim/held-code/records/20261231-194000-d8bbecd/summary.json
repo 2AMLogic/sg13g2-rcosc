@@ -1,0 +1,155 @@
+{
+ "cal": {
+  "requested": 225,
+  "completed": 54,
+  "status_counts": {
+   "settled": 22,
+   "unsettled": 32
+  },
+  "within_20ppm": {
+   "count": 22,
+   "min": [
+    -0.7307,
+    "ss-wcs-wcs-037-1.20-+025"
+   ],
+   "max": [
+    0.6873,
+    "ss-wcs-typ-050-1.20-+025"
+   ]
+  },
+  "outside_20ppm_at_last_attempt": {
+   "count": 32,
+   "min": [
+    -1.5063,
+    "fs-typ-wcs-074-1.20-+025"
+   ],
+   "max": [
+    0.2372,
+    "tt-bcs-typ-130-1.20-+025"
+   ]
+  },
+  "accepted_in_deck": 22,
+  "below_minus_2p5": [],
+  "above_plus_2p5": [],
+  "points_where_frequency_rose_over_20ppm": [],
+  "shift_ppm": [
+   -7779.4,
+   -7.6
+  ]
+ },
+ "grid": {
+  "requested": 1080,
+  "completed": 420,
+  "status_counts": {
+   "settled": 259,
+   "unsettled": 161
+  },
+  "within_20ppm": {
+   "count": 259,
+   "min": [
+    -3.4817,
+    "fs-wcs-wcs-043-1.08-+125"
+   ],
+   "max": [
+    2.4464,
+    "ss-bcs-wcs-097-1.32--040"
+   ]
+  },
+  "outside_20ppm_at_last_attempt": {
+   "count": 161,
+   "min": [
+    -3.4321,
+    "ss-wcs-typ-052-1.08-+105"
+   ],
+   "max": [
+    1.8239,
+    "sf-typ-bcs-120-1.32-+025"
+   ]
+  },
+  "accepted_in_deck": 237,
+  "below_minus_2p5": [
+   "ff-typ-wcs-080-1.08-+125",
+   "ff-wcs-bcs-094-1.08-+125",
+   "ff-wcs-typ-070-1.08-+000",
+   "ff-wcs-typ-070-1.08-+025",
+   "ff-wcs-typ-070-1.08-+055",
+   "ff-wcs-typ-070-1.08-+105",
+   "ff-wcs-typ-070-1.08-+125",
+   "fs-bcs-bcs-163-1.08-+025",
+   "fs-bcs-bcs-163-1.08-+055",
+   "fs-bcs-typ-132-1.08-+025",
+   "fs-bcs-typ-132-1.08-+055",
+   "fs-bcs-typ-132-1.08-+085",
+   "fs-wcs-bcs-084-1.08-+025",
+   "fs-wcs-bcs-084-1.08-+055",
+   "fs-wcs-bcs-084-1.08-+085",
+   "fs-wcs-bcs-084-1.08-+105",
+   "fs-wcs-bcs-084-1.08-+125",
+   "fs-wcs-wcs-043-1.08-+000",
+   "fs-wcs-wcs-043-1.08-+055",
+   "fs-wcs-wcs-043-1.08-+085",
+   "fs-wcs-wcs-043-1.08-+105",
+   "fs-wcs-wcs-043-1.08-+125",
+   "sf-typ-wcs-072-1.08-+085",
+   "sf-typ-wcs-072-1.08--040",
+   "sf-wcs-bcs-085-1.08-+000",
+   "sf-wcs-bcs-085-1.08--015",
+   "sf-wcs-bcs-085-1.08--040",
+   "sf-wcs-typ-062-1.08-+000",
+   "sf-wcs-typ-062-1.08-+055",
+   "sf-wcs-typ-062-1.08-+085",
+   "sf-wcs-typ-062-1.08-+105",
+   "sf-wcs-typ-062-1.08--015",
+   "sf-wcs-typ-062-1.08--040",
+   "ss-bcs-wcs-097-1.08-+000",
+   "ss-bcs-wcs-097-1.08-+025",
+   "ss-bcs-wcs-097-1.08-+055",
+   "ss-bcs-wcs-097-1.08-+085",
+   "ss-bcs-wcs-097-1.08-+105",
+   "ss-bcs-wcs-097-1.08-+125",
+   "ss-bcs-wcs-097-1.08--015",
+   "ss-bcs-wcs-097-1.08--040",
+   "ss-typ-bcs-109-1.08-+000",
+   "ss-typ-bcs-109-1.08-+025",
+   "ss-typ-bcs-109-1.08-+055",
+   "ss-typ-bcs-109-1.08-+085",
+   "ss-typ-bcs-109-1.08-+105",
+   "ss-typ-bcs-109-1.08-+125",
+   "ss-typ-bcs-109-1.08--015",
+   "ss-typ-bcs-109-1.08--040",
+   "ss-typ-wcs-063-1.08-+000",
+   "ss-typ-wcs-063-1.08-+025",
+   "ss-typ-wcs-063-1.08-+055",
+   "ss-typ-wcs-063-1.08-+085",
+   "ss-typ-wcs-063-1.08-+105",
+   "ss-typ-wcs-063-1.08-+125",
+   "ss-typ-wcs-063-1.08--015",
+   "ss-typ-wcs-063-1.08--040",
+   "ss-wcs-typ-052-1.08-+000",
+   "ss-wcs-typ-052-1.08-+025",
+   "ss-wcs-typ-052-1.08-+055",
+   "ss-wcs-typ-052-1.08-+085",
+   "ss-wcs-typ-052-1.08-+105",
+   "ss-wcs-typ-052-1.08-+125",
+   "ss-wcs-typ-052-1.08--015",
+   "ss-wcs-typ-052-1.08--040",
+   "tt-bcs-bcs-164-1.08-+055",
+   "tt-typ-bcs-120-1.08-+055",
+   "tt-typ-bcs-120-1.08-+085",
+   "tt-typ-typ-093-1.08-+055",
+   "tt-typ-typ-093-1.08-+085",
+   "tt-typ-typ-093-1.08-+105",
+   "tt-wcs-wcs-043-1.08-+025",
+   "tt-wcs-wcs-043-1.08-+055",
+   "tt-wcs-wcs-043-1.08-+085",
+   "tt-wcs-wcs-043-1.08-+105",
+   "tt-wcs-wcs-043-1.08-+125"
+  ],
+  "above_plus_2p5": [],
+  "points_where_frequency_rose_over_20ppm": [],
+  "shift_ppm": [
+   -11020.3,
+   4.0
+  ]
+ }
+}
