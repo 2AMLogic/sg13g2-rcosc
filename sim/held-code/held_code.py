@@ -89,7 +89,8 @@ def write_request(work, entries, timeout=3000):
 
 
 # Blanks have meaning only when the final attempt lacked cycles or failed settling.
-FIELDS = (*settling.PROBES[:3], *settling.RISES, *settling.LEVELS, "idd")
+COMPARED = (*settling.PROBES, *settling.INTERVALS)
+FIELDS = (*settling.PROBES[:3], *settling.INTERVALS, *settling.RISES, *settling.LEVELS, "idd")
 
 
 def window_status(row):
@@ -125,7 +126,7 @@ def read_windows(log, delays=settling.DELAYS_US):
         row = dict(delay_us=int(delay), endtime=float(end),
                    early_rises=int(early), late_rises=int(late))
         if row["late_rises"] >= 21:
-            row.update(collector.finite_measurements(body, settling.PROBES))
+            row.update(collector.finite_measurements(body, COMPARED))
         status = window_status(row)
         done = re.findall(r"^HELD_DONE$", body, re.M)
         if status == "settled":

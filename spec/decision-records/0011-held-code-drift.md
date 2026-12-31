@@ -47,6 +47,14 @@ limitation were measured on the bank before record 0010 and are in the
 [first record](../../sim/held-code/records/20261231-152500-da16911/record.md),
 which graded −3.05 / +3.16 %.
 
+A later [partial settled campaign](../../sim/held-code/records/20261231-194000-d8bbecd/record.md)
+measures misses at tested bracket winners: ss/wcs/typ and ss/bcs/wcs are
+below −2.5 % at 1.08 V (−2.96 % and −2.78 % at −40 °C). The settled grade is
+pending: the codes were not selected across 0–255, and these windows are not
+shown to be steady state. It also shows that
+frequency falls by up to 1.1 % after release, so early-window numbers,
+including those above, are biased.
+
 The revision is kept because it removes the large temperature error. It is not
 the schematic that meets the target.
 
@@ -77,5 +85,8 @@ pairs; a delay capacitor; larger drive devices. None brought the subset inside
 - The low-supply failures: comparator delay still changes the overshoot
   fraction with supply. Candidates are a supply-independent bias with resized
   tails, or a delay term that rises with supply.
-- Complete the settled calibration and both grids. Investigate the cause of the slow drift.
+- Complete the settled calibration and both grids. Investigate the cause of the
+  slow drift, and reach steady state at cold, where the 20 ppm test can pass
+  too early. More bias current alone is not enough (about 0.25 % for 44 µA in an
+  early-window screen).
 - `rcosc_enabled` has the same skewed high-comparator inverter.

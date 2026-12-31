@@ -7,6 +7,8 @@ DELAYS_US = (4, 8, 16, 32, 64)
 TOLERANCE = 2e-5
 WINDOW = 20
 PROBES = ("early0", "early10", "early20", "rise0", "rise10", "rise20")
+# The four ten-cycle intervals the settling decision is made from.
+INTERVALS = ("dt0", "dt1", "dt2", "dt3")
 RISES = tuple(f"rise{i}" for i in range(WINDOW + 1))
 LEVELS = tuple(f"{level}{i}" for i in range(WINDOW) for level in ("lo", "hi"))
 
@@ -35,6 +37,18 @@ def measurements(vdd, step, delays=DELAYS_US):
             cycle_cards.append(
                 f"meas tran {name}{i} {op} v(out) FROM=$&rise{i} TO=$&rise{i+1}"
             )
+    # ngspice stores a meas result to about seven digits: 0.1 ns of rounding on
+    # a crossing after 100 us, far more than the tolerance. A TRIG/TARG interval
+    # is differenced before it is stored. The deck prints the stored values it
+    # compares, so the collector decides from the same numbers.
+    for name, prefix, delay, start in (("a", "early", "first", 0), ("b", "early", "first", 10),
+                                       ("c", "rise", "second", 0), ("d", "rise", "second", 10)):
+        probe_cards.append(
+            f"meas tran {name} TRIG v(out) VAL={half} RISE={start+1} TD=$&{delay}"
+            f" TARG v(out) VAL={half} RISE={start+11} TD=$&{delay}"
+        )
+    probe_cards += [f"let {key} = {name}" for key, name in zip(INTERVALS, "abcd")]
+    probe_cards.append(f"print {' '.join(INTERVALS)}")
     probes = "\n".join(probe_cards)
     cycles = "\n".join(cycle_cards)
     # Scalar variables in 'const' survive the transient plot changes.
@@ -56,10 +70,6 @@ foreach delay {' '.join(map(str, delays))}
   echo HELD_WINDOW $delay $&endtime $&count1 $&count2
   if (count1 ge 21) and (count2 ge 21)
     {probes}
-    let a = early10 - early0
-    let b = early20 - early10
-    let c = rise10 - rise0
-    let d = rise20 - rise10
     let shortest = min(min(a,b),min(c,d))
     let longest = max(max(a,b),max(c,d))
     if (early20 le rise0) and ((longest/shortest - 1) le {TOLERANCE:g})
@@ -85,5 +95,8 @@ def period_spread(row):
     e0, e1, e2, r0, r1, r2 = (finite(row[k]) for k in PROBES)
     if not (0 < e0 < e1 < e2 and 0 < r0 < r1 < r2):
         raise ValueError("invalid comparison windows")
-    periods = (e1 - e0, e2 - e1, r1 - r0, r2 - r1)
+    periods = tuple(finite(row[k]) for k in INTERVALS)
+    for period, crossed in zip(periods, (e1 - e0, e2 - e1, r1 - r0, r2 - r1)):
+        if not math.isclose(period, crossed, rel_tol=1e-6, abs_tol=1e-11):
+            raise ValueError("comparison intervals disagree with the crossings")
     return max(periods) / min(periods) - 1

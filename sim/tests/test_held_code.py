@@ -24,14 +24,20 @@ def measured(hz=h.F_TARGET):
     row = dict(delay_us=4, endtime=12e-6, early_rises=124, late_rises=61, idd=-90e-6)
     row.update({f"early{i}": 4.01e-6 + i * dt for i in (0, 10, 20)})
     row.update({f"rise{i}": 8.01e-6 + i * dt for i in range(21)})
+    row.update(intervals(row))
     for i in range(20):
         row.update({f"lo{i}": 0.0, f"hi{i}": 1.32})
     return row
 
 
+def intervals(row):
+    return {f"dt{n}": row[f"{p}{i+10}"] - row[f"{p}{i}"]
+            for n, (p, i) in enumerate(product(("early", "rise"), (0, 10)))}
+
+
 def transcript(row, complete=True):
     header = "HELD_WINDOW {delay_us} {endtime} {early_rises} {late_rises}".format(**row)
-    names = h.FIELDS if complete else h.settling.PROBES
+    names = h.FIELDS if complete else h.COMPARED
     return "\n".join([header, *(f"{k} = {row[k]}" for k in names),
                       "HELD_DONE" if complete else ""]) + "\n"
 
@@ -65,6 +71,7 @@ class HeldCodeGrading(unittest.TestCase):
         self.grid[48].update(delay_us=64, endtime=132e-6, early0=64.1e-6,
                              early10=64.8e-6, early20=65.5e-6,
                              rise0=128.1e-6, rise10=128.7e-6, rise20=129.3e-6)
+        self.grid[48].update(intervals(self.grid[48]))
         self.grid[-1].update(measured(15.7e6))
         result = h.grade(self.grid, self.codes)
         wide, tight = (result["bounds"][s] for s in ("0.025", "0.012"))
@@ -148,9 +155,12 @@ class HeldCodeCollector(unittest.TestCase):
         good = transcript(measured())
         first = measured()
         first["early20"] += 50e-9
+        first.update(intervals(first))
         for log in (good.replace("HELD_DONE", ""), good + good,
                     good.replace("lo11 = 0.0", "lo11 = nan"), good.replace("rise7 =", "rise6 ="),
                     transcript(first), transcript(first, complete=False),
+                    good.replace("dt2 =", "gone ="),
+                    transcript(dict(measured(), dt2=measured()["dt2"] * 1.001)),
                     "HELD_WINDOW 4 1.2e-5 0 0\n"):
             with self.assertRaises(ValueError):
                 h.read_windows(log)
@@ -197,3 +207,38 @@ class NgspiceWindow(unittest.TestCase):
         self.assertEqual(row["delay_us"], 8)
         self.assertAlmostEqual(h.frequency(row) / 1e6, 1 / 0.06, places=7)
         self.assertEqual(h.assess(row, 1.2), "swing_below_10_90")
+
+
+@unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+class NgspiceCutoff(unittest.TestCase):
+    def test_deck_and_collector_agree_on_both_sides_of_the_tolerance(self):
+        # The period steps from 62.5 ns at 7 us, between the first two windows.
+        # ngspice stores 625.01249 ns as 625.0125 ns, so the middle case is under
+        # 20 ppm from the printed crossings and over it from the stored values.
+        for period, delay in (("62.50124n", 4), ("62.501249n", 8), ("62.50126n", 8)):
+            deck = ("cutoff\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
+                    "Va a 0 PULSE(0 1.2 1n 1n 1n 20n 62.5n)\n"
+                    f"Vb b 0 PULSE(0 1.2 5n 1n 1n 20n {period})\n"
+                    "Bsig out 0 V=time < 7u ? v(a) : v(b)\nRout out 0 1k\n.control\n"
+                    + h.settling.measurements(1.2, "0.1n", (4, 8)) + "quit\n.endc\n.end\n")
+            with self.subTest(period=period), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "cut.spice").write_text(deck)
+                p = subprocess.run(["ngspice", "-b", "cut.spice"], cwd=tmp, text=True,
+                                   capture_output=True, check=True, timeout=600)
+                row = h.read_windows(p.stdout, (4, 8))
+                self.assertEqual((row["delay_us"], h.window_status(row)), (delay, "settled"))
+
+
+@unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+class NgspiceLateWindow(unittest.TestCase):
+    def test_periodic_source_passes_late_in_a_long_transient(self):
+        # ngspice stores a WHEN result to about seven digits. After 64 us that
+        # rounding alone exceeds the settling tolerance.
+        deck = ("late window\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
+                "Vout out 0 PULSE(0 1.2 0 1n 1n 30.25n 62.5137n)\nRout out 0 1k\n.control\n"
+                + h.settling.measurements(1.2, "0.1n", (64,)) + "quit\n.endc\n.end\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "late.spice").write_text(deck)
+            p = subprocess.run(["ngspice", "-b", "late.spice"], cwd=tmp, text=True,
+                               capture_output=True, check=True, timeout=600)
+        self.assertIn("\nHELD_DONE\n", p.stdout, p.stdout[-2000:])

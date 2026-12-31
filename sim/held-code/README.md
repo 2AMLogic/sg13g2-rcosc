@@ -6,13 +6,20 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**Settled campaign status: incomplete.** The
-[settling verification](records/20261231-162700-7b4f751/record.md) gives
-measured spot results and coverage. #48 remains open. The
-[merged-bank screen](records/20261231-160500-d96dd31/record.md) measured
-rising crossings 10–30 and used local code brackets. Its counts and extrema
-describe that early window. The [earlier screen and attribution](records/20261231-152500-da16911/record.md)
-used the bank before record 0010.
+**Settled campaign status: incomplete, grade pending.** The
+[partial settled campaign](records/20261231-194000-d8bbecd/record.md) has 420
+of 1,080 grid points; at the tested bracket winners of two corners, errors at
+1.08 V miss ±2.5 %. That is neither a 0–255 selection nor a proven steady
+state. It also records a slow downward frequency drift, which the settling
+test below can accept too early, and a rounding defect in that test, now fixed.
+#48 remains open.
+
+Older records: [settling spot checks](records/20261231-162700-7b4f751/record.md)
+(replay from a checkout of `d8bbecd`), the
+[merged-bank screen](records/20261231-160500-d96dd31/record.md) of rising
+crossings 10–30 with local code brackets, and the
+[earlier screen and attribution](records/20261231-152500-da16911/record.md) on
+the bank before record 0010.
 
 ## Measurement and grading
 
@@ -20,7 +27,9 @@ Calibration and grid decks use the same ngspice transient at a maximum step
 of 0.1 ns. Each attempt starts from the bench's original `.ic` release.
 After delays of D and 2D µs, take the first 21 rising output crossings at
 half the actual supply in each window. Divide each window into two ten-cycle
-intervals. Accept the later window when the windows are disjoint and the
+intervals, timed with `TRIG`/`TARG` because ngspice rounds a stored `WHEN`
+result to about seven digits. The deck prints the four stored intervals and
+`collect` applies the same test to them. Accept the later window when the windows are disjoint and the
 longest of the four intervals divided by the shortest is ≤ 1.00002. The
 20 ppm tolerance is about 320 Hz at 16 MHz. Comparing separated windows
 also tests for drift between two locally steady intervals.
