@@ -21,9 +21,9 @@ at ± 2.5 %.
 |---|---|---|---|
 | 1 | Supply, temperature | 1.2 V ± 10 %, −40 to 125 °C | process spec, DC headroom check below |
 | 2 | Frequency | 16.0 MHz; stretch `OPEN` (draft: 32.0 MHz) | program choice |
-| 3 | Trim step | `PROPOSED`: ≤ 0.5 %, monotone; stretch `OPEN` (draft: ≤ 0.25 %) | design aim, arithmetic below; no mismatch evidence |
-| 4 | Trim range | rule; span `OPEN` | definitional |
-| 5 | Held-code error | `OPEN` (draft: ± 2.5 %, stretch ± 1.2 %) | budget below has unevidenced terms |
+| 3 | Trim step | `PROPOSED`: ≤ 0.5 %, monotone; stretch `OPEN` (draft: ≤ 0.25 %) | design aim, arithmetic below; no population mismatch evidence |
+| 4 | Trim range | rule on codes 0–255, ± 0.5 % at calibration; span `OPEN` | definitional; tolerance is a design choice |
+| 5 | Held-code error | `OPEN` (draft: ± 2.5 %, stretch ± 1.2 %) | budget below has unevidenced and conditional terms |
 | 6 | Startup | `OPEN` (draft: ≤ 2.0 µs / 0.8 µs) | no evidence, #6 |
 | 7 | Duty cycle | `OPEN` (draft: 48–52 % / 49–51 %) | no evidence, #6 |
 | 8 | Jitter | `OPEN` (draft: ≤ 0.1 % / 0.04 %) | sibling's engineering choice, no evidence, #9 |
@@ -151,8 +151,8 @@ had trouble with it. The 0.25 % stretch is `OPEN`.
 
 **Why row 3 is not ratified.** "Strictly monotone at every code" is a matching
 claim. C3 grades three deterministic joint corners, which do not include local
-mismatch, and there is no mismatch evidence yet from which to set a population
-limit. The target is kept as written and is not weakened to what the corners can
+mismatch, and the mismatch evidence so far (reconciliation below: one carry, 30
+samples) is not enough to set a population limit. The target is kept as written and is not weakened to what the corners can
 show. A later record ratifies it once #5 supplies mismatch evidence and that
 record defines the population, statistic and pass rule.
 
@@ -161,13 +161,28 @@ for codes that are not a multiple of 64, and −4 / −6 / −8 % at multiples o
 (DS12589 Rev 6 Table 42). The proposed 0.5 % is coarser than the first figure.
 It is finer than the second, which is also a step backwards in frequency.
 
+**Operating codes.** Codes 0 to 255, the range
+[record 0005](0005-trim-bank.md) sizes the bank for and the trim-bank study
+characterizes. The trim word addresses 0 to 511, but nothing above 255 is
+characterized. Without a stated range, code 255 could be called interior: in the
+study's core-route-only load case (17.37 fF, ff/bcs/bcs) code 255 gives
+16.03626 MHz, which is inside the calibration tolerance but fails row 4.
+
+**Calibration tolerance, ± 0.5 %.** A design choice, not a result. Nearest-code
+selection leaves at most about half the local step when the target lies between
+two codes, so ± 0.5 % holds for local steps up to about 1 %, twice the row 3
+aim. Row 4 therefore does not depend on row 3, while a bank with a step or gap
+much coarser than the aim can still fail it.
+
 The no-end-code rule is definitional: it keeps a code on each side of every
 corner. The span in MHz follows from #5, so until then a user has no
 trim range in MHz to check.
 
 ## Held-code error budget
 
-Why the row is `OPEN`: three terms have no evidence here.
+Why the row is `OPEN`: three terms had no evidence when this budget was drawn
+up, and the supply measurement since (reconciliation below) does not close the
+budget.
 
 Sign convention: contribution to `e = (f − f_ref)/f_ref`. Terms are combined by
 adding the worst negative values together and the worst positive values
@@ -175,13 +190,21 @@ together. No root-sum-square and no cancellation between terms is credited.
 
 | Term | Negative | Positive | Evidence | Follow-up |
 |---|---|---|---|---|
-| Trim residual | −0.25 % | +0.25 % | half of the proposed row 3 step | #5 |
+| Trim residual (assumed) | −0.25 % | +0.25 % | conditional: half of the proposed row 3 step, target between two codes | #5 |
 | Resistor drift, compensated pair, resistors at independent corners | −0.97 % | +0.17 % | model arithmetic, bodies only | #3 |
 | Capacitor drift (MIM TC1 = 3.6 ppm/K) | −0.04 % | +0.02 % | PS §2.12, first order | #3 |
 | Comparator and logic delay, change from the trim point | unevidenced | unevidenced | — | #4 |
 | Comparator offset, drift from the trim point | unevidenced | unevidenced | — | #4 |
-| Supply (thresholds, switches, charge path) | unevidenced | unevidenced | — | #4, #5 |
-| **Sum of evidenced terms** | **−1.26 %** | **+0.44 %** | | |
+| Supply (thresholds, switches, charge path) | not in the sum | not in the sum | 25 °C schematic slice only, see reconciliation below | #4, #5 |
+| **Sum of the numbered terms, conditional on the trim residual** | **−1.26 %** | **+0.44 %** | | |
+
+The trim residual is not an evidenced bound: row 3 is only `PROPOSED`. The one
+ratified limit on it is C4's ± 0.5 %, which admits, for example, an interior
+nearest code at 16.064 MHz (+0.4 %). Every sum and headroom figure in this
+section assumes ± 0.25 %. With ± 0.5 % instead, the graded-grid sum is
+−1.28 / +0.55 % (independent corners −1.51 / +0.69 %), each headroom shrinks by
+0.25 % per side, and the graded-grid terms alone exceed ± 1.2 % on the negative
+side.
 
 A held code absorbs the value of delay and offset at 25 °C and 1.2 V; only their
 change over V and T enters.
@@ -217,7 +240,7 @@ coefficient, self-heating, mismatch and layout.
 
 The −0.97 / +0.17 % row moves the two sheet resistances independently. The
 graded grid (CT) does not: `res_{typ,bcs,wcs}` move them together, and on those
-three the pair's drift is at worst −0.74 / +0.03 %. The evidenced sum on the
+three the pair's drift is at worst −0.74 / +0.03 %. The conditional sum on the
 graded grid is then −1.03 / +0.30 %. The independent-corner figures are a wider
 margin view that no graded run reproduces.
 
@@ -227,8 +250,34 @@ What this says about the draft bounds, without ratifying either:
   offset and supply together (independent corners: −1.24 / +2.06 %). On the
   negative side, 1.47 % of a 62.5 ns period is 0.92 ns of delay change.
 - ± 1.2 % would leave only −0.17 / +0.90 % on the graded grid. With independent
-  resistor corners the evidenced terms alone exceed it on the negative side
+  resistor corners the numbered terms alone exceed it on the negative side
   (−1.26 %).
+
+### Reconciliation with the trim-bank study, 2026-12-31
+
+The [trim-bank study](../../sim/trim-bank/records/20261230-131945-5c49ccb/record.md)
+was merged after the budget above was written. It is schematic simulation with
+ideal static trim drives, a 20 fF output load, 50 fF on the timing node and
+0.27 fF on each trim node (allowances, not extraction of the switched bank).
+
+**Supply, measured in one slice.** At 25 °C, with each corner's 1.20 V code held
+at 1.08 and 1.32 V, tt/typ/typ code 108 gives 15.3462 and 16.6770 MHz:
+−4.09 % and +4.23 % against the 16.0 MHz reference of C5. Over the 45 corners
+the largest absolute error in the slice is 6.513 %, and every corner exceeds
+± 2.5 % at one or more of the three supplies. So the supply term of this
+schematic design is no longer unevidenced, and it alone is larger than either
+draft bound. The headroom figures above are what a design would have to fit
+inside, not what this one does. Still outstanding is the extracted-netlist
+budget over supply and temperature together, including delay and offset. Row 5
+stays `OPEN` and no bound is changed to fit these figures.
+
+**Trim step and mismatch.** Every nominal adjacent step over codes 0–255 has the
+same sign and is at most 0.5 % at the three corners simulated, at 25 °C and
+1.20 V. 30 paired mismatch samples of the 127 → 128 carry (tt, typical R and C,
+25 °C, 1.20 V) give steps of 0.183 to 0.216 % with no reversal. This is
+evidence for one carry at one process point, not for every code or for a
+population. Row 3 still needs a record that defines population, statistic and
+pass rule, and stays `PROPOSED`.
 
 ## Market comparison
 
@@ -261,7 +310,8 @@ definition follow the
 [Sky130 proposed spec](https://github.com/2AMLogic/sky130-rcosc/blob/2355566caa2efd03cf72d71a5097e23c0b468fbd/spec/target-spec.md)
 as prior art. Grading on the extracted netlist is required because
 `gf180-rcosc` ran far slow after extraction. No statistical criterion is set:
-there is no mismatch evidence from which to set a population limit. Row 3, which
+the mismatch evidence covers one carry only, not enough to set a population
+limit. Row 3, which
 needs one, is therefore `PROPOSED`.
 
 ## Follow-up

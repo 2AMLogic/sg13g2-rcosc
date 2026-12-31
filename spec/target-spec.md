@@ -19,8 +19,8 @@ Stage).
 |---|---|---|---|---|---|---|
 | 1 | Supply and temperature range | 1.2 V ± 10 % (`sg13_lv` devices), −40 °C to 125 °C | — | RATIFIED | C1 | comparator delay and supply sensitivity, #4 |
 | 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED | C2 | #4, #5 |
-| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED | C3 | mismatch evidence and a statistical rule, #5 |
-| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to a code that is not the first or last. Span in MHz OPEN | — | RATIFIED | C4 | #5 |
+| 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED | C3 | population mismatch evidence and a statistical rule, #5 |
+| 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | RATIFIED | C4 | #5 |
 | 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | OPEN | OPEN | OPEN | C5 | #3, #4, #5 |
 | 6 | Startup from enable | OPEN | OPEN | OPEN | C6 | #6 |
 | 7 | Output duty cycle | OPEN | OPEN | OPEN | C7 | #6 |
@@ -41,6 +41,10 @@ These apply to every row unless its own condition says otherwise.
   typical joint corner is `mos_tt` / `res_typ` / `cap_typ`.
 - **PDK.** IHP SG13G2 release 0.3.0. A record names the release it used.
 - **Load.** 20 fF on the output.
+- **Trim codes.** The operating codes are 0 to 255. Selection, step and range
+  rules use these codes only, so 0 is the first code and 255 the last. The trim
+  word is 9 bits wide; codes 256 to 511 are outside the operating range, and no
+  row may be met by using them.
 - **Stage.** Pass or fail is decided on the extracted netlist (resistance and
   capacitance parasitics) of a DRC-clean, LVS-matched layout. Schematic results
   are characterization: they carry a stated parasitic allowance and do not show
@@ -55,19 +59,30 @@ These apply to every row unless its own condition says otherwise.
 
 **C1 — Supply and temperature range.** This row is the operating range over which
 other rows are graded; load, corners and stage are those of each graded row.
-It passes when every graded row passes over the whole range. The ± 10 % is a
+It passes when both of these hold:
+
+- every graded row passes over the whole range;
+- the block oscillates at every point of the C5 grid (24 supply and temperature
+  points on each of the 45 joint corners), with each corner's C2 code held. At
+  each point, at least 20 consecutive complete cycles (rising 50 %-of-VDD
+  crossing to the next) in steady state each reach at least 90 % of VDD and at
+  most 10 % of VDD. CT load and stage. This rule sets no frequency limit; that
+  is row 5.
+
+The ± 10 % is a
 tolerance on a regulated core rail, which the integrator's regulator has to
 meet. It is not a wide input-voltage range.
 
 **C2 — Output frequency after trim.** `f` is (number of full cycles) / (time
 between the first and last rising 50 %-of-VDD crossings) of the output, over at
 least 20 cycles in steady state. At 25 °C, 1.20 V, for each of the 45 joint
-corners, the code whose `f` is nearest 16.0 MHz is selected. 16.0 MHz is the
+corners, the operating code (CT) whose `f` is nearest 16.0 MHz is selected (a
+tie takes the lower code). 16.0 MHz is the
 calibration aim and the reference frequency; the accuracy of the result is
 row 5 and the residual at calibration is limited by C4. CT load and stage.
 
-**C3 — Trim step (proposed).** At 25 °C, 1.20 V, CT load and stage. For every adjacent code
-pair, `s = (f(c+1) − f(c)) / f(c)`, with `f` as in C2. Simulated at the typical,
+**C3 — Trim step (proposed).** At 25 °C, 1.20 V, CT load and stage. For every adjacent pair
+of operating codes (`c` = 0 to 254), `s = (f(c+1) − f(c)) / f(c)`, with `f` as in C2. Simulated at the typical,
 fastest and slowest joint corners, with the record showing why the last two are
 the extremes. Passes when every `s` has the same sign and `0 < |s| ≤ 0.5 %`.
 No subset of codes counts. Local mismatch at the largest segment or carry
@@ -76,7 +91,7 @@ monotonicity under local mismatch, so this rule is not sufficient to ratify the
 row (see CT, Statistics).
 
 **C4 — Trim range.** At 25 °C, 1.20 V, CT load and stage, all 45 joint corners,
-selection as in C2. Passes when no selected code is the first or last code and
+selection as in C2. Passes when no selected code is 0 or 255 and
 each selected code has `|f/16 MHz − 1| ≤ 0.5 %`. This tolerance belongs to row 4
 and does not depend on row 3 being ratified.
 
@@ -94,11 +109,16 @@ and does not depend on row 3 being ratified.
   V and T range, joint corners and schematic or extracted.
 
 **C6 — Startup from enable.** Time from the rising 50 % crossing of `EN` to the
-end of the first output cycle from which every later cycle is within ± 5 % of
-that point's own steady frequency with full output levels (below 10 % and above
-90 % of VDD). CT supply, temperature, corners, load and stage, code held as in
-C5. Disabled durations, simulation horizon and short-pulse limit are fixed by
-#6's decision record before graded runs.
+end of the first output cycle from which every later complete cycle of that
+enabled segment is good, as defined in
+[decision record 0006](decision-records/0006-enable-startup-and-standby-definitions.md)
+(Startup). A cycle runs from one rising 50 %-of-VDD crossing to the next.
+`T_final` is the mean period of the last 10 complete cycles of the same segment
+of the same run. A cycle is good when its *period* is within ± 5 % of `T_final`
+and it reaches at least 90 % of VDD and at most 10 % of VDD (limits included).
+Record 0006's non-start conditions apply. CT supply, temperature, corners, load
+and stage, code held as in C5. Disabled durations, simulation horizon and
+short-pulse limit are fixed by #6's decision record before graded runs.
 
 **C7 — Output duty cycle.** High time / period at 50 %-of-VDD crossings, every
 complete cycle in the steady window, minimum and maximum. CT supply,
