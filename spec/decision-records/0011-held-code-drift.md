@@ -28,15 +28,20 @@ In the standalone core (`design/rcosc_core.spice`):
 | `R_tim` `rppd` length | 78 µm | 50 µm |
 | Low comparator tail width | 10 µm | 20 µm |
 
-The trim bank and `C_tim` are unchanged. `rcosc_enabled` is unchanged.
+This record does not change the trim bank or `C_tim` (record 0010 does). `rcosc_enabled` is unchanged.
 
 ## Measured result
 
 Schematic, code held from 25 °C / 1.20 V, 45 joint corners, 1.08–1.32 V,
-−40–125 °C: **−3.05 / +3.16 %, FAIL** at ±2.5 % (83 of 1,080 points) and at
-±1.2 %. See the
-[record](../../sim/held-code/records/20261231-152500-da16911/record.md), with
-the per-step before/after table and the settling limitation on hot points.
+−40–125 °C, on the trim bank of record 0010: **−3.10 / +3.23 %, FAIL** at
+±2.5 % (78 of 1,080 points) and at ±1.2 %. The unrevised core on the same bank
+gives −7.74 / +33.79 % (760 points outside ±2.5 %). See the
+[current record](../../sim/held-code/records/20261231-160500-d96dd31/record.md).
+
+The per-change before/after table, the drift attribution and the settling
+limitation were measured on the bank before record 0010 and are in the
+[first record](../../sim/held-code/records/20261231-152500-da16911/record.md),
+which graded −3.05 / +3.16 %.
 
 The revision is kept because it removes the large temperature error. It is not
 the schematic that meets the target.

@@ -2,8 +2,9 @@
 
 C5 on the integrated core and trim bank: one code per joint corner, selected at
 25 °C / 1.20 V, held over supply and temperature. Latest record:
-[20261231-152500-da16911](records/20261231-152500-da16911/record.md) (**FAIL**
-at ±2.5 %).
+[20261231-160500-d96dd31](records/20261231-160500-d96dd31/record.md) (**FAIL**
+at ±2.5 %). [20261231-152500-da16911](records/20261231-152500-da16911/record.md)
+graded the bank before record 0010 and holds the attribution.
 
 The bench is `sim/trim-bank/core_campaign.py`'s. Run from the repository root
 with `PDK_ROOT` set. Every grid goes to the batch fleet.
@@ -43,5 +44,6 @@ sim $W/attr
 python3 sim/held-code/attribution.py grade $W/attr $W/attribution.json
 ```
 
-`attribution.py` checks that its cumulative ladder ends at the committed core,
+The attribution in the first record was run at commit `da16911`, on the bank
+before record 0010. `attribution.py` checks that its cumulative ladder ends at the committed core,
 so it applies to this circuit revision only.
