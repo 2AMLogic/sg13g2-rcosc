@@ -95,12 +95,13 @@ operating-point `VDSS`. For PMOS use `VSD − |VDSS|`.
 |---|---|---|---|
 | `mos_ss` NMOS, diode-connected `mos_ss` PMOS | 0.400–0.970 | 0.487–0.935 | Tail headroom crosses 0.100 V between 0.486 and 0.487 V. Saturation margin crosses zero between 0.935 and 0.936 V. |
 | `mos_tt` NMOS, drain fixed at the slow PMOS voltage | 0.400–0.970 | 0.438–0.884 | Tail headroom crosses 0.100 V between 0.437 and 0.438 V. Saturation margin crosses zero between 0.884 and 0.885 V. |
-| `mos_ss` PMOS, diode-connected `mos_ss` NMOS | 0–0.490 | 0–0.480 | Tail headroom crosses 0.100 V between 0.480 and 0.481 V. |
+| `mos_ss` PMOS, diode-connected `mos_ss` NMOS | 0–0.490 | 0–0.472 | Tail headroom crosses 0.100 V between 0.472 and 0.473 V. |
 
 At 0.935 and 0.936 V the slow NMOS margins are +0.426 and −0.445 mV.
 At 0.960 V, VDS is 79.89 mV and VDSS is 101.06 mV. The fixed-drain
 comparison uses 0.589094 V from the slow PMOS load. Its margins at
-0.884 and 0.885 V are +0.689 and −0.182 mV.
+0.884 and 0.885 V are +0.689 and −0.182 mV. The PMOS tail voltage drops
+from 100.77 mV at 0.472 V to 99.91 mV at 0.473 V.
 
 These DC results apply to the probe geometry only. The merged NMOS-input
 stage uses a 2/1 µm PMOS mirror with one tenth of the probe's PMOS W/L.

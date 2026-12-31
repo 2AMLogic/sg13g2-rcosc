@@ -54,16 +54,23 @@ class TargetSpec(unittest.TestCase):
 
     @unittest.skipIf(PDK is None, NO_PDK)
     @unittest.skipIf(NO_NGSPICE, NO_NGSPICE)
-    def test_record_0001_nmos_saturation_boundaries(self):
+    def test_record_0001_mirror_branch_headroom(self):
         record = (ROOT / "spec/decision-records/0001-initial-target-spec.md").read_text()
         probe = record.split("### Comparator headroom", 1)[1]
         deck = probe.split("```spice\n", 1)[1].split("```", 1)[0]
         deck = deck.replace("$P", str(PDK.model_lib.parent.parent))
         fixed = deck.replace("mos_ss", "mos_tt").replace(
             "XMP d d vdd vdd sg13_lv_pmos w=10u l=0.5u", "Vdrain d 0 0.589094")
+        pmos_cards = probe.split("```spice\n", 2)[2].split("```", 1)[0]
+        pmos = deck[:deck.index("XMP ")] + pmos_cards + deck[deck.index(".control"):]
+        pmos = pmos.replace("n.xmn.nsg13_lv_nmos", "n.xmp.nsg13_lv_pmos")
+        pmos = pmos.replace("dc Vcm 0.4 0.97", "dc Vcm 0 0.49")
+        pmos = pmos.replace("v(d)-v(s)", "v(s)-v(d)").replace(
+            "let vdss = @n.xmp.nsg13_lv_pmos[vdss]", "let vdss = abs(@n.xmp.nsg13_lv_pmos[vdss])")
         for branch, circuit, lower, upper in (
-            ("slow", deck, 487, 935),
+            ("slow NMOS", deck, 487, 935),
             ("fixed drain", fixed, 438, 884),
+            ("slow PMOS", pmos, 0, 472),
         ):
             with self.subTest(branch=branch), tempfile.TemporaryDirectory() as td:
                 subprocess.run(["ngspice", "-b"], input=circuit, cwd=td, capture_output=True,
@@ -73,7 +80,8 @@ class TargetSpec(unittest.TestCase):
                 for row in rows:
                     gate, source, _, vds, vdss, margin = map(float, row.split())
                     self.assertAlmostEqual(margin, vds - vdss, places=7)
-                    if source >= 0.1 and margin >= 0:
+                    tail = 1.08 - source if branch == "slow PMOS" else source
+                    if tail >= 0.1 and margin >= 0:
                         passing.append(round(gate * 1000))
                 self.assertEqual(passing, list(range(lower, upper + 1)))
 
