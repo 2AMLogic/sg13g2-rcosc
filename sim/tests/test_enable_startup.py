@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -50,6 +51,26 @@ class Grading(unittest.TestCase):
 
         self.assertFalse(settles(10))
         self.assertTrue(settles(11))
+
+    def test_spec_horizon_can_confirm_a_startup_at_the_deadline(self):
+        spec = (INTEGRATED.parents[2] / "spec/target-spec.md").read_text()
+        horizon = float(re.search(
+            r"every enabled segment lasts at least ([\d.]+) µs", spec)[1]) * 1e-6
+
+        def run(end):
+            # Silent until the deadline less one cycle, then 16 MHz.
+            step = 62.5e-9 / 50
+            first = round(grade.STARTUP_LIMIT / step) - 100
+            w = grade.Wave.__new__(grade.Wave)
+            w.t = [k * step for k in range(int(end / step) + 1)]
+            w.sig = {"v(out)": [int(k >= first and (k - first) % 50 < 25)
+                                for k in range(len(w.t))]}
+            return grade.segment(w, 1, 0, w.t[-1])
+
+        self.assertFalse(run(2.0e-6)["starts"])
+        graded = run(horizon)
+        self.assertTrue(graded["pass"])
+        self.assertLessEqual(graded["startup_ns"], 2000)
 
     def test_phase_offsets_are_relative_to_each_restart(self):
         lengths = [b - (a + bench.rq.T_LOW) for a, b in zip(bench.SHORT, bench.SHORT[1:])]

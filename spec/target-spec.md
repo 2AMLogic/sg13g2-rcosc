@@ -20,10 +20,10 @@ Stage).
 | 2 | Output frequency after trim | 16.0 MHz | OPEN | RATIFIED | C2 | #4, #5 |
 | 3 | Trim step | ≤ 0.5 % per code, strictly monotone at every code | OPEN | PROPOSED | C3 | population mismatch evidence and a statistical rule, #5 |
 | 4 | Trim range | Every joint MOS, resistor and capacitor corner calibrates to within ± 0.5 % of 16.0 MHz on a code from 1 to 254 (operating codes 0 to 255, ends excluded). Span in MHz OPEN | — | RATIFIED | C4 | #5, span repair [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
-| 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | PROPOSED | C5 | #3, #4, #5, held-code repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48) |
+| 5 | Frequency error with the code held (one trim at 25 °C, nominal supply) | ± 2.5 % over supply and temperature | ± 1.2 % | PROPOSED | C5 | #3, #4, #5, held-code repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48), extracted grade [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) |
 | 6 | Startup from enable | ≤ 2.0 µs | ≤ 0.8 µs | PROPOSED | C6 | #6 |
-| 7 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | PROPOSED | C7 | #6 |
-| 8 | RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | PROPOSED | C8 | #9 |
+| 7 | Output duty cycle | 48 % to 52 %, 20 fF load | 49 % to 51 % | PROPOSED | C7 | #6, held-code follow-up [#52](https://github.com/2AMLogic/sg13g2-rcosc/issues/52) |
+| 8 | RMS period jitter | ≤ 0.1 % of the period | ≤ 0.04 % | PROPOSED | C8 | #9, held-code follow-up [#53](https://github.com/2AMLogic/sg13g2-rcosc/issues/53) |
 | 9 | Active supply current | OPEN | — | OPEN | C9 | #4 |
 | 10 | Standby supply current | OPEN | — | OPEN | C10 | #6 |
 | 11 | Area | OPEN | — | OPEN | C11 | #3, #5 |
@@ -94,8 +94,10 @@ selection as in C2. Passes when no selected code is 0 or 255 and
 each selected code has `|f/16 MHz − 1| ≤ 0.5 %`. This tolerance belongs to row 4
 and does not depend on row 3 being ratified.
 
-The schematic trim-bank study reached the calibration aim at interior codes
-under its assumed loads. It fell short of the separate 1.73 sizing ratio from
+In the schematic trim-bank study, under its assumed loads, the nearest
+*measured* code at each corner was interior and within the calibration
+tolerance. All codes were measured at three corners only, so C2 selection over
+codes 0 to 255 is not established at the other 42. It fell short of the separate 1.73 sizing ratio from
 [record 0005](decision-records/0005-trim-bank.md#span-needed-and-the-bits-that-follow)
 at the three reference corners. The endpoint measurements and layout margin
 are documented in [record 0001](decision-records/0001-initial-target-spec.md#trim-span-shortfall).
@@ -128,7 +130,15 @@ and it reaches at least 90 % of VDD and at most 10 % of VDD (limits included).
 Every enable segment must clear record 0006's non-start checks and meet the
 time limit for the target or stretch being assessed. Use CT supply,
 temperature, corners, load and stage, with the code held as in C5. Record 0006
-defines disabled durations, the simulation horizon and the short-pulse check.
+defines the disabled durations and the short-pulse check.
+
+*Horizon.* For grading this row, every enabled segment lasts at least 4.0 µs
+after its rising `EN` crossing, in place of record 0006's 1.5 µs and 2 µs. This
+leaves 2.0 µs after the latest passing startup for the ten confirming cycles.
+The short disables stay 20 ns: the first follows 4.0 µs of operation, the next
+three follow 4.0 µs plus 16, 32 and 48 ns of enabled time, and the final segment
+lasts 4.0 µs. A segment with a shorter horizon is an incomplete grade. The runs
+already recorded under record 0006 are unchanged.
 
 **C7 — Output duty cycle.** Measure high time / period at 50 %-of-VDD crossings
 for every complete cycle in the last 1 µs of the first enabled segment, as in
@@ -137,11 +147,21 @@ inside the stated interval, including its endpoints. Use CT supply,
 temperature, corners, load and stage, with the code held as in C5.
 
 **C8 — RMS period jitter.** Standard deviation of the period / mean period from
-transient-noise simulation. Each test point must be at or below the applicable
-limit. Use CT load and stage, with the code held as in C5 and no supply noise.
-Before grading, the test plan fixes the supply and temperature points, joint
-corners, number of cycles and noise bandwidth.
-[Record 0009](decision-records/0009-period-jitter.md) documents the schematic study.
+device noise, by the method of
+[record 0009](decision-records/0009-period-jitter.md) (noise spectra carried
+into the period). Each test point must be at or below the applicable limit. Use
+CT load and stage, with the code held as in C5 and no supply noise.
+
+- *Mandatory points:* all 45 joint corners × 1.08 / 1.20 / 1.32 V × −40, 25,
+  125 °C (405 points).
+- *Observation interval:* 1 s of consecutive periods, so flicker noise is
+  integrated from 1 Hz.
+- *Noise bandwidth:* device noise spectra from 1 Hz to 1 GHz.
+
+A mandatory point that is missing, fails to simulate or does not oscillate
+makes the grade incomplete, and an incomplete grade does not pass. Any point
+above a limit fails that limit. Record 0009 documents the method's omissions and
+the schematic study.
 
 **C9 — Active supply current.** Mean current from the block's VDD over an integer
 number of steady cycles, including bias, trim bank, output buffer and the 20 fF

@@ -26,8 +26,8 @@ retains the limits and tracks measured shortfalls as repair work.
 | 4 | Trim range | interior code in 1–254 within ± 0.5 % at calibration, span in MHz `OPEN` | schematic sizing shortfall below, repair [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) |
 | 5 | Held-code error | `PROPOSED`: ± 2.5 %, stretch ± 1.2 % | schematic supply sweep exceeds both, repair [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48) |
 | 6 | Startup | `PROPOSED`: ≤ 2.0 µs, stretch ≤ 0.8 µs | draft design aims and untrimmed schematic study, #6 |
-| 7 | Duty cycle | `PROPOSED`: 48 % to 52 %, stretch 49 % to 51 %, 20 fF load | draft design aims and untrimmed schematic study, #6 |
-| 8 | Jitter | `PROPOSED`: ≤ 0.1 % of the period, stretch ≤ 0.04 % | draft design aims and untrimmed schematic study, #9 |
+| 7 | Duty cycle | `PROPOSED`: 48 % to 52 %, stretch 49 % to 51 %, 20 fF load | draft design aims and untrimmed schematic study, #6, follow-up #52 |
+| 8 | Jitter | `PROPOSED`: ≤ 0.1 % of the period, stretch ≤ 0.04 % | draft design aims and untrimmed schematic study, #9, follow-up #53 |
 | 9 | Active current | `OPEN` | #4 |
 | 10 | Standby current | `OPEN` | #6 |
 | 11 | Area | `OPEN` | #3, #5 |
@@ -167,7 +167,8 @@ It is finer than the second, which is also a step backwards in frequency.
 characterizes. The trim word addresses 0 to 511, but nothing above 255 is
 characterized. Without a stated range, code 255 could be called interior: in the
 study's core-route-only load case (17.37 fF, ff/bcs/bcs) code 255 gives
-16.03626 MHz, which is inside the calibration tolerance but fails row 4.
+16.03626 MHz. If that code were selected, it would be inside the calibration
+tolerance but fail row 4. Only that endpoint was measured at that load.
 
 **Calibration tolerance, ± 0.5 %.** A design choice, not a result. Nearest-code
 selection leaves at most about half the local step when the target lies between
@@ -192,11 +193,17 @@ reference corners. The [endpoint crossings](../../sim/trim-bank/records/20261230
 give 1.6251 to 1.7336 over all 45 joint MOS, resistor and capacitor corners.
 43 of the 45 ratios fall below 1.73.
 
-Under those loads, C2 selected codes 26 through 241 at the calibration point,
-with a maximum residual of 0.1005 % against 16 MHz, meeting the C4 limits in
-this schematic bench. At ff/bcs/bcs, code 241 leaves 14 steps to code 255.
+Under those loads, the nearest *measured* codes at the calibration point run
+from 26 through 241, with a maximum residual of 0.1005 % against 16 MHz, inside
+the C4 limits in this schematic bench. The study measured all 256 codes at the
+three reference corners. At the other 42 it measured five neighbouring codes and,
+separately, the endpoints. That shows an interior code within tolerance, but not
+that it is the nearest over codes 0–255, which needs monotonicity at that corner
+or equivalent coverage. The extracted run must meet the full C2 selection rule.
+At ff/bcs/bcs, code 241 leaves 14 steps to code 255.
 The endpoint is 15.65425 MHz, about 2.16 % below 16 MHz. With the 17.37 fF
-core-route-only load, the same corner runs at 16.03626 MHz at code 255.
+core-route-only load, the same corner runs at 16.03626 MHz at code 255, so
+selecting that code there would fail row 4.
 The two load cases show how layout capacitance affects calibration headroom.
 [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) tracks recovering the
 sizing margin and measuring the span on the extracted circuit.
@@ -297,7 +304,8 @@ or more supplies. The
 [raw crossings](../../sim/trim-bank/records/20261230-131945-5c49ccb/supply.csv)
 give `f = 20 / (rise30 − rise10)` for the real-switch runs. Both proposed
 limits are retained. [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48)
-tracks circuit repair and verification over the full extracted C5 grid.
+tracks schematic repair, and [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50)
+tracks verification over the full extracted C5 grid.
 
 **Trim step and mismatch.** Every nominal adjacent step over codes 0–255 has the
 same sign and is at most 0.5 % at the three corners simulated, at 25 °C and
@@ -316,6 +324,8 @@ MOS corners at −40, 27 and 125 °C and 1.08, 1.20 and 1.32 V. The longest
 observed startup was 156.72 ns. Duty ranged from 43.585 % to 49.860 %, with
 18 of 45 points below the proposed 48 % minimum. C6 and C7 await measurements
 on the extracted circuit at held trim codes.
+[#52](https://github.com/2AMLogic/sg13g2-rcosc/issues/52) tracks the duty measurement
+on that circuit and the repair of a confirmed miss.
 
 The [jitter study](../../sim/period-jitter/records/20261230-215707-f2fa20b/record.md)
 used the same untrimmed schematic and loads, with no supply noise. Its
@@ -323,6 +333,23 @@ seven-point estimate exceeded 0.1 % at five points and 0.04 % at all seven.
 The largest estimate was 0.2073 % at ff/bcs/bcs, 125 °C and 1.32 V.
 [Record 0009](0009-period-jitter.md) describes the method and its limitations.
 C8 awaits a held-code study on the extracted circuit.
+[#53](https://github.com/2AMLogic/sg13g2-rcosc/issues/53) tracks that study and the
+repair of a confirmed miss.
+
+### Grading conditions for startup and jitter
+
+**Startup horizon, 4.0 µs.** Record 0006 ends enabled segments after 1.5 to
+2 µs. A startup at the 2.0 µs limit then has no room for the ten good cycles
+that must follow it (0.625 µs at 16 MHz), so a passing circuit would grade as a
+non-start. The 4.0 µs horizon leaves 2.0 µs after the limit, enough for eleven
+periods at any frequency above 5.5 MHz.
+
+**Jitter points.** The mandatory set takes every joint corner at the three
+supplies and at −40, 25 and 125 °C. The schematic estimates vary with all of
+these, and a chosen subset could decide the grade: two extreme points at −40 °C
+are under 0.1 % while ff/bcs/bcs at 125 °C gives 0.2073 %. The set does not
+cover the intermediate temperatures of C5, and a result says so. The interval
+and band are those of the record 0009 study.
 
 ## Market comparison
 
@@ -367,3 +394,6 @@ needs one, is therefore `PROPOSED`.
 - [#49](https://github.com/2AMLogic/sg13g2-rcosc/issues/49) tracks trim span and
   layout margin. #5 supplies the schematic bank and initial mismatch evidence.
 - #6 and #9 supply startup, duty cycle, standby and jitter characterization.
+- [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50) tracks the extracted
+  held-code frequency grade, [#52](https://github.com/2AMLogic/sg13g2-rcosc/issues/52)
+  duty cycle and [#53](https://github.com/2AMLogic/sg13g2-rcosc/issues/53) jitter.
