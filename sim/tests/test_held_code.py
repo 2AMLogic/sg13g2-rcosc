@@ -177,6 +177,33 @@ class PilotReport(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "distinct unbracketed"):
                 pilot.summary(self.work, self.name)
 
+    def test_retry_only_submits_a_new_lower_start(self):
+        point = self.grid[0]["id"]
+        current = dict(pilot.grid_entries(self.work, self.name))[point]
+        with mock.patch.object(h.steady, "X_LOW", -0.6):
+            original = dict(pilot.grid_entries(self.work, self.name))[point]
+        self.grid[0] = dict(row(point, [run(x=-0.6)]), deck_sha256=h.collector.sha(original.encode()))
+        self.write_stage("grid", self.grid)
+        self.assertEqual(dict(pilot.retry_entries(self.work, self.name)), {point: current})
+        with mock.patch.object(h, "deck", return_value=original):
+            self.assertEqual(list(pilot.retry_entries(self.work, self.name)), [])
+
+        # A template change alone can't justify another run at the same start.
+        for deck in (current + "* older template\n", current):
+            self.grid[0] = dict(row(point, [run(x=-0.9)]), deck_sha256=h.collector.sha(deck.encode()))
+            self.write_stage("grid", self.grid)
+            self.assertEqual(list(pilot.retry_entries(self.work, self.name)), [])
+        with mock.patch.object(sys, "argv", ["pilot.py", "retry", str(self.work), self.name]):
+            pilot.main()
+            retry = self.work / self.name / "retry"
+            self.assertFalse(retry.exists())
+            self.assertEqual(pilot.summary(self.work, self.name)["statuses"]["unbracketed"], 1)
+            # A caller chaining submission to success must not submit an old request.
+            retry.mkdir()
+            (retry / "request.json").write_text(json.dumps({"decks": [{"id": point}]}))
+            with self.assertRaisesRegex(SystemExit, "No eligible decks"):
+                pilot.main()
+
 
 class HeldCodeCollector(unittest.TestCase):
     def setUp(self):
@@ -234,6 +261,14 @@ class HeldCodeCollector(unittest.TestCase):
             with self.assertRaises(ValueError):
                 h.make_row(self.name, log)
 
+    def test_all_drift_bounds_must_admit_a_common_equilibrium(self):
+        # The nodes are within 1 mV, where the monotonicity check allows noise.
+        # The final two runs alone form a valid bracket in both cases.
+        last = [run(16e6, -0.3001, 1e-3), run(16e6, -0.3000, -1e-3)]
+        for earlier in (run(16.008e6, -0.3002, 1e-3), run(16e6, -0.3002, -1e-3)):
+            with self.subTest(earlier=earlier["period"]), self.assertRaisesRegex(ValueError, "inverted"):
+                h.make_row(self.name, transcript([earlier, *last]))
+
     @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
     def test_collects_generated_slow_endpoint_with_its_off_group(self):
         # Only the PDK device models and oscillator are replaced. The bench
@@ -275,19 +310,32 @@ class NgspiceBisection(unittest.TestCase):
 
     REST, START, F0 = -0.34, -0.6, 16e6
 
-    def bisect(self, tau, gain):
+    def simulate(self, tau, phase_current, step="1n"):
         deck = ("slow node\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
                 f".param x0={self.START}\n.ic v(boff)={{x0}} v(phase)=0\n"
                 f"Vrest rest 0 {self.REST}\nCb boff 0 1p\nRb boff rest {tau / 1e-12:g}\n"
-                f"Bph 0 phase I={self.F0:g}*(1+{gain}*v(boff))\nCph phase 0 1\n"
+                f"Bph 0 phase I={phase_current}\nCph phase 0 1\n"
                 "Bsig out 0 V=min(max(0.6+3*sin(6.283185307179586*v(phase)),0),1.2)\n"
-                "Rout out 0 1k\n.control\n" + h.steady.control(1.2, "1n") + "quit\n.endc\n.end\n")
+                "Rout out 0 1k\n.control\n" + h.steady.control(1.2, step) + "quit\n.endc\n.end\n")
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "slow.spice").write_text(deck)
             p = subprocess.run(["ngspice", "-b", "slow.spice"], cwd=tmp, text=True,
                                capture_output=True, check=True, timeout=600)
-        runs = h.steady.read_runs(p.stdout)
+        return h.steady.read_runs(p.stdout)
+
+    def bisect(self, tau, gain):
+        runs = self.simulate(tau, f"{self.F0:g}*(1+{gain}*v(boff))")
         return runs, h.steady.bound(runs, 1.2)
+
+    def test_cumulative_frequency_reversal_rejects_apparent_convergence(self):
+        # Each adjacent drop is under 100 ppm, but the early rising runs already
+        # exceed the final upper bound. At equilibrium the source is 16.008 MHz.
+        current = ("pwl(v(boff), -0.90,16005600, -0.50,16004200, -0.40,16002700,"
+                   " -0.35,16001200, -0.34,16008000, -0.325,16001500,"
+                   " -0.30,16015000, -0.10,16017000)")
+        runs = self.simulate(500e-6, current, "0.5n")
+        with self.assertRaisesRegex(ValueError, "not monotone"):
+            h.steady.bound(runs, 1.2)
 
     def test_two_agreeing_early_windows_are_not_the_steady_state(self):
         # tau = 10 ms: windows a few us apart agree far inside 20 ppm while the

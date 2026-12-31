@@ -69,14 +69,23 @@ def grid_rows(work, name, codes):
 
 
 def retry_entries(work, name):
-    """Same circuit and method; only the module's lower starting voltage has moved."""
+    """Retry a missing lower bound only if the new deck extends the tested range."""
     codes, _ = selection(work, name)
     grid = rows(work / name / "grid")
     h.require_grid_points(grid, codes)
     for row in grid:
-        if row["status"] == "unbracketed":
-            corner, code, vdd, temp = h.parse_id(row["id"])
-            yield row["id"], h.deck(core_text(name), corner, code, vdd, temp)
+        if row["status"] != "unbracketed":
+            continue
+        point = row["id"]
+        first = json.loads(row["evidence"])[0]
+        missing_lower = first["late"] - first["early"] <= h.steady.DRIFT_FLOOR
+        if missing_lower and h.steady.X_LOW < first["x"]:
+            deck = h.deck(core_text(name), *h.parse_id(point))
+            if h.collector.sha(deck.encode()) != row["deck_sha256"]:
+                yield point, deck
+                continue
+        print(f"{point} remains unbracketed. The proposed start adds no lower-bound evidence.",
+              file=sys.stderr)
 
 
 def selection(work, name):
@@ -215,8 +224,18 @@ def main():
             entries = cal_entries(name) if command == "cal" else grid_entries(work, name)
             h.write_request(work / name / command, entries)
     elif command == "retry":
+        stale_requests = []
         for name in sys.argv[3:]:
-            h.write_request(work / name / "retry", retry_entries(work, name))
+            directory = work / name / "retry"
+            entries = list(retry_entries(work, name))
+            if entries:
+                h.write_request(directory, entries)
+            elif (directory / "request.json").exists():
+                stale_requests.append(str(directory / "request.json"))
+            else:
+                print(f"{name}: no new retry request")
+        if stale_requests:
+            raise SystemExit("No eligible decks for prior retry request(s): " + ", ".join(stale_requests))
     elif command == "archive":
         bisect = (h.point_id(*ARCHIVED), h.deck(core_text("revised"), *ARCHIVED))
         h.write_request(work / "archive-bisect", [bisect])

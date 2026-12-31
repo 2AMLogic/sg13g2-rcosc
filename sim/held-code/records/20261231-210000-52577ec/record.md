@@ -134,3 +134,10 @@ To run the pilot with current decks, use `pilot.py cal`, then `grid`, and
 and collect with `held_code.py collect` between stages. `pilot.py report`
 checks that the grid covers the exact corner, held code, supply and
 temperature combinations before reporting.
+
+`pilot.py retry` generates a request only for unbracketed points whose missing
+lower side can be tested from a new starting voltage. It compares the proposed
+deck with the executed grid deck's SHA-256 and checks the first run's initial voltage.
+Points already tried at −0.9 V remain unbracketed in the grid report. If a
+previous retry request exists and no decks qualify, the command exits with
+an error and identifies the old request.

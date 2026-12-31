@@ -53,10 +53,12 @@ on both sides of that initial voltage.
 | `insufficient_cycles` | 1–20 rises in the late window; no frequency |
 | `no_oscillation` | no rises in the late window; no frequency |
 
-Collection recomputes the interval from every retained run and rejects a row
-that disagrees with it, a frequency that does not rise with node voltage, or an
-inverted interval. All codes use the floating-node measurement. At code 255
-the 511-unit bank still has 256 switched-off units.
+Collection recomputes the interval from the retained runs and rejects a row
+that disagrees with it. It checks every pair more than 1 mV apart for a
+frequency reversal exceeding 100 ppm. Every rising run and every falling run
+must also bracket a common equilibrium, even at smaller voltage separations.
+All codes use the floating-node measurement. At code 255 the 511-unit bank
+still has 256 switched-off units.
 
 **Limits.** Independent long transients in the record cover two temperatures
 of one corner at 1.20 V. Validation at limiting cold and hot points, including

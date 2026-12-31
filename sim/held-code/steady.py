@@ -21,6 +21,7 @@ See the records for the independent transients run so far.
 
 import math
 import re
+from itertools import combinations, product
 
 WINDOW = 20
 TOLERANCE = 1e-4  # relative width of the frequency interval
@@ -181,7 +182,7 @@ def bound(runs, vdd):
     Returns status, the interval (Hz) when both sides were reached, and whether
     every cycle of the two bounding runs crossed 10 % and 90 % of the supply.
     """
-    low = high = None
+    rising, falling = [], []
     for run in runs:
         if run["count"] == 0:
             return dict(status="no_oscillation")
@@ -191,19 +192,24 @@ def bound(runs, vdd):
             raise ValueError("invalid period")
         drift = run["late"] - run["early"]
         if drift > DRIFT_FLOOR:
-            low = run
+            rising.append(run)
         elif drift < -DRIFT_FLOOR:
-            high = run
-    if low is None or high is None:
+            falling.append(run)
+    if not rising or not falling:
         return dict(status="unbracketed")
-    # The bound rests on frequency rising with the node voltage.
+    # Adjacent reversals can each fit the tolerance and still add up to a
+    # contradiction. There are at most MAX_RUNS samples to compare.
     ordered = sorted(runs, key=lambda r: r["late"])
-    for a, b in zip(ordered, ordered[1:]):
+    for a, b in combinations(ordered, 2):
         if b["late"] - a["late"] > 1e-3 and b["period"] > a["period"] * (1 + TOLERANCE):
             raise ValueError("frequency is not monotone in the floating-node voltage")
+    # All one-sided observations must admit a common equilibrium, even for
+    # nodes within the 1 mV deadband of the monotonicity check.
+    for below, above in product(rising, falling):
+        if below["late"] > above["late"] or above["period"] > below["period"] * (1 + TOLERANCE):
+            raise ValueError("bracket is inverted")
+    low, high = rising[-1], falling[-1]
     f_low, f_high = WINDOW / low["period"], WINDOW / high["period"]
-    if low["late"] > high["late"] or f_low > f_high * (1 + TOLERANCE):
-        raise ValueError("bracket is inverted")
     status = "converged" if f_high / f_low - 1 <= TOLERANCE else "too_wide"
     return dict(status=status, f_low=min(f_low, f_high) * (1 - MARGIN),
                 f_high=max(f_low, f_high) * (1 + MARGIN), swing=swings((low, high), vdd),
