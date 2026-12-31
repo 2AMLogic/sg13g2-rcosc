@@ -9,7 +9,7 @@
 
 ## Problem
 
-On the schematic the held-code error was −7.79 / +33.65 % over supply and
+In the early-window schematic screen the held-code error was −7.79 / +33.65 % over supply and
 temperature (25 °C slice: −6.17 / +6.51 %). Measured substitutions put most of
 it in the high comparator: its pair output cannot fall below the tail node,
 which rises with temperature towards the threshold of the skewed 1.5n/0.5p
@@ -32,11 +32,15 @@ This record does not change the trim bank or `C_tim` (record 0010 does). `rcosc_
 
 ## Measured result
 
-Schematic, code held from 25 °C / 1.20 V, 45 joint corners, 1.08–1.32 V,
+The full settled calibration and both C5 grids are pending. The later-window
+[verification record](../../sim/held-code/records/20261231-162700-7b4f751/record.md)
+shows why the earlier extrema and counts cannot grade this design.
+
+In the early-window schematic screen, code held from 25 °C / 1.20 V, 45 joint corners, 1.08–1.32 V,
 −40–125 °C, on the trim bank of record 0010: **−3.10 / +3.23 %, FAIL** at
 ±2.5 % (78 of 1,080 points) and at ±1.2 %. The unrevised core on the same bank
 gives −7.74 / +33.79 % (760 points outside ±2.5 %). See the
-[current record](../../sim/held-code/records/20261231-160500-d96dd31/record.md).
+[early-window record](../../sim/held-code/records/20261231-160500-d96dd31/record.md).
 
 The per-change before/after table, the drift attribution and the settling
 limitation were measured on the bank before record 0010 and are in the
@@ -73,5 +77,5 @@ pairs; a delay capacitor; larger drive devices. None brought the subset inside
 - The low-supply failures: comparator delay still changes the overshoot
   fraction with supply. Candidates are a supply-independent bias with resized
   tails, or a delay term that rises with supply.
-- A measurement window that is steady at hot, and the cause of the slow drift.
+- Complete the settled calibration and both grids. Investigate the cause of the slow drift.
 - `rcosc_enabled` has the same skewed high-comparator inverter.
