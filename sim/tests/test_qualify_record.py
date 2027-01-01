@@ -10,6 +10,7 @@ import csv
 import hashlib
 import io
 import json
+import shutil
 import tarfile
 import tempfile
 import unittest
@@ -198,6 +199,26 @@ class HotPoints(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inverted"):
             h.steady.bound(self.runs(rising, falling), 1.2)
 
+    def test_a_frequency_reversal_is_refused_on_both_sides_of_the_drift_floor(self):
+        # Both starts end 1 uV apart. Whether the first one's drift is resolved
+        # must not decide whether a lower frequency from the upper start passes.
+        for drift in (19e-6, 21e-6):
+            def runs(f_low, f_high):
+                return self.runs((0.13 - drift, 0.13, 20 / f_low), (0.131001, 0.130001, 20 / f_high))
+            with self.subTest(drift=drift):
+                with self.assertRaisesRegex(ValueError, "inverted"):
+                    h.steady.bound(runs(16.010e6, 16.000e6), 1.2)
+                within = h.steady.bound(runs(16.0008e6, 16.000e6), 1.2)  # 50 ppm
+                self.assertEqual(within["status"], "converged")
+                self.assertLess(within["f_low"], within["f_high"])
+                self.assertEqual(h.steady.bound(runs(16.000e6, 16.010e6), 1.2)["status"], "too_wide")
+
+    def test_a_falling_lower_start_is_repeated_and_has_no_frequency(self):
+        # The deck moves xhi to the lower start, so its second run repeats it.
+        runs = model_bisection(rest=-1.2)
+        self.assertEqual([r["x"] for r in runs], [h.steady.X_LOW] * 2)
+        self.assertEqual(h.steady.bound(runs, 1.2), {"status": "unbracketed"})
+
 
 class LongRuns(unittest.TestCase):
     STARTS = qualify.window_starts(20)
@@ -255,6 +276,26 @@ class Comparison(unittest.TestCase):
         self.assertEqual(point["release"]["outside_raw_ppm"], 0)
         self.assertAlmostEqual(point["release"]["early_reading_above_raw_ppm"], 1e4, delta=30)
 
+    def test_release_reading_is_labelled_with_the_window_the_bisection_read(self):
+        release = self.long("release", h.F_TARGET)
+        for start, hz in ((3.5, 16.1e6), (6, 16.2e6)):
+            qualify.late_window(release, start)["hz"] = hz
+        for late_us, hz in ((3.5, 16.1e6), (6, 16.2e6)):
+            entry = qualify.compare(NAME, 1.08, bracket(half=2e-5), release, None, late_us=late_us)["release"]
+            self.assertEqual((entry["bisection_window_us"], entry["hz_at_bisection_window"]), (late_us, hz))
+            self.assertNotIn("hz_at_3p5us", entry)
+
+    def test_settling_is_net_drift_and_the_range_is_reported_beside_it(self):
+        release = self.long("release", h.F_TARGET)
+        release["windows"][-3]["node"] += 300e-6
+        release["windows"][-3]["hz"] *= 1 + 5e-5
+        entry = self.compare(release)["release"]
+        self.assertTrue(entry["settled"])
+        self.assertAlmostEqual(entry["node_moved_uv"], 0, delta=1e-6)
+        self.assertAlmostEqual(entry["node_range_uv"], 300, delta=1e-6)
+        self.assertEqual(entry["outside_raw_ppm"], 0)
+        self.assertAlmostEqual(entry["worst_end_window_outside_raw_ppm"], 30, delta=1)
+
     def test_settled_release_outside_the_widened_interval_is_not(self):
         point = self.compare(self.long("release", h.F_TARGET * (1 + 2e-4)))
         self.assertTrue(point["release"]["settled"])
@@ -275,14 +316,14 @@ class Comparison(unittest.TestCase):
                  self.long("above", h.F_TARGET * (1 + 1.0e-4), node_end=0.1171, node_start=0.1142)]
         hold = self.compare(holds=holds)["hold"]
         self.assertFalse(hold["edges_bracket"])
-        self.assertAlmostEqual(hold["steady_state_above_raw_high_ppm"], 80, delta=1)
-        self.assertAlmostEqual(hold["beyond_raw_edge_ppm"], 80, delta=1)
+        self.assertAlmostEqual(hold["above_outside_raw_ppm"], 80, delta=1)
         self.assertFalse(hold["consistent"])
         falling = [self.long("below", h.F_TARGET * (1 - 9e-5), node_end=0.1110, node_start=0.1114),
                    self.long("above", h.F_TARGET * (1 - 3e-5), node_end=0.1140, node_start=0.1142)]
         hold = self.compare(holds=falling)["hold"]
         self.assertFalse(hold["edges_bracket"])
-        self.assertAlmostEqual(hold["steady_state_below_raw_low_ppm"], 70, delta=1)
+        self.assertAlmostEqual(hold["below_outside_raw_ppm"], -70, delta=1)
+        self.assertFalse(hold["consistent"])
 
     def test_hold_runs_must_not_cross_or_leave_the_widened_interval(self):
         inside = self.compare(holds=[self.long("below", h.F_TARGET * (1 - 1e-5)),
@@ -292,11 +333,59 @@ class Comparison(unittest.TestCase):
         crossed = self.compare(holds=[self.long("below", h.F_TARGET * (1 + 5e-5)),
                                       self.long("above", h.F_TARGET * (1 - 1e-5))])
         self.assertAlmostEqual(crossed["hold"]["crossed_ppm"], 60, delta=1)
-        self.assertAlmostEqual(crossed["hold"]["below_above_raw_high_ppm"], 30, delta=1)
+        self.assertAlmostEqual(crossed["hold"]["below_outside_raw_ppm"], 30, delta=1)
         self.assertTrue(crossed["hold"]["edges_bracket"] and crossed["hold"]["consistent"])
         outside = self.compare(holds=[self.long("below", h.F_TARGET * (1 + 2e-4)),
                                       self.long("above", h.F_TARGET * (1 + 3e-4))])
         self.assertFalse(outside["hold"]["consistent"])
+
+    def test_held_runs_that_part_are_not_consistent(self):
+        # Each run leaves by its own end while its node moves inward and its first
+        # window repeats the bisection's: 15.984 and 16.016 MHz around 16 MHz.
+        raw = h.F_TARGET * (1 - 2e-5), h.F_TARGET * (1 + 2e-5)
+        below = dict(hz=15.984e6, node_end=0.1310, node_start=0.1300, first_hz=raw[0])
+        above = dict(hz=16.016e6, node_end=0.1330, node_start=0.1340, first_hz=raw[1])
+        inside = dict(hz=h.F_TARGET, first_hz=None)
+        for low, high in ((below, above), (below, above | inside), (below | inside, above)):
+            hold = self.compare(holds=[self.long("below", **low), self.long("above", **high)])["hold"]
+            self.assertTrue(hold["edges_bracket"])
+            self.assertFalse(hold["consistent"])
+            self.assertEqual(hold["crossed_ppm"], 0)
+        hold = self.compare(holds=[self.long("below", **below), self.long("above", **above)])["hold"]
+        self.assertLess(hold["repeat_of_edge_window_ppm"], 1e-3)
+        self.assertAlmostEqual(hold["below_outside_raw_ppm"], -981, delta=1)
+        self.assertAlmostEqual(hold["above_outside_raw_ppm"], 980, delta=1)
+
+    def test_one_window_outside_or_crossed_is_reported_apart_from_the_means(self):
+        def held(k, factor):
+            runs = [self.long("below", h.F_TARGET * (1 - 1e-5)), self.long("above", h.F_TARGET * (1 + 1e-5))]
+            runs[0]["windows"][k]["hz"] *= factor
+            return self.compare(holds=runs)["hold"]
+        late = [w["start_us"] for w in self.long("below", h.F_TARGET)["windows"]].index(h.steady.LATE_US)
+        for k in (late + 1, -2):
+            hold = held(k, 1 + 6e-5)
+            self.assertLess(hold["crossed_ppm"], 1)
+            self.assertAlmostEqual(hold["windows"]["crossed_ppm"], 40, delta=1)
+            self.assertAlmostEqual(hold["windows"]["below_outside_raw_ppm"], 30, delta=1)
+            self.assertTrue(hold["consistent"])
+            # The allowance holds for every window, not for the mean.
+            self.assertFalse(held(k, 1 + 2e-4)["consistent"])
+        # A window before the one the bisection reads is not evidence.
+        self.assertEqual(held(late - 1, 1 + 2e-4)["windows"]["crossed_ppm"], 0)
+
+    def test_a_hold_that_is_no_bracket_orders_no_codes(self):
+        corner, low, high = "ff-wcs-typ", 52, 53
+        def point(hz, rose):
+            holds = [self.long("below", hz * (1 - 1e-5), node_end=0.1310, node_start=0.1300),
+                     self.long("above", hz * (1 + 1e-5), node_end=0.1340 + rose, node_start=0.1340)]
+            return qualify.compare(NAME, 1.2, bracket(hz, 2e-5), None, holds)
+        def nearest(rose):
+            points = {qualify.name_of(corner, low, 1.2, 25): point(16.025e6, rose),
+                      qualify.name_of(corner, high, 1.2, 25): point(15.978e6, -1e-3)}
+            entry, = qualify.ordering(points, [(corner, low, high)])
+            return entry["hold"] and entry["hold"]["nearest"]
+        self.assertEqual(nearest(-1e-3), [high])
+        self.assertIsNone(nearest(161e-6))
 
 
 class ArchivedFalseAcceptance(unittest.TestCase):
@@ -419,14 +508,25 @@ class RecordFigures(unittest.TestCase):
         self.assertEqual(self.second["bisection_reads_from_us"], h.steady.LATE_US)
         hold, release = self.second["hold"], self.second["release"]
         self.assertEqual((hold["run"], hold["edges_do_not_bracket"], hold["inconsistent"]), (10, [], []))
-        self.assertEqual(hold["worst_beyond_raw_edge_ppm"], 0)
-        self.assertLess(hold["worst_crossed_ppm"], 4)
+        # Means of the five end windows, then the worst single window.
+        self.assertEqual((hold["worst_outside_raw_ppm"], round(hold["worst_crossed_ppm"], 1)), (0, 3.8))
+        self.assertEqual((round(hold["worst_window_outside_raw_ppm"], 1),
+                          round(hold["worst_window_crossed_ppm"], 1)), (5.4, 16.5))
         self.assertEqual((release["settled"], release["inconsistent"]), (7, []))
         self.assertLess(release["worst_outside_raw_ppm"], 0.2)
+        self.assertLess(release["worst_end_window_outside_raw_ppm"], 0.4)
         # The two points without edges are two starts that met.
         without = [p for p in self.second["points"].values() if "hold" not in p]
         self.assertEqual([(p["bisection_runs"], p["status"]) for p in without], [(2, "converged")] * 2)
         self.assertTrue(all(p["release"]["settled"] and p["release"]["outside_raw_ppm"] < 0.2 for p in without))
+
+    def test_only_a_hold_that_brackets_names_a_code(self):
+        named = lambda summary: {pair["corner"]: pair["hold"] and pair["hold"]["nearest"]
+                                 for pair in summary["ordering"]}
+        # First request: the upper edge of ff/wcs/typ code 52 rose 161 uV.
+        self.assertEqual(named(self.first), {"fs-bcs-bcs": [156], "ff-wcs-typ": None})
+        # Second: the fs/bcs/bcs runs crossed.
+        self.assertEqual(named(self.second), {"fs-bcs-bcs": None, "ff-wcs-typ": [53]})
 
     def test_the_early_windows_missed_the_cold_steady_state_by_more_than_the_allowance(self):
         name = "sf-typ-typ-083-1.32--040"
@@ -483,6 +583,31 @@ class RecordReplay(unittest.TestCase):
     def test_retimed_tables_replay_byte_for_byte(self):
         for name, committed in RETIMED.items():
             self.assertEqual((self.out / "retimed" / name).read_bytes(), (RECORD / committed).read_bytes(), name)
+
+    def test_a_hold_is_reported_when_its_release_is_missing_or_failed(self):
+        point = "fs-bcs-bcs-155-1.20-+025"
+        rel, hold = f"rel-{point}", f"hold-{point}"
+        for state in ("missing", "failed"):
+            with self.subTest(release=state), tempfile.TemporaryDirectory() as tmp:
+                work, out = Path(tmp) / "work", Path(tmp) / "o"
+                work.mkdir()
+                for path in (self.work / "qualify").iterdir():
+                    if path.is_file():
+                        shutil.copy(path, work)
+                shutil.copytree(self.work / "qualify/out" / hold, work / "out" / hold)
+                if state == "failed":
+                    shutil.copytree(self.work / "qualify/out" / rel, work / "out" / rel)
+                    (work / "out" / rel / "stdout.bin").write_bytes(b"cut short\n")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    qualify.report(work, out)
+                units = json.loads((out / "summary.json").read_text())["units"]
+                self.assertEqual(units["measured"], 1)
+                self.assertEqual(rel in units["not_run"], state == "missing")
+                self.assertEqual(list(units["failed"]), [rel] if state == "failed" else [])
+                for name in ("long-runs.csv", "last-window-cycles.csv"):
+                    kept, full = (list(csv.DictReader((d / name).read_text().splitlines())) for d in (out, RECORD))
+                    self.assertEqual(kept, [row for row in full if row["unit"] == hold], name)
+                    self.assertEqual({row["side"] for row in kept}, {"below", "above"})
 
     def test_the_record_quotes_the_generated_tables(self):
         tables = load_held_script(RECORD / "tables.py")

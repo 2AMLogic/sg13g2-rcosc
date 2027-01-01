@@ -302,17 +302,23 @@ def edge_runs(runs):
 
 
 def settled(windows):
-    """No movement of the node average across these windows that steady.py could resolve."""
+    """No net movement of the node average that steady.py could resolve.
+
+    Compares the first and last of these windows only. Single averages scatter by
+    more than that (see node_range_uv of `tail`), so this bounds the net drift and
+    not the excursions between.
+    """
     span_us = windows[-1]["start_us"] - windows[0]["start_us"]
     return abs(windows[-1]["node"] - windows[0]["node"]) < FLOOR_RATE * span_us
 
 
 def tail(run):
-    """The five end windows: mean and spread of frequency, and the node's movement."""
+    """The five end windows: mean and spread of frequency, the node's net movement and range."""
     last = run["windows"][-TAIL_WINDOWS:]
-    hz = [w["hz"] for w in last]
+    hz, nodes = [w["hz"] for w in last], [w["node"] for w in last]
     return dict(hz=sum(hz) / len(hz), spread_ppm=ppm(max(hz) / min(hz)), node=last[-1]["node"],
-                node_moved_uv=(last[-1]["node"] - last[0]["node"]) * 1e6, settled=settled(last))
+                node_moved_uv=(nodes[-1] - nodes[0]) * 1e6,
+                node_range_uv=(max(nodes) - min(nodes)) * 1e6, settled=settled(last))
 
 
 def outside_ppm(hz, interval):
@@ -323,6 +329,16 @@ def outside_ppm(hz, interval):
     if hz < low:
         return -ppm(low / hz)
     return 0.0
+
+
+def worst_outside_ppm(windows, interval):
+    """The largest excursion of any single window outside an interval, signed by side."""
+    return max((outside_ppm(w["hz"], interval) for w in windows), key=abs)
+
+
+def held_windows(run, late_us):
+    """The windows of a held run from the one the bisection reads to its end."""
+    return [w for w in run["windows"] if w["start_us"] >= late_us]
 
 
 def swings(run, vdd):
@@ -360,11 +376,14 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         first = late_window(release, late_us)
         out["release"] = dict(
             length_us=release["windows"][-1]["start_us"] + LAST_START_US,
-            hz_at_3p5us=first["hz"], early_reading_above_raw_ppm=ppm(first["hz"] / raw[1]),
+            bisection_window_us=late_us, hz_at_bisection_window=first["hz"],
+            early_reading_above_raw_ppm=ppm(first["hz"] / raw[1]),
+            # hz is the mean of the five end windows.
             hz=end["hz"], tail_spread_ppm=end["spread_ppm"], node=end["node"],
-            node_moved_uv=end["node_moved_uv"], settled=end["settled"],
-            swing=swings(release, vdd),
+            node_moved_uv=end["node_moved_uv"], node_range_uv=end["node_range_uv"],
+            settled=end["settled"], swing=swings(release, vdd),
             outside_raw_ppm=outside_ppm(end["hz"], raw),
+            worst_end_window_outside_raw_ppm=worst_outside_ppm(release["windows"][-TAIL_WINDOWS:], raw),
             outside_widened_ppm=outside_ppm(end["hz"], widened),
             # From the release the node approaches from above, so an unsettled
             # run only has to stay at or above the lower edge.
@@ -377,7 +396,9 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         low_edge, high_edge = sorted(WINDOW / run["period"] for run in edge_runs(bisection))
         repeat = max(abs(ppm(late_window(run, late_us)["hz"] / edge))
                      for run, edge in ((below, low_edge), (above, high_edge)))
-        out["hold"] = dict(
+        held_below, held_above = held_windows(below, late_us), held_windows(above, late_us)
+        crossings = [(ppm(lo["hz"] / hi["hz"]), lo["start_us"]) for lo, hi in zip(held_below, held_above)]
+        out["hold"] = hold = dict(
             length_us=below["windows"][-1]["start_us"] + LAST_START_US,
             below_x=below["x"], above_x=above["x"], below_hz=b["hz"], above_hz=a["hz"],
             below_spread_ppm=b["spread_ppm"], above_spread_ppm=a["spread_ppm"],
@@ -386,30 +407,41 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             above_node_fall_uv=(late_window(above, late_us)["node"] - a["node"]) * 1e6,
             repeat_of_edge_window_ppm=repeat,
             # Under the one-slow-state model the two runs close on the steady
-            # state from either side and never cross.
+            # state from either side and never cross. These three compare the
+            # means of the five end windows, against both ends of the interval.
             crossed_ppm=max(0.0, ppm(b["hz"] / a["hz"])),
-            below_above_raw_high_ppm=max(0.0, ppm(b["hz"] / raw[1])),
-            above_below_raw_low_ppm=max(0.0, ppm(raw[0] / a["hz"])),
-            below_outside_widened_ppm=max(0.0, ppm(b["hz"] / widened[1])),
-            above_outside_widened_ppm=max(0.0, ppm(widened[0] / a["hz"])),
+            below_outside_raw_ppm=outside_ppm(b["hz"], raw),
+            above_outside_raw_ppm=outside_ppm(a["hz"], raw),
+            # The same for the worst single window from the bisection's own on.
+            # The means hide these.
+            windows=dict(
+                from_us=late_us, crossed_ppm=max(0.0, max(crossings)[0]),
+                crossed_at_us=max(crossings)[1] if max(crossings)[0] > 0 else None,
+                below_outside_raw_ppm=worst_outside_ppm(held_below, raw),
+                above_outside_raw_ppm=worst_outside_ppm(held_above, raw),
+                below_outside_widened_ppm=worst_outside_ppm(held_below, widened),
+                above_outside_widened_ppm=worst_outside_ppm(held_above, widened)),
             swing=swings(below, vdd) and swings(above, vdd))
-        hold = out["hold"]
         # A run from the upper edge whose node keeps rising started below the
-        # equilibrium: the steady state is then at least as high as that run's end.
-        # Likewise for a run from the lower edge that falls.
+        # equilibrium: the steady state is then at least as high as that run's end,
+        # and unbounded above. Likewise for a run from the lower edge that falls.
         above_rose = hold["above_node_fall_uv"] < -WRONG_WAY_UV
         below_fell = hold["below_node_rise_uv"] < -WRONG_WAY_UV
-        hold["steady_state_above_raw_high_ppm"] = max(0.0, ppm(a["hz"] / raw[1])) if above_rose else 0.0
-        hold["steady_state_below_raw_low_ppm"] = max(0.0, ppm(raw[0] / b["hz"])) if below_fell else 0.0
         hold["edges_bracket"] = not above_rose and not below_fell
-        escaped = max(hold["steady_state_above_raw_high_ppm"], hold["steady_state_below_raw_low_ppm"],
-                      hold["below_above_raw_high_ppm"], hold["above_below_raw_low_ppm"])
-        hold["beyond_raw_edge_ppm"] = escaped
-        # Consistent: both edges moved towards each other and stayed inside the
-        # widened interval. An edge moving the wrong way leaves the steady state
-        # unbounded on that side, whatever the run has reached so far.
-        hold["consistent"] = hold["edges_bracket"] and escaped <= steady.MARGIN * 1e6
+        # Consistent: both edges moved towards each other, and every window of
+        # both runs stayed inside the widened interval, at either end of it.
+        hold["consistent"] = (hold["edges_bracket"]
+                              and hold["windows"]["below_outside_widened_ppm"] == 0
+                              and hold["windows"]["above_outside_widened_ppm"] == 0)
     return out
+
+
+def held_interval(point):
+    """The span between the two held ends, if the hold shows that it is a bracket."""
+    hold = point.get("hold")
+    if not hold or not hold["consistent"] or hold["crossed_ppm"]:
+        return None
+    return hold["below_hz"], hold["above_hz"]
 
 
 def ordering(points, pairs):
@@ -424,8 +456,7 @@ def ordering(points, pairs):
                             ("estimate_widened", lambda p: (p["low_hz"], p["high_hz"])),
                             ("release", lambda p: (p["release"]["hz"],) * 2
                              if p.get("release", {}).get("settled") else None),
-                            ("hold", lambda p: (p["hold"]["below_hz"], p["hold"]["above_hz"])
-                             if "hold" in p and not p["hold"]["crossed_ppm"] else None)):
+                            ("hold", held_interval)):
             intervals = [pick(points[i]) for i in ids]
             if None in intervals:
                 entry[label] = None
@@ -505,6 +536,14 @@ def collect(work):
     return request, plan, found
 
 
+def returned_runs(releases, holds):
+    """Every long run that came back, by point. Either kind may be missing."""
+    for name in sorted(set(releases) | set(holds)):
+        if name in releases:
+            yield releases[name]
+        yield from holds.get(name, [])
+
+
 def report(work, out):
     request, plan, found = collect(work)
     rows, bisections, releases, holds = (found[k] for k in ("rows", "bisections", "releases", "holds"))
@@ -521,19 +560,17 @@ def report(work, out):
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(("unit", "side", "x0", "window_start_us", "first_rise_s", "last_rise_s",
                          "hz_20_cycles", "node_avg_16_cycles_v"))
-        for name in sorted(set(releases) | set(holds)):
-            for run in [releases[name]] * (name in releases) + holds.get(name, []):
-                for w in run["windows"]:
-                    writer.writerow((run["unit"], run["side"], repr(run["x"]), f"{w['start_us']:g}",
-                                     repr(w["first_rise"]), repr(w["last_rise"]), repr(w["hz"]), repr(w["node"])))
+        for run in returned_runs(releases, holds):
+            for w in run["windows"]:
+                writer.writerow((run["unit"], run["side"], repr(run["x"]), f"{w['start_us']:g}",
+                                 repr(w["first_rise"]), repr(w["last_rise"]), repr(w["hz"]), repr(w["node"])))
     with (out / "last-window-cycles.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(("unit", "side", "cycle", "rise_s", "next_rise_s", "min_v", "max_v"))
-        for name in sorted(set(releases) | set(holds)):
-            for run in [releases[name]] * (name in releases) + holds.get(name, []):
-                for i in range(WINDOW):
-                    writer.writerow((run["unit"], run["side"], i, repr(run["rises"][i]),
-                                     repr(run["rises"][i + 1]), repr(run["lows"][i]), repr(run["highs"][i])))
+        for run in returned_runs(releases, holds):
+            for i in range(WINDOW):
+                writer.writerow((run["unit"], run["side"], i, repr(run["rises"][i]),
+                                 repr(run["rises"][i + 1]), repr(run["lows"][i]), repr(run["highs"][i])))
 
     # One request is generated by one steady.py, so its decks share their windows.
     late_us, = found["late_us"] or {steady.LATE_US}
@@ -562,15 +599,22 @@ def report(work, out):
         release=dict(
             run=sum("release" in p for p in validated.values()), settled=len(settled),
             worst_outside_raw_ppm=max((abs(p["release"]["outside_raw_ppm"]) for p in settled), default=None),
+            worst_end_window_outside_raw_ppm=max(
+                (abs(p["release"]["worst_end_window_outside_raw_ppm"]) for p in settled), default=None),
             worst_outside_widened_ppm=max((abs(p["release"]["outside_widened_ppm"]) for p in settled),
                                           default=None),
             worst_tail_spread_ppm=max((p["release"]["tail_spread_ppm"] for p in settled), default=None),
+            worst_node_range_uv=max((p["release"]["node_range_uv"] for p in settled), default=None),
             inconsistent=sorted(p["id"] for p in validated.values()
                                 if "release" in p and not p["release"]["consistent"])),
         hold=dict(
             run=len(held),
             worst_crossed_ppm=max((p["hold"]["crossed_ppm"] for p in held), default=None),
-            worst_beyond_raw_edge_ppm=max((p["hold"]["beyond_raw_edge_ppm"] for p in held), default=None),
+            worst_outside_raw_ppm=max((abs(p["hold"][f"{side}_outside_raw_ppm"])
+                                       for p in held for side in ("below", "above")), default=None),
+            worst_window_crossed_ppm=max((p["hold"]["windows"]["crossed_ppm"] for p in held), default=None),
+            worst_window_outside_raw_ppm=max((abs(p["hold"]["windows"][f"{side}_outside_raw_ppm"])
+                                              for p in held for side in ("below", "above")), default=None),
             edges_do_not_bracket=sorted(p["id"] for p in held if not p["hold"]["edges_bracket"]),
             worst_repeat_of_edge_window_ppm=max((p["hold"]["repeat_of_edge_window_ppm"] for p in held),
                                                 default=None),

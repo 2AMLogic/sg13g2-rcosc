@@ -200,10 +200,11 @@ def bound(runs, vdd):
         elif drift < -DRIFT_FLOOR:
             falling.append(run)
     if not rising or not falling:
+        # Two starts that met stand for the two sides, under the checks below.
         pair = settled_pair(runs)
         if pair is None:
             return dict(status="unbracketed")
-        return interval(*pair, len(runs), vdd)
+        rising, falling = [pair[0]], [pair[1]]
     # Adjacent reversals can each fit the tolerance and still add up to a
     # contradiction. There are at most MAX_RUNS samples to compare.
     ordered = sorted(runs, key=lambda r: r["late"])
@@ -219,16 +220,12 @@ def bound(runs, vdd):
         if (below["late"] - above["late"] > DRIFT_FLOOR
                 or above["period"] > below["period"] * (1 + TOLERANCE)):
             raise ValueError("bracket is inverted")
-    return interval(rising[-1], falling[-1], len(runs), vdd)
-
-
-def interval(low, high, count, vdd):
-    """The widened interval between the run at or below and the run at or above."""
+    low, high = rising[-1], falling[-1]
     f_low, f_high = sorted(WINDOW / run["period"] for run in (low, high))
     status = "converged" if f_high / f_low - 1 <= TOLERANCE else "too_wide"
     return dict(status=status, f_low=f_low * (1 - MARGIN), f_high=f_high * (1 + MARGIN),
                 swing=swings((low, high), vdd), node_low=low["late"], node_high=high["late"],
-                runs=count)
+                runs=len(runs))
 
 
 def settled_pair(runs):

@@ -27,27 +27,31 @@ def mhz(hz):
 
 def release(summary):
     """From the release: where the run ended against the bisection's interval."""
-    lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Reading at the bisection's window, above raw upper edge (ppm) | End of run (MHz) | Spread of the five end windows (ppm) | End of run outside raw interval (ppm) | Outside widened interval (ppm) |",
-             "|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|"]
+    lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate over the five end windows: net move / range (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) |",
+             "|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|"]
     for name, p in summary["points"].items():
         r = p.get("release")
         if r:
             lines.append(f"| {point(name)} | {r['length_us']:g} | {'yes' if r['settled'] else 'no'} | "
+                         f"{r['node_moved_uv']:+.0f} / {r['node_range_uv']:.0f} | "
                          f"{r['early_reading_above_raw_ppm']:+.0f} | {mhz(r['hz'])} | {r['tail_spread_ppm']:.1f} | "
-                         f"{r['outside_raw_ppm']:+.1f} | {r['outside_widened_ppm']:+.1f} |")
+                         f"{r['outside_raw_ppm']:+.1f} | {r['worst_end_window_outside_raw_ppm']:+.1f} | "
+                         f"{r['outside_widened_ppm']:+.1f} |")
     return "\n".join(lines)
 
 
 def hold(summary):
-    """Both bracket edges held: which way each moved and how far the steady state escapes."""
-    lines = ["| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Steady state beyond a raw edge by at least (ppm) |",
-             "|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|"]
+    """Both bracket edges held: which way each moved, and how far the runs crossed or left the interval."""
+    furthest = lambda part: max((part["below_outside_raw_ppm"], part["above_outside_raw_ppm"]), key=abs)
+    lines = ["| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) |",
+             "|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|"]
     for name, p in summary["points"].items():
         hd = p.get("hold")
         if hd:
             lines.append(f"| {point(name)} | {p['status']} | {p['bisection_runs']} | {p['raw_width_ppm']:.1f} | "
                          f"{hd['length_us']:g} | {hd['below_node_rise_uv']:+.0f} | {-hd['above_node_fall_uv']:+.0f} | "
-                         f"{'yes' if hd['edges_bracket'] else '**no**'} | {hd['beyond_raw_edge_ppm']:.1f} |")
+                         f"{'yes' if hd['edges_bracket'] else '**no**'} | {furthest(hd):+.1f} | "
+                         f"{furthest(hd['windows']):+.1f} | {hd['crossed_ppm']:.1f} | {hd['windows']['crossed_ppm']:.1f} |")
     return "\n".join(lines)
 
 

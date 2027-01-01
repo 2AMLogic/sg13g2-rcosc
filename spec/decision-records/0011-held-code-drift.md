@@ -252,16 +252,19 @@ codes of the previous record's calibration windows). It is not a grade.
 - **From the release, with no initial condition on the floating plates**, seven
   of twelve runs settled within 30 to 240 µs: fs/bcs/bcs at 1.08, 1.20 and
   1.32 V, 25 and 125 °C, and ff/wcs/typ at 1.20 V / 25 °C. All seven end within
-  3.2 ppm of the bisection's raw interval. The five at ss/bcs/wcs and sf/typ/typ
-  did not settle; at −40 °C they were still 0.9 % above the estimate after
-  240 µs. No release run validates a cold point.
+  3.2 ppm of the bisection's raw interval in the mean of their last five
+  windows, and within 4.3 ppm in any one of them. The five at ss/bcs/wcs and
+  sf/typ/typ did not settle; at −40 °C they were still 0.9 % above the estimate
+  after 240 µs. No release run validates a cold point.
 - **The bisection's windows were wrong at slow and cold points.** Holding its two
   bracket edges for 20 to 80 µs showed the upper edge rising, not falling, at
   four of twelve points. The window at 1 µs read the plate average 46 to
   175 µV high. `steady.py` now reads at 3.5 and 6 µs. Run again with those
-  windows, the ten points that have bracket edges all close from both sides,
-  the held runs cross by at most 3.8 ppm, and the seven settled release runs
-  end within 0.1 ppm of the raw interval. At sf/typ/typ, 1.32 V, −40 °C the
+  windows, the ten points that have bracket edges all close from both sides.
+  The held runs cross by at most 3.8 ppm in the mean of their last five windows
+  and by up to 16.5 ppm in a single window, which is unexplained. The seven
+  settled release runs end within 0.1 ppm of the raw interval in the mean and
+  0.4 ppm in any one end window. At sf/typ/typ, 1.32 V, −40 °C the
   earlier estimate was 189 to 236 ppm low, outside its 100 ppm allowance, so
   **the cold points of every earlier steady-state result in this record can be
   about 0.02 % low**. None of them has been run again.
@@ -270,10 +273,11 @@ codes of the previous record's calibration windows). It is not a grade.
   point was `unbracketed` before); two settled runs microvolts apart are no
   longer an inverted bracket.
 - **Nearest code.** The release run and the held edges agree that code 156 is
-  nearest 16 MHz at fs/bcs/bcs and code 53 at ff/wcs/typ (1.20 V, 25 °C). The
-  two codes of each pair differ by 92 and 190 ppm in distance, which an
-  interval widened by 100 ppm each way cannot separate, so `select` still
-  reports both.
+  nearest 16 MHz at fs/bcs/bcs and code 53 at ff/wcs/typ (1.20 V, 25 °C; the
+  held edges of the first request at fs/bcs/bcs and of the second at
+  ff/wcs/typ, the ones that bracket without crossing). The two codes of each
+  pair differ by 92 and 190 ppm in distance, which an interval widened by
+  100 ppm each way cannot separate, so `select` still reports both.
 - **Real bank at fs/bcs/bcs**, the corner of the screen's +2.23 % point, with
   the code held over all 24 points (1.08 / 1.20 / 1.32 V, −40 to 125 °C, error
   against 16 MHz including the calibration residual, provisional intervals
@@ -291,6 +295,9 @@ codes of the previous record's calibration windows). It is not a grade.
   1.08 V / 125 °C, high at 1.32 V / 0 °C), inside ±1.2 % at all 24 points.
 - Over these four corners every code that can win is inside ±2.5 % at all 24
   points, from −1.63 % to +1.72 %, both at 1.08 V / 125 °C.
+- The corners are deterministic and exclude local mismatch. Six of these grid
+  points logged resistor-model `vmax` warnings whose effect is not established;
+  none is a quoted extreme.
 
 **The C5 grade is still pending.** This is four corners of 45 and a window of
 codes at each; the ±2.5 % bound is not shown to be met.

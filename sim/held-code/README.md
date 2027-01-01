@@ -61,11 +61,15 @@ on both sides of that initial voltage.
 
 **Two starts that meet.** Hot, at fast corners, the node reaches its
 equilibrium before the first averaging window, so a run can show less than
-20 µV of drift and cannot be classified by it. The deck therefore always
-makes the second run, from the upper start. If the two runs, which start
+20 µV of drift and cannot be classified by it. The deck therefore makes a
+second run, from the upper start, unless the first one fell. (A falling lower
+start puts the equilibrium below the range searched: the deck repeats that
+start and the point is `unbracketed`.) If the two runs, which start
 0.8 V apart, end with node averages within 20 µV of each other, the lower
 start is not still falling and the upper one not still rising, both have
-arrived and the interval is the span of their two frequencies. Decks
+arrived and the interval is the span of their two frequencies. A lower
+frequency from the upper start by more than 100 ppm is refused, as it is for a
+rising and a falling run. Decks
 generated before the qualification record stopped after a first run that did
 not rise and reported such a point `unbracketed`.
 
@@ -97,8 +101,9 @@ on the present core.
 
 - Seven transients from the release, with no initial condition on the plates,
   settled within 30 to 240 µs (fs/bcs/bcs at 25 and 125 °C over the supply
-  range, ff/wcs/typ at 1.20 V / 25 °C). Each ends within 3.2 ppm of the raw
-  interval. At ss and sf corners and at −40 °C the release does not settle in
+  range, ff/wcs/typ at 1.20 V / 25 °C). The mean of each run's five end windows
+  is within 3.2 ppm of the raw interval, the worst single one within 4.3 ppm.
+  At ss and sf corners and at −40 °C the release does not settle in
   240 µs, so no release run checks those points.
 - Holding the two bracket edges found the earlier windows (1 and 3.5 µs) wrong
   at four of twelve points: the window at 1 µs read the node 46 to 175 µV high
@@ -108,8 +113,10 @@ on the present core.
   −40 °C.**
 - With the present windows, the ten of those points that have bracket edges
   all close from both sides when the edges are held for 20 to 80 µs, from −40
-  to 125 °C, and the held runs cross by at most 3.8 ppm. The seven settled
-  release runs end within 0.1 ppm of the raw interval. At −40 °C and at the ss
+  to 125 °C. The held runs cross by at most 3.8 ppm in the mean of their end
+  windows, and by up to 16.5 ppm in a single window; why is not known. The
+  seven settled release runs end within 0.1 ppm of the raw interval in the
+  mean, 0.4 ppm in any end window. At −40 °C and at the ss
   and sf corners this hold is the only check, and it tests the one-slow-state
   model for consistency; it is not an independent frequency.
 - The 100 ppm allowance is wider than the step between adjacent codes near
@@ -152,8 +159,13 @@ python3 sim/held-code/qualify.py report $W /tmp/qualified
 ```
 
 A release run counts as settled only if the node average moved by less than
-8 µV/µs over its last five windows, the rate the bisection cannot resolve. A
-run that is not settled is used only as an upper bound.
+8 µV/µs from the first to the last of its five end windows, the rate the
+bisection cannot resolve. This bounds the net drift; the range of the five
+averages is reported beside it. A run that is not settled is used only as an
+upper bound. A pair of held edges is consistent only if both moved inward and
+every window, from the one the bisection reads on, stayed inside the widened
+interval. Only a consistent pair whose end-window means did not cross is used
+to order two codes.
 
 ## Run both cores
 
