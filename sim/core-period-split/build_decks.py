@@ -115,8 +115,8 @@ def main() -> int:
         ap.error(str(drift))
     points = parse_points(args.points, tb, pdk)
     out = Path(args.out)
-    # Read once so every deck of this build holds the same DUT text.
-    dut_lines = DUT.read_text().splitlines()
+    # Read once when there are decks to compose so they all use the same DUT text.
+    dut_lines = DUT.read_text().splitlines() if points else []
     decks = []
     for variant in args.variants.split(","):
         vtb = _variant_tb(tb, variant, args.cpar_ff)

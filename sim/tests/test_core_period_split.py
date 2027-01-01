@@ -413,6 +413,22 @@ class RampCampaignGrid(unittest.TestCase):
 
 
 class DeckInputs(unittest.TestCase):
+    def test_no_matching_points_writes_an_empty_request_without_the_dut(self):
+        builder = _load("build_decks_empty", EXP / "build_decks.py")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            out = root / "out"
+            request = out / "request.json"
+            pdk = _fake_pdk(root / "pdk")
+            argv = ["build_decks.py", "--points", "tt/99/1.2",
+                    "--out", str(out), "--request", str(request)]
+            with mock.patch.object(builder, "DUT", root / "missing.spice"), \
+                    mock.patch.object(builder.pdk_mod, "find_pdk", return_value=pdk), \
+                    mock.patch.object(sys, "argv", argv):
+                self.assertEqual(builder.main(), 0)
+            self.assertEqual(json.loads(request.read_text())["decks"], [])
+            self.assertEqual(list((out / "decks").rglob("*.spice")), [])
+
     def test_edits_during_a_build_do_not_reach_later_decks(self):
         builder = _load("build_decks_inputs", EXP / "build_decks.py")
         with tempfile.TemporaryDirectory() as td:
