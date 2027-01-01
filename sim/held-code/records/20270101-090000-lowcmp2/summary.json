@@ -77,11 +77,53 @@
     "resolved": false,
     "held_code": null
    },
-   "limiting_points_run_at_codes": [
+   "limiting_points_planned_at_codes": [
     82,
     83,
     84
    ],
+   "limiting_points_run_at_codes": [],
+   "limiting_points_by_code": {
+    "82": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "tt-typ-typ-082-1.08-+025",
+      "tt-typ-typ-082-1.08-+125",
+      "tt-typ-typ-082-1.08--040",
+      "tt-typ-typ-082-1.32-+025",
+      "tt-typ-typ-082-1.32-+125",
+      "tt-typ-typ-082-1.32--040"
+     ]
+    },
+    "83": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "tt-typ-typ-083-1.08-+025",
+      "tt-typ-typ-083-1.08-+125",
+      "tt-typ-typ-083-1.08--040",
+      "tt-typ-typ-083-1.32-+025",
+      "tt-typ-typ-083-1.32-+125",
+      "tt-typ-typ-083-1.32--040"
+     ]
+    },
+    "84": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "tt-typ-typ-084-1.08-+025",
+      "tt-typ-typ-084-1.08-+125",
+      "tt-typ-typ-084-1.08--040",
+      "tt-typ-typ-084-1.32-+025",
+      "tt-typ-typ-084-1.32-+125",
+      "tt-typ-typ-084-1.32--040"
+     ]
+    }
+   },
    "drift_at_limiting_codes": {},
    "held": null
   },
@@ -144,11 +186,53 @@
     "resolved": false,
     "held_code": null
    },
-   "limiting_points_run_at_codes": [
+   "limiting_points_planned_at_codes": [
     45,
     46,
     47
    ],
+   "limiting_points_run_at_codes": [],
+   "limiting_points_by_code": {
+    "45": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "ss-wcs-typ-045-1.08-+025",
+      "ss-wcs-typ-045-1.08-+125",
+      "ss-wcs-typ-045-1.08--040",
+      "ss-wcs-typ-045-1.32-+025",
+      "ss-wcs-typ-045-1.32-+125",
+      "ss-wcs-typ-045-1.32--040"
+     ]
+    },
+    "46": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "ss-wcs-typ-046-1.08-+025",
+      "ss-wcs-typ-046-1.08-+125",
+      "ss-wcs-typ-046-1.08--040",
+      "ss-wcs-typ-046-1.32-+025",
+      "ss-wcs-typ-046-1.32-+125",
+      "ss-wcs-typ-046-1.32--040"
+     ]
+    },
+    "47": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "ss-wcs-typ-047-1.08-+025",
+      "ss-wcs-typ-047-1.08-+125",
+      "ss-wcs-typ-047-1.08--040",
+      "ss-wcs-typ-047-1.32-+025",
+      "ss-wcs-typ-047-1.32-+125",
+      "ss-wcs-typ-047-1.32--040"
+     ]
+    }
+   },
    "drift_at_limiting_codes": {},
    "held": null
   },
@@ -168,11 +252,36 @@
     "resolved": true,
     "held_code": 96
    },
+   "limiting_points_planned_at_codes": [
+    95,
+    96,
+    97
+   ],
    "limiting_points_run_at_codes": [
     95,
     96,
     97
    ],
+   "limiting_points_by_code": {
+    "95": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    },
+    "96": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    },
+    "97": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    }
+   },
    "drift_at_limiting_codes": {
     "95": {
      "error_at_1p20v_25c": [
@@ -312,11 +421,47 @@
     "resolved": false,
     "held_code": null
    },
-   "limiting_points_run_at_codes": [
+   "limiting_points_planned_at_codes": [
     31,
     32,
     33
    ],
+   "limiting_points_run_at_codes": [
+    32,
+    33
+   ],
+   "limiting_points_by_code": {
+    "31": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "fs-wcs-wcs-031-1.08-+025",
+      "fs-wcs-wcs-031-1.08-+125",
+      "fs-wcs-wcs-031-1.08--040",
+      "fs-wcs-wcs-031-1.32-+025",
+      "fs-wcs-wcs-031-1.32-+125",
+      "fs-wcs-wcs-031-1.32--040"
+     ]
+    },
+    "32": {
+     "attempted": 6,
+     "run": 2,
+     "bounded": 2,
+     "missing_ids": [
+      "fs-wcs-wcs-032-1.08-+025",
+      "fs-wcs-wcs-032-1.08-+125",
+      "fs-wcs-wcs-032-1.08--040",
+      "fs-wcs-wcs-032-1.32--040"
+     ]
+    },
+    "33": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    }
+   },
    "drift_at_limiting_codes": {},
    "held": null
   },
@@ -336,11 +481,36 @@
     "resolved": true,
     "held_code": 83
    },
+   "limiting_points_planned_at_codes": [
+    82,
+    83,
+    84
+   ],
    "limiting_points_run_at_codes": [
     82,
     83,
     84
    ],
+   "limiting_points_by_code": {
+    "82": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    },
+    "83": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    },
+    "84": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    }
+   },
    "drift_at_limiting_codes": {
     "82": {
      "error_at_1p20v_25c": [
@@ -438,11 +608,53 @@
     "resolved": false,
     "held_code": null
    },
-   "limiting_points_run_at_codes": [
+   "limiting_points_planned_at_codes": [
     49,
     50,
     51
    ],
+   "limiting_points_run_at_codes": [
+    49
+   ],
+   "limiting_points_by_code": {
+    "49": {
+     "attempted": 6,
+     "run": 2,
+     "bounded": 2,
+     "missing_ids": [
+      "ff-wcs-typ-049-1.08-+125",
+      "ff-wcs-typ-049-1.32-+025",
+      "ff-wcs-typ-049-1.32-+125",
+      "ff-wcs-typ-049-1.32--040"
+     ]
+    },
+    "50": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "ff-wcs-typ-050-1.08-+025",
+      "ff-wcs-typ-050-1.08-+125",
+      "ff-wcs-typ-050-1.08--040",
+      "ff-wcs-typ-050-1.32-+025",
+      "ff-wcs-typ-050-1.32-+125",
+      "ff-wcs-typ-050-1.32--040"
+     ]
+    },
+    "51": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "ff-wcs-typ-051-1.08-+025",
+      "ff-wcs-typ-051-1.08-+125",
+      "ff-wcs-typ-051-1.08--040",
+      "ff-wcs-typ-051-1.32-+025",
+      "ff-wcs-typ-051-1.32-+125",
+      "ff-wcs-typ-051-1.32--040"
+     ]
+    }
+   },
    "drift_at_limiting_codes": {},
    "held": null
   },
@@ -537,11 +749,53 @@
     "resolved": false,
     "held_code": null
    },
-   "limiting_points_run_at_codes": [
+   "limiting_points_planned_at_codes": [
     163,
     164,
     165
    ],
+   "limiting_points_run_at_codes": [],
+   "limiting_points_by_code": {
+    "163": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "ff-bcs-bcs-163-1.08-+025",
+      "ff-bcs-bcs-163-1.08-+125",
+      "ff-bcs-bcs-163-1.08--040",
+      "ff-bcs-bcs-163-1.32-+025",
+      "ff-bcs-bcs-163-1.32-+125",
+      "ff-bcs-bcs-163-1.32--040"
+     ]
+    },
+    "164": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "ff-bcs-bcs-164-1.08-+025",
+      "ff-bcs-bcs-164-1.08-+125",
+      "ff-bcs-bcs-164-1.08--040",
+      "ff-bcs-bcs-164-1.32-+025",
+      "ff-bcs-bcs-164-1.32-+125",
+      "ff-bcs-bcs-164-1.32--040"
+     ]
+    },
+    "165": {
+     "attempted": 6,
+     "run": 0,
+     "bounded": 0,
+     "missing_ids": [
+      "ff-bcs-bcs-165-1.08-+025",
+      "ff-bcs-bcs-165-1.08-+125",
+      "ff-bcs-bcs-165-1.08--040",
+      "ff-bcs-bcs-165-1.32-+025",
+      "ff-bcs-bcs-165-1.32-+125",
+      "ff-bcs-bcs-165-1.32--040"
+     ]
+    }
+   },
    "drift_at_limiting_codes": {},
    "held": null
   },
@@ -562,11 +816,36 @@
     "resolved": false,
     "held_code": null
    },
+   "limiting_points_planned_at_codes": [
+    160,
+    161,
+    162
+   ],
    "limiting_points_run_at_codes": [
     160,
     161,
     162
    ],
+   "limiting_points_by_code": {
+    "160": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    },
+    "161": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    },
+    "162": {
+     "attempted": 6,
+     "run": 6,
+     "bounded": 6,
+     "missing_ids": []
+    }
+   },
    "drift_at_limiting_codes": {
     "160": {
      "error_at_1p20v_25c": [

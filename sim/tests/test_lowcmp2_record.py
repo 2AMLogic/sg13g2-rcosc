@@ -11,10 +11,12 @@ import io
 import json
 import re
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests.test_held_code import HELD, bracket, h, load_held_script, run, transcript
 from tests.test_supcomp_record import install
@@ -86,26 +88,90 @@ class ScreenReplay(Workspace):
 
     def test_summary_needs_every_point_of_every_corner(self):
         rows = (RECORD / "screen.csv").read_text().splitlines(keepends=True)
-        short = self.work / "short.csv"
-        short.write_text("".join(rows[:-1]))
-        self.assertRaisesRegex(ValueError, "every point", screen.summary, short)
+        target = self.work / "screen.csv"
+        hot = next(i for i, row in enumerate(rows) if row.startswith("final,fs-bcs-bcs,1.08,125,"))
+        for case, replacement in (("missing", ""), ("duplicate", rows[hot - 1]),
+                                  ("unexpected", rows[hot].replace(",125,", ",105,"))):
+            with self.subTest(case=case):
+                target.write_text("".join(rows[:hot] + [replacement] + rows[hot + 1:]))
+                self.assertRaisesRegex(ValueError, "every point", screen.summary, target)
 
 
 class DelayProbe(Workspace):
+    def simulate(self, low_output, low_tap=0.3):
+        # 60 ns period. The timing node crosses the mean taps at 4 and 34 ns.
+        circuit = f"""\
+.subckt rcosc_core vdd vss out vc params: ctim_l=9.5u
+Vh vh vss 0.9
+Vl vl vss {low_tap}
+Vcap vc vss PULSE(0 1.2 1n 4n 4n 26n 60n)
+Voh oh vss PULSE(1.2 0 5.5n 1n 1n 12n 60n)
+Vol ol vss {low_output}
+Vdrv drv vss PULSE(1.2 0 6.5n 1n 1n 27n 60n)
+Bout out vss V=v(drv)
+.ends
+"""
+        with mock.patch.object(probe.core, "model_cards", return_value=""), mock.patch.object(
+                probe.core, "PRELOADS", ""):
+            deck = probe.deck(circuit, ("ss", "wcs", "typ"), 5e-13, [(1.2, 25)])
+        (self.work / "probe.spice").write_text(deck)
+        return subprocess.run(["ngspice", "-b", "probe.spice"], cwd=self.work,
+                              capture_output=True, text=True, timeout=30)
+
+    @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+    def test_leading_comparator_edge_has_a_signed_delay_in_the_same_cycle(self):
+        sim = self.simulate("PULSE(1.2 0 33n 1n 1n 12n 60n)")
+        self.assertEqual(sim.returncode, 0, sim.stderr)
+        line, = re.findall(r"^DLY .*$", sim.stdout, re.M)
+        values = dict(field.split("=") for field in line.split()[3:])
+        for key, delay in dict(dh_cmp=2, dh_tot=3, dl_cmp=-0.5, dl_tot=1).items():
+            self.assertAlmostEqual(float(values[key]), delay, places=3, msg=key)
+
+    @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+    def test_missing_or_ambiguous_edge_does_not_produce_a_delay(self):
+        for output, status in (("1.2", "missing"), ("PULSE(1.2 0 53n 1n 1n 12n 60n)", "missing"),
+                               ("PULSE(1.2 0 3n 1n 1n 4n 10n)", "ambiguous")):
+            with self.subTest(output=output):
+                sim = self.simulate(output)
+                self.assertEqual(sim.returncode, 0, sim.stderr)
+                self.assertIn(f"dl_cmp={status} dl_tot=1 ", sim.stdout)
+
+    @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+    def test_no_delay_line_without_the_tap_crossing(self):
+        sim = self.simulate("PULSE(1.2 0 33n 1n 1n 12n 60n)", low_tap=-0.1)
+        self.assertNotEqual(sim.returncode, 0)
+        self.assertIn("Missing vl crossing", sim.stdout)
+        self.assertNotIn("DLY ", sim.stdout)
+
     def test_probes_of_this_core_ran_on_the_committed_netlist(self):
-        extract("probe.tar.xz", self.work)
+        extract("probe-corrected.tar.xz", self.work)
         core = (RECORD.parents[3] / "design" / "rcosc_core.spice").read_text()
         for name, corner, cext in (("final", "ss-wcs-typ", 5.165e-13),
                                    ("final-fs-bcs-bcs", "fs-bcs-bcs", 7.80358e-13)):
             deck = probe.deck(core, tuple(corner.split("-")), cext, probe.POINTS)
-            self.assertEqual(deck, (self.work / "probe" / f"{name}.spice").read_text(), name)
-            log = (self.work / "probe" / f"{name}.log").read_text()
-            self.assertEqual(len(re.findall(r"^DLY ", log, re.M)), len(probe.POINTS), name)
+            self.assertEqual(deck, (self.work / "probe-corrected" / f"{name}.spice").read_text(), name)
+
+    def test_correction_keeps_the_four_circuits_and_identifies_the_prior_core_edges(self):
+        extract("probe.tar.xz", self.work)
+        extract("probe-corrected.tar.xz", self.work)
+        original, corrected = self.work / "probe", self.work / "probe-corrected"
+        for name in ("prior", "final", "final-fs-bcs-bcs", "lead-mirror6-fs-bcs-bcs"):
+            deck = (corrected / f"{name}.spice").read_text()
+            previous = (original / f"{name}.spice").read_text()
+            self.assertEqual(deck.split(".save")[0], previous.split(".save")[0], name)
+            self.assertNotIn("v(xcore.q)", deck)
+            log = (corrected / f"{name}.log").read_text()
+            points = [(float(v), int(t)) for v, t in re.findall(r"^DLY (\S+) (\S+)", log, re.M)]
+            self.assertEqual(points, probe.POINTS, name)
+        self.assertIn("dl_cmp=61.7486", (original / "prior.log").read_text())
+        prior = (corrected / "prior.log").read_text()
+        self.assertRegex(prior, r"(?m)^DLY 1\.32 25 .* dl_cmp=-0\.049 dl_tot=0\.7695 ")
+        self.assertRegex(prior, r"(?m)^DLY 1\.32 125 .* dl_cmp=ambiguous ")
 
     def test_the_lead_probe_differs_from_this_core_only_in_three_widths(self):
-        extract("probe.tar.xz", self.work)
-        lead = (self.work / "probe" / "lead-mirror6-fs-bcs-bcs.spice").read_text().splitlines()
-        base = (self.work / "probe" / "final-fs-bcs-bcs.spice").read_text().splitlines()
+        extract("probe-corrected.tar.xz", self.work)
+        lead = (self.work / "probe-corrected" / "lead-mirror6-fs-bcs-bcs.spice").read_text().splitlines()
+        base = (self.work / "probe-corrected" / "final-fs-bcs-bcs.spice").read_text().splitlines()
         self.assertEqual(len(lead), len(base))
         changed = [(a, b) for a, b in zip(base, lead) if a != b]
         self.assertEqual([a.split()[0] for a, _ in changed], ["XXMh4", "XXMh5", "XXMh6"])
@@ -224,6 +290,41 @@ class BankCheck(Workspace):
         self.assertIsNone(summary["corners"][name]["held"])
         self.assertEqual(summary["corners_without_a_result"], [name])
 
+    def test_limiting_coverage_counts_only_units_run_and_keeps_missing_ids(self):
+        name = "sf-typ-typ"
+        low, middle, held = confirm.grid_codes(name)
+        ids = confirm.grid_ids(name, held)
+        points = [ids[key] for key in confirm.LIMITING]
+        for point in points[:4]:
+            shutil.rmtree(self.unit(point))
+        corner = self.report()["corners"][name]
+        self.assertEqual(corner["limiting_points_planned_at_codes"], [low, middle, held])
+        self.assertEqual(corner["limiting_points_run_at_codes"], [low, middle, held])
+        self.assertEqual(corner["limiting_points_by_code"][str(held)],
+                         dict(attempted=6, run=2, bounded=2, missing_ids=sorted(points[:4])))
+        self.assertEqual(corner["held"]["bounded"], 3)  # includes calibration
+        self.assertFalse(corner["held"]["0.025"]["all_7_inside"])
+        self.assertNotIn(str(held), corner["drift_at_limiting_codes"])
+
+        for point in points[4:]:
+            shutil.rmtree(self.unit(point))
+        summary = self.report()
+        corner = summary["corners"][name]
+        self.assertEqual(corner["calibration"]["held_code"], held)
+        self.assertEqual(corner["limiting_points_run_at_codes"], [low, middle])
+        self.assertEqual(corner["limiting_points_by_code"][str(held)],
+                         dict(attempted=6, run=0, bounded=0, missing_ids=sorted(points)))
+        self.assertIsNone(corner["held"])
+        self.assertEqual(summary["corners_without_a_result"], [name])
+        self.assertEqual(summary["at_codes_not_held"]["attempted"], 8 * 2 * 6)
+
+        # A worker ran, but the unbounded measurement still cannot supply extrema.
+        install(self.work / "first", points[0], transcript([run(count=0)]))
+        corner = self.report()["corners"][name]
+        self.assertEqual(corner["limiting_points_by_code"][str(held)],
+                         dict(attempted=6, run=1, bounded=0, missing_ids=sorted(points[1:])))
+        self.assertIsNone(corner["held"])
+
     def test_every_attempted_point_is_bounded_invalid_or_not_run(self):
         self.write(submitted=())
         summary = self.report()
@@ -320,6 +421,15 @@ class BankCheck(Workspace):
         install(self.work / "repeat", low, transcript(bracket(h.F_TARGET * 0.5, 0)))
         self.assertEqual(self.report()["corners"][name]["held"]["min"][0], first)
 
+    def test_repeat_must_match_the_original_submitted_deck_even_when_it_never_ran(self):
+        point = confirm.cal_ids("ss-bcs-wcs")[96]
+        shutil.rmtree(self.unit(point, "first"))
+        # The repeat's submitted deck, worker copy and unit digest agree with
+        # one another, but the first request specified a different circuit.
+        install(self.work / "repeat", point, transcript(self.runs[point]), deck=b"* other core\n")
+        with self.assertRaisesRegex(ValueError, re.escape(point) + ".*deck"):
+            self.report()
+
     def test_report_refuses_a_request_for_other_points(self):
         del self.runs[self.ids["limiting"][-1]]
         self.write()
@@ -333,6 +443,20 @@ class BankCheck(Workspace):
             confirm.report(self.work / "bank", out)
         for name in ("points.csv", "summary.json"):
             self.assertEqual((out / name).read_bytes(), (RECORD / name).read_bytes(), name)
+        summary = json.loads((out / "summary.json").read_text())
+        for name, counts in (("fs-wcs-wcs", {32: 2, 33: 6}), ("ff-wcs-typ", {49: 2}),
+                             ("tt-typ-typ", {})):
+            corner = summary["corners"][name]
+            self.assertEqual(corner["limiting_points_run_at_codes"], list(counts))
+            for code, coverage in corner["limiting_points_by_code"].items():
+                self.assertEqual(coverage["run"], counts.get(int(code), 0))
+        missing = [p["id"] for c in summary["corners"].values() for p in c["calibration"]["invalid"]
+                   if p["reason"] == "not_run"]
+        missing += [point for c in summary["corners"].values()
+                    for coverage in c["limiting_points_by_code"].values() for point in coverage["missing_ids"]]
+        workers = {unit.name for unit in (self.work / "bank").glob("*/out/*") if unit.is_dir()}
+        self.assertCountEqual(missing, self.runs.keys() - workers)
+        self.assertEqual(len(missing), summary["not_run"])
 
 
 def steady_margin(ratio):

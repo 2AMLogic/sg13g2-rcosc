@@ -104,25 +104,26 @@ def summary(path):
         rows = list(csv.DictReader(stream))
     if not rows or list(rows[0]) != FIELDS:
         raise ValueError("not a screen table")
-    variants = {}
+    variants, currents = {}, {}
     for row in rows:
         point = dict(corner=row["corner"], vdd=float(row["vdd"]), temp=int(row["temp"]),
                      error_pct=float(row["error_pct"]))
-        entry = variants.setdefault(row["variant"], {})
-        entry.setdefault(row["corner"], []).append(point)
+        variants.setdefault(row["variant"], {}).setdefault(row["corner"], []).append(point)
         if (point["vdd"], point["temp"]) == base.REFERENCE:
-            entry.setdefault("_idd_ua", {})[row["corner"]] = -1e6 * float(row["idd_a"])
+            currents.setdefault(row["variant"], []).append(-1e6 * float(row["idd_a"]))
+    expected = {base.REFERENCE, *base.POINTS}
     result = {}
     for name, corners in variants.items():
-        idd = corners.pop("_idd_ua")
-        if any(len(points) != len(base.POINTS) + 1 for points in corners.values()):
-            raise ValueError(f"{name}: a corner does not have every point")
+        for corner, group in corners.items():
+            if len(group) != len(expected) or {(p["vdd"], p["temp"]) for p in group} != expected:
+                raise ValueError(f"{name} {corner}: expected every point exactly once")
+        idd = currents[name]
         points = [p for group in corners.values() for p in group]
         result[name] = dict(
             corners=len(corners), points=len(points),
             min=min(points, key=lambda p: p["error_pct"]),
             max=max(points, key=lambda p: p["error_pct"]),
-            idd_ua_1p20v_25c=[round(min(idd.values()), 1), round(max(idd.values()), 1)],
+            idd_ua_1p20v_25c=[round(min(idd), 1), round(max(idd), 1)],
             by_corner={corner: [min(p["error_pct"] for p in group), max(p["error_pct"] for p in group)]
                        for corner, group in sorted(corners.items())})
     return result

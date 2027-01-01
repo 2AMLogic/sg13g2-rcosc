@@ -190,7 +190,20 @@ resistor, where they read −1.23 / +0.61 %, and were not chosen again after the
 bottom plate, eight joint corners, trim code nearest 16 MHz at 1.20 V / 25 °C
 within a window of codes and held, 1.08 and 1.32 V at −40 / 25 / 125 °C plus
 the calibration point, provisional steady-state intervals, error relative to
-16 MHz including the calibration residual) has a held-code result at two corners: **−1.17 % to +0.54 %** at ss/bcs/wcs (code 96), where the previous core measured −2.655 to −2.622 % at 1.08 V / −40 °C, and **−1.29 % to +0.37 %** at sf/typ/typ (code 83). All seven points of both are inside ±2.5 %. At fs/bcs/bcs, the corner that limits the screen, the window could not tell codes 155 and 156 apart and the limiting points had run at codes 160 to 162; the drift there, relative to those codes' own 1.20 V / 25 °C point, is −0.98 % to +1.65 %, which is not a held-code result. The other five corners have no result: 132 of the 252 points were not run for lack of fleet capacity, and at ff/wcs/typ the window could not tell codes 52 and 53 apart.
+16 MHz including the calibration residual) has a held-code result at two
+corners. The error spans **−1.17 % to +0.54 %** at ss/bcs/wcs (code 96),
+where the previous core measured −2.655 to −2.622 % at 1.08 V / −40 °C, and
+**−1.29 % to +0.37 %** at sf/typ/typ (code 83). All seven points of both are
+inside ±2.5 %.
+
+At fs/bcs/bcs, the corner that limits the screen, the window could not tell
+codes 155 and 156 apart. The limiting points ran at codes 160 to 162. Drift
+relative to those codes' own 1.20 V / 25 °C points spans −0.98 % to +1.66 %.
+Neither candidate has a held-code result. At ff/wcs/typ the window could
+not distinguish codes 52 and 53, and only two limiting points ran, both
+at 49. At fs/wcs/wcs eight limiting points ran at codes 32 and 33 without
+any calibration points. Three corners had no measurements. In all, 132
+of 252 points did not run for lack of fleet capacity.
 
 **The C5 grade is still pending.** The full calibration over 256 codes, the
 1,080-point grid on both cores and the validation of the steady-state

@@ -9,8 +9,8 @@ did not contain. A real-bank check has a held-code result at two of its eight co
 1.08 V / −40 °C, and
 −1.29 % to +0.37 % at sf/typ/typ (trim code nearest 16 MHz at 1.20 V / 25 °C
 within a window of codes, held over 1.08 and 1.32 V at −40 / 25 / 125 °C,
-error against 16 MHz). At fs/bcs/bcs it has only a drift at a code that was not
-held, −0.98 % to +1.65 %. 132 of its 252 points were not run for lack of fleet
+error against 16 MHz). At fs/bcs/bcs it has only drift at unselected codes
+160–162, −0.98 % to +1.66 %. 132 of its 252 points were not run for lack of fleet
 capacity. Neither is the C5
 campaign, so the ±2.5 % bound is **not shown to be met** and #48 stays open.
 
@@ -30,11 +30,12 @@ The trim bank, `C_tim` and `rcosc_enabled` are unchanged.
 
 ## What was wrong
 
-A local probe at ss/wcs/typ ([`delay_probe.py`](delay_probe.py), schematic, bank
-replaced by one ideal capacitor, 20 fF on `out`, `reltol=1e-4`, 0.05 ns maximum
-step, one `ngspice` process per core, logs in `probe.tar.xz`) times the loop from
-the timing node crossing a ladder tap to the drive node switching. It is one
-corner and is orientation, not evidence of the bound.
+At ss/wcs/typ, [`delay_probe.py`](delay_probe.py) times the loop from the
+timing node crossing the mean voltage of a ladder tap to the drive node
+switching. This schematic probe uses one ideal capacitor in place of the
+bank, 20 fF on `out`, `reltol=1e-4`, a 0.05 ns maximum step and one local
+ngspice 47 process per core with IHP-Open-PDK 0.3.0. It diagnoses the delay
+at one corner. The held-code bound requires a separate test.
 
 | At ss/wcs/typ | Core at `1eb8a28` | This core |
 |---|---|---|
@@ -46,10 +47,27 @@ corner and is orientation, not evidence of the bound.
 | Delay after the high tap, −40 / 25 / 125 °C at 1.08 V (ns) | 3.56 / 3.38 / 2.89 | 4.01 / 3.57 / 2.88 |
 | Delay after the low tap, −40 / 25 / 125 °C at 1.08 V (ns) | 2.49 / 2.14 / 1.33 | 4.19 / 3.98 / 3.72 |
 
+**Probe correction (2027-01-01).** The original decks and logs remain in
+[`probe.tar.xz`](probe.tar.xz). At ss/wcs/typ, 1.32 V and 25 °C on the previous
+core, the search in `probe/prior.log` started at the mean low-tap crossing
+(500.196 ns). It missed the falling `ol` edge at 500.148 ns and used the next
+cycle's edge at 561.945 ns, reporting `dl_cmp=61.7486` ns. The
+[corrected runs](probe-corrected.tar.xz) measure **−0.049 ns** for that
+comparator delay and **+0.7695 ns** to the drive node. The table uses the
+drive delay.
+
+Each comparator and drive measurement now requires one edge of the expected
+polarity within a quarter period on either side of the tap crossing. The
+period is the mean over ten output cycles. At 1.32 V and 125 °C on that
+same core, `ol` falls twice (509.548 and 510.297 ns) around the crossing
+at 510.028 ns. The probe flags `dl_cmp=ambiguous` and measures the drive
+edge independently. The original `q` measurements had reversed polarities
+and are omitted from the corrected probe.
+
 - The low comparator's first stage drove the latch directly. Its output rests
   at the tail node, a fixed drop above the low tap, while the latch threshold
-  scales with the supply, so the swing it had to make, and with it the delay,
-  changed by 1.4 ns across the supply range: twice the high comparator's change.
+  scales with the supply. The resulting delay from the low tap to the drive
+  changed by 1.4 ns across the supply range, twice the change on the high side.
   The second stage trips where the first-stage output equals the mirror diode's
   voltage, as the high comparator's already did.
 - The bias current was `(VDD − Vgs) / R`, about ±17 % over the supply range. In
@@ -104,10 +122,9 @@ within −1.24 / +0.96 %, and their highest point is the same one at fs/typ. The
 previous core is at +1.2 % at that point of fs/bcs/bcs, so the excursion was
 there before and this change made it larger.
 
-A third run of the local probe, at fs/bcs/bcs on this core
-(`probe/final-fs-bcs-bcs.log` in `probe.tar.xz`; same bench and the same caveat
-as the probe above: one corner, orientation), places the excursion in the
-**high comparator**:
+A third run of the local probe at fs/bcs/bcs on this core places the
+excursion in the **high comparator**. The same bench produced
+`probe-corrected/final-fs-bcs-bcs.log` in `probe-corrected.tar.xz`.
 
 | At fs/bcs/bcs, this core, 1.08 V | −40 °C | 25 °C | 125 °C |
 |---|---|---|---|
@@ -125,10 +142,10 @@ inside `rcosc_cmp_n` was not probed. Its
 input pair leaving saturation under the PMOS mirror, with the common mode at
 three quarters of a low supply, is the suspected cause.
 
-**A lead, not a change.** One more run of the probe at fs/bcs/bcs
-(`probe/lead-mirror6-fs-bcs-bcs.log`) widens the three PMOS devices of the high
-comparator that set this headroom, the mirror pair and the second-stage device,
-from 2/0.5 to 6/0.5 and changes nothing else. The capacitor is not trimmed
+**Wider mirror experiment.** One more run at fs/bcs/bcs
+(`probe-corrected/lead-mirror6-fs-bcs-bcs.log`) widens the high comparator's
+PMOS mirror pair and second-stage PMOS from 2/0.5 to 6/0.5. These three
+devices set the headroom. The capacitor is not trimmed
 again, so its frequencies are relative to its own 1.20 V / 25 °C point
 (15.55 MHz).
 
@@ -147,8 +164,9 @@ The screen is not the real circuit: the bank's floating off-state nodes and
 the calibration residual are absent. On the previous core the real bank
 drifted up to 0.4 points more than the screen at the same corner.
 On this core the real bank reads lower than the screen at the hot, low-supply
-point of all three corners measured: −1.16 % against −0.84 % at ss/bcs/wcs,
-−1.33 % against −0.88 % at sf/typ/typ and +1.65 % against +2.23 % at
+point of all three corners with complete grids. The limiting drifts are
+−1.16 % against −0.84 % at ss/bcs/wcs,
+−1.33 % against −0.88 % at sf/typ/typ and +1.66 % against +2.23 % at
 fs/bcs/bcs, each relative to the same code's 1.20 V / 25 °C point (see the
 real-bank check below). The ss/wcs corners, at −1.24 % in the screen, were not
 measured on the real bank; a like shift would put them near −1.6 %.
@@ -238,34 +256,39 @@ among all 256), then **held** over 1.08 and 1.32 V at −40, 25 and 125 °C: sev
 points with the calibration point, not the 24 of C5. Error is `f / 16 MHz − 1`
 and includes the calibration residual; both interval edges are used.
 
-Each request held everything for its corners, because a second wait for the
-fleet did not fit (see the gaps below): the calibration window of each corner,
-and the six limiting points at three codes around the window's centre. A corner
-has a result only when its window resolves a single nearest code, that code is
-not at the window's edge, and it is one of the three codes whose limiting
-points were run. The first request (`first`, 215 points) holds seven corners
+Each request scheduled a calibration window and six limiting points at each
+of three codes around its centre. A held result requires a complete calibration
+window that brackets 16 MHz, a unique nearest code in the interior of that
+window and at least one bounded limiting point at that code. Only a complete
+seven-point sweep can be reported inside a bound.
+
+The first request (`first`, 215 points) holds seven corners
 chosen before the 45-corner screen had run. The second (`limiting`, 37 points)
 holds fs/bcs/bcs, the corner that screen found highest, and was submitted once
 it had. The third (`repeat`, 29 points) asks again for ss/bcs/wcs, after the
-fleet had run only 54 points of `first`; its points are points of `first`, and
-a point counts once.
+fleet had run only 54 points of `first`. A retry fills only an unrun point.
+Its submitted deck must match the original SHA-256 for that point ID, even
+when the first request has no worker output. Each point counts once.
 
 | Corner | Window tried | Nearest in window | Held code | Calibration error of held code (%) | Lowest over the seven points (%) | Highest over the seven points (%) | Points bounded | Outside / straddling ±2.5 % | Outside / straddling ±1.2 % |
 |---|---|---|---:|---|---|---|---:|---|---|
 | tt/typ/typ | 78–88 (0 of 11 bounded) | not run | — | — | no result: the fleet did not run this corner | | | | |
 | ss/wcs/typ | 41–51 (0 of 11 bounded) | not run | — | — | no result: the fleet did not run this corner | | | | |
 | ss/bcs/wcs | 91–101 (11 of 11 bounded) | 96 | 96 | −0.044 to −0.013 | −1.17 (1.08 V, 125 °C) | +0.54 (1.32 V, 25 °C) | 7 of 7 | 0 / 0 | 0 / 0 |
-| fs/wcs/wcs | 27–37 (0 of 11 bounded) | not run | — | — | no result: the fleet did not run this corner | | | | |
+| fs/wcs/wcs | 27–37 (0 of 11 bounded) | calibration not run | — | — | Eight limiting points ran, two at 32 and six at 33. None ran at 31. | | | | |
 | sf/typ/typ | 78–88 (11 of 11 bounded) | 83 | 83 | +0.017 to +0.043 | −1.29 (1.08 V, 125 °C) | +0.37 (1.32 V, 25 °C) | 7 of 7 | 0 / 0 | 1 / 0 |
-| ff/wcs/typ | 43–57 (15 of 15 bounded) | 52, 53 | — | — | no result: codes 52 and 53 cannot be told apart, and the limiting points ran at 49–51 | | | | |
+| ff/wcs/typ | 43–57 (15 of 15 bounded) | 52, 53 | — | — | Codes 52 and 53 cannot be told apart. Two limiting points ran at 49 and none at 50 or 51. | | | | |
 | ff/bcs/bcs | 155–173 (0 of 19 bounded) | not run | — | — | no result: the fleet did not run this corner | | | | |
 | fs/bcs/bcs | 152–170 (19 of 19 bounded) | 155, 156 | — | — | no result: codes 155 and 156 cannot be told apart, and the limiting points ran at 160–162 | | | | |
 
-[`summary.json`](summary.json) accounts for all 252 attempted points:
-120 measured, 120 with an interval, 0 invalid (each with
-its id and reason) and 132 not run. 132 of the attempted
-points are limiting points at codes that were not held; they enter no held-code
-result. Corners without a held-code result: ff/bcs/bcs, ff/wcs/typ, fs/bcs/bcs, fs/wcs/wcs, ss/wcs/typ, tt/typ/typ.
+[`summary.json`](summary.json) accounts for all 252 attempted points.
+The fleet measured 56 of 108 calibration points and 64 of 144 limiting
+points. All 120 measurements have intervals, zero were invalid and 132
+points did not run. Each corner lists the planned codes and the codes
+where at least one limiting unit ran. `limiting_points_by_code` gives
+the counts and missing IDs for each scheduled code, excluding calibration.
+Of 132 limiting points at unselected codes, 52 ran. None contributes to a
+held result.
 
 Over the two corners with a result the held-code error spans
 **−1.29 % (sf/typ/typ, 1.08 V, 125 °C) to +0.54 % (ss/bcs/wcs, 1.32 V, 25 °C)**,
@@ -279,13 +302,12 @@ Of the 120 measured points 104 have status `converged` and 16 `too_wide`
 (bounded, but wider than 100 ppm; the widest is 0.033 points). Both edges of
 every interval are used.
 
-**Drift at codes that were not held.** The limiting points ran at three codes
-per corner whatever the calibration then found. For each code whose seven
-points all measured, the table gives the six limiting points relative to the
-same code's own 1.20 V / 25 °C point, both interval edges used. This is **not**
-an error against 16 MHz and **not** a held-code result: the code need not be
-the one a calibration would choose. It is
-`drift_at_limiting_codes` in `summary.json`.
+**Drift at codes with complete grids.** Three corners have all seven
+measurements at each of the three scheduled codes. For those codes,
+`drift_at_limiting_codes` in `summary.json` gives the six limiting points
+relative to the same code's own 1.20 V / 25 °C point, using both interval
+edges. This comparison includes unselected codes and excludes the
+calibration error against 16 MHz.
 
 | Corner | Code | Nearest code in its window | That code at 1.20 V / 25 °C against 16 MHz (%) | Lowest drift (%) | Highest drift (%) |
 |---|---:|---|---|---|---|
@@ -300,10 +322,10 @@ the one a calibration would choose. It is
 | fs/bcs/bcs | 162 | 155, 156 | −1.37 to −1.34 | −0.97 (1.08 V, 25 °C) | +1.66 (1.08 V, 125 °C) |
 
 At fs/bcs/bcs, the corner that limits the screen, the drift at codes 160 to 162
-is **−0.98 % to +1.65 %**. Those codes are four to seven steps above the
+is **−0.98 % to +1.66 %**. Those codes are four to seven steps above the
 nearest ones (155 and 156, which the window cannot tell apart), so their own
 1.20 V / 25 °C point is 0.9 to 1.4 % below 16 MHz. At each of the three corners
-the drift changes by at most 0.01 points across the three adjacent codes. The
+the drift extrema change by less than 0.01 points across the three adjacent codes. The
 drift at code 155 or 156 itself was not measured.
 
 ## Limits and gaps
@@ -382,10 +404,22 @@ for d in /tmp/screen /tmp/bank/first /tmp/bank/limiting; do
 done
 ```
 
-`delay_probe.py` regenerates three probe decks in `probe.tar.xz` byte for
-byte: `prior.spice` from the core at `1eb8a28` at `ss-wcs-typ` with 5.1181e-13,
-`final.spice` from this core at `ss-wcs-typ` with 5.165e-13, and
-`final-fs-bcs-bcs.spice` from this core at `fs-bcs-bcs` with 7.80358e-13.
-`lead-mirror6-fs-bcs-bcs.spice` is the last of these with `w=2u l=0.5u` changed
-to `w=6u l=0.5u` on `XXMh4`, `XXMh5` and `XXMh6`.
+To regenerate the corrected probe decks and rerun the four local probes
+with ngspice 47 and the same PDK, use the following commands from the
+repository root. The wider mirror changes only `XXMh4`, `XXMh5` and `XXMh6`.
 
+```sh
+R=sim/held-code/records/20270101-090000-lowcmp2
+D=$(mktemp -d)
+tar -xJf "$R/probe-corrected.tar.xz" -C "$D"
+git show 1eb8a28:design/rcosc_core.spice > "$D/prior-core.spice"
+python3 "$R/delay_probe.py" "$D/prior-core.spice" ss-wcs-typ 5.1181e-13 > "$D/prior.spice"
+python3 "$R/delay_probe.py" design/rcosc_core.spice ss-wcs-typ 5.165e-13 > "$D/final.spice"
+python3 "$R/delay_probe.py" design/rcosc_core.spice fs-bcs-bcs 7.80358e-13 > "$D/final-fs-bcs-bcs.spice"
+sed '/^XXMh[456] /s/w=2u l=0.5u/w=6u l=0.5u/' "$D/final-fs-bcs-bcs.spice" > "$D/lead-mirror6-fs-bcs-bcs.spice"
+for name in prior final final-fs-bcs-bcs lead-mirror6-fs-bcs-bcs; do
+    cmp "$D/$name.spice" "$D/probe-corrected/$name.spice" || exit 1
+    ngspice -b "$D/$name.spice" > "$D/$name.log" 2>&1 || exit 1
+    grep '^DLY ' "$D/$name.log"
+done
+```

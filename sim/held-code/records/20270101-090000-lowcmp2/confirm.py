@@ -17,11 +17,10 @@ request holds:
 16 MHz in the window, and only when that choice is resolved: every candidate
 measured, exactly one possible winner, intervals on both sides of the target
 and the winner not at the window's edge. The calibration over codes 0-255 is
-not run, so the selection is "nearest in the window". The limiting points are
-reported for the selected code alone, and only if it is one of the three codes
-they were run at. Every point the request attempts is reported as bounded,
-invalid (with its reason) or not run; points at the codes not selected are
-counted separately and enter no held-code result.
+not run, so the selection is "nearest in the window". A held result requires
+at least one bounded limiting point at that code. Only a complete sweep can
+be called inside a bound. The report separates scheduled codes from actual
+runs and retains the IDs of missing points, including at unselected codes.
 
 Separately, `drift_at_limiting_codes` gives, for each of the three codes whose
 seven points all measured, the frequency of the six limiting points relative to
@@ -89,38 +88,36 @@ def decks(work):
 
 
 def read_state(top):
-    """id -> (row or None, interval or None, reason or None) for every deck of both requests."""
-    state = {}
+    """Merge requests by point ID and submitted deck, filling only unrun units."""
+    state, digests = {}, {}
     for request in REQUESTS:
-        for name, entry in read_request(top / request, request).items():
-            # A later request only supplies points that an earlier one never ran.
+        work = top / request
+        entries = json.loads((work / "request.json").read_text())["decks"]
+        if [entry["id"] for entry in entries] != attempted(request):
+            raise ValueError("the request does not match the points this script attempts")
+        for entry in entries:
+            name = entry["id"]
+            # The first submission fixes the circuit even when no worker ran it.
+            digest = h.collector.sha((work / entry["deck"]).read_bytes())
+            if digests.setdefault(name, digest) != digest:
+                raise ValueError(f"{name}: repeat deck differs from the original submission")
             if name not in state or state[name][2] == "not_run":
-                state[name] = entry
+                state[name] = read_unit(work, name, digest)
     return state
 
 
-def read_request(work, request):
-    entries = json.loads((work / "request.json").read_text())["decks"]
-    if [entry["id"] for entry in entries] != attempted(request):
-        raise ValueError("the request does not match the points this script attempts")
-    submitted = (work / "out").is_dir()
-    state = {}
-    for entry in entries:
-        name = entry["id"]
-        # A unit the fleet never ran has no directory: the request was not, or only partly, run.
-        if not submitted or not (work / "out" / name).is_dir():
-            state[name] = (None, None, "not_run")
-            continue
-        try:
-            row = h.unit_row(work / "out" / name, name,
-                             h.collector.sha((work / entry["deck"]).read_bytes()))
-            status, interval = h.assess(row)
-        except (OSError, ValueError, KeyError) as error:
-            # The reason must not depend on where the archive was unpacked.
-            state[name] = (None, None, f"unreadable: {str(error).replace(str(work), '.')[:200]}")
-            continue
-        state[name] = (row, interval, None if interval else status)
-    return state
+def read_unit(work, name, digest):
+    """Return (row, interval, reason), distinguishing missing and invalid units."""
+    unit = work / "out" / name
+    if not unit.is_dir():
+        return None, None, "not_run"
+    try:
+        row = h.unit_row(unit, name, digest)
+        status, interval = h.assess(row)
+    except (OSError, ValueError, KeyError) as error:
+        # The reason must not depend on where the archive was unpacked.
+        return None, None, f"unreadable: {str(error).replace(str(work), '.')[:200]}"
+    return row, interval, None if interval else status
 
 
 def tally(ids, state):
@@ -166,21 +163,32 @@ def drift(name, state):
     return result
 
 
+def limiting_coverage(name, code, state):
+    """Count off-nominal units only. A run can be invalid or lack an interval."""
+    ids = grid_ids(name, code)
+    points = [ids[key] for key in LIMITING]
+    missing = sorted(point for point in points if state[point][2] == "not_run")
+    return dict(attempted=len(points), run=len(points) - len(missing),
+                bounded=sum(state[point][1] is not None for point in points), missing_ids=missing)
+
+
 def corner_summary(name, state):
     chosen, cal = selection(name, state)
-    result = dict(calibration=chosen, limiting_points_run_at_codes=grid_codes(name),
+    coverage = {code: limiting_coverage(name, code, state) for code in grid_codes(name)}
+    result = dict(calibration=chosen, limiting_points_planned_at_codes=list(coverage),
+                  limiting_points_run_at_codes=[code for code, counts in coverage.items() if counts["run"]],
+                  limiting_points_by_code=coverage,
                   drift_at_limiting_codes=drift(name, state))
     held = chosen["held_code"]
-    if held is None or held not in grid_codes(name):
-        # Nothing is reported for a corner whose held code has no limiting points.
+    if held not in coverage or not coverage[held]["bounded"]:
         return dict(result, held=None)
     ids = grid_ids(name, held)
     grid, invalid = tally(ids, state)
     errors = {k: (low / h.F_TARGET - 1, high / h.F_TARGET - 1) for k, (low, high) in grid.items()}
     outcome = dict(attempted=len(ids), bounded=len(grid), invalid=invalid,
                    calibration_error=[f / h.F_TARGET - 1 for f in cal[held]],
-                   min=min(([low, *k] for k, (low, _) in errors.items()), default=None),
-                   max=max(([high, *k] for k, (_, high) in errors.items()), default=None))
+                   min=min([low, *k] for k, (low, _) in errors.items()),
+                   max=max([high, *k] for k, (_, high) in errors.items()))
     for bound in BOUNDS:
         outside = sum(low > bound or high < -bound for low, high in errors.values())
         straddling = sum(not (low > bound or high < -bound) and (high > bound or low < -bound)
@@ -195,8 +203,10 @@ def report(work, out):
     state = read_state(work)
     corners = {name: corner_summary(name, state) for name in CENTRES}
     used = {point for name in CENTRES for point in cal_ids(name).values()}
-    used |= {point for name, corner in corners.items() if corner["held"]
-             for point in grid_ids(name, corner["calibration"]["held_code"]).values()}
+    for name, corner in corners.items():
+        held = corner["calibration"]["held_code"]
+        if held in grid_codes(name):
+            used.update(grid_ids(name, held).values())
     rows = [row for row, _, _ in state.values() if row]
     out.mkdir(parents=True, exist_ok=True)
     h.write_rows(out / "points.csv", [dict(r, evidence="") for r in sorted(rows, key=lambda r: r["id"])])
