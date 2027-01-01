@@ -4,7 +4,7 @@ K {}
 V {}
 S {}
 E {}
-C {sg13g2_pr/rppd.sym} 0 0 0 0 {name=XRb w=0.5u l=110u m=1 b=0 body=0 model=rppd}
+C {sg13g2_pr/rppd.sym} 0 0 0 0 {name=XRb w=0.5u l=80u m=1 b=0 body=0 model=rppd}
 C {devices/lab_pin.sym} 0 -30 0 1 {name=pXRb_P lab=vdd}
 C {devices/lab_pin.sym} 0 30 0 1 {name=pXRb_M lab=nb}
 C {sg13g2_pr/sg13_lv_nmos.sym} 200 0 0 0 {name=XMnb l=0.5u w=10u ng=1 m=1 model=sg13_lv_nmos}

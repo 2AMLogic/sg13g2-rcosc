@@ -19,7 +19,8 @@ schematic one.
 
 Hierarchy (see design/README.md for the net table):
     rcosc_core_bias R into an NMOS diode, PMOS diode fed by an NMOS copy
-    rcosc_refdiv   1:2:1 rhigh ladder: vh = 3/4 vdd, vl = 1/4 vdd
+    rcosc_refdiv   1:2:1 rhigh ladder: vh = 3/4 vdd, vl = 1/4 vdd,
+                   with a weak diode-connected FET across each end segment
     rcosc_cmp_n    NMOS-input pair, PMOS mirror load, common-source second
                    stage and two inverters (high threshold)
     rcosc_cmp_p    PMOS-input pair, NMOS mirror load, first stage only (low)
@@ -59,13 +60,17 @@ SYMBOL["pmos"] = "sg13g2_pr/sg13_lv_pmos.sym"
 #: the decision record.
 SIZING = {
     # bias: 10 uA at 1.2 V nominal through a 10u/0.5u diode
-    "rb": {"w": 0.5e-6, "l": 110e-6},          # rppd, standalone core bias
+    "rb": {"w": 0.5e-6, "l": 80e-6},           # rppd, standalone core bias (#48)
     "mnb": {"w": 10e-6, "l": 0.5e-6},          # NMOS diode (tail bias nb)
     "mnp": {"w": 10e-6, "l": 0.5e-6},          # NMOS copy into the PMOS diode
     "mpb": {"w": 10e-6, "l": 0.5e-6},          # PMOS diode (tail bias nbp)
     # reference divider: three equal rhigh segments, 1.7 uA
     "rdiv": {"w": 0.5e-6, "l": 88e-6},         # rhigh, 239 kOhm each
     "cdec": {"w": 40e-6, "l": 40e-6},          # cap_cmim, 2.4 pF on each tap
+    # Standalone core (#48): weak diode-connected devices across the ladder's
+    # end segments widen the comparator window as the supply rises.
+    "dcomp_n": {"w": 0.22e-6, "l": 1.5e-6},    # vl to vss
+    "dcomp_p": {"w": 0.66e-6, "l": 1.5e-6},    # vh to vdd
     # Standalone core (#48): 1:2:1 ladder (vh = 3/4, vl = 1/4 vdd), shorter
     # comparator channels and a second stage on the high comparator.
     "rdiv_outer": {"w": 0.5e-6, "l": 66e-6},
@@ -96,8 +101,11 @@ SIZING = {
     "drv1_n": {"w": 1e-6, "l": 0.13e-6},
     "drv2_p": {"w": 16e-6, "l": 0.13e-6},
     "drv2_n": {"w": 8e-6, "l": 0.13e-6},
-    # timing network: R_tim rppd 50u/0.5u, C_tim 1.0 pF MIM
-    "rtim": {"w": 0.5e-6, "l": 50e-6},         # rppd
+    # timing network: R_tim rppd 49u/0.5u + rhigh 0.96u/2u, C_tim 1.0 pF MIM
+    "rtim": {"w": 0.5e-6, "l": 49e-6},         # rppd
+    # Standalone core (#48): series rhigh, whose negative tempco offsets the
+    # hot-side slowdown the compensation diodes add.
+    "rtim_tc": {"w": 2e-6, "l": 0.96e-6},      # rhigh
     "ctim": {"w": 25.8e-6, "l": 25.8e-6},      # cap_cmim, 1.0 pF
     # output buffer, 20 fF load at the pin
     "buf1_p": {"w": 4e-6, "l": 0.13e-6},
@@ -235,6 +243,8 @@ def _ladder(w: Sch, bottom: str, decap: dict, outer: dict, mid: dict) -> None:
 def gen_refdiv() -> None:
     w = Sch()
     _ladder(w, "vss", SIZING["cdec"], SIZING["rdiv_outer"], SIZING["rdiv_mid"])
+    w.fet("nmos", "XMdn", SIZING["dcomp_n"], "vl", "vl", "vss", "vss")
+    w.fet("pmos", "XMdp", SIZING["dcomp_p"], "vh", "vh", "vdd", "vdd")
     w.pin("ipin", "vdd", 0, -400)
     w.pin("opin", "vh", 200, -400)
     w.pin("opin", "vl", 400, -400)
@@ -346,12 +356,15 @@ def _inverter(w: Sch, name: str, out: str, inp: str, sp: dict, sn: dict) -> None
     w.fet("nmos", f"XM{name}n", sn, out, inp, "vss", "vss")
 
 
-def _timing_and_drive(w: Sch, rtim: dict, *, ctim_length: str | None = None) -> None:
+def _timing_and_drive(w: Sch, rtim: dict, *, ctim_length: str | None = None,
+                      rtim_tc: dict | None = None) -> None:
     s = SIZING
     _nand_latch(w)
     _inverter(w, "d1", "d1", "q", s["drv1_p"], s["drv1_n"])
     _inverter(w, "d2", "drv", "d1", s["drv2_p"], s["drv2_n"])
-    w.res("rppd", "XRt", rtim, "drv", "cap")
+    w.res("rppd", "XRt", rtim, "drv", "rtm" if rtim_tc else "cap")
+    if rtim_tc:
+        w.res("rhigh", "XRtc", rtim_tc, "rtm", "cap")
     w.cap("XCt", s["ctim"], "cap", "vss", length=ctim_length)
     _inverter(w, "o1", "o1", "q", s["buf1_p"], s["buf1_n"])
     _inverter(w, "o2", "out", "o1", s["buf2_p"], s["buf2_n"])
@@ -403,7 +416,7 @@ def gen_core() -> None:
     w.cell("rcosc_cmp_p", "XCL", {"vdd": "vdd", "vss": "vss", "in": "cap", "ref": "vl", "nbp": "nbp", "out": "ol"},
            CELL_PINS["rcosc_cmp_p"], 400, 400)
     # latch, drive, timing network, output buffer
-    _timing_and_drive(w, SIZING["rtim"], ctim_length="ctim_l")
+    _timing_and_drive(w, SIZING["rtim"], ctim_length="ctim_l", rtim_tc=SIZING["rtim_tc"])
     # top pins
     w.pin("ipin", "vdd", -400, -600)
     w.pin("iopin", "vss", -200, -600)

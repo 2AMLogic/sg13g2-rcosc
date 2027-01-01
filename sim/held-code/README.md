@@ -13,6 +13,13 @@ extremum is conditional on holding code 48 at `ss/wcs/typ`, where the pilot
 cannot distinguish codes 48 and 49. The full 45-corner, 256-code campaign
 and independent validation at limiting points remain open.
 
+**The pilot above predates the present core.** The core now has supply
+compensation (decision record 0011). Its
+[screen and partial real-bank check](records/20270101-035000-supcomp/record.md)
+are the evidence for it. In the replay commands below, `design/rcosc_core.spice`
+is the present core; check out `9fb587c` to regenerate the pilot's revised-core
+decks.
+
 **Every earlier frequency in `records/` is from an unsettled transient.** Those
 records started each run from the `.ic v(vc)=0` release and read a window 1 to
 128 µs later. The floating bottom plates of the switched-off trim units take

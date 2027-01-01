@@ -113,3 +113,35 @@ pairs; a delay capacitor; larger drive devices. None brought the subset inside
   too early. More bias current alone is not enough (about 0.25 % for 44 µA in an
   early-window screen).
 - `rcosc_enabled` has the same skewed high-comparator inverter.
+
+## Supply compensation (2027-01-01, later than everything above)
+
+The standalone core changes again:
+
+| Change | From | To | Purpose |
+|---|---|---|---|
+| Ladder end segments | `rhigh` only | plus diode-connected NMOS 0.22/1.5 (`vl`) and PMOS 0.66/1.5 (`vh`) | Their current rises steeply with supply, which widens the comparator window and offsets the delay effect |
+| Bias `rppd` length | 110 µm | 80 µm | Less comparator delay |
+| `R_tim` | `rppd` 50 µm | `rppd` 49 µm plus `rhigh` 2/0.96 µm | Negative tempco offsets the hot slowdown from the diodes |
+
+Every figure, pilot and extremum earlier in this record, the "Steady state"
+section included, is for the core **before** this change.
+
+An [ideal-capacitor screen](../../sim/held-code/records/20270101-035000-supcomp/record.md)
+(schematic, five joint corners, 1.08–1.32 V, −40 / 25 / 125 °C, trim held,
+bank replaced by one capacitor, error relative to 1.2 V / 25 °C) gives
+−2.99 / +3.25 % before and **−2.53 / +2.03 %** after. The screen is not a C5
+grade, and ±2.5 % is not met even in it.
+
+Tradeoffs: `vdd` current at 1.2 V / 25 °C rises from 75–91 to 93–112 µA. The
+window now depends on two weak-inversion devices whose mismatch, and whose
+leakage against the model, are not checked. The slow corners keep about −2.2 %
+at low supply. Drift was not re-attributed to devices, and the floating
+off-state nodes are unchanged.
+
+A [partial check on the real bank](../../sim/held-code/records/20270101-035000-supcomp/record.md)
+(seven supply/temperature points per corner, codes predicted and several steps
+high at three corners) measures drift of −2.83 / +1.90 % from each corner's own
+1.2 V / 25 °C point. At ss/bcs/wcs, with code 93 held from the 1.2 V / 25 °C
+calibration check, the provisional error at 1.08 V / −40 °C spans −2.655 %
+to −2.622 % relative to 16 MHz. **±2.5 % is not met.**

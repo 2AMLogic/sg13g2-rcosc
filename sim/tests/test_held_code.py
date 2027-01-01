@@ -1,5 +1,6 @@
 """Regression cases for the held-code calibration, steady-state bisection and C5 grade."""
 
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -10,15 +11,31 @@ from itertools import product
 from pathlib import Path
 from unittest import mock
 
-HERE = Path(__file__).resolve().parents[1]
-PILOT = HERE / "held-code/records/20261231-210000-52577ec"
-# Both the period-split and trim-bank benches have a script called analyze.py.
-# Reproduce this CLI's import path without changing the rest of discovery.
-with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", [str(HERE / "held-code"), str(PILOT), *sys.path]):
-    sys.modules.pop("analyze", None)
-    sys.modules.pop("make_requests", None)
-    import held_code as h
-    import pilot
+HELD = Path(__file__).resolve().parents[1] / "held-code"
+
+
+def load_held_script(path, **dependencies):
+    """Load one CLI by filename, keeping its imports and path changes local."""
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    script = importlib.util.module_from_spec(spec)
+    search_path = sys.path.copy()
+    with mock.patch.dict(sys.modules, dependencies):
+        try:
+            spec.loader.exec_module(script)
+        finally:
+            sys.path[:] = search_path
+    return script
+
+
+# Both the period-split and trim-bank benches import an analyze.py by name.
+# Resolve the trim-bank chain once, then share it with the record scripts.
+trim = {}
+for name in ("make_requests", "analyze", "core_campaign", "collect_core"):
+    trim[name] = load_held_script(HELD.parent / f"trim-bank/{name}.py", **trim)
+steady = load_held_script(HELD / "steady.py")
+h = load_held_script(HELD / "held_code.py", steady=steady, **trim)
+pilot = load_held_script(HELD / "records/20261231-210000-52577ec/pilot.py", held_code=h)
+attribution = load_held_script(HELD / "attribution.py", held_code=h)
 
 
 VDD = {"1.08": 1.08, "1.20": 1.2, "1.32": 1.32}
@@ -50,6 +67,24 @@ def transcript(runs):
         if values["count"] >= 21:
             text += "".join(f"{n} = {values[n]!r}\n" for n in h.steady.VALUES)
     return text + "STEADY_DONE\n"
+
+
+class HistoricalAttribution(unittest.TestCase):
+    def test_substitutions_require_the_original_timing_resistor(self):
+        core = h.BASE_CORE.read_text()
+        for edit in (attribution.ideal_resistor, attribution.step_window):
+            with self.subTest(edit=edit.__name__), self.assertRaisesRegex(ValueError, "single.*rppd"):
+                edit(core)
+
+    def test_original_resistor_is_idealized_or_shortened(self):
+        baseline = """XXRt drv cap 0 rppd w=0.5u l=78u m=1 b=0
+XXR1 vdd vh 0 rhigh w=0.5u l=88u m=1 b=0
+XXR2 vh vl 0 rhigh w=0.5u l=88u m=1 b=0
+XXR3 vl vss 0 rhigh w=0.5u l=88u m=1 b=0
+"""
+        self.assertEqual(attribution.ideal_resistor(baseline).splitlines()[0], "Rt drv cap 39.74k")
+        self.assertEqual(attribution.step_window(baseline).splitlines()[0],
+                         "XXRt drv cap 0 rppd w=0.5u l=50u m=1 b=0")
 
 
 class HeldCodeGrading(unittest.TestCase):
