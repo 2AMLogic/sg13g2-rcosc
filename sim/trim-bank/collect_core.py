@@ -12,6 +12,11 @@ from pathlib import Path
 import core_campaign as core
 
 EDGES = [f"{edge}{n}" for edge in ("rise", "fall") for n in (10, 20, 30)]
+# What a worker writes into unit.json for the PDK release pinned in toolchain.json.
+# The decks name their models through $PDK_ROOT, so the deck hash does not cover them.
+PINS = json.loads((Path(__file__).resolve().parents[1] / "toolchain.json").read_text())
+WORKER_PDK = {"variant": "ihp-sg13g2", "stamp_scheme": "store-version-sha256",
+              "stamp_sha256": hashlib.sha256(PINS["pdk_version"].encode()).hexdigest()}
 PROBES = ["i_rp", "i_cp", "i_sw", "tc7", "tf14"]
 
 
@@ -57,12 +62,30 @@ def check_result(result, name, digest):
         raise ValueError(f"{name}: incomplete unit or unexpected deck")
 
 
-def checked_streams(root, name, digest):
-    """Read both streams only from a successful unit with its matching deck copy."""
+def check_pdk(metadata, name, stamped):
+    """Refuse a unit that ran on another PDK, or that must name its PDK and does not."""
+    stamp = metadata.get("worker_pdk")
+    if stamp is None and not stamped:
+        return
+    if not isinstance(stamp, dict):
+        raise ValueError(f"{name}: no worker PDK stamp in unit.json")
+    for key, expected in WORKER_PDK.items():
+        if stamp.get(key) != expected:
+            raise ValueError(f"{name}: worker PDK {key} is {stamp.get(key)!r}, "
+                             f"not that of the pinned {PINS['pdk_version']}")
+
+
+def checked_streams(root, name, digest, stamped=False):
+    """Read both streams only from a successful unit with its matching deck copy.
+
+    Fleet units carry the PDK stamp of their worker, which must be the pinned one.
+    Single local runs have none; `stamped` refuses those too.
+    """
     metadata = json.loads((root / "unit.json").read_text())
     if not isinstance(metadata, dict):
         raise ValueError(f"{name}: expected an object in unit.json")
     check_result(metadata.get("result"), name, digest)
+    check_pdk(metadata, name, stamped)
     if sha((root / (name + ".spice")).read_bytes()) != digest:
         raise ValueError(f"{name}: executed deck hash mismatch")
     stdout = (root / "stdout.bin").read_bytes()

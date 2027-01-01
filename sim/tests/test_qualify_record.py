@@ -12,6 +12,7 @@ import io
 import json
 import re
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -47,7 +48,7 @@ def model_bisection(rest=-0.33, slope=0.01, rate=5e-3):
     """Runs of a node that drifts towards `rest`, taken with the deck's own rules."""
     runs = []
     while True:
-        starts, stopped = qualify.replay_bisection(runs)
+        starts, stopped = h.steady.replay_bisection(runs)
         if stopped:
             return runs
         x = starts[-1]
@@ -117,9 +118,19 @@ class DeckRules(Workspace):
         self.assertEqual(len(logs), 120)
         for log in logs:
             deck = (log.parent / f"{log.parent.name}.spice").read_text()
-            self.assertIn(qualify.LEGACY_STOP, deck)
+            self.assertIn(h.steady.LEGACY_STOP, deck)
             self.assertEqual(qualify.deck_agreement(log.read_text(errors="replace"), deck), [],
                              log.parent.name)
+
+    def test_the_pilots_archived_bisections_follow_their_own_decks(self):
+        extract(PILOT / "evidence.tar.xz", self.work)
+        outer = set()
+        for log in sorted(self.work.glob("**/out/*/stdout.bin")):
+            text, deck = log.read_text(errors="replace"), (log.parent / f"{log.parent.name}.spice").read_text()
+            if "echo STEADY_RUN" in deck:
+                outer.add(re.search(r"^let xlo = (\S+)$", deck, re.MULTILINE)[1])
+                self.assertEqual(qualify.deck_agreement(text, deck), [], log.parent.name)
+        self.assertEqual(outer, {"-0.6", "-0.9"})
 
     DECK = h.steady.control(1.2)
 
@@ -136,14 +147,38 @@ class DeckRules(Workspace):
         moved[3]["x"] += 0.01
         self.assertIn("start voltages", qualify.deck_agreement(transcript(moved), self.DECK)[-1])
 
+    def test_the_outer_starts_are_those_of_the_deck_that_ran(self):
+        # The first pilot searched from -0.6 V (record 20261231-210000-52577ec).
+        earlier = self.DECK.replace("let xlo = -0.9", "let xlo = -0.6")
+        runs = [run(h.F_TARGET * (1 - 2e-5), -0.6, 1e-3), run(h.F_TARGET * (1 + 2e-5), -0.1, -1e-3)]
+        self.assertEqual(h.steady.replay_problems(runs, earlier), [])
+        self.assertIn("start voltages", h.steady.replay_problems(runs, self.DECK)[0])
+        # ngspice printed -0.373438 where Python rounds the same start to -0.373437.
+        for error, accepted in ((1e-6, True), (1e-5, False)):
+            moved = [runs[0], dict(runs[1], x=-0.1 + error)]
+            self.assertEqual(h.steady.replay_problems(moved, earlier) == [], accepted)
+        self.assertRaisesRegex(ValueError, "outer starts", h.steady.replay_problems, runs, "* no deck\n")
+
+    def test_either_side_may_come_first_when_the_gaps_are_equal(self):
+        # The middle start -0.5 V shows no drift: 0.4 V are left on both sides.
+        low, high, middle = (run(h.F_TARGET * (1 + f), x, drift) for f, x, drift in
+                             ((-1e-3, -0.9, 1e-3), (1e-3, -0.1, -1e-3), (0, -0.5, 0)))
+        for x, accepted in ((-0.7, True), (-0.3, True), (-0.5, False), (-0.6, False)):
+            starts, _ = h.steady.replay_bisection([low, high, middle, run(h.F_TARGET, x)])
+            self.assertEqual(starts[3] == x, accepted, x)
+        # Unequal gaps leave no choice.
+        rising = run(h.F_TARGET * (1 - 5e-4), -0.7, 1e-3)
+        for x in (-0.3, -0.6):
+            self.assertEqual(h.steady.replay_bisection([low, high, middle, rising, run(h.F_TARGET, x)])[0][4], -0.3)
+
     def test_a_first_run_without_drift_is_followed_by_the_other_start(self):
         # Neither start moves: too slow to resolve, and the two nodes stay apart.
         runs = model_bisection(rate=1e-9)
         self.assertEqual([r["x"] for r in runs], [h.steady.X_LOW, h.steady.X_HIGH])
         self.assertEqual(h.steady.bound(runs, 1.2), {"status": "unbracketed"})
-        self.assertNotIn(qualify.LEGACY_STOP, self.DECK)
+        self.assertNotIn(h.steady.LEGACY_STOP, self.DECK)
         # The earlier deck stopped after the first of them.
-        legacy = self.DECK + qualify.LEGACY_STOP
+        legacy = self.DECK + h.steady.LEGACY_STOP
         self.assertEqual(qualify.deck_agreement(transcript(runs[:1]), legacy), [])
         self.assertIn("its rules continue", qualify.deck_agreement(transcript(runs[:1]), self.DECK)[0])
         self.assertIn("its rules stop after 1", qualify.deck_agreement(transcript(runs), legacy)[0])
@@ -254,8 +289,103 @@ class LongRuns(unittest.TestCase):
             moved = text.replace(line, f"qr{i}  =  {float(line.split()[-1]) + (1e-10 if i < 20 else 2e-6)!r}")
             self.assertRaisesRegex(ValueError, "not those of its frequency", qualify.long_runs, moved, self.STARTS)
 
+    def test_end_windows_that_read_the_same_cycles_are_refused(self):
+        # The oscillation starts after the last window opens: each `meas` waits for
+        # the same first rise, and a drifting plate would show no movement.
+        text, last = self.log(), len(self.STARTS) - 1
+        value = lambda name: re.search(rf"^{name}\s*=\s*(.*)$", text, re.MULTILINE)[1]
+        collapsed = text
+        for k in range(last - qualify.TAIL_WINDOWS + 1, last):
+            for kind in "abcn":
+                collapsed = re.sub(rf"^q{kind}{k}\s*=.*$", f"q{kind}{k}  =  {value(f'q{kind}{last}')}",
+                                   collapsed, flags=re.MULTILINE)
+        self.assertRaisesRegex(ValueError, "was not taken at 9.5 us", qualify.long_runs, collapsed, self.STARTS)
+
+    def test_no_run_is_generated_that_is_too_long_to_resolve_settlement(self):
+        self.assertEqual(qualify.window_starts(1000)[-1], 1000 - qualify.LAST_START_US)
+        for deck in (qualify.release_deck, qualify.hold_deck):
+            self.assertRaisesRegex(ValueError, "steps of 10 ns", deck, h.BASE_CORE.read_text(), *POINT, 1030)
+
     def test_no_long_run_is_not_an_error(self):
         self.assertEqual(qualify.long_runs("STEADY_DONE\nLONG_DONE\n", self.STARTS), [])
+
+
+class WindowTiming(unittest.TestCase):
+    """Two averages show a drift only if they were taken at their two times."""
+
+    CYCLE = 62.5e-9
+
+    def test_a_window_opens_within_a_cycle_of_its_start_and_spans_16(self):
+        def on_time(opens, span):
+            first = 3.5e-6 + opens * self.CYCLE
+            return h.steady.on_time(3.5, first, first + span * self.CYCLE, self.CYCLE)
+        for opens, span in ((0.01, 16), (1, 16), (0.5, 15.9), (0.5, 16.1)):
+            self.assertTrue(on_time(opens, span), (opens, span))
+        # Early, late by a cycle, late by the spacing of the windows, a pause inside.
+        for opens, span in ((-0.5, 16), (1.5, 16), (40, 16), (0.5, 17), (0.5, 15), (0.5, 30)):
+            self.assertFalse(on_time(opens, span), (opens, span))
+
+    def test_the_windows_are_those_of_the_deck_that_ran(self):
+        deck = h.steady.control(1.2)
+        self.assertEqual(h.steady.window_starts(deck), (h.steady.EARLY_US, h.steady.LATE_US))
+        earlier = deck.replace("TD=3.5u", "TD=1u").replace("TD=6u", "TD=3.5u")
+        self.assertEqual(h.steady.window_starts(earlier), (1, 3.5))
+        self.assertRaisesRegex(ValueError, "expected one early window", h.steady.window_starts, "* no deck\n")
+        # Windows of the earlier deck are not taken for those of this one.
+        log = transcript(bracket())
+        self.assertNotIn("mistimed", h.steady.read_runs(log)[0])
+        self.assertTrue(all(r["mistimed"] for r in h.steady.read_runs(log, h.steady.window_starts(earlier))))
+
+
+@unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+class DelayedOscillation(unittest.TestCase):
+    """A slowly relaxing oscillator whose output appears only after the windows open."""
+
+    HEAD = ("late start\n.option reltol=1e-4 abstol=1e-12 vntol=1e-8 chgtol=1e-15\n{cards}"
+            ".save v(out) v(boff)\n.control\n")
+
+    def ngspice(self, cards, control):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "late.spice").write_text(
+                self.HEAD.format(cards=cards) + control + "quit\n.endc\n.end\n")
+            return subprocess.run(["ngspice", "-b", "late.spice"], cwd=tmp, text=True,
+                                  capture_output=True, check=True, timeout=300).stdout
+
+    def test_two_starts_that_read_one_set_of_cycles_have_not_met(self):
+        def runs(gate):
+            log = self.ngspice(f""".param x0=-0.9 f0=16meg tau=20u df=20k
+.func phase(t) {{ 6.283185307179586*(f0*t+df*tau*(1-exp(-t/tau))) }}
+Bout out 0 v={gate}*(0.6+0.6*sin(phase(time)))
+Bplate boff 0 v=0.18+0.04*exp(-time/tau)-0.27*cos(phase(time))+(x0+0.05)*exp(-time/0.2u)
+""", h.steady.control(1.2))
+            return h.steady.read_runs(log)
+        late = runs("(time > 6.035u)")
+        self.assertEqual([r["early"] - r["late"] for r in late], [0, 0])
+        self.assertEqual(h.steady.bound(late, 1.2), {"status": "mistimed_windows"})
+        # Without the check the two starts pass for one equilibrium, above 16 MHz.
+        believed = h.steady.bound([{k: v for k, v in r.items() if k != "mistimed"} for r in late], 1.2)
+        self.assertEqual(believed["status"], "converged")
+        self.assertGreater(believed["f_low"], h.F_TARGET * 1.0007)
+        # With the output on throughout, the same plate falls 3.8 mV.
+        whole = runs("1")
+        self.assertAlmostEqual(whole[0]["late"] - whole[0]["early"], -3.829e-3, delta=1e-6)
+        self.assertEqual(h.steady.bound(whole, 1.2), {"status": "unbracketed"})
+
+    def test_a_release_whose_end_windows_coincide_is_no_evidence(self):
+        starts = qualify.window_starts(30)
+        def log(gate):
+            return self.ngspice(f""".param t0=1.9515e-05 f0=16016016.016016014 tau=5e-06 df=300 d0=0.0003
+.func dt(t) {{ t-t0 }}
+.func phase(t) {{ 6.283185307179586*(f0*(t-t0)+df*tau*(1-exp(-dt(t)/tau))) }}
+Bout out 0 v={gate}*(0.6+0.6*sin(phase(time)))
+Bplate boff 0 v=0.18+d0*exp(-dt(time)/tau)-0.27*cos(phase(time))
+""", "set numdgt=15\nset measureprec=15\ntran 0.1n 30u 0 0.1n\necho LONG_RUN release 0\n"
+                + qualify.window_cards(starts, 1.2) + "echo LONG_DONE\n")
+        late = log("(time > 27.5u)")
+        self.assertEqual(len(set(re.findall(r"^qa\d+\s*=\s*(\S+)", late, re.MULTILINE))), 1)
+        self.assertRaisesRegex(ValueError, "was not taken at", qualify.long_runs, late, starts)
+        whole, = qualify.long_runs(log("1"), starts)
+        self.assertIs(qualify.tail(whole, 1.2)["settled"], False)
 
 
 # End windows that ngspice 47 measured (start in us, qa, qb, average, and the two
@@ -857,17 +987,17 @@ class RecordReplay(unittest.TestCase):
 
     PAIR = "ff-wcs-typ-052-1.20-+025", "ff-wcs-typ-053-1.20-+025"
 
-    def reported(self, edit=str, metadata=None):
-        """The second request's ff/wcs/typ holds, with one unit edited."""
+    def reported(self, edit=str, metadata=None, kind="hold"):
+        """The second request's ff/wcs/typ holds (and releases), with one unit edited."""
         with tempfile.TemporaryDirectory() as tmp:
             work, out = Path(tmp) / "work", Path(tmp) / "o"
             work.mkdir()
             for path in (self.work / "qualify-retimed").iterdir():
                 if path.is_file():
                     shutil.copy(path, work)
-            for point in self.PAIR:
-                shutil.copytree(self.work / f"qualify-retimed/out/hold-{point}", work / f"out/hold-{point}")
-            log = work / f"out/hold-{self.PAIR[1]}/stdout.bin"
+            for unit in {f"{k}-{point}" for k in ("hold", kind) for point in self.PAIR}:
+                shutil.copytree(self.work / "qualify-retimed/out" / unit, work / "out" / unit)
+            log = work / f"out/{kind}-{self.PAIR[1]}/stdout.bin"
             log.write_text(edit(log.read_text(errors="replace")))
             if metadata is not None:
                 log.with_name("unit.json").write_text(json.dumps(metadata))
@@ -884,6 +1014,58 @@ class RecordReplay(unittest.TestCase):
                 self.assertEqual(list(summary["units"]["failed"]), [bad])
                 self.assertEqual((summary["units"]["measured"], rows), (1, {good}))
                 self.assertIn("hold", summary["points"][self.PAIR[0]])
+
+    def stamped(self, unit, **stamp):
+        metadata = json.loads((unit / "unit.json").read_text())
+        return dict(metadata, worker_pdk=dict(metadata["worker_pdk"], **stamp))
+
+    def test_a_unit_of_another_pdk_fails_alone(self):
+        good, bad = (f"hold-{point}" for point in self.PAIR)
+        unit = self.work / "qualify-retimed/out" / bad
+        unstamped = {k: v for k, v in self.stamped(unit).items() if k != "worker_pdk"}
+        for metadata, reason in ((self.stamped(unit, stamp_sha256="0" * 64), "worker PDK stamp_sha256"),
+                                 (self.stamped(unit, variant="other"), "worker PDK variant"),
+                                 (unstamped, "no worker PDK stamp")):
+            with self.subTest(reason=reason):
+                summary, rows = self.reported(metadata=metadata)
+                self.assertEqual(list(summary["units"]["failed"]), [bad])
+                self.assertIn(reason, summary["units"]["failed"][bad])
+                self.assertEqual((rows, summary["ordering"]), ({good}, []))
+
+    def test_a_grid_point_of_another_pdk_is_not_counted(self):
+        bad = "fs-bcs-bcs-155-1.08--015"
+        with tempfile.TemporaryDirectory() as tmp:
+            work, out = Path(tmp) / "bank", Path(tmp) / "o"
+            shutil.copytree(self.work / "bank", work)
+            unit = work / "known/out" / bad
+            (unit / "unit.json").write_text(json.dumps(self.stamped(unit, stamp_sha256="0" * 64)))
+            with contextlib.redirect_stderr(io.StringIO()):
+                bank.report(work, self.work / "qualify", out)
+            summary = json.loads((out / "bank-summary.json").read_text())
+            self.assertEqual(list(summary["known_units_without_a_row"]), [bad])
+            self.assertIn("worker PDK", summary["known_units_without_a_row"][bad])
+            partial, whole = summary["corners"]["fs-bcs-bcs"]["held"]
+            self.assertEqual((partial["code"], partial["bounded"], partial["not_run"]), (155, 23, [bad]))
+            self.assertFalse(partial["0.025"]["all_24_inside"])
+            self.assertEqual(whole, self.bank["corners"]["fs-bcs-bcs"]["held"][1])
+
+    def test_a_release_whose_end_windows_coincide_orders_no_codes(self):
+        def ordered(summary):
+            entry, = [p for p in summary["ordering"] if p["corner"] == "ff-wcs-typ"]
+            return entry["release"] and entry["release"]["nearest"], entry["hold"]["nearest"]
+        summary, _ = self.reported(kind="rel")
+        self.assertEqual((summary["units"]["failed"], ordered(summary)), ({}, ([53], [53])))
+        last = len(qualify.window_starts(240)) - 1
+        def collapse(text):
+            for k in range(last - qualify.TAIL_WINDOWS + 1, last):
+                for kind in "abcn":
+                    line = re.search(rf"^q{kind}{last}(\s*=.*)$", text, re.MULTILINE)[1]
+                    text = re.sub(rf"^q{kind}{k}\s*=.*$", f"q{kind}{k}{line}", text, flags=re.MULTILINE)
+            return text
+        summary, _ = self.reported(collapse, kind="rel")
+        self.assertEqual(list(summary["units"]["failed"]), [f"rel-{self.PAIR[1]}"])
+        self.assertIn("was not taken at 229.5 us", summary["units"]["failed"][f"rel-{self.PAIR[1]}"])
+        self.assertEqual(ordered(summary), (None, [53]))
 
     def test_a_hold_with_wrong_bisection_starts_cannot_order_codes(self):
         good, bad = (f"hold-{point}" for point in self.PAIR)
@@ -1017,16 +1199,16 @@ class RecordReplay(unittest.TestCase):
         for name, (status, count, legacy) in cases.items():
             with self.subTest(name=name):
                 log, deck = ((probe / f"{name}.{kind}").read_text(errors="replace") for kind in ("log", "spice"))
-                runs = h.steady.read_runs(log)
+                runs = h.steady.read_runs(log, h.steady.window_starts(deck))
                 self.assertEqual((h.steady.bound(runs, 1.32)["status"], len(runs)), (status, count))
-                self.assertEqual(qualify.LEGACY_STOP in deck, legacy)
+                self.assertEqual(h.steady.LEGACY_STOP in deck, legacy)
                 self.assertEqual(qualify.deck_agreement(log, deck), [])
         # The same netlist and point, old stop rule and new: only that statement differs.
         old, new = ((probe / f"{name}ff-wcs-bcs-052-1.32-+125.spice").read_text().splitlines()
                     for name in ("legacy-", ""))
         changed = [(a, b) for a, b in zip(old, new) if a != b]
         self.assertEqual(len(old), len(new))
-        self.assertEqual([a.strip() for a, _ in changed], [qualify.LEGACY_STOP])
+        self.assertEqual([a.strip() for a, _ in changed], [h.steady.LEGACY_STOP])
         inverted = h.steady.read_runs((probe / "legacy-ff-wcs-typ-052-1.32-+125.log").read_text(errors="replace"))
         self.assertGreater(inverted[0]["late"], inverted[1]["late"])
 

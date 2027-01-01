@@ -80,6 +80,13 @@ not rise and reported such a point `unbracketed`.
 | `unbracketed` | neither a bracket nor two starts that met; no frequency |
 | `insufficient_cycles` | 1–20 rises in the late window; no frequency |
 | `no_oscillation` | no rises in the late window; no frequency |
+| `mistimed_windows` | a plate average was not taken at its intended time; no frequency |
+
+`meas` waits for the first rise after a window's start, however late it comes.
+If the oscillation begins late, both averages can read the same cycles and the
+plate then appears not to move. Collection therefore reads the crossing times:
+a window must open within 1.25 cycles of its start and its average must span
+16 ± 0.25 cycles.
 
 Collection recomputes the interval from the retained runs and rejects a row
 that disagrees with it. It checks every pair more than 1 mV apart for a
@@ -93,6 +100,12 @@ still has 256 switched-off units.
 ngspice keeps seven digits of a `meas` result in the vector it creates. The
 deck's decisions and the collector both use those seven digits, so they agree;
 the rounding moves a 20-cycle period by at most 0.4 ppm.
+
+Collection also repeats the deck's decisions from the retained runs and refuses
+a unit whose start voltages or stop differ. The decks name their models through
+`$PDK_ROOT`, which the deck hash does not cover, so each unit must carry the
+worker's stamp of the PDK release pinned in [`toolchain.json`](../toolchain.json).
+A unit without a stamp (a local run) is refused as well.
 
 **What has been checked.** The
 [qualification record](records/20270101-123000-qualify/record.md) compares the
@@ -148,7 +161,10 @@ transient from the release with only `v(vc)=0` set, the bisection deck followed
 by long transients from its two final bracket edges, and the plain bisection.
 Its report compares each estimate with the runs that did not use it, replays
 the deck's start voltages and stop from what the collector read, and lists
-units the fleet did not return.
+units the fleet did not return. A release or hold with any window not taken at
+its intended time fails as a unit. Runs beyond 1 ms are not generated: the
+edges passed to the plate averages would be cut to steps of 10 ns, which allows
+a correction of millivolts against the 64 µV limit for settlement.
 
 ```sh
 R=sim/held-code/records/20270101-123000-qualify

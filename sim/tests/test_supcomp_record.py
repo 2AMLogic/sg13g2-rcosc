@@ -49,9 +49,14 @@ class RecordImports(unittest.TestCase):
                 self.assertIs(sys.modules[name], other[name])
 
 
+def stand_in_deck(name):
+    """A deck as far as the collectors read it: its windows and its stop rule."""
+    return f"* {name}\n".encode() + h.steady.control(1.2).encode()
+
+
 def install(directory, name, stdout, deck=None, result=None):
     """One completed klt unit, deck copy included, as the collectors expect it."""
-    deck = deck if deck is not None else f"* {name}\n".encode()
+    deck = deck if deck is not None else stand_in_deck(name)
     (directory / f"{name}.spice").write_bytes(deck)
     unit = directory / "out" / name
     unit.mkdir(parents=True, exist_ok=True)
@@ -60,7 +65,8 @@ def install(directory, name, stdout, deck=None, result=None):
     (unit / "stderr.bin").write_bytes(b"")
     passing = dict(id=name, status="pass", deck_sha256=h.collector.sha(deck),
                    timed_out=False, exit_code=0, missing_outputs=[])
-    (unit / "unit.json").write_text(json.dumps({"result": {**passing, **(result or {})}}))
+    (unit / "unit.json").write_text(json.dumps(
+        {"result": {**passing, **(result or {})}, "worker_pdk": h.collector.WORKER_PDK}))
 
 
 class ConfirmReport(unittest.TestCase):
@@ -92,7 +98,7 @@ class ConfirmReport(unittest.TestCase):
                 if label == "priority":  # rest/ was generated and never submitted
                     install(directory, name, transcript(runs), result=(results or {}).get(name))
                 else:
-                    (directory / f"{name}.spice").write_text(f"* {name}\n")
+                    (directory / f"{name}.spice").write_bytes(stand_in_deck(name))
             (directory / "request.json").write_text(json.dumps({"decks": decks}))
 
     def summary(self):

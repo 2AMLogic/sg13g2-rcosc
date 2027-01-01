@@ -61,12 +61,21 @@ def row(name, runs):
 
 
 def transcript(runs):
+    """What a deck of the present steady.py prints for these runs, half a cycle into each window."""
     text = ""
     for k, values in enumerate(runs):
         text += f"STEADY_RUN {k} {values['x']} {values['count']}\n"
         if values["count"] >= 21:
+            cycle = values["period"] / 20
+            for name, start in (("early", h.steady.EARLY_US), ("late", h.steady.LATE_US)):
+                first = start * 1e-6 + cycle / 2
+                text += f"{name}a  =  {first!r}\n{name}b  =  {first + 16 * cycle!r}\n"
             text += "".join(f"{n} = {values[n]!r}\n" for n in h.steady.VALUES)
     return text + "STEADY_DONE\n"
+
+
+# A unit's deck as far as the collectors read it: its windows and its stop rule.
+DECK = "* example\n" + h.steady.control(1.2)
 
 
 class HistoricalAttribution(unittest.TestCase):
@@ -245,7 +254,10 @@ class HeldCodeCollector(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.w = Path(tmp.name)
-        self.install_unit("tt-typ-typ-061-1.20-+025", b"example\n", transcript(bracket()).encode())
+        # Both outer starts, and a span the deck stops at.
+        self.runs = [dict(run(x=x, drift=drift), period=r["period"])
+                     for x, drift, r in zip((h.steady.X_LOW, h.steady.X_HIGH), (1e-3, -1e-3), bracket())]
+        self.install_unit("tt-typ-typ-061-1.20-+025", DECK.encode(), transcript(self.runs).encode())
 
     def install_unit(self, name, deck, stdout, stderr=b""):
         self.name = name
@@ -264,8 +276,9 @@ class HeldCodeCollector(unittest.TestCase):
         (self.unit / "stderr.bin").write_bytes(stderr)
         self.csv = self.w / "rows.csv"
 
-    def write_unit(self, result):
-        (self.unit / "unit.json").write_text(json.dumps({"result": result}))
+    def write_unit(self, result, **stamp):
+        (self.unit / "unit.json").write_text(json.dumps(
+            {"result": result, "worker_pdk": dict(h.collector.WORKER_PDK, **stamp)}))
 
     def test_worker_status_diagnostics_and_executed_deck_are_mandatory(self):
         h.collect(self.w, self.csv)
@@ -289,13 +302,45 @@ class HeldCodeCollector(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             h.collect(self.w, self.csv)
 
+    def test_a_unit_of_another_pdk_or_of_none_is_refused(self):
+        h.collect(self.w, self.csv)
+        for stamp in (dict(stamp_sha256="0" * 64), dict(variant="ihp-sg13cmos5l"), dict(stamp_scheme="other")):
+            self.write_unit(self.result, **stamp)
+            with self.subTest(stamp=stamp), self.assertRaisesRegex(ValueError, "worker PDK"):
+                h.collect(self.w, self.csv)
+        (self.unit / "unit.json").write_text(json.dumps({"result": self.result}))
+        with self.assertRaisesRegex(ValueError, "no worker PDK stamp"):
+            h.collect(self.w, self.csv)
+        # The shared reader still takes a local run, which has no worker.
+        h.collector.checked_streams(self.unit, self.name, self.result["deck_sha256"])
+
+    def test_the_campaign_collector_replays_the_decks_decisions(self):
+        (self.unit / "stdout.bin").write_text(transcript(self.runs[:1]))
+        with self.assertRaisesRegex(ValueError, "its rules continue at -0.1 V"):
+            h.collect(self.w, self.csv)
+
+    def test_a_late_window_leaves_a_row_without_a_frequency(self):
+        cycle = self.runs[0]["period"] / 20
+        log = transcript(self.runs)
+        first = h.steady.EARLY_US * 1e-6 + cycle / 2
+        for late in (cycle, 40 * cycle):
+            shifted = log.replace(f"earlya  =  {first!r}", f"earlya  =  {first + late!r}", 1)
+            self.assertNotEqual(shifted, log)
+            shifted = shifted.replace(f"earlyb  =  {first + 16 * cycle!r}", f"earlyb  =  {first + late + 16 * cycle!r}", 1)
+            (self.unit / "stdout.bin").write_text(shifted)
+            h.collect(self.w, self.csv)
+            self.assertEqual(h.assess(h.read(self.csv)[0]), ("mistimed_windows", None))
+        h.make_row(self.name, log, DECK)
+        with self.assertRaisesRegex(ValueError, "one finite earlyb"):
+            h.make_row(self.name, log.replace("earlyb", "gone"), DECK)
+
     def test_rejects_truncated_nonfinite_and_out_of_sequence_transcripts(self):
         good = transcript(bracket())
         for log in (good.replace("STEADY_DONE", ""), good.replace("lo11 = 0.0", "lo11 = nan", 1),
                     good.replace("late =", "gone =", 1), good.replace("STEADY_RUN 1", "STEADY_RUN 3"),
                     "STEADY_DONE\n"):
             with self.assertRaises(ValueError):
-                h.make_row(self.name, log)
+                h.make_row(self.name, log, DECK)
 
     def test_all_drift_bounds_must_admit_a_common_equilibrium(self):
         # The nodes are within 1 mV, where the monotonicity check allows noise.
@@ -303,7 +348,7 @@ class HeldCodeCollector(unittest.TestCase):
         last = [run(16e6, -0.3001, 1e-3), run(16e6, -0.3000, -1e-3)]
         for earlier in (run(16.008e6, -0.3002, 1e-3), run(16e6, -0.3002, -1e-3)):
             with self.subTest(earlier=earlier["period"]), self.assertRaisesRegex(ValueError, "inverted"):
-                h.make_row(self.name, transcript([earlier, *last]))
+                h.make_row(self.name, transcript([earlier, *last]), DECK)
 
     @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
     def test_collects_generated_slow_endpoint_with_its_off_group(self):

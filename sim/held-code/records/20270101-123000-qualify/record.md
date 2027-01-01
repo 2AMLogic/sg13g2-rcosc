@@ -146,6 +146,19 @@ and the maximum correction at 1.20 V is 6.50 µV. The report discards the fit
 and rejects settlement, so the still-moving frequency cannot pick the wrong
 code.
 
+*Window times.* `meas` takes the first rise after a window's start, however
+late it comes, so an oscillation that begins late can give several windows the
+same cycles and a plate that appears not to move. The collector checks the
+printed crossings of every window of every run: it must open within 1.25 cycles
+of its start, and its average must span 16 ± 0.25 cycles. A bisection that
+fails has the status `mistimed_windows` and no frequency; a release or hold
+that fails is a failed unit. **No run here fails.** Over the 1,959 bisection
+runs and all the long runs, every window opened within one cycle of its start,
+and the spans were within 0.08 cycles of 16. Two ngspice 47 regressions
+(`DelayedOscillation`) cover an output that appears at 6.035 µs in the
+bisection and at 27.5 µs in a 30 µs release. Without the check the first was
+`converged` at 16.0127 to 16.0159 MHz for a 16 MHz equilibrium.
+
 Three kinds of figure are kept apart below: the **mean of a run's five end
 windows**, the **worst single end window** of a release run, and for held runs
 the **worst single window** from the one the bisection reads to the end.
@@ -624,8 +637,10 @@ and `last-window-cycles.csv`. The committed `*-retimed.*` files come from the
 second. Reviews added checks on both ends of each held interval, single-window
 extrema, verification of the repeated edges and a settlement test that allows
 for rounded window times. A further review added the independent limit on the
-correction to net movement and excluded units that disagree with replay. Both
-summaries were regenerated from the original archive. The same seven releases
+correction to net movement and excluded units that disagree with replay. The
+last one added the check of window times and requires each unit's worker PDK
+stamp to be that of the pinned 0.3.0 (all 233 are); neither changed a table.
+Both summaries were regenerated from the original archive. The same seven releases
 settle, one earlier rejection is unresolved, and the frequencies, nearest
 codes, CSV files and bank summary are unchanged.
 `sim/tests/test_qualify_record.py` replays all three and compares
@@ -684,7 +699,10 @@ of −0.276470 and −0.276632 V.
 - **No independent transient reaches a cold or slow steady state.** A release
   run would need milliseconds there: after 240 µs at −40 °C the plate was
   still 0.37 to 0.39 V from where the bisection puts it and moving 105 to
-  210 µV/µs (drift fitted with the edge rounding removed). A millisecond is one to two hours of one core. Until one is run,
+  210 µV/µs (drift fitted with the edge rounding removed). A millisecond is one
+  to two hours of one core. `qualify.py` generates nothing longer: beyond 1 ms the edges passed to the plate averages are cut to steps of
+  10 ns, and the possible correction is millivolts against the 64 µV limit. A
+  longer release needs averages that do not pass times through `$&`. Until one is run,
   or the steady state is found some other way, −40 °C and the ss and sf
   corners rest on the hold check.
 - What the faster transient in the 1 µs window is was not probed, and that

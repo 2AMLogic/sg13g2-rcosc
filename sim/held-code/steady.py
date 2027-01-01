@@ -44,6 +44,10 @@ STOP_US = 9.5
 AVERAGED_CYCLES = 16
 LEVELS = tuple(f"{level}{i}" for i in range(WINDOW) for level in ("lo", "hi"))
 VALUES = ("early", "late", "period", *LEVELS)
+# A window opens at the first rise after its start, so within one cycle of it, and
+# its average spans 16 cycles. Slack for a cycle that differs from the mean of the
+# late window; the 1,959 archived runs need none for the start and 0.08 for the span.
+TIMING_SLACK = 0.25
 
 
 def control(vdd, step="0.1n"):
@@ -151,8 +155,34 @@ echo STEADY_DONE
 """
 
 
-def read_runs(log):
-    """Parse every attempted run, including windows with too few rises."""
+def window_starts(deck):
+    """Where this deck starts its early and its late window (us)."""
+    starts = []
+    for name in ("early", "late"):
+        found = set(re.findall(rf"^\s*meas tran {name}a WHEN \S+ RISE=1 TD=(\S+)u$", deck, re.MULTILINE))
+        if len(found) != 1:
+            raise ValueError(f"expected one {name} window in the bisection deck")
+        starts.append(float(found.pop()))
+    return tuple(starts)
+
+
+def on_time(start_us, first, last, cycle):
+    """Whether a 16-cycle average from `first` to `last` (s) was taken where it was asked for.
+
+    `meas` waits for the first rise after the start however long that takes. If the
+    oscillation begins late, or pauses, windows with different starts can read the
+    same cycles, and the node then appears not to move between them.
+    """
+    return (cycle > 0 and 0 <= first - start_us * 1e-6 <= (1 + TIMING_SLACK) * cycle
+            and abs((last - first) / cycle - AVERAGED_CYCLES) <= TIMING_SLACK)
+
+
+def read_runs(log, starts=(EARLY_US, LATE_US)):
+    """Parse every attempted run, including windows with too few rises.
+
+    `starts` are the windows of the deck that ran (window_starts). A run with a
+    window taken at another time is marked `mistimed` and has no usable drift.
+    """
     body, done, _ = log.partition("STEADY_DONE")
     if not done:
         raise ValueError("unfinished bisection")
@@ -169,6 +199,15 @@ def read_runs(log):
                 if len(hits) != 1 or not math.isfinite(float(hits[0])):
                     raise ValueError(f"expected one finite {name}")
                 run[name] = float(hits[0])
+            edges = []
+            for name in ("earlya", "earlyb", "latea", "lateb"):
+                hits = re.findall(rf"^{name}\s*=\s*(\S+)\s*$", text, re.MULTILINE)
+                if len(hits) != 1 or not math.isfinite(float(hits[0])):
+                    raise ValueError(f"expected one finite {name}")
+                edges.append(float(hits[0]))
+            if not all(on_time(start, *edges[2 * i:2 * i + 2], run["period"] / WINDOW)
+                       for i, start in enumerate(starts)):
+                run["mistimed"] = True
         runs.append(run)
     if not runs:
         raise ValueError("no bisection runs")
@@ -194,6 +233,8 @@ def bound(runs, vdd):
             return dict(status="insufficient_cycles")
         if not run["period"] > 0:
             raise ValueError("invalid period")
+        if run.get("mistimed"):
+            return dict(status="mistimed_windows")
         drift = run["late"] - run["early"]
         if drift > DRIFT_FLOOR:
             rising.append(run)
@@ -243,3 +284,79 @@ def settled_pair(runs):
             or abs(high["late"] - low["late"]) > DRIFT_FLOOR):
         return None
     return low, high
+
+
+# Decks before record 20270101-123000-qualify gave up after a first run that
+# did not rise. The replay applies the rule of the deck that ran.
+LEGACY_STOP = "if ((k = 0) and (flo = 0)) or ((k = 1) and (fhi = 0))"
+
+
+def replay_bisection(runs, legacy=False, outer=(X_LOW, X_HIGH), limit=MAX_RUNS):
+    """Repeat the deck's decisions on the collected runs.
+
+    Mirrors the loop of control() statement for statement, on the values
+    the collector read (read_runs), which are the deck's own vectors.
+    Returns the start voltages the deck must use, one per run it must make, and
+    whether its rules have stopped. While they have not, the last start is the
+    one the next run must use.
+    """
+    (xlo, xhi), flo, fhi = outer, 0.0, 0.0
+    dead, dlo, dhi = False, 0.0, 0.0
+    starts = []
+    for k in range(limit):
+        x = (xlo + xhi) / 2
+        if dead:
+            lower, upper, excess = (xlo + dlo) / 2, (dhi + xhi) / 2, (dlo - xlo) - (xhi - dhi)
+            x = lower if excess > 0 else upper
+            # The last bit decides between equal gaps, and not always as it does here.
+            if abs(excess) < 1e-9 and k < len(runs):
+                x = min(lower, upper, key=lambda start: abs(start - runs[k]["x"]))
+        if k < 2:
+            x = (xlo, xhi)[k]
+        starts.append(float(f"{x:g}"))  # `alterparam x0 = $&x` passes six digits
+        if k >= len(runs):
+            return starts, False
+        run = runs[k]
+        stop = run["count"] < WINDOW + 1
+        if not stop:
+            drift, f = run["late"] - run["early"], WINDOW / run["period"]
+            if drift > DRIFT_FLOOR:
+                xlo, flo = x, f
+            elif drift < -DRIFT_FLOOR:
+                xhi, fhi = x, f
+            else:
+                dlo, dhi = (x, x) if not dead else (min(dlo, x), max(dhi, x))
+                dead = True
+        if (k == 1 and (flo == 0 or fhi == 0)) or (legacy and k == 0 and flo == 0):
+            stop = True
+        if flo > 0 and fhi > 0 and fhi / flo - 1 <= TOLERANCE:
+            stop = True
+        if dead and dlo - xlo <= MIN_GAP and xhi - dhi <= MIN_GAP:
+            stop = True
+        if stop:
+            break
+    return starts, True
+
+
+def replay_problems(runs, deck):
+    """Check the starts and stop against the runs used for the frequency interval.
+
+    The outer starts and the largest number of runs are the deck's own: the first
+    pilot's decks began at -0.6 V and made at most 14.
+    """
+    rules = [re.findall(pattern, deck, re.MULTILINE) for pattern in
+             (r"^let xlo = (\S+)$", r"^let xhi = (\S+)$", r"^while \(k < (\d+)\) and \(stop = 0\)$")]
+    if [len(found) for found in rules] != [1, 1, 1]:
+        raise ValueError("expected one pair of outer starts and one run limit in the bisection deck")
+    low, high, limit = (float(found[0]) for found in rules)
+    starts, stopped = replay_bisection(runs, LEGACY_STOP in deck, (low, high), int(limit))
+    problems = []
+    if not stopped:
+        problems.append(f"the deck stopped after {len(runs)} runs; its rules continue at {starts[-1]:g} V")
+    elif len(runs) != len(starts):
+        problems.append(f"the deck made {len(runs)} runs; its rules stop after {len(starts)}")
+    used = [run["x"] for run in runs[:len(starts)]]
+    # A tie in the sixth digit may round either way; two starts are 5e-5 V apart or more.
+    if any(abs(a - b) > 1.5e-6 for a, b in zip(used, starts)):
+        problems.append(f"start voltages {used} differ from the replayed {starts}")
+    return problems

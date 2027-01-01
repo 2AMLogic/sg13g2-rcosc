@@ -109,17 +109,17 @@ def assess(row):
     return result["status"], (result["f_low"], result["f_high"])
 
 
-def make_row(name, log):
+def make_row(name, log, deck):
     _, _, vdd, _ = parse_id(name)
-    runs = steady.read_runs(log)
+    runs = steady.read_runs(log, steady.window_starts(deck))
     result = steady.bound(runs, vdd)
     return dict(id=name, evidence=json.dumps(runs, separators=(",", ":")),
                 **{key: result.get(key, "") for key in FIELDS if key != "evidence"})
 
 
 def unit_row(directory, name, digest):
-    stdout, stderr = collector.checked_streams(directory, name, digest)
-    row = make_row(name, stdout.decode(errors="replace"))
+    stdout, stderr = collector.checked_streams(directory, name, digest, stamped=True)
+    row = make_row(name, stdout.decode(errors="replace"), (directory / f"{name}.spice").read_text())
     return dict(row, deck_sha256=digest, stdout_sha256=collector.sha(stdout),
                 stderr_sha256=collector.sha(stderr))
 
@@ -140,9 +140,14 @@ def collect(work, out):
         name = entry["id"]
         if name not in units:
             raise ValueError(f"{name}: duplicate request or missing unit")
-        digest = collector.sha((work / entry["deck"]).read_bytes())
+        deck = (work / entry["deck"]).read_bytes()
+        digest = collector.sha(deck)
         collector.check_result(units.pop(name), name, digest)
-        rows.append(unit_row(work / "out" / name, name, digest))
+        row = unit_row(work / "out" / name, name, digest)
+        problems = steady.replay_problems(json.loads(row["evidence"]), deck.decode())
+        if problems:
+            raise ValueError(f"{name}: {'; '.join(problems)}")
+        rows.append(row)
     if units or not rows:
         raise ValueError("unexpected or empty unit coverage")
     write_rows(out, rows)

@@ -45,6 +45,10 @@ FLOOR_RATE = steady.DRIFT_FLOOR / (steady.LATE_US - steady.EARLY_US)  # V per us
 # a slipped window edge moves the average, by up to about 300 uV beyond 100 us
 # and 30 uV before (see node_drift).
 EDGE_SLIP_S = 1e-9  # largest slip a window may have and still be the one asked for
+# From 1 ms the steps are 10 ns. Edges off by up to 5 ns in a 1 us average allow a
+# correction of millivolts (release_motion) against a limit of 64 uV, so no longer
+# run is generated until the deck averages without passing times through `$&`.
+LONGEST_US = 1000
 NODE_SCATTER = 1e-6  # V; the least scatter assumed of an average once slip is removed
 STUDENT_95 = {2: 4.303, 3: 3.182}  # two-sided 95 % factor by degrees of freedom
 # Node movement over a hold run that counts as the wrong direction: above what the
@@ -74,6 +78,9 @@ def name_of(corner, code, vdd, temp):
 
 def window_starts(stop_us):
     """Early windows that match steady.py, a coarse series, then five at the end."""
+    if stop_us > LONGEST_US:
+        raise ValueError(f"a {stop_us:g} us run cannot show settlement: beyond {LONGEST_US} us "
+                         "the plate averages' edges are cut to steps of 10 ns")
     last = stop_us - LAST_START_US
     tail = [last - TAIL_SPACING_US * i for i in range(TAIL_WINDOWS)]
     coarse = [1, 3.5, 6, 10, 14, 20] + list(range(40, int(stop_us), 20))
@@ -183,6 +190,8 @@ def long_runs(log, starts):
             first, end, last = (values[f"q{kind}{k}"] for kind in "abc")
             if not start * 1e-6 <= first < end < last:
                 raise ValueError(f"window {k} of the {side} run is out of order")
+            if not steady.on_time(start, first, end, (last - first) / WINDOW):
+                raise ValueError(f"window {k} of the {side} run was not taken at {start:g} us")
             windows.append(dict(start_us=start, first_rise=first, last_rise=last,
                                 hz=WINDOW / (last - first), node=values[f"qn{k}"],
                                 slip=edge_slip(text, k, first, end)))
@@ -241,75 +250,13 @@ def measured_runs(log):
     return runs
 
 
-# Decks before record 20270101-123000-qualify gave up after a first run that
-# did not rise. The replay applies the rule of the deck that ran.
-LEGACY_STOP = "if ((k = 0) and (flo = 0)) or ((k = 1) and (fhi = 0))"
-
-
-def replay_bisection(runs, legacy=False):
-    """Repeat the deck's decisions on the collected runs.
-
-    Mirrors the loop of steady.control statement for statement, on the values
-    the collector read (steady.read_runs), which are the deck's own vectors.
-    Returns the start voltages the deck must use, one per run it must make, and
-    whether its rules have stopped. While they have not, the last start is the
-    one the next run must use.
-    """
-    xlo, xhi, flo, fhi = steady.X_LOW, steady.X_HIGH, 0.0, 0.0
-    dead, dlo, dhi = False, 0.0, 0.0
-    starts = []
-    for k in range(steady.MAX_RUNS):
-        x = (xlo + xhi) / 2
-        if dead:
-            x = (xlo + dlo) / 2 if (dlo - xlo) > (xhi - dhi) else (dhi + xhi) / 2
-        if k < 2:
-            x = (xlo, xhi)[k]
-        starts.append(float(f"{x:g}"))  # `alterparam x0 = $&x` passes six digits
-        if k >= len(runs):
-            return starts, False
-        run = runs[k]
-        stop = run["count"] < WINDOW + 1
-        if not stop:
-            drift, f = run["late"] - run["early"], WINDOW / run["period"]
-            if drift > steady.DRIFT_FLOOR:
-                xlo, flo = x, f
-            elif drift < -steady.DRIFT_FLOOR:
-                xhi, fhi = x, f
-            else:
-                dlo, dhi = (x, x) if not dead else (min(dlo, x), max(dhi, x))
-                dead = True
-        if (k == 1 and (flo == 0 or fhi == 0)) or (legacy and k == 0 and flo == 0):
-            stop = True
-        if flo > 0 and fhi > 0 and fhi / flo - 1 <= steady.TOLERANCE:
-            stop = True
-        if dead and dlo - xlo <= steady.MIN_GAP and xhi - dhi <= steady.MIN_GAP:
-            stop = True
-        if stop:
-            break
-    return starts, True
-
-
 def deck_agreement(log, deck):
     """Problems found when the collected runs are replayed through the rules of `deck`."""
     try:
-        runs = steady.read_runs(log)
+        runs = steady.read_runs(log, steady.window_starts(deck))
     except ValueError as error:
         return [str(error)]
-    return replay_problems(runs, deck)
-
-
-def replay_problems(runs, deck):
-    """Check the starts and stop against the runs used for the frequency interval."""
-    starts, stopped = replay_bisection(runs, LEGACY_STOP in deck)
-    problems = []
-    if not stopped:
-        problems.append(f"the deck stopped after {len(runs)} runs; its rules continue at {starts[-1]:g} V")
-    elif len(runs) != len(starts):
-        problems.append(f"the deck made {len(runs)} runs; its rules stop after {len(starts)}")
-    used = [run["x"] for run in runs[:len(starts)]]
-    if used != starts[:len(used)]:
-        problems.append(f"start voltages {used} differ from the replayed {starts}")
-    return problems
+    return steady.replay_problems(runs, deck)
 
 
 def print_rounding_ppm(log, runs=None):
@@ -469,15 +416,6 @@ def swings(run, vdd):
     return all(lo <= 0.1 * vdd for lo in run["lows"]) and all(hi >= 0.9 * vdd for hi in run["highs"])
 
 
-def late_start_us(deck):
-    """Where the bisection of this deck reads its frequency (3.5 us before the
-    windows moved, steady.LATE_US since)."""
-    starts = set(re.findall(r"^\s*meas tran latea WHEN \S+ RISE=1 TD=(\S+)u$", deck, re.MULTILINE))
-    if len(starts) != 1:
-        raise ValueError("expected one late window in the bisection deck")
-    return float(starts.pop())
-
-
 def late_window(run, late_us):
     """The window of a long run that the bisection reads."""
     window, = [w for w in run["windows"] if w["start_us"] == late_us]
@@ -601,7 +539,7 @@ def read_unit(work, unit, digest):
     if not (root / "unit.json").exists():
         return None, "not_run"
     try:
-        return h.collector.checked_streams(root, unit, digest), None
+        return h.collector.checked_streams(root, unit, digest, stamped=True), None
     except (OSError, ValueError, KeyError) as error:
         # The reason must not depend on where the archive was unpacked.
         return None, str(error).replace(str(work), ".")[:200]
@@ -644,14 +582,14 @@ def collect(work):
                 found["releases"][name] = dict(run, unit=unit)
                 continue
             text, long = deck.decode(), []
-            row = dict(h.make_row(name, log), unit=unit, **hashes)
+            row = dict(h.make_row(name, log, text), unit=unit, **hashes)
             runs = json.loads(row["evidence"])
-            problems = replay_problems(runs, text)
+            problems = steady.replay_problems(runs, text)
             if problems:
                 # Keep the diagnostic, never the interval or its held runs.
                 found["agreements"][unit] = problems
                 raise ValueError("; ".join(problems))
-            late_us = late_start_us(text)
+            late_us = steady.window_starts(text)[1]
             if kind == "hold":
                 row["bisection_deck_sha256"] = h.collector.sha(
                     bisection_part(text, vdd, lengths[name][1]).encode())

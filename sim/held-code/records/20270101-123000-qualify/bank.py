@@ -70,7 +70,7 @@ def collected(work):
             continue
         try:
             row = h.unit_row(unit, name, digest)
-            problems = qualify.replay_problems(json.loads(row["evidence"]), deck.decode())
+            problems = h.steady.replay_problems(json.loads(row["evidence"]), deck.decode())
             if problems:
                 raise ValueError("; ".join(problems))
             rows.append(row)
