@@ -253,11 +253,14 @@ codes of the previous record's calibration windows). It is not a grade.
   of twelve runs settled within 30 to 240 µs: fs/bcs/bcs at 1.08, 1.20 and
   1.32 V, 25 and 125 °C, and ff/wcs/typ at 1.20 V / 25 °C. All seven end within
   3.2 ppm of the bisection's raw interval in the mean of their last five
-  windows, and within 4.3 ppm in any one of them. Settled means that the plate
-  drifts by less than 64 µV over the last 8 µs at 95 % confidence, with the
-  rounding of the averaging windows' edges (1 ns beyond 100 µs) removed. The five
-  at ss/bcs/wcs and sf/typ/typ are not shown to settle; at −40 °C they were still 0.9 % above the estimate
-  after 240 µs. No release run validates a cold point.
+  windows, and within 4.3 ppm in any one of them. Both the fitted 95 % drift
+  interval and the net movement allowing for window rounding must lie inside
+  ±64 µV over the last 8 µs. The latter check allows any constant plate offset
+  at the crossing up to one supply in magnitude. The largest resulting bound
+  among the seven is 46.2 µV. The five at ss/bcs/wcs and sf/typ/typ did not
+  demonstrate settlement in 30 µs at 125 °C or 240 µs at 25 and −40 °C.
+  At −40 °C they were still 0.9 % above the estimate after 240 µs. No release
+  run validates a cold point.
 - **The bisection's windows were wrong at slow and cold points.** Holding its two
   bracket edges for 20 to 80 µs showed the upper edge rising, not falling, at
   four of twelve points. The window at 1 µs read the plate average 46 to

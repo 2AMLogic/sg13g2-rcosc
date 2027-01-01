@@ -62,13 +62,18 @@ def collected(work):
     rows, missing = [], {}
     for entry in request["decks"]:
         name = entry["id"]
-        digest = h.collector.sha((work / entry["deck"]).read_bytes())
+        deck = (work / entry["deck"]).read_bytes()
+        digest = h.collector.sha(deck)
         unit = work / "out" / name
         if not (unit / "unit.json").exists():
             missing[name] = "not_run"
             continue
         try:
-            rows.append(h.unit_row(unit, name, digest))
+            row = h.unit_row(unit, name, digest)
+            problems = qualify.replay_problems(json.loads(row["evidence"]), deck.decode())
+            if problems:
+                raise ValueError("; ".join(problems))
+            rows.append(row)
         except (OSError, ValueError, KeyError) as error:
             # The reason must not depend on where the archive was unpacked.
             missing[name] = str(error).replace(str(work), ".")[:200]

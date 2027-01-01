@@ -271,7 +271,8 @@ class HeldCodeCollector(unittest.TestCase):
         h.collect(self.w, self.csv)
         self.assertEqual(h.assess(h.read(self.csv)[0])[0], "converged")
         for edits in (dict(status="error"), dict(exit_code=1), dict(timed_out=True),
-                      dict(missing_outputs=["out"]), dict(deck_sha256="stale")):
+                      dict(missing_outputs=["out"]), dict(deck_sha256="stale"),
+                      dict(exit_code=False), dict(timed_out=None), dict(missing_outputs=None)):
             self.write_unit(dict(self.result, **edits))
             with self.subTest(edits=edits), self.assertRaises(ValueError):
                 h.collect(self.w, self.csv)

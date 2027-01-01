@@ -278,6 +278,20 @@ RELEASED = (
     (233.5, 2.335104305217181e-04, 2.345118003144107e-04, 1.816812745575686e-01, 2.335100000000000e-04, 2.345120096924757e-04),
     (235.5, 2.355131707398396e-04, 2.365145415672790e-04, 1.816594700081068e-01, 2.355130000000000e-04, 2.365150942488220e-04),
     (237.5, 2.375159120460866e-04, 2.385172808881707e-04, 1.819331787982196e-01, 2.375160000000000e-04, 2.385170346860711e-04))
+# Same settings, tran 0.1n 30u 0 0.1n. Frequency and plate relax together.
+#   .param t0=1.9515e-05 f0=16016016.016016014 tau=5e-06 df=120 d0=0.0003
+#   .func dt(t) { t-t0 }
+#   .func phase(t) { 6.283185307179586*(f0*(t-t0)+df*tau*(1-exp(-dt(t)/tau))) }
+#   Bout out 0 v=0.6+0.6*sin(phase(time))
+#   Bplate boff 0 v=0.18+d0*exp(-dt(time)/tau)-0.27*cos(phase(time))
+COUPLED = (
+    (19.5, 1.951499999985028e-05, 2.051399321525766e-05, 1.802971267867176e-01, 1.951500000000000e-05, 2.051402800003285e-05),
+    (21.5, 2.151298765938852e-05, 2.251198310971262e-05, 1.802081535415767e-01, 2.151300000000000e-05, 2.251202800003723e-05),
+    (23.5, 2.351097938400290e-05, 2.450997633303527e-05, 1.801484891159398e-01, 2.351100000000000e-05, 2.451002800004161e-05),
+    (25.5, 2.550897383461103e-05, 2.650797178866230e-05, 1.801084788473969e-01, 2.550900000000000e-05, 2.650802800004599e-05),
+    (27.5, 2.750697011324389e-05, 2.850596874125119e-05, 1.800816484290099e-01, 2.750700000000000e-05, 2.850602800005038e-05))
+COUPLED_ENDS = (2.076374172080844e-05, 2.276173210747668e-05, 2.475972566082526e-05,
+                2.675772133777661e-05, 2.875571843879404e-05)
 
 
 def measured_windows(rows):
@@ -301,7 +315,7 @@ class Settling(unittest.TestCase):
             first = (229.5 + 2 * k) * 1e-6 + offset_ns * 1e-9 * (k + 1)
             end = first + 16 / hz
             a, b = float(f"{first:.5e}"), float(f"{end:.5e}")
-            s = ((b - end) - (a - first)) / (end - first) if slip is None else slip[k]
+            s = ((b - end) - (a - first)) / (b - a) if slip is None else slip[k]
             rows.append(dict(start_us=229.5 + 2 * k, slip=s,
                              node=0.18 + (drift * 2 * k + bend * k * k) * 1e-6 + excess * s))
         return rows
@@ -321,6 +335,20 @@ class Settling(unittest.TestCase):
         drift, uncertainty = qualify.node_drift(windows)
         self.assertLess((abs(drift) + uncertainty) * 1e6, self.LIMIT_UV)
         self.assertIs(qualify.settled(windows), True)
+
+    def test_an_impossible_edge_voltage_cannot_explain_the_middle_windows(self):
+        # The endpoints agree exactly and the residual of the fit vanishes.
+        # Explaining the excursion by slip alone would require a 2 V ripple.
+        for excess in (-2, 2):
+            windows = self.windows(0, slip=[0, 5e-5, 1e-4, 5e-5, 0], excess=excess)
+            self.assertIsNone(qualify.settled(windows))
+
+    def test_settlement_must_survive_the_range_of_possible_edge_voltages(self):
+        # The same plausible fit gives zero drift at either supply. The
+        # independent bound is 60.75 uV at 1.08 V and 66.15 uV at 1.20 V.
+        windows = self.windows(0, slip=[0, -1e-4, 0, -1e-4, 4.5e-5])
+        self.assertIs(qualify.settled(windows, 1.08), True)
+        self.assertIsNone(qualify.settled(windows, 1.20))
 
     def test_the_decision_follows_the_drift_wherever_the_edges_fall(self):
         masked = 0
@@ -354,6 +382,10 @@ class Settling(unittest.TestCase):
                                line.format("2.325070e-04"), 0, 2.295056e-04, 2.305069e-04)
         self.assertRaisesRegex(ValueError, "expected the edges", qualify.edge_slip,
                                "qn0  =  1.8e-01\n", 0, 2.295056e-04, 2.305069e-04)
+
+    def test_slip_uses_the_duration_of_the_printed_average(self):
+        line = "qn0 = 0.1 from= 1e-6 to= 2.0005e-6\n"
+        self.assertAlmostEqual(qualify.edge_slip(line, 0, 1e-6, 2e-6), 0.5 / 1000.5, places=14)
 
 
 class HeldEdges(unittest.TestCase):
@@ -418,6 +450,28 @@ class Comparison(unittest.TestCase):
         self.assertTrue(point["release"]["settled"] and point["release"]["consistent"])
         self.assertEqual(point["release"]["outside_raw_ppm"], 0)
         self.assertAlmostEqual(point["release"]["early_reading_above_raw_ppm"], 1e4, delta=30)
+
+    def test_coupled_exponential_drift_cannot_pick_the_wrong_code(self):
+        # The first equilibrium is nearer by 34 Hz, but the still-moving
+        # frequency averages 16,016,072 Hz and would give the opposite order.
+        corner, low, high = "ff-wcs-typ", 52, 53
+        first, second = 16016016.016016014, 15983950
+        release = self.long("release", first)
+        release["windows"][-5:] = [
+            dict(w, hz=20 / (end - row[1]))
+            for w, row, end in zip(measured_windows(COUPLED), COUPLED, COUPLED_ENDS)]
+        points = {}
+        for code, hz, r in ((low, first, release), (high, second, self.long("release", second))):
+            name = qualify.name_of(corner, code, 1.2, 25)
+            points[name] = qualify.compare(name, 1.2, bracket(hz), r, None)
+        moving, flat = (p["release"] for p in points.values())
+        self.assertAlmostEqual(moving["hz"], 16016071.74, delta=0.01)
+        self.assertAlmostEqual(moving["node_moved_uv"], -215.48, delta=0.01)
+        self.assertIs(moving["settled"], False)
+        self.assertIs(flat["settled"], True)
+        self.assertIsNone(qualify.ordering(points, [(corner, low, high)])[0]["release"])
+        self.assertAlmostEqual(moving["node_slip_bound_uv"], 6.50, delta=0.01)
+        self.assertIsNone(moving["node_drift_uv"])  # an unphysical 39.77 V fit
 
     def test_release_reading_is_labelled_with_the_window_the_bisection_read(self):
         release = self.long("release", h.F_TARGET)
@@ -688,6 +742,10 @@ class RecordFigures(unittest.TestCase):
                           round(hold["worst_window_crossed_ppm"], 1)), (5.4, 16.5))
         self.assertEqual((release["settled"], release["inconsistent"]), (7, []))
         self.assertEqual(release["inconclusive"], ["sf-typ-typ-083-1.32-+125"])
+        accepted = [p["release"] for p in self.second["points"].values() if p["release"]["settled"]]
+        worst = max(abs(r["node_moved_uv"]) + r["node_slip_bound_uv"] for r in accepted)
+        self.assertAlmostEqual(worst, 46.2, delta=0.1)
+        self.assertEqual([p["release"]["nearest"] for p in self.second["ordering"]], [[156], [53]])
         self.assertLess(release["worst_outside_raw_ppm"], 0.2)
         self.assertLess(release["worst_end_window_outside_raw_ppm"], 0.4)
         # The two points without edges are two starts that met.
@@ -759,6 +817,19 @@ class RecordReplay(unittest.TestCase):
         for name, committed in RETIMED.items():
             self.assertEqual((self.out / "retimed" / name).read_bytes(), (RECORD / committed).read_bytes(), name)
 
+    def test_period_rounding_includes_the_bank(self):
+        rounding = []
+        windows = 0
+        for path in self.work.glob("**/out/*/stdout.bin"):
+            if path.parent.name.startswith("rel-"):
+                continue
+            log = path.read_text(errors="replace")
+            windows += log.count("STEADY_RUN ")
+            rounding.append((qualify.print_rounding_ppm(log), path.parent.name))
+        self.assertEqual((len(rounding), windows), (209, 1959))
+        worst, point = max(rounding)
+        self.assertEqual((round(worst, 3), point), (0.405, "ss-wcs-typ-046-1.32--015"))
+
     def test_a_hold_is_reported_when_its_release_is_missing_or_failed(self):
         point = "fs-bcs-bcs-155-1.20-+025"
         rel, hold = f"rel-{point}", f"hold-{point}"
@@ -786,8 +857,8 @@ class RecordReplay(unittest.TestCase):
 
     PAIR = "ff-wcs-typ-052-1.20-+025", "ff-wcs-typ-053-1.20-+025"
 
-    def reported(self, edit):
-        """The second request's ff/wcs/typ holds, with one transcript edited."""
+    def reported(self, edit=str, metadata=None):
+        """The second request's ff/wcs/typ holds, with one unit edited."""
         with tempfile.TemporaryDirectory() as tmp:
             work, out = Path(tmp) / "work", Path(tmp) / "o"
             work.mkdir()
@@ -798,10 +869,68 @@ class RecordReplay(unittest.TestCase):
                 shutil.copytree(self.work / f"qualify-retimed/out/hold-{point}", work / f"out/hold-{point}")
             log = work / f"out/hold-{self.PAIR[1]}/stdout.bin"
             log.write_text(edit(log.read_text(errors="replace")))
+            if metadata is not None:
+                log.with_name("unit.json").write_text(json.dumps(metadata))
             with contextlib.redirect_stdout(io.StringIO()):
                 qualify.report(work, out)
             rows = list(csv.DictReader((out / "bisections.csv").read_text().splitlines()))
             return json.loads((out / "summary.json").read_text()), {row["unit"] for row in rows}
+
+    def test_malformed_unit_metadata_fails_only_that_unit(self):
+        good, bad = (f"hold-{point}" for point in self.PAIR)
+        for metadata in ([], {"result": None}, {"result": []}):
+            with self.subTest(metadata=metadata):
+                summary, rows = self.reported(metadata=metadata)
+                self.assertEqual(list(summary["units"]["failed"]), [bad])
+                self.assertEqual((summary["units"]["measured"], rows), (1, {good}))
+                self.assertIn("hold", summary["points"][self.PAIR[0]])
+
+    def test_a_hold_with_wrong_bisection_starts_cannot_order_codes(self):
+        good, bad = (f"hold-{point}" for point in self.PAIR)
+        summary, rows = self.reported(lambda text: text.replace("STEADY_RUN 2 -0.5 ", "STEADY_RUN 2 -0.6 "))
+        self.assertEqual((summary["units"]["measured"], rows), (1, {good}))
+        self.assertIn("start voltages", summary["units"]["failed"][bad])
+        self.assertEqual(list(summary["deck_agreement"]["disagreeing"]), [bad])
+        self.assertEqual(list(summary["points"]), [self.PAIR[0]])
+        self.assertEqual(summary["ordering"], [])
+
+    def test_a_truncated_bisection_is_missing_from_the_bank_grid(self):
+        bad = "fs-bcs-bcs-156-1.08--040"
+        with tempfile.TemporaryDirectory() as tmp:
+            work, out = Path(tmp) / "qualify", Path(tmp) / "o"
+            shutil.copytree(self.work / "qualify", work)
+            log = work / "out" / bad / "stdout.bin"
+            start, _ = log.read_bytes().split(b"STEADY_RUN 9 -0.309375 56")
+            log.write_bytes(start + b"STEADY_DONE\n")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                qualify.report(work, out)
+                bank.report(self.work / "bank", work, out)
+            summary = json.loads((out / "summary.json").read_text())
+            self.assertEqual(summary["units"]["measured"], 35)
+            self.assertEqual(list(summary["units"]["failed"]), [bad])
+            reason = summary["units"]["failed"][bad]
+            self.assertIn("continue at -0.309375 V", reason)
+            self.assertEqual(summary["deck_agreement"]["disagreeing"], {bad: [reason]})
+            self.assertNotIn(bad, summary["points"])
+            self.assertNotIn(bad, (out / "bisections.csv").read_text())
+            corners = json.loads((out / "bank-summary.json").read_text())["corners"]
+            good, partial = corners["fs-bcs-bcs"]["held"]
+            self.assertEqual(good, self.bank["corners"]["fs-bcs-bcs"]["held"][0])
+            self.assertEqual((partial["code"], partial["bounded"], partial["not_run"]), (156, 23, [bad]))
+            self.assertFalse(partial["0.025"]["all_24_inside"])
+
+    def test_the_bank_checks_its_own_units_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "known"
+            shutil.copytree(self.work / "bank/known", work)
+            bad, malformed = "fs-bcs-bcs-155-1.08--015", "fs-bcs-bcs-155-1.08-+000"
+            log = work / "out" / bad / "stdout.bin"
+            log.write_bytes(log.read_bytes().replace(b"STEADY_RUN 2 -0.5 ", b"STEADY_RUN 2 -0.6 "))
+            (work / "out" / malformed / "unit.json").write_text('{"result":null}')
+            rows, missing = bank.collected(work)
+            self.assertEqual(set(missing), {bad, malformed})
+            self.assertIn("start voltages", missing[bad])
+            self.assertEqual(len(rows), 32)
 
     def test_a_hold_that_is_not_its_bisections_fails_alone(self):
         good, bad = (f"hold-{point}" for point in self.PAIR)

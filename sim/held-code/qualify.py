@@ -198,19 +198,20 @@ def long_runs(log, starts):
 
 
 def edge_slip(text, k, first, end):
-    """How much longer window k's average ran than its 16 cycles, as a fraction of them.
+    """Excess duration of window k as a fraction of the actual averaging time.
 
-    ngspice prints the edges it used beside the average. Both lie in the same phase
-    of the oscillation, so only the change of length matters to the average.
+    Both edges have the same phase. With edge voltage e above the true mean,
+    the bias in the average is e times the excess duration divided by the
+    duration ngspice actually averaged.
     """
     hits = re.findall(rf"^qn{k}\s*=\s*\S+\s+from=\s*(\S+)\s+to=\s*(\S+)", text, re.MULTILINE)
     if len(hits) != 1:
         raise ValueError(f"expected the edges of average {k}")
     used = [float(value) for value in hits[0]]
     slips = [value - asked for value, asked in zip(used, (first, end))]
-    if not all(abs(slip) <= EDGE_SLIP_S for slip in slips):
+    if not used[0] < used[1] or not all(abs(slip) <= EDGE_SLIP_S for slip in slips):
         raise ValueError(f"average {k} was taken over another window")
-    return (slips[1] - slips[0]) / (end - first)
+    return (slips[1] - slips[0]) / (used[1] - used[0])
 
 
 def measured_runs(log):
@@ -294,6 +295,11 @@ def deck_agreement(log, deck):
         runs = steady.read_runs(log)
     except ValueError as error:
         return [str(error)]
+    return replay_problems(runs, deck)
+
+
+def replay_problems(runs, deck):
+    """Check the starts and stop against the runs used for the frequency interval."""
     starts, stopped = replay_bisection(runs, LEGACY_STOP in deck)
     problems = []
     if not stopped:
@@ -306,9 +312,11 @@ def deck_agreement(log, deck):
     return problems
 
 
-def print_rounding_ppm(log):
+def print_rounding_ppm(log, runs=None):
     """Largest change the seven printed digits make to a 20-cycle period."""
-    pairs = zip(measured_runs(log), steady.read_runs(log))
+    if runs is None:
+        runs = steady.read_runs(log)
+    pairs = zip(measured_runs(log), runs)
     return max((abs(ppm(b["period"] / a["period"])) for a, b in pairs if "period" in a), default=0.0)
 
 
@@ -350,14 +358,15 @@ def repeat_ppm(run, edge, late_us):
     return ppm(late_window(run, late_us)["hz"] * edge["period"] / WINDOW)
 
 
-def node_drift(windows):
+def node_drift(windows, vdd=max(h.VDDS)):
     """Movement of the node average over these windows, and its 95 % uncertainty (V).
 
-    A window whose length slipped by a fraction s of itself reads s * e too high,
+    A window whose excess length is a fraction s of its duration reads s * e too high,
     where e is how far the plate at the window's edge is above its mean. The edges
     are all rises of v(out), so e is one number for the run. It is fitted together
-    with a straight drift, and what the two leave over gives the uncertainty. It
-    is infinite where slip and drift cannot be told apart.
+    with a straight drift, and what the two leave over gives the uncertainty.
+    Discard the fit if slip and drift cannot be told apart or if explaining
+    the averages would require an edge excursion larger than the supply.
     """
     def centred(values):
         mean = sum(values) / len(values)
@@ -373,43 +382,67 @@ def node_drift(windows):
     nodes, slips = centred([w["node"] for w in windows]), centred([w["slip"] for w in windows])
     span, freedom = windows[-1]["start_us"] - windows[0]["start_us"], len(windows) - 2
     spread = dot(times, times)
-    if any(slips):
-        size = dot(slips, slips)
-        times = without(times, slips, dot(times, slips) / size)
-        nodes = without(nodes, slips, dot(nodes, slips) / size)
+    size = dot(slips, slips)
+    if size:
+        time_projection = dot(times, slips) / size
+        node_projection = dot(nodes, slips) / size
+        times = without(times, slips, time_projection)
+        nodes = without(nodes, slips, node_projection)
         freedom -= 1
     left = dot(times, times)
     if left < 1e-9 * spread:
-        return 0.0, math.inf
+        return None, math.inf
     rate = dot(times, nodes) / left
+    # Project node - rate * time back onto slip to recover e. A relaxing
+    # frequency can make slip track the actual transient almost perfectly.
+    if size and abs(node_projection - rate * time_projection) > vdd:
+        return None, math.inf
     rest = without(nodes, times, rate)
     scatter = max(NODE_SCATTER, math.sqrt(dot(rest, rest) / freedom))
     return rate * span, STUDENT_95[freedom] * scatter / math.sqrt(left) * span
 
 
-def settled(windows):
-    """Whether the node moves by less than steady.py can resolve. None if that is not shown either way."""
+def release_motion(windows, vdd):
+    """Check the fit and independently bound the net movement for every |e| <= VDD.
+
+    The off plate is driven through its trim capacitor, with shunt capacitance
+    and an off switch to ground. Allow a full supply swing about the mean in
+    either direction. The same edge offset multiplies both endpoint slips.
+    """
     limit = FLOOR_RATE * (windows[-1]["start_us"] - windows[0]["start_us"])
-    moved, uncertainty = node_drift(windows)
-    if abs(moved) + uncertainty < limit:
-        return True
-    return False if abs(moved) - uncertainty >= limit else None
+    net = windows[-1]["node"] - windows[0]["node"]
+    correction = vdd * abs(windows[-1]["slip"] - windows[0]["slip"])
+    moved, uncertainty = node_drift(windows, vdd)
+    decision = None
+    if moved is None:
+        # Even without a usable fit the endpoints can rule out settlement.
+        if abs(net) - correction >= limit:
+            decision = False
+    elif abs(moved) - uncertainty >= limit:
+        decision = False
+    elif abs(moved) + uncertainty < limit and abs(net) + correction < limit:
+        decision = True
+    return dict(node_moved_uv=net * 1e6, node_slip_bound_uv=correction * 1e6,
+                node_drift_uv=moved * 1e6 if moved is not None else None,
+                node_drift_uncertainty_uv=uncertainty * 1e6 if math.isfinite(uncertainty) else None,
+                settled=decision)
 
 
-def tail(run):
+def settled(windows, vdd=max(h.VDDS)):
+    """Whether the node moves by less than steady.py can resolve, or None if unresolved."""
+    return release_motion(windows, vdd)["settled"]
+
+
+def tail(run, vdd=max(h.VDDS)):
     """The five end windows: mean and spread of frequency, and the node's movement.
 
-    node_moved_uv and node_range_uv are of the averages as read; node_drift_uv has
-    the slip of the window edges removed and decides whether the run has settled.
+    node_moved_uv and node_range_uv are of the averages as read. node_slip_bound_uv
+    bounds the effect of slip on the net movement independently of the drift fit.
     """
     last = run["windows"][-TAIL_WINDOWS:]
     hz, nodes = [w["hz"] for w in last], [w["node"] for w in last]
-    moved, uncertainty = node_drift(last)
     return dict(hz=sum(hz) / len(hz), spread_ppm=ppm(max(hz) / min(hz)), node=last[-1]["node"],
-                node_moved_uv=(nodes[-1] - nodes[0]) * 1e6,
-                node_range_uv=(max(nodes) - min(nodes)) * 1e6, node_drift_uv=moved * 1e6,
-                node_drift_uncertainty_uv=uncertainty * 1e6 if math.isfinite(uncertainty) else None,
-                settled=settled(last))
+                node_range_uv=(max(nodes) - min(nodes)) * 1e6, **release_motion(last, vdd))
 
 
 def outside_ppm(hz, interval):
@@ -463,7 +496,7 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
                low_hz=widened[0], high_hz=widened[1], node_low=result["node_low"],
                node_high=result["node_high"])
     if release:
-        end = tail(release)
+        end = tail(release, vdd)
         first = late_window(release, late_us)
         out["release"] = dict(
             length_us=release["windows"][-1]["start_us"] + LAST_START_US,
@@ -472,6 +505,7 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             # hz is the mean of the five end windows.
             hz=end["hz"], tail_spread_ppm=end["spread_ppm"], node=end["node"],
             node_moved_uv=end["node_moved_uv"], node_range_uv=end["node_range_uv"],
+            node_slip_bound_uv=end["node_slip_bound_uv"],
             node_drift_uv=end["node_drift_uv"],
             node_drift_uncertainty_uv=end["node_drift_uncertainty_uv"],
             settled=end["settled"], swing=swings(release, vdd),
@@ -484,7 +518,7 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
                         else end["hz"] >= widened[0]))
     if holds:
         below, above = holds
-        b, a = tail(below), tail(above)
+        b, a = tail(below, vdd), tail(above, vdd)
         # The copy of each edge run must reproduce the bisection's own window.
         repeat = max(abs(repeat_ppm(run, edge, late_us)) for run, edge in zip(holds, edge_runs(bisection)))
         held_below, held_above = held_windows(below, late_us), held_windows(above, late_us)
@@ -611,20 +645,26 @@ def collect(work):
                 continue
             text, long = deck.decode(), []
             row = dict(h.make_row(name, log), unit=unit, **hashes)
+            runs = json.loads(row["evidence"])
+            problems = replay_problems(runs, text)
+            if problems:
+                # Keep the diagnostic, never the interval or its held runs.
+                found["agreements"][unit] = problems
+                raise ValueError("; ".join(problems))
             late_us = late_start_us(text)
             if kind == "hold":
                 row["bisection_deck_sha256"] = h.collector.sha(
                     bisection_part(text, vdd, lengths[name][1]).encode())
                 long = long_runs(log, window_starts(lengths[name][1]))
-                check_hold(json.loads(row["evidence"]), long, late_us)
-            agreement, rounding = deck_agreement(log, text), print_rounding_ppm(log)
+                check_hold(runs, long, late_us)
+            rounding = print_rounding_ppm(log, runs)
         except ValueError as error:
             found["failed"][unit] = str(error)
             continue
         if long:
             found["holds"][name] = [dict(run, unit=unit) for run in long]
         found["late_us"].add(late_us)
-        found["agreements"][unit], found["rounding"][unit] = agreement, rounding
+        found["agreements"][unit], found["rounding"][unit] = problems, rounding
         found["rows"].append(row)
         found["bisections"].setdefault(name, []).append(row)
     return request, plan, found
@@ -689,7 +729,8 @@ def report(work, out):
                    failed=dict(sorted(found["failed"].items()))),
         allowance_ppm=steady.MARGIN * 1e6, bisection_reads_from_us=late_us,
         settled_rule=dict(node_rate_uv_per_us=FLOOR_RATE * 1e6, tail_windows=TAIL_WINDOWS,
-                          tail_spacing_us=TAIL_SPACING_US, confidence=0.95),
+                          tail_spacing_us=TAIL_SPACING_US, confidence=0.95,
+                          max_edge_excursion="VDD", require_bounded_net_move=True),
         release=dict(
             run=sum("release" in p for p in validated.values()), settled=len(settled),
             inconclusive=sorted(p["id"] for p in validated.values()

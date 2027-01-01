@@ -8,10 +8,10 @@ not use it, at twelve points of four corners.
   twelve did, within 30 to 240 µs (fs/bcs/bcs at 1.08 to 1.32 V, 25 and 125 °C;
   ff/wcs/typ at 1.20 V / 25 °C). The mean of their last five windows is within
   3.2 ppm of the bisection's raw interval (worst single window 4.3 ppm), and
-  within 0.1 ppm (0.4 ppm) after the repair below. At ss and sf corners and
-  at −40 °C the release had not settled after 240 µs, so no release run checks
-  those points. The seven are settled with the rounding of the averaging
-  windows allowed for, which the first version of this check did not do.
+  within 0.1 ppm (0.4 ppm) after the repair below. At ss and sf the releases
+  did not demonstrate settlement in 30 µs at 125 °C or 240 µs at 25 and
+  −40 °C. The seven pass both a drift fit and an independent bound on how
+  much rounding the averaging windows can change the net movement.
 - **The measurement had a defect at slow and cold points, now repaired.** Its
   first window, at 1 µs, read the plate average 46 to 175 µV high. At four of
   twelve points a run below equilibrium was taken for the upper bracket edge.
@@ -25,8 +25,8 @@ not use it, at twelve points of four corners.
   `unbracketed`, and two settled runs microvolts apart are no longer an
   inverted bracket.
 - **Nearest code.** The independent runs name 156 at fs/bcs/bcs and 53 at
-  ff/wcs/typ. The 100 ppm allowance is wider than the 92 ppm between 155 and
-  156, so `select` still cannot name one.
+  ff/wcs/typ. Codes 155 and 156 differ by 92 ppm of 16 MHz in absolute
+  distance to target. With a 100 ppm allowance at each edge, `select` keeps both.
 - **Real bank, code held, four corners.** With the code nearest 16 MHz at
   1.20 V / 25 °C (within a window of codes) held over 1.08, 1.20 and 1.32 V at
   eight temperatures from −40 to 125 °C, every code that can win is inside
@@ -104,29 +104,47 @@ its windows).
 as `$&qa` and `$&qb`, which ngspice cuts to six significant digits: steps of
 10 ps up to 10 µs, 0.1 ns up to 100 µs and **1 ns beyond 100 µs**. The plate
 carries the oscillation, so a window that is too long or too short by part of
-a nanosecond reads a different average. In two of the release runs single
-averages range over 270 and 300 µV for this reason, several times the 64 µV
-limit, and the first and last of them alone cannot show that a run has settled:
-a synthetic plate drifting at −34 µV/µs read a net −5 µV. The transcripts hold
-what is needed to remove the effect. ngspice prints the crossing times to 16
-digits and, beside each average, the edges it used. Both edges lie in the same
-phase of the oscillation, so a window that slipped by a fraction *s* of its
-length reads *s·e* high, with one constant *e* per run. `qualify.py` fits a
-straight drift and *e* to the five averages and takes a 95 % interval for the
-drift from what the fit leaves over (Student's *t*, two degrees of freedom).
+a nanosecond reads a different average. ngspice prints the crossing times to
+16 digits and, beside each average, the edges it used. Let *s* be the excess
+duration over 16 cycles divided by the duration actually averaged. Both edges
+are rising crossings. If the plate there is *e* volts above its cycle mean,
+the window reads *s·e* high. This model assumes the same *e* across the five
+windows and neglects changes in the waveform over the slipped fractions.
 
-- **Settled:** the whole interval is inside ±64 µV.
-- **Not settled:** the whole interval is outside it.
-- **Not resolved:** anything else, including slips that cannot be told from a
-  drift and averages that do not follow a straight line.
+*Two checks on movement.* `qualify.py` fits a straight drift and *e* to the
+five averages. The residuals give a 95 % interval for the drift (Student's
+*t*, two degrees of freedom). A small residual alone can be misleading when
+frequency and plate voltage relax together. We discard a fit that requires
+|*e*| greater than VDD or cannot separate drift from slip. Independently of
+the fit, the largest possible correction to the **net** movement is
+VDD × |*s*₅ − *s*₁|. It covers every constant *e* from −VDD to +VDD.
 
-In the synthetic case the fit returns −272 ± 6 µV, the drift put in (deck and
-ngspice 47 readings in `sim/tests/test_qualify_record.py`, `DRIFTING`). In the
-archived runs with the two large ranges it finds *e* = −0.27 V and leaves under
-8 µV unexplained, so their ranges are the rounding and not movement of the
-plate. Only a settled run is used to order codes. Any other is used only as
-an upper bound, because from the release the plate approaches its equilibrium
-from above.
+The supply bound allows a full rail-to-rail excursion from the mean in either
+direction. The resistor-driven timing bus drives the floating plate through
+`Xcoff`, with `Cpoff` and the off NMOS to ground. That capacitive divider
+attenuates the bus swing. The bound concerns ripple around the mean, so the
+plate itself can go negative. A [separate probe](#plate-excursion-probe)
+at ff/wcs/typ code 53 measured about −0.276 V at the crossing relative to the
+mean at 1.20 V. This checks the scale at one point. The bound and common
+edge offset remain model assumptions for the other points.
+
+- **Settled** requires the whole fitted interval inside ±64 µV and the
+  absolute net movement plus its maximum correction below 64 µV.
+- **Not settled** means the fitted interval is wholly outside ±64 µV. If
+  the fit was discarded, the net movement must still exceed or equal 64 µV
+  in magnitude even after the largest possible correction.
+- **Not resolved** covers the remaining cases. Only a settled release can
+  order codes. Other releases give upper bounds under the assumption that
+  the plate approaches equilibrium from above.
+
+Two synthetic ngspice 47 regressions in `sim/tests/test_qualify_record.py`
+exercise the checks. In `DRIFTING`, a plate drifting at −34 µV/µs reads a net
+−5 µV, but the fit recovers −272 ± 6 µV. In `COUPLED`, frequency and voltage
+relax with the same 5 µs time constant. The fit would remove the entire
+transient by assigning *e* about +39.77 V. The measured change is −215.48 µV
+and the maximum correction at 1.20 V is 6.50 µV. The report discards the fit
+and rejects settlement, so the still-moving frequency cannot pick the wrong
+code.
 
 Three kinds of figure are kept apart below: the **mean of a run's five end
 windows**, the **worst single end window** of a release run, and for held runs
@@ -135,37 +153,42 @@ the **worst single window** from the one the bisection reads to the end.
 ## From the release
 
 <!-- table first 0 -->
-| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate over the five end windows: net move / range, as read (µV) | Drift over them, edge slip removed, ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) |
-|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| ff/wcs/typ | 52 | 1.20 V | 25 °C | 240 | yes | -21 / 21 | -17 ± 44 | +8108 | 16.024917 | 0.9 | +0.0 | +0.0 | +0.0 |
-| ff/wcs/typ | 53 | 1.20 V | 25 °C | 240 | yes | -26 / 300 | -26 ± 32 | +8071 | 15.978116 | 2.3 | +3.2 | +4.3 | +0.0 |
-| fs/bcs/bcs | 155 | 1.08 V | 25 °C | 240 | yes | -5 / 10 | -4 ± 32 | +4848 | 15.864207 | 2.8 | +0.0 | +0.0 | +0.0 |
-| fs/bcs/bcs | 155 | 1.08 V | 125 °C | 30 | yes | +0 / 24 | +0 ± 6 | +1 | 16.274004 | 0.6 | -0.7 | -1.0 | +0.0 |
-| fs/bcs/bcs | 155 | 1.20 V | 25 °C | 240 | yes | -1 / 270 | -6 ± 51 | +5224 | 16.017698 | 1.5 | +0.0 | +0.0 | +0.0 |
-| fs/bcs/bcs | 155 | 1.32 V | 125 °C | 30 | yes | +0 / 30 | -0 ± 5 | +1 | 15.990983 | 0.4 | +0.1 | +0.4 | +0.0 |
-| fs/bcs/bcs | 156 | 1.20 V | 25 °C | 240 | yes | +1 / 4 | +1 ± 12 | +5198 | 15.983774 | 2.2 | +0.0 | +0.0 | +0.0 |
-| sf/typ/typ | 83 | 1.32 V | 125 °C | 30 | not resolved | -718 / 726 | -668 ± 1150 | +7213 | 15.879096 | 34.6 | +0.0 | +12.8 | +0.0 |
-| sf/typ/typ | 83 | 1.32 V | -40 °C | 240 | no | -1275 / 1275 | -1685 ± 226 | +10213 | 16.169944 | 42.9 | +9133.9 | +9155.9 | +9033.0 |
-| ss/bcs/wcs | 96 | 1.08 V | 125 °C | 30 | no | -52502 / 52502 | -52544 ± 1728 | +7365 | 15.870576 | 1472.8 | +3518.8 | +4261.2 | +3418.4 |
-| ss/bcs/wcs | 96 | 1.08 V | -40 °C | 240 | no | -843 / 864 | -848 ± 8 | +9514 | 15.980379 | 15.6 | +9033.9 | +9042.3 | +8933.0 |
-| ss/bcs/wcs | 96 | 1.20 V | 25 °C | 240 | no | -1411 / 1411 | -1394 ± 97 | +8184 | 16.113672 | 28.9 | +7334.1 | +7350.1 | +7233.4 |
+| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate net move / range as read (µV) | Max. correction to net move (µV) | Fitted drift ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) |
+|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | 240 | yes | -21 / 21 | 6.81 | -17 ± 44 | +8108 | 16.024917 | 0.9 | +0.0 | +0.0 | +0.0 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | 240 | yes | -26 / 300 | 14.80 | -26 ± 32 | +8071 | 15.978116 | 2.3 | +3.2 | +4.3 | +0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | 240 | yes | -5 / 10 | 40.84 | -4 ± 32 | +4848 | 15.864207 | 2.8 | +0.0 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | 30 | yes | +0 / 24 | 0.02 | +0 ± 6 | +1 | 16.274004 | 0.6 | -0.7 | -1.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | 240 | yes | -1 / 270 | 14.66 | -6 ± 51 | +5224 | 16.017698 | 1.5 | +0.0 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | 30 | yes | +0 / 30 | 2.62 | -0 ± 5 | +1 | 15.990983 | 0.4 | +0.1 | +0.4 | +0.0 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | 240 | yes | +1 / 4 | 7.40 | +1 ± 12 | +5198 | 15.983774 | 2.2 | +0.0 | +0.0 | +0.0 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | 30 | not resolved | -718 / 726 | 51.14 | -668 ± 1150 | +7213 | 15.879096 | 34.6 | +0.0 | +12.8 | +0.0 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | 240 | no | -1275 / 1275 | 1454.66 | -1685 ± 226 | +10213 | 16.169944 | 42.9 | +9133.9 | +9155.9 | +9033.0 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | 30 | no | -52502 / 52502 | 13.24 | — | +7365 | 15.870576 | 1472.8 | +3518.8 | +4261.2 | +3418.4 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | 240 | no | -843 / 864 | 26.35 | -848 ± 8 | +9514 | 15.980379 | 15.6 | +9033.9 | +9042.3 | +8933.0 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | 240 | no | -1411 / 1411 | 24.29 | -1394 ± 97 | +8184 | 16.113672 | 28.9 | +7334.1 | +7350.1 | +7233.4 |
 <!-- end -->
 
 The raw interval is the span of the bisection's last rising and last falling
 run; the widened one adds 100 ppm at each end and is what `steady.py` reports.
 
 - **Seven runs settled, and all seven end inside the widened interval.** Their
-  drift over the last 8 µs is at most 26 µV and the far end of every 95 %
-  interval is inside the 64 µV limit; the closest is ff/wcs/typ code 52, at
-  61 µV. The furthest mean is 3.2 ppm outside the raw one and the furthest single end
-  window 4.3 ppm. They are the five fs/bcs/bcs points
-  (1.08, 1.20 and 1.32 V; 25 and 125 °C) and the two ff/wcs/typ codes at
+  fitted drift over the last 8 µs is at most 26 µV. The closest a 95 %
+  interval comes to the 64 µV limit is 61 µV at ff/wcs/typ code 52. The
+  largest absolute net change including the maximum correction is 46.2 µV.
+  For the two runs with ranges of 270 and 300 µV, the fit gives *e* near
+  −0.27 V and the net changes including that allowance are at most 16.2
+  and 41.1 µV respectively. The furthest mean is 3.2 ppm outside the raw
+  interval and the furthest single end window 4.3 ppm. These runs cover the five
+  fs/bcs/bcs points (1.08, 1.20 and 1.32 V at 25 or 125 °C) and the two ff/wcs/typ codes at
   1.20 V / 25 °C. Their last five windows agree within 2.8 ppm.
 - **Five are not shown to settle**: every point at ss/bcs/wcs and sf/typ/typ.
-  Four are still moving. At sf/typ/typ, 1.32 V, 125 °C the plate falls 718 µV,
-  most of it between the first two of the five windows, so a straight drift does
-  not fit and the run is not resolved. After
-  240 µs at −40 °C the frequency is still 0.90 to 0.91 % above the estimate and
+  Four are still moving. At ss/bcs/wcs, 1.08 V, 125 °C the fitted offset of
+  7.36 V is implausible (dash in the drift column). The plate falls 52.5 mV
+  with at most 13.24 µV of net correction. At sf/typ/typ, 1.32 V, 125 °C
+  the plate falls 718 µV, mostly between the first two of the five windows.
+  A straight drift fits poorly and the result is unresolved. After 240 µs
+  at −40 °C the frequency is still 0.90 to 0.91 % above the estimate and
   the plate still moving. The five runs do not contradict the estimate (none is
   below its raw interval, as an upper bound must not be) and they do not confirm it.
 - The reading at the bisection's window is what a transient from the release reads in the window the
@@ -366,20 +389,20 @@ is still 45 to 155 µV lower than the next one. The bisection no longer reads
 it.
 
 <!-- table retimed 0 -->
-| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate over the five end windows: net move / range, as read (µV) | Drift over them, edge slip removed, ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) |
-|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| ff/wcs/typ | 52 | 1.20 V | 25 °C | 240 | yes | -21 / 21 | -17 ± 44 | +7482 | 16.024917 | 0.9 | +0.0 | +0.0 | +0.0 |
-| ff/wcs/typ | 53 | 1.20 V | 25 °C | 240 | yes | -26 / 300 | -26 ± 32 | +7439 | 15.978116 | 2.3 | +0.0 | +0.0 | +0.0 |
-| fs/bcs/bcs | 155 | 1.08 V | 25 °C | 240 | yes | -5 / 10 | -4 ± 32 | +4712 | 15.864207 | 2.8 | +0.0 | +0.0 | +0.0 |
-| fs/bcs/bcs | 155 | 1.08 V | 125 °C | 30 | yes | +0 / 24 | +0 ± 6 | -0 | 16.274004 | 0.6 | +0.0 | -0.2 | +0.0 |
-| fs/bcs/bcs | 155 | 1.20 V | 25 °C | 240 | yes | -1 / 270 | -6 ± 51 | +5086 | 16.017698 | 1.5 | +0.0 | +0.0 | +0.0 |
-| fs/bcs/bcs | 155 | 1.32 V | 125 °C | 30 | yes | +0 / 30 | -0 ± 5 | +0 | 15.990983 | 0.4 | +0.1 | +0.4 | +0.0 |
-| fs/bcs/bcs | 156 | 1.20 V | 25 °C | 240 | yes | +1 / 4 | +1 ± 12 | +5060 | 15.983774 | 2.2 | +0.0 | +0.0 | +0.0 |
-| sf/typ/typ | 83 | 1.32 V | 125 °C | 30 | not resolved | -718 / 726 | -668 ± 1150 | +5373 | 15.879096 | 34.6 | +9.9 | +33.4 | +0.0 |
-| sf/typ/typ | 83 | 1.32 V | -40 °C | 240 | no | -1275 / 1275 | -1685 ± 226 | +9960 | 16.169944 | 42.9 | +8895.4 | +8917.4 | +8794.5 |
-| ss/bcs/wcs | 96 | 1.08 V | 125 °C | 30 | no | -52502 / 52502 | -52544 ± 1728 | +6871 | 15.870576 | 1472.8 | +3522.7 | +4265.1 | +3422.4 |
-| ss/bcs/wcs | 96 | 1.08 V | -40 °C | 240 | no | -843 / 864 | -848 ± 8 | +9374 | 15.980379 | 15.6 | +8898.8 | +8907.3 | +8798.0 |
-| ss/bcs/wcs | 96 | 1.20 V | 25 °C | 240 | no | -1411 / 1411 | -1394 ± 97 | +8102 | 16.113672 | 28.9 | +7261.6 | +7277.6 | +7160.9 |
+| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate net move / range as read (µV) | Max. correction to net move (µV) | Fitted drift ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) |
+|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | 240 | yes | -21 / 21 | 6.81 | -17 ± 44 | +7482 | 16.024917 | 0.9 | +0.0 | +0.0 | +0.0 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | 240 | yes | -26 / 300 | 14.80 | -26 ± 32 | +7439 | 15.978116 | 2.3 | +0.0 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | 240 | yes | -5 / 10 | 40.84 | -4 ± 32 | +4712 | 15.864207 | 2.8 | +0.0 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | 30 | yes | +0 / 24 | 0.02 | +0 ± 6 | -0 | 16.274004 | 0.6 | +0.0 | -0.2 | +0.0 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | 240 | yes | -1 / 270 | 14.66 | -6 ± 51 | +5086 | 16.017698 | 1.5 | +0.0 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | 30 | yes | +0 / 30 | 2.62 | -0 ± 5 | +0 | 15.990983 | 0.4 | +0.1 | +0.4 | +0.0 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | 240 | yes | +1 / 4 | 7.40 | +1 ± 12 | +5060 | 15.983774 | 2.2 | +0.0 | +0.0 | +0.0 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | 30 | not resolved | -718 / 726 | 51.14 | -668 ± 1150 | +5373 | 15.879096 | 34.6 | +9.9 | +33.4 | +0.0 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | 240 | no | -1275 / 1275 | 1454.66 | -1685 ± 226 | +9960 | 16.169944 | 42.9 | +8895.4 | +8917.4 | +8794.5 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | 30 | no | -52502 / 52502 | 13.24 | — | +6871 | 15.870576 | 1472.8 | +3522.7 | +4265.1 | +3422.4 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | 240 | no | -843 / 864 | 26.35 | -848 ± 8 | +9374 | 15.980379 | 15.6 | +8898.8 | +8907.3 | +8798.0 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | 240 | no | -1411 / 1411 | 24.29 | -1394 ± 97 | +8102 | 16.113672 | 28.9 | +7261.6 | +7277.6 | +7160.9 |
 <!-- end -->
 
 The end-window means of the seven settled release runs are within 0.1 ppm of the
@@ -439,16 +462,20 @@ the release and the held edges name 53; the widened interval allows both. The
 ## The deck and the collector agree
 
 The bisection's decisions are made by the deck, inside ngspice, and checked
-afterwards by the collector from the printed transcript. `qualify.py` replays
-every start voltage and the stop from the printed values.
+afterwards by the collector from the printed transcript. Both `qualify.py` and
+`bank.py` require every start voltage and the stop to match the replay. A
+disagreement fails that unit and excludes its interval and any holds from
+comparisons and grid coverage. The qualification report keeps the reason
+under both `units.failed` and `deck_agreement.disagreeing`.
 
-- All 24 bisection transcripts of `qualify` and all 12 of `qualify-retimed`
-  replay exactly, as do all 120 archived transcripts of the previous record
-  under its stop rule.
+- All 24 bisection transcripts of `qualify`, all 12 of `qualify-retimed` and
+  all 173 of `bank/*` replay exactly, as do all 120 archived transcripts of the
+  previous record under its stop rule.
 - ngspice keeps seven significant digits of a `meas` result in the vector the
   deck then reads, and prints the same seven. The deck and the collector
-  therefore decide on identical numbers. Against the 16-digit value ngspice
-  also prints, the rounding moves a 20-cycle period by at most 0.40 ppm.
+  therefore decide on identical numbers. Across the 1,959 windows in these
+  209 bisections, the largest change from the 16-digit period ngspice also
+  prints is 0.405 ppm (ss/wcs/typ code 46, 1.32 V, −15 °C).
 - Three points ran as both a hold unit and a plain unit in `qualify`. The
   bisection text is the same (its sha256 is in `bisections.csv`) and all runs
   are identical.
@@ -541,18 +568,18 @@ its edge.
   than 20 µV between the two windows. The interval is the span of the last
   rising and last falling run, or of two starts that met, widened by 100 ppm at
   each end; it is `converged` when the raw span is at most 100 ppm.
-- **Settled release.** The plate's drift over the last 8 µs of the run, with the
-  rounding of the window edges removed, is below 64 µV at 95 % confidence. The
-  fit assumes a straight drift, and it rests on five averages.
+- **Settled release.** The 95 % drift interval from five averages and the
+  net movement allowing every constant edge offset up to VDD in magnitude
+  must both lie inside ±64 µV over 8 µs. The fit assumes a straight drift.
 - **Measured against a settled release (seven points):** the release ends at
   most 0.1 ppm outside the raw interval with the new windows (3.2 ppm with the
   old) as the mean of its five end windows, and at most 0.4 ppm (4.3 ppm) in
   any one of them. Raw intervals were 0 to 86 ppm wide.
 - **Supported by that comparison:** fs/bcs/bcs at 25 and 125 °C over the supply
   range, and ff/wcs/typ at 1.20 V / 25 °C.
-- **Not supported by any release run:** −40 °C, and the ss and sf points at any
-  temperature tried. 240 µs is not enough there; the hold runs are the only
-  check.
+- **Release coverage excludes** −40 °C and the ss and sf points at every
+  temperature tried. The releases ran for 30 µs at 125 °C and 240 µs at 25
+  and −40 °C. The holds are the only check at those points.
 - **Measured by holding the edges, new windows (ten points):** both edges close
   at every point, from −40 to 125 °C, at ss/bcs/wcs, sf/typ/typ, fs/bcs/bcs
   and ff/wcs/typ. The held runs cross by at most 3.8 ppm in the mean of their
@@ -592,19 +619,16 @@ python3 $R/bank.py report $T/bank $T/qualify $T/o
 python3 $R/tables.py
 ```
 
-The first two commands write `summary.json`, `bisections.csv`, `long-runs.csv`
-and `last-window-cycles.csv`; the committed `*-retimed.*` files are the second
-command's. Review of the first version of this record changed how the two
-summaries compare runs, and both were written again from the same archive: both
-ends of the interval are checked for each held run, single windows are reported
-beside the means, and a hold that is not a bracket no longer orders codes. A
-second review changed how a release is judged settled (the rounding of window
-edges is now removed, and a third outcome is "not resolved"), made the collector
-check each held run against the bracket edge it repeats, and made a unit that
-fails any check fail alone. The seven settled runs, every frequency and every
-nearest code stayed the same; one run that was "not settled" is now "not
-resolved". No simulation was repeated in either round and the CSV files did not
-change. `sim/tests/test_qualify_record.py` replays all three and compares
+The two qualification commands write `summary.json`, `bisections.csv`, `long-runs.csv`
+and `last-window-cycles.csv`. The committed `*-retimed.*` files come from the
+second. Reviews added checks on both ends of each held interval, single-window
+extrema, verification of the repeated edges and a settlement test that allows
+for rounded window times. A further review added the independent limit on the
+correction to net movement and excluded units that disagree with replay. Both
+summaries were regenerated from the original archive. The same seven releases
+settle, one earlier rejection is unresolved, and the frequencies, nearest
+codes, CSV files and bank summary are unchanged.
+`sim/tests/test_qualify_record.py` replays all three and compares
 every committed table byte for byte, and checks that the tables quoted above
 are the ones `tables.py` produces. [`pack.py`](pack.py) wrote the archive.
 
@@ -615,6 +639,45 @@ windows moved, so `qualify.py decks` and `bank.py` at this revision write
 different decks from the ones archived; the collector reads the archived ones.
 The decks of `qualify-retimed` are the ones this revision writes, which the
 test also checks.
+
+### Plate excursion probe
+
+One additional local ngspice 47 transient checked the scale of the correction.
+It uses the same schematic, bank, loads and solver settings as the archive at
+ff/wcs/typ code 53, 1.20 V, 25 °C, with the plate set to the retimed upper
+start (−0.3375 V). The models were compiled from IHP-Open-PDK v0.3.0 with
+OpenVAF-Reloaded `osdi_0.4-153-g2e066436`. This short probe measures ripple
+only and supplies no frequency or settlement decision.
+
+With the archive unpacked as above and `PDK_ROOT` set to the parent of
+`ihp-sg13g2`, run
+
+```sh
+sed -e '/^tran 0.1n/,$d' -e 's/^\.ic v(vc)=0$/& v(boff)=-0.3375/' \
+    -e '/^\.save /s/$/ v(vc)/' -e "s|\$PDK_ROOT|$PDK_ROOT|g" \
+    "$T/qualify-retimed/rel-ff-wcs-typ-053-1.20-+025.spice" > "$T/plate.spice"
+cat >> "$T/plate.spice" <<'SPICE'
+tran 0.1n 9.5u 0 0.1n
+meas tran a WHEN v(out)=0.6 RISE=1 TD=6u
+meas tran b WHEN v(out)=0.6 RISE=17 TD=6u
+meas tran plate_a FIND v(boff) WHEN v(out)=0.6 RISE=1 TD=6u
+meas tran plate_b FIND v(boff) WHEN v(out)=0.6 RISE=17 TD=6u
+meas tran plate_avg AVG v(boff) FROM=$&a TO=$&b
+meas tran plate_low MIN v(boff) FROM=$&a TO=$&b
+meas tran plate_high MAX v(boff) FROM=$&a TO=$&b
+meas tran bus_low MIN v(vc) FROM=$&a TO=$&b
+meas tran bus_high MAX v(vc) FROM=$&a TO=$&b
+quit
+.endc
+.end
+SPICE
+ngspice -b "$T/plate.spice"
+```
+
+Over those 16 cycles the timing bus ranged from 0.259559 to 0.935286 V and
+the plate from −0.093824 to 0.464485 V. The plate averaged 0.183045 V.
+At the two crossings it read −0.093425 and −0.093587 V, giving offsets
+of −0.276470 and −0.276632 V.
 
 ## Open
 
@@ -629,9 +692,11 @@ test also checks.
 - Every steady-state frequency recorded with the 1 and 3.5 µs windows (the
   pilot, the two earlier real-bank checks and the grids of this record) can be
   about 0.02 % low at −40 °C. None was run again.
-- `select` cannot separate adjacent codes while the allowance (100 ppm each
-  way) is wider than their spacing (92 ppm at fs/bcs/bcs). With the new
-  windows the comparisons here disagree by up to 0.4 ppm (release, any end
+- At fs/bcs/bcs, 1.20 V, 25 °C, codes 155 and 156 differ in frequency by
+  33.924 kHz (2,120 ppm of 16 MHz). Their distances to target differ by
+  1.472 kHz (92 ppm), so the 100 ppm allowance each way leaves both in
+  `select`. With the new windows the comparisons here disagree by up to
+  0.4 ppm (release, any end
   window) and 16.5 ppm (held runs crossing, any window), which is evidence for
   a smaller allowance, at seven and ten points. The allowance is unchanged
   here.

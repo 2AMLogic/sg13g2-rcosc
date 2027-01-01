@@ -45,19 +45,24 @@ def measurements(log, names):
 
 def check_result(result, name, digest):
     if (
-        result["id"] != name
-        or result["deck_sha256"] != digest
-        or result["status"] != "pass"
+        not isinstance(result, dict)
+        or result.get("id") != name
+        or result.get("deck_sha256") != digest
+        or result.get("status") != "pass"
+        or type(result.get("exit_code")) is not int
         or result["exit_code"] != 0
-        or result["timed_out"]
-        or result["missing_outputs"]
+        or result.get("timed_out") is not False
+        or result.get("missing_outputs") != []
     ):
         raise ValueError(f"{name}: incomplete unit or unexpected deck")
 
 
 def checked_streams(root, name, digest):
     """Read both streams only from a successful unit with its matching deck copy."""
-    check_result(json.loads((root / "unit.json").read_text())["result"], name, digest)
+    metadata = json.loads((root / "unit.json").read_text())
+    if not isinstance(metadata, dict):
+        raise ValueError(f"{name}: expected an object in unit.json")
+    check_result(metadata.get("result"), name, digest)
     if sha((root / (name + ".spice")).read_bytes()) != digest:
         raise ValueError(f"{name}: executed deck hash mismatch")
     stdout = (root / "stdout.bin").read_bytes()

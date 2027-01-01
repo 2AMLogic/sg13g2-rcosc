@@ -103,8 +103,8 @@ on the present core.
   settled within 30 to 240 µs (fs/bcs/bcs at 25 and 125 °C over the supply
   range, ff/wcs/typ at 1.20 V / 25 °C). The mean of each run's five end windows
   is within 3.2 ppm of the raw interval, the worst single one within 4.3 ppm.
-  At ss and sf corners and at −40 °C the release is not shown to settle in
-  240 µs, so no release run checks those points.
+  None of the ss or sf releases demonstrated settlement. They ran for 30 µs
+  at 125 °C and 240 µs at 25 and −40 °C.
 - Holding the two bracket edges found the earlier windows (1 and 3.5 µs) wrong
   at four of twelve points: the window at 1 µs read the node 46 to 175 µV high
   and a run just below equilibrium was read as falling. At sf/typ/typ, 1.32 V,
@@ -119,9 +119,10 @@ on the present core.
   mean, 0.4 ppm in any end window. At −40 °C and at the ss
   and sf corners this hold is the only check, and it tests the one-slow-state
   model for consistency; it is not an independent frequency.
-- The 100 ppm allowance is wider than the step between adjacent codes near
-  16 MHz (92 ppm at fs/bcs/bcs), so `select` cannot always name one code even
-  where the raw intervals and the independent runs do.
+- At fs/bcs/bcs, 1.20 V and 25 °C, the release frequencies of codes 155 and
+  156 differ by 33.924 kHz (2,120 ppm of 16 MHz). Their **absolute distances
+  to 16 MHz** differ by only 1.472 kHz (92 ppm). With a 100 ppm allowance on
+  each side, `select` keeps both codes.
 
 ## Selection and grading
 
@@ -158,22 +159,26 @@ klt sim $W/request.json --backend batch --wait-for-capacity 600 \
 python3 sim/held-code/qualify.py report $W /tmp/qualified
 ```
 
-A release run counts as settled only if its node average is shown to drift by
-less than 8 µV/µs over its five end windows, the rate the bisection cannot
-resolve. ngspice cuts the edges of each averaging window to six digits, 1 ns
-beyond 100 µs, which alone moves an average by up to 300 µV. The report removes
-that from the edges ngspice prints and fits the drift with a 95 % interval. An
-interval that is neither inside nor outside the limit is reported as not
-resolved (`settled` is `null`). Only a settled run orders codes; any other is an
-upper bound.
+A release run counts as settled only if the plate moves less than 64 µV over
+the last five windows (8 µV/µs over 8 µs). ngspice rounds window edges to six
+digits, in 1 ns steps beyond 100 µs. That can move an average by 300 µV.
+The report fits drift and the effect of this rounding together. It rejects a
+fit that needs a plate excursion from the mean larger than the supply. Both
+the 95 % drift interval and the net change allowing for **every** constant
+edge offset up to one supply in magnitude must fit inside ±64 µV. The
+[record](records/20270101-123000-qualify/record.md#what-ran) gives the model,
+its limits and a direct plate measurement. Only a settled run orders codes.
+Unresolved runs (`settled` is `null`) and moving runs give only upper bounds.
 
 Held runs are accepted only as a repeat of their own bisection: both must be
 present when it has two edges, and each must start at its edge's voltage and
-repeat its frequency within 1 ppm. A unit that fails a check is listed under
-`failed` and none of its data is used. A pair of held edges is consistent only if both moved inward and
-every window, from the one the bisection reads on, stayed inside the widened
-interval. Only a consistent pair whose end-window means did not cross is used
-to order two codes.
+repeat its frequency within 1 ppm. A unit with invalid result metadata or a
+failed check is listed under `failed` and none of its data is used. A mismatch
+in the bisection starts or stop is also listed under `deck_agreement.disagreeing`
+and excludes the unit from the bank grid. A pair of held edges is consistent
+only if both moved inward and every window from the bisection reading onward
+stayed inside the widened interval. Only a consistent pair whose end-window
+means did not cross is used to order two codes.
 
 ## Run both cores
 
