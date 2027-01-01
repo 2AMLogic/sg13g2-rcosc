@@ -34,8 +34,8 @@ def drift(r):
 
 def release(summary):
     """From the release: where the run ended against the bisection's interval."""
-    lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate net move / range as read (µV) | Max. correction to net move (µV) | Fitted drift ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) | Largest change still to come (Hz) |",
-             "|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate net move / range as read (µV) | Max. correction to net move (µV) | Fitted drift ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) | Swing verified |",
+             "|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     state = {True: "yes", False: "no", None: "not resolved"}
     for name, p in summary["points"].items():
         r = p.get("release")
@@ -45,23 +45,23 @@ def release(summary):
                          f"{r['node_slip_bound_uv']:.2f} | {drift(r)} | "
                          f"{r['early_reading_above_raw_ppm']:+.0f} | {mhz(r['hz'])} | {r['tail_spread_ppm']:.1f} | "
                          f"{r['outside_raw_ppm']:+.1f} | {r['worst_end_window_outside_raw_ppm']:+.1f} | "
-                         f"{r['outside_widened_ppm']:+.1f} | "
-                         f"{'—' if r['residual_hz'] is None else format(r['residual_hz'], '.0f')} |")
+                         f"{r['outside_widened_ppm']:+.1f} | {'yes' if r['swing'] else 'no'} |")
     return "\n".join(lines)
 
 
 def hold(summary):
     """Both bracket edges held: which way each moved, and how far the runs crossed or left the interval."""
     furthest = lambda part: max((part["below_outside_raw_ppm"], part["above_outside_raw_ppm"]), key=abs)
-    lines = ["| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) |",
-             "|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|"]
+    lines = ["| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) | Swing verified on both runs |",
+             "|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|"]
     for name, p in summary["points"].items():
         hd = p.get("hold")
         if hd:
             lines.append(f"| {point(name)} | {p['status']} | {p['bisection_runs']} | {p['raw_width_ppm']:.1f} | "
                          f"{hd['length_us']:g} | {hd['below_node_rise_uv']:+.0f} | {-hd['above_node_fall_uv']:+.0f} | "
                          f"{'yes' if hd['edges_bracket'] else '**no**'} | {furthest(hd):+.1f} | "
-                         f"{furthest(hd['windows']):+.1f} | {hd['crossed_ppm']:.1f} | {hd['windows']['crossed_ppm']:.1f} |")
+                         f"{furthest(hd['windows']):+.1f} | {hd['crossed_ppm']:.1f} | {hd['windows']['crossed_ppm']:.1f} | "
+                         f"{'yes' if hd['swing'] else 'no'} |")
     return "\n".join(lines)
 
 

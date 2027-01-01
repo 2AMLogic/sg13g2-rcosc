@@ -44,6 +44,9 @@ STOP_US = 9.5
 AVERAGED_CYCLES = 16
 LEVELS = tuple(f"{level}{i}" for i in range(WINDOW) for level in ("lo", "hi"))
 VALUES = ("early", "late", "period", *LEVELS)
+# Vectors printed with seven significant digits can differ from the original
+# measurements by half a unit in the last place, at most 0.5 ppm.
+PRINT_TOLERANCE = 5.1e-7
 # A window opens at the first rise after its start, so within one cycle of it, and
 # its average spans 16 cycles. Slack for a cycle that differs from the mean of the
 # late window; the 1,959 archived runs need none for the start and 0.08 for the span.
@@ -177,6 +180,57 @@ def on_time(start_us, first, last, cycle):
             and abs((last - first) / cycle - AVERAGED_CYCLES) <= TIMING_SLACK)
 
 
+def read_cycles(text, prefix, first, end, last, side):
+    """Read the full-precision crossings and timed extrema of a 20-cycle window.
+
+    ngspice rounds the limits passed to MIN and MAX through $&. Even a low
+    measured just before a rise belongs to the preceding cycle. Keep the
+    reported values and times so the swing check can use the exact crossings.
+    """
+    rises, extrema = {}, {}
+    for index, value in re.findall(rf"^{prefix}r(\d+)\s*=\s*(\S+)$", text, re.MULTILINE):
+        i, rise = int(index), float(value)
+        if i in rises or not math.isfinite(rise):
+            raise ValueError(f"expected one finite {prefix}r{i}")
+        rises[i] = rise
+    if sorted(rises) != list(range(WINDOW + 1)):
+        raise ValueError(f"incomplete crossings of the {side} run")
+    rises = [rises[i] for i in range(WINDOW + 1)]
+    if (rises != sorted(set(rises)) or rises[0] != first or rises[AVERAGED_CYCLES] != end
+            or rises[WINDOW] != last):
+        raise ValueError(f"last-window crossings of the {side} run are not those of its frequency")
+
+    pattern = rf"^{prefix}((?:lo|hi)\d+)\s*=\s*(\S+)\s+at=\s*(\S+)$"
+    for name, value, at in re.findall(pattern, text, re.MULTILINE):
+        value, at = float(value), float(at)
+        if name in extrema or not math.isfinite(value) or not math.isfinite(at):
+            raise ValueError(f"expected one finite timed {prefix}{name}")
+        extrema[name] = (value, at)
+    if set(extrema) != set(LEVELS):
+        raise ValueError(f"incomplete timed extrema of the {side} run")
+    cycles = dict(rises=rises)
+    for key, level in (("low", "lo"), ("high", "hi")):
+        values, times = zip(*(extrema[f"{level}{i}"] for i in range(WINDOW)))
+        cycles[key + "s"], cycles[key + "_times"] = list(values), list(times)
+    return cycles
+
+
+def printed_values(text):
+    """The deck's seven-digit vectors, distinct from the timed meas output."""
+    printed = {}
+    for name, value in re.findall(r"^(\w+) = (\S+)$", text, re.MULTILINE):
+        if name not in VALUES:
+            continue
+        value = float(value)
+        if name in printed or not math.isfinite(value):
+            raise ValueError(f"expected one finite {name}")
+        printed[name] = value
+    for name in VALUES:
+        if name not in printed:
+            raise ValueError(f"expected one finite {name}")
+    return printed
+
+
 def read_runs(log, starts=(EARLY_US, LATE_US)):
     """Parse every attempted run, including windows with too few rises.
 
@@ -197,11 +251,8 @@ def read_runs(log, starts=(EARLY_US, LATE_US)):
         if not math.isfinite(run["x"]):
             raise ValueError(f"bisection run {k} has no finite start voltage")
         if run["count"] >= WINDOW + 1:
-            for name in VALUES:
-                hits = re.findall(rf"^{name} = (\S+)$", text, re.MULTILINE)
-                if len(hits) != 1 or not math.isfinite(float(hits[0])):
-                    raise ValueError(f"expected one finite {name}")
-                run[name] = float(hits[0])
+            printed = printed_values(text)
+            run.update({name: printed[name] for name in ("early", "late", "period")})
             edges = []
             for name in ("earlya", "earlyb", "latea", "lateb"):
                 hits = re.findall(rf"^{name}\s*=\s*(\S+)\s*$", text, re.MULTILINE)
@@ -211,15 +262,39 @@ def read_runs(log, starts=(EARLY_US, LATE_US)):
             if not all(on_time(start, *edges[2 * i:2 * i + 2], run["period"] / WINDOW)
                        for i, start in enumerate(starts)):
                 run["mistimed"] = True
+            period = re.findall(r"^period\s+=\s+(\S+)\s+targ=\s*(\S+)\s+trig=\s*(\S+)$", text, re.MULTILINE)
+            if len(period) != 1:
+                raise ValueError("expected one measured period")
+            measured, last, first = map(float, period[0])
+            if (first != edges[2] or not math.isclose(last - first, measured)
+                    or not math.isclose(measured, run["period"], rel_tol=PRINT_TOLERANCE)):
+                raise ValueError("period does not match its crossings")
+            cycles = read_cycles(text, "", first, edges[3], last, "bisection")
+            # The printed vectors have only seven digits. Check the copies,
+            # then retain the full-precision values beside their times.
+            for i in range(WINDOW):
+                for key, level in (("lows", "lo"), ("highs", "hi")):
+                    if not math.isclose(printed[f"{level}{i}"], cycles[key][i], rel_tol=PRINT_TOLERANCE):
+                        raise ValueError(f"printed {level}{i} disagrees with its measurement")
+            run.update(cycles)
         runs.append(run)
     if not runs:
         raise ValueError("no bisection runs")
     return runs
 
 
+def cycle_swings(run, i, vdd):
+    first, last = run["rises"][i:i + 2]
+    return (first < run["low_times"][i] < last and first < run["high_times"][i] < last
+            and run["lows"][i] <= 0.1 * vdd and run["highs"][i] >= 0.9 * vdd)
+
+
 def swings(runs, vdd):
-    return all(run[f"lo{i}"] <= 0.1 * vdd and run[f"hi{i}"] >= 0.9 * vdd
-               for run in runs for i in range(WINDOW))
+    # Older retained rows lack timestamps and cannot establish in-cycle swing.
+    return all(len(run.get("rises", ())) == WINDOW + 1
+               and all(len(run.get(key, ())) == WINDOW for key in ("lows", "highs", "low_times", "high_times"))
+               and all(cycle_swings(run, i, vdd) for i in range(WINDOW))
+               for run in runs)
 
 
 def bound(runs, vdd):

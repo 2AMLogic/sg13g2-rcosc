@@ -68,7 +68,8 @@ def long_log(side, x, starts, hz, node, low=0.0, high=1.08):
     for i in range(21):
         text += f"qr{i}  =  {first + i / hz[-1]!r}\n"
     for i in range(20):
-        text += f"qlo{i}  =  {low!r} from= 1 to= 2\nqhi{i}  =  {high!r} from= 1 to= 2\n"
+        text += (f"qlo{i}  =  {low!r} at=  {first + (i + 0.75) / hz[-1]!r}\n"
+                 f"qhi{i}  =  {high!r} at=  {first + (i + 0.25) / hz[-1]!r}\n")
     return text
 
 
@@ -301,6 +302,18 @@ class LongRuns(unittest.TestCase):
             moved = text.replace(line, f"qr{i}  =  {float(line.split()[-1]) + (1e-10 if i < 20 else 2e-6)!r}")
             self.assertRaisesRegex(ValueError, "not those of its frequency", qualify.long_runs, moved, self.STARTS)
 
+    def test_a_neighbouring_cycles_extremum_does_not_count(self):
+        text = self.log()
+        good, = qualify.long_runs(text, self.STARTS)
+        for name, when in (("qlo9", good["rises"][9] - 1e-12), ("qhi9", good["rises"][10] + 1e-12)):
+            changed = re.sub(rf"^({name} .* at=).*", rf"\g<1>  {when!r}", text, flags=re.MULTILINE)
+            run_, = qualify.long_runs(changed, self.STARTS)
+            self.assertFalse(qualify.swings(run_, 1.08))
+            self.assertEqual(run_["windows"], good["windows"])
+        for bad in (text.replace("qlo9 ", "missing "), text.replace("qhi9 ", "qhi8 ")):
+            with self.assertRaisesRegex(ValueError, "timed"):
+                qualify.long_runs(bad, self.STARTS)
+
     def test_end_windows_that_read_the_same_cycles_are_refused(self):
         # The oscillation starts after the last window opens: each `meas` waits for
         # the same first rise, and a drifting plate would show no movement.
@@ -362,6 +375,23 @@ class DelayedOscillation(unittest.TestCase):
                 self.HEAD.format(cards=cards) + control + "quit\n.endc\n.end\n")
             return subprocess.run(["ngspice", "-b", "late.spice"], cwd=tmp, text=True,
                                   capture_output=True, check=True, timeout=300).stdout
+
+    def test_a_weak_cycle_cannot_borrow_the_previous_low(self):
+        # $&qr0 rounds 117.50035 us down to 117.500 us. The preceding low
+        # would pass even though the output stays above 0.12 V in cycle 0.
+        starts = qualify.window_starts(120)
+        log = self.ngspice("""Vwave raw 0 PULSE(0 1.2 0.3n 0.1n 0.1n 30n 62.5n)
+Bout out 0 v=max(v(raw),0.24*(time>117.51u)*(time<117.58u))
+Bplate boff 0 v=0.2*exp(-time/2u)
+""", "set numdgt=15\nset measureprec=15\ntran 0.1n 120u 0 0.1n\necho LONG_RUN release 0\n"
+            + qualify.window_cards(starts, 1.2)
+            + "meas tran exact MIN v(out) FROM=117.50035u TO=117.56285u\necho LONG_DONE\n")
+        run_, = qualify.long_runs(log, starts)
+        self.assertAlmostEqual(float(re.search(r"^exact\s*=\s*(\S+)", log, re.MULTILINE)[1]), 0.24)
+        self.assertEqual(run_["lows"][0], 0)
+        self.assertLess(run_["low_times"][0], run_["rises"][0])
+        self.assertTrue(qualify.tail(run_, 1.2)["settled"])
+        self.assertFalse(qualify.swings(run_, 1.2))
 
     def test_two_starts_that_read_one_set_of_cycles_have_not_met(self):
         def runs(gate):
@@ -530,8 +560,8 @@ class Settling(unittest.TestCase):
         self.assertAlmostEqual(qualify.edge_slip(line, 0, 1e-6, 2e-6), 0.5 / 1000.5, places=14)
 
 
-def relaxing(f0, stop_us, tau_us=31, volts=0.34, per_volt=4e5):
-    """Windows of a release whose plate and frequency relax with one time constant.
+def relaxing(f0, stop_us, tau_us=31, volts=0.34, per_volt=4e5, saturation_hz=0):
+    """Windows of a release with one exponentially relaxing plate.
 
     The cycles of f0*t + per_volt*volts*tau*(1 - exp(-t/tau)) and the plate average
     volts*exp(-t/tau) over 16 of them. ngspice 47 gives the same frequencies to
@@ -540,13 +570,17 @@ def relaxing(f0, stop_us, tau_us=31, volts=0.34, per_volt=4e5):
       Bplate boff 0 v=0.18+0.34*exp(-time/31u)-0.27*cos(phase(time))
     """
     tau, windows = tau_us * 1e-6, []
+    b = 0.0005  # V, half of the extra frequency change at this distance
 
     def cycles(t):
-        return f0 * t + per_volt * volts * tau * (1 - math.exp(-t / tau))
+        z = volts * math.exp(-t / tau)
+        return (f0 * t + per_volt * tau * (volts - z)
+                + saturation_hz * tau * math.log((b + volts) / (b + z)))
 
     def crossing(n, t):
         for _ in range(50):
-            t -= (cycles(t) - n) / (f0 + per_volt * volts * math.exp(-t / tau))
+            z = volts * math.exp(-t / tau)
+            t -= (cycles(t) - n) / (f0 + per_volt * z + saturation_hz * z / (b + z))
         return t
 
     for start in qualify.window_starts(stop_us):
@@ -583,7 +617,7 @@ class ChangeStillToCome(unittest.TestCase):
                     windows = relaxing(16e6, stop, tau)
                     for w, sign in zip(windows[-5:], (1, -1, 1, -1, 1)):
                         w["node"] += sign * scatter
-                    residual = qualify.residual_hz(windows, 1.2) if qualify.settled(windows[-5:], 1.2) else None
+                    residual = qualify.residual_hz(windows, 1.2, 4e5) if qualify.settled(windows[-5:], 1.2) else None
                     if residual is not None:
                         given += 1
                         self.assertLessEqual(min(w["hz"] for w in windows[-5:]) - residual, 16e6, (tau, stop))
@@ -591,14 +625,17 @@ class ChangeStillToCome(unittest.TestCase):
 
     def test_no_bound_without_a_relaxation_or_with_a_resolved_drift(self):
         windows = relaxing(16e6, 401)
-        self.assertGreater(qualify.residual_hz(windows, 1.2), 0)
+        self.assertIsNone(qualify.residual_hz(windows, 1.2))
+        self.assertGreater(qualify.residual_hz(windows, 1.2, 4e5), 0)
+        for invalid in (0, -1, math.nan, math.inf):
+            self.assertRaisesRegex(ValueError, "sensitivity", qualify.residual_hz, windows, 1.2, invalid)
         flat = [dict(w, node=0.18) for w in windows]
         self.assertIs(qualify.settled(flat[-5:], 1.2), True)
-        self.assertIsNone(qualify.residual_hz(flat, 1.2))
+        self.assertIsNone(qualify.residual_hz(flat, 1.2, 4e5))
         # A slow state too small to be seen relaxing, caught because it still moves.
         creeping = [dict(w, node=w["node"] - 3e-6 * k) for k, w in enumerate(windows)]
         self.assertIs(qualify.settled(creeping[-5:], 1.2), True)
-        self.assertIsNone(qualify.residual_hz(creeping, 1.2))
+        self.assertIsNone(qualify.residual_hz(creeping, 1.2, 4e5))
 
     def test_a_second_slower_state_is_bounded_while_it_shows(self):
         # 20 mV relax at 60 us beside the 0.34 V at 10 us; scatter hides the last drift.
@@ -610,7 +647,7 @@ class ChangeStillToCome(unittest.TestCase):
                 w["node"], w["hz"] = w["node"] + more, w["hz"] + 4e5 * more
             for w, sign in zip(windows[-5:], (1, -1, 1, -1, 1)):
                 w["node"] += sign * 8e-6
-            residual = qualify.residual_hz(windows, 1.2) if qualify.settled(windows[-5:], 1.2) else None
+            residual = qualify.residual_hz(windows, 1.2, 4e5) if qualify.settled(windows[-5:], 1.2) else None
             if residual is not None:
                 given += 1
                 self.assertLessEqual(min(w["hz"] for w in windows[-5:]) - residual, 16e6, stop)
@@ -691,7 +728,8 @@ class Comparison(unittest.TestCase):
             for code, f0 in ((low, 16019180), (high, 15980720)):
                 name, windows = qualify.name_of(corner, code, 1.2, 25), relaxing(f0, stop_us)
                 release = dict(self.long("release", f0), windows=windows)
-                points[name] = qualify.compare(name, 1.2, bracket(f0), release, None)
+                # Linear by construction, including the last fraction of a mV.
+                points[name] = qualify.compare(name, 1.2, bracket(f0), release, None, max_hz_per_v=4e5)
             releases = [p["release"] for p in points.values()]
             self.assertEqual([r["settled"] for r in releases], [True, True])
             self.assertEqual(h.nearest_candidates({c: (r["hz"],) * 2 for c, r in zip((low, high), releases)}),
@@ -707,6 +745,39 @@ class Comparison(unittest.TestCase):
             self.assertLessEqual(f0, release["equilibrium_hz"][1])
         self.assertEqual(entry["nearest"], [low])
 
+    def test_one_relaxing_plate_with_increasing_sensitivity_cannot_decide_a_close_pair(self):
+        # f(z) = f0 + 400000*z + 5000*z/(0.0005+z). The secants from
+        # >= 5 mV peak near 1.16 MHz/V, but f'(0) is 10.4 MHz/V. A 219 us
+        # release in ngspice 47 gave means of 16019232.68 and 15980882.64 Hz.
+        corner, pair = "ff-wcs-typ", {52: 16019150, 53: 15980800}
+        points, bounded = {}, {}
+        for code, f0 in pair.items():
+            name = qualify.name_of(corner, code, 1.2, 25)
+            windows = relaxing(f0, 219, tau_us=20, saturation_hz=5000)
+            release = dict(self.long("release", f0), windows=windows)
+            args = name, 1.2, bracket(f0, half=2e-4), release, None
+            points[name] = qualify.compare(*args)
+            reading = points[name]["release"]
+            self.assertTrue(reading["swing"] and reading["settled"])
+            self.assertLess(abs(reading["node_drift_uv"]), reading["node_drift_uncertainty_uv"])
+            self.assertAlmostEqual(reading["hz"], f0 + 82.66, delta=0.05)
+            self.assertIsNone(reading["equilibrium_hz"])
+            # With the analytic derivative limit both candidates remain possible.
+            bounded[name] = qualify.compare(*args, max_hz_per_v=10.4e6)
+            lo, hi = bounded[name]["release"]["equilibrium_hz"]
+            self.assertLessEqual(lo, f0)
+            self.assertGreaterEqual(hi, f0)
+        means = {code: (p["release"]["hz"],) * 2 for code, p in zip(pair, points.values())}
+        self.assertEqual(h.nearest_candidates(means), [53])
+        self.assertEqual(h.nearest_candidates({code: (f, f) for code, f in pair.items()}), [52])
+        pairs = [(corner, 52, 53)]
+        self.assertIsNone(qualify.ordering(points, pairs)[0]["release"])
+        self.assertEqual(qualify.ordering(bounded, pairs)[0]["release"]["nearest"], [52, 53])
+        # Earlier summaries contained an interval but no independent limit.
+        for point in bounded.values():
+            del point["release"]["max_hz_per_v"]
+        self.assertIsNone(qualify.ordering(bounded, pairs)[0]["release"])
+
     def test_a_run_without_full_swing_is_compared_and_names_no_code(self):
         corner, low, high = "ff-wcs-typ", 52, 53
         def entry(part, side=None):
@@ -720,12 +791,13 @@ class Comparison(unittest.TestCase):
                     run_["highs"] = [1.2] * 20
                 if code == high:
                     if part == "estimate":
-                        runs[-1]["hi19"] = 1.0
+                        runs[-1]["highs"][19] = 1.0
                     if part == "release":
                         release["highs"][-1] = 1.0
                     if part == "hold":
                         holds[side]["highs"][-1] = 1.0
-                points[qualify.name_of(corner, code, 1.2, 25)] = qualify.compare(NAME, 1.2, runs, release, holds)
+                points[qualify.name_of(corner, code, 1.2, 25)] = qualify.compare(
+                    NAME, 1.2, runs, release, holds, max_hz_per_v=4e5)
             weak = points[qualify.name_of(corner, high, 1.2, 25)]
             self.assertEqual((weak["swing"], weak["release"]["swing"], weak["hold"]["swing"]),
                              tuple(part != name for name in ("estimate", "release", "hold")))
@@ -759,7 +831,7 @@ class Comparison(unittest.TestCase):
         points = {}
         for code, hz, r in ((low, first, release), (high, second, self.released(second))):
             name = qualify.name_of(corner, code, 1.2, 25)
-            points[name] = qualify.compare(name, 1.2, bracket(hz), r, None)
+            points[name] = qualify.compare(name, 1.2, bracket(hz), r, None, max_hz_per_v=4e5)
         moving, flat = (p["release"] for p in points.values())
         self.assertAlmostEqual(moving["hz"], 16016071.74, delta=0.01)
         self.assertAlmostEqual(moving["node_moved_uv"], -215.48, delta=0.01)
@@ -882,7 +954,7 @@ class Comparison(unittest.TestCase):
                 release = self.released(hz)
                 release["windows"][-3]["node"] += bump
                 points[qualify.name_of(corner, code, 1.2, 25)] = qualify.compare(
-                    NAME, 1.2, bracket(hz, 2e-5), release, None)
+                    NAME, 1.2, bracket(hz, 2e-5), release, None, max_hz_per_v=4e5)
             return qualify.ordering(points, [(corner, low, high)])[0]["release"]
         self.assertEqual(entry(0)["nearest"], [high])
         self.assertIsNone(entry(300e-6))
@@ -936,7 +1008,19 @@ class ArchivedFalseAcceptance(unittest.TestCase):
         self.assertLess(per_us * 1.25, 20e-6)
 
     def test_the_estimate_excludes_it_and_the_edge_runs_close_on_the_estimate(self):
-        status, (low, high) = h.assess(self.bisection)
+        # The historical CSV has rounded extrema without times. Recollect
+        # from the original transcript before assessing swing.
+        with self.assertRaisesRegex(ValueError, "swing disagrees"):
+            h.assess(self.bisection)
+        name = self.bisection["id"]
+        with tempfile.TemporaryDirectory() as tmp, tarfile.open(PILOT / "evidence.tar.xz") as archive:
+            members = [m for m in archive if m.name.startswith("./archive-bisect/")]
+            archive.extractall(tmp, members=members, filter="data")
+            row = h.unit_row(Path(tmp) / "archive-bisect/out" / name, name, self.bisection["deck_sha256"])
+        for key, value in self.bisection.items():
+            if key != "evidence":
+                self.assertEqual(str(row[key]), value, key)
+        status, (low, high) = h.assess(row)
         self.assertEqual(status, "too_wide")
         self.assertLess(high / low - 1, 5e-4)
         release, below, above = (self.windows(side) for side in ("release", "below", "above"))
@@ -1042,11 +1126,6 @@ class RecordFigures(unittest.TestCase):
         accepted = [p["release"] for p in self.second["points"].values() if p["release"]["settled"]]
         worst = max(abs(r["node_moved_uv"]) + r["node_slip_bound_uv"] for r in accepted)
         self.assertAlmostEqual(worst, 46.2, delta=0.1)
-        for summary in (self.first, self.second):
-            self.assertEqual([p["release"]["nearest"] for p in summary["ordering"]], [[156], [53]])
-        # What the plate can still do to the frequency, where a code is named.
-        left = [p["release"]["residual_hz"] for p in self.second["points"].values()]
-        self.assertEqual([x and round(x) for x in left], [178, 163, 41, None, 68, None, 12] + [None] * 5)
         self.assertLess(release["worst_outside_raw_ppm"], 0.2)
         self.assertLess(release["worst_end_window_outside_raw_ppm"], 0.4)
         # The two points without edges are two starts that met.
@@ -1054,13 +1133,46 @@ class RecordFigures(unittest.TestCase):
         self.assertEqual([(p["bisection_runs"], p["status"]) for p in without], [(2, "converged")] * 2)
         self.assertTrue(all(p["release"]["settled"] and p["release"]["outside_raw_ppm"] < 0.2 for p in without))
 
-    def test_only_a_hold_that_brackets_names_a_code(self):
-        named = lambda summary: {pair["corner"]: pair["hold"] and pair["hold"]["nearest"]
-                                 for pair in summary["ordering"]}
+    def test_the_archive_does_not_establish_an_independent_code_order(self):
+        for summary in (self.first, self.second):
+            for p in summary["points"].values():
+                self.assertTrue(p["swing"])
+                if "release" in p:
+                    for key in ("max_hz_per_v", "residual_hz", "equilibrium_hz"):
+                        self.assertIsNone(p["release"][key])
+            for pair in summary["ordering"]:
+                points = [summary["points"][qualify.name_of(pair["corner"], code, 1.2, 25)]
+                          for code in pair["codes"]]
+                self.assertTrue(all(p["release"]["settled"] and not p["release"]["swing"] for p in points))
+                self.assertFalse(all(p["hold"]["swing"] for p in points))
+                self.assertIsNone(pair["release"])
+                self.assertIsNone(pair["hold"])
+                self.assertEqual(pair["estimate_widened"]["nearest"], pair["codes"])
         # First request: the upper edge of ff/wcs/typ code 52 rose 161 uV.
-        self.assertEqual(named(self.first), {"fs-bcs-bcs": [156], "ff-wcs-typ": None})
+        self.assertFalse(self.first["points"]["ff-wcs-typ-052-1.20-+025"]["hold"]["edges_bracket"])
         # Second: the fs/bcs/bcs runs crossed.
-        self.assertEqual(named(self.second), {"fs-bcs-bcs": None, "ff-wcs-typ": [53]})
+        self.assertGreater(self.second["points"]["fs-bcs-bcs-156-1.20-+025"]["hold"]["crossed_ppm"], 0)
+
+    def test_the_cycle_tables_keep_the_reported_extrema_and_show_the_gaps(self):
+        cycles = outside = missing = 0
+        for suffix in ("", "-retimed"):
+            runs = {}
+            with (RECORD / f"last-window-cycles{suffix}.csv").open() as stream:
+                for row in csv.DictReader(stream):
+                    # The releases appear in both reports.
+                    if suffix and row["side"] == "release":
+                        continue
+                    runs.setdefault((row["unit"], row["side"]), []).append(row)
+            for rows in runs.values():
+                lows = [float(r["min_at_s"]) for r in rows]
+                for row, low in zip(rows, lows):
+                    first, last = float(row["rise_s"]), float(row["next_rise_s"])
+                    self.assertTrue(first < float(row["max_at_s"]) < last)
+                    self.assertEqual(row["swing"], str(first < low < last))
+                    cycles += 1
+                    outside += not first < low < last
+                    missing += not any(first < t < last for t in lows)
+        self.assertEqual((cycles, outside, missing), (1120, 72, 53))
 
     def test_the_early_windows_missed_the_cold_steady_state_by_more_than_the_allowance(self):
         name = "sf-typ-typ-083-1.32--040"
@@ -1125,8 +1237,11 @@ class RecordReplay(unittest.TestCase):
             if path.parent.name.startswith("rel-"):
                 continue
             log = path.read_text(errors="replace")
-            windows += log.count("STEADY_RUN ")
-            rounding.append((qualify.print_rounding_ppm(log), path.parent.name))
+            runs = h.steady.read_runs(log)
+            windows += len(runs)
+            _, _, vdd, _ = h.parse_id(path.parent.name.removeprefix("hold-"))
+            self.assertTrue(h.steady.swings(runs, vdd), path.parent.name)
+            rounding.append((qualify.print_rounding_ppm(log, runs), path.parent.name))
         self.assertEqual((len(rounding), windows), (209, 1959))
         worst, point = max(rounding)
         self.assertEqual((round(worst, 3), point), (0.405, "ss-wcs-typ-046-1.32--015"))
@@ -1221,11 +1336,9 @@ class RecordReplay(unittest.TestCase):
             self.assertEqual(whole, self.bank["corners"]["fs-bcs-bcs"]["held"][1])
 
     def test_a_release_whose_end_windows_coincide_orders_no_codes(self):
-        def ordered(summary):
-            entry, = [p for p in summary["ordering"] if p["corner"] == "ff-wcs-typ"]
-            return entry["release"] and entry["release"]["nearest"], entry["hold"]["nearest"]
-        summary, _ = self.reported(kind="rel")
-        self.assertEqual((summary["units"]["failed"], ordered(summary)), ({}, ([53], [53])))
+        whole, _ = self.reported(kind="rel")
+        self.assertEqual(whole["units"]["failed"], {})
+        self.assertTrue(whole["points"][self.PAIR[1]]["release"]["settled"])
         last = len(qualify.window_starts(240)) - 1
         def collapse(text):
             for k in range(last - qualify.TAIL_WINDOWS + 1, last):
@@ -1236,7 +1349,9 @@ class RecordReplay(unittest.TestCase):
         summary, _ = self.reported(collapse, kind="rel")
         self.assertEqual(list(summary["units"]["failed"]), [f"rel-{self.PAIR[1]}"])
         self.assertIn("was not taken at 229.5 us", summary["units"]["failed"][f"rel-{self.PAIR[1]}"])
-        self.assertEqual(ordered(summary), (None, [53]))
+        self.assertNotIn("release", summary["points"][self.PAIR[1]])
+        self.assertIsNone(summary["ordering"][0]["release"])
+        self.assertEqual(summary["points"][self.PAIR[1]]["hold"], whole["points"][self.PAIR[1]]["hold"])
 
     def test_a_hold_with_wrong_bisection_starts_cannot_order_codes(self):
         good, bad = (f"hold-{point}" for point in self.PAIR)
@@ -1292,7 +1407,17 @@ class RecordReplay(unittest.TestCase):
             self.assertEqual(whole, self.bank["corners"]["fs-bcs-bcs"]["held"][1])
 
     def test_an_archived_run_without_full_swing_names_no_code(self):
-        weaken = lambda text: re.sub(r"^qhi19( +)=  \S+", r"qhi19\1=  1.0", text, flags=re.MULTILINE)
+        weaken = lambda text: re.sub(r"^qhi19( +)=  \S+", r"qhi19\1=  0.9", text, flags=re.MULTILINE)
+        # This pair already has gaps in its minima. Check the high threshold
+        # separately on a release and a hold whose original swing is verified.
+        for unit, length in (("rel-fs-bcs-bcs-155-1.08-+125", 30), ("hold-fs-bcs-bcs-156-1.20-+025", 80)):
+            log = (self.work / "qualify-retimed/out" / unit / "stdout.bin").read_text(errors="replace")
+            vdd = h.parse_id(unit.split("-", 1)[1])[2]
+            starts = qualify.window_starts(length)
+            runs = qualify.long_runs(log, starts)
+            self.assertTrue(runs and all(qualify.swings(r, vdd) for r in runs))
+            weak = qualify.long_runs(weaken(log), starts)
+            self.assertTrue(all(not qualify.swings(r, vdd) for r in weak))
         for kind in ("rel", "hold"):
             with self.subTest(kind=kind):
                 summary, _ = self.reported(weaken, kind=kind)
@@ -1320,7 +1445,9 @@ class RecordReplay(unittest.TestCase):
         good, bad = (f"hold-{point}" for point in self.PAIR)
         summary, rows = self.reported(str)
         pair, = [p for p in summary["ordering"] if p["corner"] == "ff-wcs-typ"]
-        self.assertEqual((summary["units"]["failed"], rows, pair["hold"]["nearest"]), ({}, {good, bad}, [53]))
+        self.assertEqual((summary["units"]["failed"], rows), ({}, {good, bad}))
+        self.assertTrue(all(summary["points"][name]["hold"]["consistent"] for name in self.PAIR))
+        self.assertIsNone(pair["hold"])
 
         def final_crossing(text):
             last = re.findall(r"^qr20 .*$", text, re.MULTILINE)[0]

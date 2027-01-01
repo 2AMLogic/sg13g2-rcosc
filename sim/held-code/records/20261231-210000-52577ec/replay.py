@@ -29,6 +29,14 @@ def long_table(directory):
     (directory / "report.json").write_text(json.dumps(report))
 
 
+def pilot_run(run):
+    """Render the pilot's seven-digit vectors after collection has verified swing."""
+    values = {key: run[key] for key in ("x", "count", "early", "late", "period")}
+    for i, (lo, hi) in enumerate(zip(run["lows"], run["highs"])):
+        values[f"lo{i}"], values[f"hi{i}"] = float(f"{lo:.6e}"), float(f"{hi:.6e}")
+    return values
+
+
 work, out = Path(sys.argv[1]), Path(sys.argv[2])
 for request in sorted(work.rglob("request.json")):
     if request.parent.name in ("long", "archive", "archive-bisect"):
@@ -37,3 +45,12 @@ for request in sorted(work.rglob("request.json")):
         collect(request.parent)
 sys.argv = ["pilot.py", "report", str(work), str(out)]
 pilot.main()
+
+# This one table included run-by-run evidence before the collector retained
+# extrema times. Reproduce its historical format only for the final export.
+archive = out / "archive-bisect.csv"
+if (work / "archive-bisect").is_dir():
+    rows = h.read(archive)
+    for row in rows:
+        row["evidence"] = json.dumps([pilot_run(r) for r in json.loads(row["evidence"])], separators=(",", ":"))
+    h.write_rows(archive, rows)

@@ -277,14 +277,13 @@ codes of the previous record's calibration windows). It is not a grade.
   0.8 V apart that end within 20 µV of each other are a result (a hot, fast
   point was `unbracketed` before); two settled runs microvolts apart are no
   longer an inverted bracket.
-- **Nearest code.** The release run and the held edges agree that code 156 is
-  nearest 16 MHz at fs/bcs/bcs and code 53 at ff/wcs/typ (1.20 V, 25 °C; the
-  held edges of the first request at fs/bcs/bcs and of the second at
-  ff/wcs/typ, the ones that bracket without crossing). The release order allows
-  for the change still to come, at most 68 and 178 Hz against the 1.5 and
-  3.0 kHz between the codes' distances. The two codes of each
-  pair differ by 92 and 190 ppm in distance, which an interval widened by
-  100 ppm each way cannot separate, so `select` still reports both.
+- **Nearest code remains unresolved.** At 1.20 V and 25 °C, the release
+  means of codes 155 and 156 at fs/bcs/bcs differ in distance to 16 MHz by
+  92 ppm of the target. Codes 52 and 53 at ff/wcs/typ differ by 190 ppm.
+  Neither pair has complete in-cycle swing evidence from releases or holds.
+  The releases also lack an independent bound on frequency sensitivity near
+  equilibrium. All bisection cycles have verified swing, and the 100 ppm
+  allowance each way leaves both codes of each pair in `select`.
 - **Real bank at fs/bcs/bcs**, the corner of the screen's +2.23 % point, with
   the code held over all 24 points (1.08 / 1.20 / 1.32 V, −40 to 125 °C, error
   against 16 MHz including the calibration residual, provisional intervals

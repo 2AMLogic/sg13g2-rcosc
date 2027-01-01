@@ -43,10 +43,12 @@ VDD = {"1.08": 1.08, "1.20": 1.2, "1.32": 1.32}
 
 def run(hz=h.F_TARGET, x=-0.3, drift=0.0, count=24):
     """One bisection run whose node average ends at x + 0.45 and moves by drift."""
-    values = dict(x=x, count=count, early=x + 0.45 - drift, late=x + 0.45, period=20 / hz)
-    for i in range(20):
-        values.update({f"lo{i}": 0.0, f"hi{i}": 1.32})
-    return values
+    first = h.steady.LATE_US * 1e-6 + 0.5 / hz
+    return dict(x=x, count=count, early=x + 0.45 - drift, late=x + 0.45, period=20 / hz,
+                rises=[first + i / hz for i in range(21)],
+                lows=[0.0] * 20, highs=[1.32] * 20,
+                low_times=[first + (i + 0.75) / hz for i in range(20)],
+                high_times=[first + (i + 0.25) / hz for i in range(20)])
 
 
 def bracket(hz=h.F_TARGET, half=2e-5):
@@ -70,7 +72,15 @@ def transcript(runs):
             for name, start in (("early", h.steady.EARLY_US), ("late", h.steady.LATE_US)):
                 first = start * 1e-6 + cycle / 2
                 text += f"{name}a  =  {first!r}\n{name}b  =  {first + 16 * cycle!r}\n"
-            text += "".join(f"{n} = {values[n]!r}\n" for n in h.steady.VALUES)
+            text += f"period  =  {values['period']!r} targ=  {first + 20 * cycle!r} trig=  {first!r}\n"
+            for i in range(21):
+                text += f"r{i}  =  {first + i * cycle!r}\n"
+            printed = dict(values)
+            for i in range(20):
+                for level, key in (("lo", "low"), ("hi", "high")):
+                    value = printed[f"{level}{i}"] = values[key + "s"][i]
+                    text += f"{level}{i}  =  {value!r} at=  {values[key + '_times'][i]!r}\n"
+            text += "".join(f"{n} = {printed[n]!r}\n" for n in h.steady.VALUES)
     return text + "STEADY_DONE\n"
 
 
@@ -125,7 +135,7 @@ class HeldCodeGrading(unittest.TestCase):
 
     def test_unqualified_straddling_and_missed_points_all_prevent_a_pass(self):
         weak = bracket(15e6)
-        weak[0]["hi17"] = 0.80
+        weak[0]["highs"][17] = 0.80
         self.change(0, weak)
         self.change(24, [run(count=0)])
         self.change(25, [run(drift=0.0), run(drift=-1e-3)])
@@ -255,8 +265,7 @@ class HeldCodeCollector(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.w = Path(tmp.name)
         # Both outer starts, and a span the deck stops at.
-        self.runs = [dict(run(x=x, drift=drift), period=r["period"])
-                     for x, drift, r in zip((h.steady.X_LOW, h.steady.X_HIGH), (1e-3, -1e-3), bracket())]
+        self.runs = [dict(r, x=x) for x, r in zip((h.steady.X_LOW, h.steady.X_HIGH), bracket())]
         self.install_unit("tt-typ-typ-061-1.20-+025", DECK.encode(), transcript(self.runs).encode())
 
     def install_unit(self, name, deck, stdout, stderr=b""):
@@ -341,6 +350,32 @@ class HeldCodeCollector(unittest.TestCase):
                     "STEADY_DONE\n"):
             with self.assertRaises(ValueError):
                 h.make_row(self.name, log, DECK)
+
+    def test_swing_needs_both_extrema_strictly_inside_each_bounding_cycle(self):
+        good = h.make_row(self.name, transcript(self.runs), DECK)
+        self.assertTrue(good["swing"])
+        for side, key in ((0, "low_times"), (1, "high_times")):
+            for offset in (-1e-12, 0, 1e-12):
+                runs = bracket()
+                edge = runs[side]["rises"][3 + side]
+                runs[side][key][3] = edge + offset
+                row_ = h.make_row(self.name, transcript(runs), DECK)
+                self.assertEqual((row_["f_low"], row_["f_high"]), (good["f_low"], good["f_high"]))
+                inside = offset > 0 if side == 0 else offset < 0
+                self.assertEqual(row_["swing"], inside)
+                if not inside:
+                    self.assertEqual(h.assess(row_), ("swing_below_10_90", None))
+
+    def test_bisection_crossings_must_match_its_measured_window(self):
+        text = transcript(self.runs)
+        for field in ("r0", "r16", "r20"):
+            line = next(s for s in text.splitlines() if s.startswith(field + " "))
+            other = text.replace(line, f"{field}  =  {float(line.split()[-1]) + 1e-12!r}")
+            with self.assertRaisesRegex(ValueError, "not those of its frequency"):
+                h.make_row(self.name, other, DECK)
+        self.runs[0]["low_times"][2] = float("nan")
+        with self.assertRaisesRegex(ValueError, "finite timed"):
+            h.make_row(self.name, transcript(self.runs), DECK)
 
     def test_all_drift_bounds_must_admit_a_common_equilibrium(self):
         # The nodes are within 1 mV, where the monotonicity check allows noise.

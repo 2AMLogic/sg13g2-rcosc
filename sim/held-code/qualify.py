@@ -51,8 +51,7 @@ EDGE_SLIP_S = 1e-9  # largest slip a window may have and still be the one asked 
 LONGEST_US = 1000
 NODE_SCATTER = 1e-6  # V; the least scatter assumed of an average once slip is removed
 STUDENT_95 = {2: 4.303, 3: 3.182}  # two-sided 95 % factor by degrees of freedom
-# Windows with the plate this far (V) from its end show how it relaxes and what it
-# does to the frequency: far above what slip moves an average.
+# Only use windows with plate movement (V) far above what slip moves an average.
 RELAXING = 5e-3
 # Node movement over a hold run that counts as the wrong direction: above what the
 # slip does in a run of at most 80 us.
@@ -111,9 +110,7 @@ def window_cards(starts, vdd):
 
 
 def window_names(count):
-    names = [f"q{kind}{k}" for k in range(count) for kind in "abcn"]
-    names += [f"qr{i}" for i in range(WINDOW + 1)]
-    return names + [f"q{name}{i}" for i in range(WINDOW) for name in ("lo", "hi")]
+    return [f"q{kind}{k}" for k in range(count) for kind in "abcn"]
 
 
 def release_deck(core_text, corner, code, vdd, temp, stop_us):
@@ -200,14 +197,8 @@ def long_runs(log, starts):
             windows.append(dict(start_us=start, first_rise=first, last_rise=last,
                                 hz=WINDOW / (last - first), node=values[f"qn{k}"],
                                 slip=edge_slip(text, k, first, end)))
-        rises = [values[f"qr{i}"] for i in range(WINDOW + 1)]
-        # The last window's cycles are the cycles its frequency was taken over.
-        if (rises != sorted(set(rises)) or rises[0] != first or rises[AVERAGED] != end
-                or rises[WINDOW] != last):
-            raise ValueError(f"last-window crossings of the {side} run are not those of its frequency")
-        runs.append(dict(side=side, x=float(x), windows=windows, rises=rises,
-                         lows=[values[f"qlo{i}"] for i in range(WINDOW)],
-                         highs=[values[f"qhi{i}"] for i in range(WINDOW)]))
+        cycles = steady.read_cycles(text, "q", first, end, last, side)
+        runs.append(dict(side=side, x=float(x), windows=windows, **cycles))
     return runs
 
 
@@ -418,30 +409,32 @@ def distance_left(moved, time, drift, span):
     return high
 
 
-def residual_hz(windows, vdd):
-    """Bound on how far the frequency is from its equilibrium at the end of a release.
+def residual_hz(windows, vdd, max_hz_per_v=None):
+    """Bound the frequency change left given an independent sensitivity limit.
 
-    A small change over the end windows does not bound the change still to come. That
-    takes the drift's upper limit and how fast the node has relaxed. Every window from
-    the bisection's own on that is still RELAXING bounds the distance left and the
-    frequency per volt, and the largest of each count. None if there is no bound: no
-    such window, no usable drift, or a drift resolved at the end.
+    The plate's relaxation can bound the voltage left under the rate assumption
+    in distance_left. Secants to earlier readings cannot bound the frequency
+    slope closer to equilibrium. The caller must supply a limit valid throughout
+    that remaining range. The physical releases have no such characterization.
     """
+    if max_hz_per_v is None:
+        return None
+    if not math.isfinite(max_hz_per_v) or max_hz_per_v <= 0:
+        raise ValueError("expected a finite positive sensitivity limit in Hz/V")
     last = windows[-TAIL_WINDOWS:]
     end, span = last[-1], last[-1]["start_us"] - last[0]["start_us"]
     drift, uncertainty = node_drift(last, vdd)
     if drift is None or abs(drift) > uncertainty:
         return None
-    left, per_volt = [], []
+    left = []
     for w in windows[:-TAIL_WINDOWS]:
         change = abs(w["node"] - end["node"])
         moved = change - vdd * abs(w["slip"] - end["slip"])
         if w["start_us"] >= steady.LATE_US and moved >= RELAXING:
             left.append(distance_left(moved, end["start_us"] - w["start_us"],
                                       abs(drift) + uncertainty, span))
-            per_volt.append(abs(w["hz"] - end["hz"]) / change)
-    bound = max(left, default=math.inf) * max(per_volt, default=math.inf)
-    return round(bound, 3) if math.isfinite(bound) else None
+    bound = max(left, default=math.inf) * max_hz_per_v
+    return bound if math.isfinite(bound) else None
 
 
 def outside_ppm(hz, interval):
@@ -465,7 +458,7 @@ def held_windows(run, late_us):
 
 
 def swings(run, vdd):
-    return all(lo <= 0.1 * vdd for lo in run["lows"]) and all(hi >= 0.9 * vdd for hi in run["highs"])
+    return steady.swings((run,), vdd)
 
 
 def late_window(run, late_us):
@@ -474,7 +467,8 @@ def late_window(run, late_us):
     return window
 
 
-def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.LATE_US):
+def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.LATE_US, *,
+            max_hz_per_v=None):
     """One validation point: the estimate against the runs that did not use it."""
     result, raw = raw_interval(bisection, vdd)
     out = dict(id=name, status=result["status"], bisection_runs=len(bisection),
@@ -490,7 +484,7 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         end = tail(release, vdd)
         first = late_window(release, late_us)
         readings = [w["hz"] for w in release["windows"][-TAIL_WINDOWS:]]
-        residual = residual_hz(release["windows"], vdd) if end["settled"] else None
+        residual = residual_hz(release["windows"], vdd, max_hz_per_v) if end["settled"] else None
         out["release"] = dict(
             length_us=release["windows"][-1]["start_us"] + LAST_START_US,
             bisection_window_us=late_us, hz_at_bisection_window=first["hz"],
@@ -503,7 +497,7 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             node_drift_uncertainty_uv=end["node_drift_uncertainty_uv"],
             settled=end["settled"], swing=swings(release, vdd),
             # Where the equilibrium can be: the end readings and the change still to come.
-            residual_hz=residual,
+            max_hz_per_v=max_hz_per_v, residual_hz=residual,
             equilibrium_hz=None if residual is None else [min(readings) - residual, max(readings) + residual],
             outside_raw_ppm=outside_ppm(end["hz"], raw),
             worst_end_window_outside_raw_ppm=worst_outside_ppm(release["windows"][-TAIL_WINDOWS:], raw),
@@ -564,7 +558,8 @@ def estimated_interval(point, low, high):
 def released_interval(point):
     """Where the equilibrium can be after a settled release, if what is left is bounded."""
     release = point.get("release")
-    if not release or not release["settled"] or not release["swing"]:
+    if (not release or not release["settled"] or not release["swing"]
+            or release.get("max_hz_per_v") is None):
         return None
     return release["equilibrium_hz"]
 
@@ -710,11 +705,15 @@ def report(work, out):
                                  repr(w["first_rise"]), repr(w["last_rise"]), repr(w["hz"]), repr(w["node"])))
     with (out / "last-window-cycles.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow(("unit", "side", "cycle", "rise_s", "next_rise_s", "min_v", "max_v"))
+        writer.writerow(("unit", "side", "cycle", "rise_s", "next_rise_s", "min_v", "max_v",
+                         "min_at_s", "max_at_s", "swing"))
         for run in returned_runs(releases, holds):
+            _, _, vdd, _ = h.parse_id(run["unit"].split("-", 1)[1])
             for i in range(WINDOW):
                 writer.writerow((run["unit"], run["side"], i, repr(run["rises"][i]),
-                                 repr(run["rises"][i + 1]), repr(run["lows"][i]), repr(run["highs"][i])))
+                                 repr(run["rises"][i + 1]), repr(run["lows"][i]), repr(run["highs"][i]),
+                                 repr(run["low_times"][i]), repr(run["high_times"][i]),
+                                 steady.cycle_swings(run, i, vdd)))
 
     # One request is generated by one steady.py, so its decks share their windows.
     late_us, = found["late_us"] or {steady.LATE_US}

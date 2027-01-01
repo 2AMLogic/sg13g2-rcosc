@@ -117,36 +117,8 @@
      156
     ]
    },
-   "release": {
-    "distance_khz": {
-     "155": [
-      17.6154,
-      17.7758
-     ],
-     "156": [
-      16.1974,
-      16.257
-     ]
-    },
-    "nearest": [
-     156
-    ]
-   },
-   "hold": {
-    "distance_khz": {
-     "155": [
-      17.7104,
-      17.844
-     ],
-     "156": [
-      16.1848,
-      16.2282
-     ]
-    },
-    "nearest": [
-     156
-    ]
-   }
+   "release": null,
+   "hold": null
   },
   {
    "corner": "ff-wcs-typ",
@@ -185,21 +157,7 @@
      53
     ]
    },
-   "release": {
-    "distance_khz": {
-     "52": [
-      24.7326,
-      25.1025
-     ],
-     "53": [
-      21.7026,
-      22.0655
-     ]
-    },
-    "nearest": [
-     53
-    ]
-   },
+   "release": null,
    "hold": null
   }
  ],
@@ -231,12 +189,10 @@
     "node_drift_uv": -16.979927829712747,
     "node_drift_uncertainty_uv": 44.36347090291712,
     "settled": true,
-    "swing": true,
-    "residual_hz": 177.909,
-    "equilibrium_hz": [
-     16024732.589440247,
-     16025102.468919815
-    ],
+    "swing": false,
+    "max_hz_per_v": null,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 0.0,
     "outside_widened_ppm": 0.0,
@@ -267,7 +223,7 @@
      "below_outside_widened_ppm": 0.0,
      "above_outside_widened_ppm": 0.0
     },
-    "swing": true,
+    "swing": false,
     "edges_bracket": false,
     "consistent": false
    }
@@ -299,12 +255,10 @@
     "node_drift_uv": -25.655639528651044,
     "node_drift_uncertainty_uv": 32.23852710850732,
     "settled": true,
-    "swing": true,
-    "residual_hz": 163.265,
-    "equilibrium_hz": [
-     15977934.546348253,
-     15978297.417230856
-    ],
+    "swing": false,
+    "max_hz_per_v": null,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 3.184331547556596,
     "worst_end_window_outside_raw_ppm": 4.308424689902779,
     "outside_widened_ppm": 0.0,
@@ -367,12 +321,10 @@
     "node_drift_uv": -4.313325057073965,
     "node_drift_uncertainty_uv": 31.515094246567987,
     "settled": true,
-    "swing": true,
-    "residual_hz": 40.684,
-    "equilibrium_hz": [
-     15864148.255581973,
-     15864274.551644407
-    ],
+    "swing": false,
+    "max_hz_per_v": null,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 0.0,
     "outside_widened_ppm": 0.0,
@@ -436,6 +388,7 @@
     "node_drift_uncertainty_uv": 5.878036166042373,
     "settled": true,
     "swing": true,
+    "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
     "outside_raw_ppm": -0.72475345680445,
@@ -514,12 +467,10 @@
     "node_drift_uv": -5.544504365746814,
     "node_drift_uncertainty_uv": 50.549514887907804,
     "settled": true,
-    "swing": true,
-    "residual_hz": 67.958,
-    "equilibrium_hz": [
-     16017615.396678466,
-     16017775.761847395
-    ],
+    "swing": false,
+    "max_hz_per_v": null,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 0.0,
     "outside_widened_ppm": 0.0,
@@ -550,7 +501,7 @@
      "below_outside_widened_ppm": 0.0,
      "above_outside_widened_ppm": 0.0
     },
-    "swing": true,
+    "swing": false,
     "edges_bracket": true,
     "consistent": true
    }
@@ -596,7 +547,8 @@
     "node_drift_uv": -0.3488663083928768,
     "node_drift_uncertainty_uv": 5.442913247255905,
     "settled": true,
-    "swing": true,
+    "swing": false,
+    "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
     "outside_raw_ppm": 0.0999243741084399,
@@ -629,7 +581,7 @@
      "below_outside_widened_ppm": 0.0,
      "above_outside_widened_ppm": 0.0
     },
-    "swing": true,
+    "swing": false,
     "edges_bracket": true,
     "consistent": true
    }
@@ -717,12 +669,10 @@
     "node_drift_uv": 1.1228268887396984,
     "node_drift_uncertainty_uv": 12.421267789943732,
     "settled": true,
-    "swing": true,
-    "residual_hz": 12.312,
-    "equilibrium_hz": [
-     15983742.962333277,
-     15983802.561117517
-    ],
+    "swing": false,
+    "max_hz_per_v": null,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 0.0,
     "outside_widened_ppm": 0.0,
@@ -828,6 +778,7 @@
     "node_drift_uncertainty_uv": 1149.7640929778113,
     "settled": null,
     "swing": true,
+    "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
     "outside_raw_ppm": 0.0,
@@ -860,7 +811,7 @@
      "below_outside_widened_ppm": 0.0,
      "above_outside_widened_ppm": 0.0
     },
-    "swing": true,
+    "swing": false,
     "edges_bracket": true,
     "consistent": true
    }
@@ -892,7 +843,8 @@
     "node_drift_uv": -1684.739348799246,
     "node_drift_uncertainty_uv": 225.99821550628087,
     "settled": false,
-    "swing": true,
+    "swing": false,
+    "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
     "outside_raw_ppm": 9133.879514083399,
@@ -925,7 +877,7 @@
      "below_outside_widened_ppm": 0.0,
      "above_outside_widened_ppm": 0.0
     },
-    "swing": true,
+    "swing": false,
     "edges_bracket": false,
     "consistent": false
    }
@@ -958,6 +910,7 @@
     "node_drift_uncertainty_uv": null,
     "settled": false,
     "swing": true,
+    "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
     "outside_raw_ppm": 3518.7695165259656,
@@ -1022,7 +975,8 @@
     "node_drift_uv": -847.7467686755926,
     "node_drift_uncertainty_uv": 8.101227081931338,
     "settled": false,
-    "swing": true,
+    "swing": false,
+    "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
     "outside_raw_ppm": 9033.866243038923,
@@ -1087,7 +1041,8 @@
     "node_drift_uv": -1394.3482821487132,
     "node_drift_uncertainty_uv": 97.25600677394684,
     "settled": false,
-    "swing": true,
+    "swing": false,
+    "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
     "outside_raw_ppm": 7334.118924415822,
@@ -1120,7 +1075,7 @@
      "below_outside_widened_ppm": 0.0,
      "above_outside_widened_ppm": 0.0
     },
-    "swing": true,
+    "swing": false,
     "edges_bracket": false,
     "consistent": false
    }

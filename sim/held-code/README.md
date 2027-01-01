@@ -88,6 +88,14 @@ plate then appears not to move. Collection therefore reads the crossing times:
 a window must open within 1.25 cycles of its start and its average must span
 16 ± 0.25 cycles.
 
+ngspice also rounds the crossing times passed to MIN and MAX. Collection
+checks the reported time of each extremum against the full-precision
+rise-to-rise interval. Every cycle in both bounding runs needs a minimum
+at or below 10 % of supply and a maximum at or above 90 %, both strictly
+inside that cycle. An out-of-cycle result leaves `swing` false. The frequency
+is still reported, but selection and grading require verified swing. Collect
+older rows again from the original transcripts to supply the timestamps.
+
 Collection recomputes the interval from the retained runs and rejects a row
 that disagrees with it. It checks every pair more than 1 mV apart for a
 frequency reversal exceeding 100 ppm. Every rising run and every falling run
@@ -147,7 +155,9 @@ at equality. Selection requires 11,520 usable provisional intervals and an
 interior winner at each corner. Grid screening requires the 45-code map and
 exactly 1,080 matching unique rows. An interval wholly outside a bound counts
 as a provisional miss. Straddling the bound, insufficient cycles, silence,
-an unbracketed equilibrium and weak swing are reported separately.
+an unbracketed equilibrium and unverified swing are reported separately.
+The status `swing_below_10_90` covers both a missed threshold and an
+extremum outside its cycle.
 Both bounds in `grade` have status `provisional` and `pass: false` even with
 complete coverage and zero misses. Certifying a pass requires validation of
 the measurement at limiting points.
@@ -187,15 +197,21 @@ edge offset up to one supply in magnitude must fit inside ±64 µV. The
 its limits and a direct plate measurement. Unresolved runs (`settled` is
 `null`) and moving runs give only upper bounds.
 
-Settled does not mean arrived: a slow plate can move little over 8 µs and still
-have further to go. Two releases order two codes only if both are settled, swing
-through 10 and 90 % of the supply and show no resolved drift. Each then counts as
-an interval (`equilibrium_hz`): its five end readings, widened by the largest
-change the plate's own relaxation still allows (`residual_hz`). Codes whose
-intervals overlap in distance are both reported. The bound assumes that the
-plate's rate relative to its distance from equilibrium does not fall on the way
-in. Bisections and holds without full swing name no code either; their
-frequencies stay in the comparison.
+A plate can move little over 8 µs and still have further to go. Release
+ordering requires settlement with no resolved drift, a bound on the remaining
+voltage change and an independent upper limit on frequency sensitivity over
+that range. Ratios from earlier windows cannot establish that limit. The
+physical runs lack this characterization, so the report leaves
+`equilibrium_hz`, `residual_hz` and the release order at `null`. In synthetic
+tests with a known `max_hz_per_v`, the voltage bound assumes the plate's rate
+relative to its distance from equilibrium never falls on the way in.
+
+The cycle CSV reports the extrema verbatim, their `min_at_s` and `max_at_s`
+times, and whether they verify swing in that cycle. A release or hold needs
+verified swing in every cycle of its final window to order codes. The
+[qualification record](records/20270101-123000-qualify/record.md) retains
+the frequency comparisons but has gaps in swing evidence for both pairs.
+Neither the releases nor the holds select a code.
 
 Held runs are accepted only as a repeat of their own bisection: both must be
 present when it has two edges, and each must start at its edge's voltage and
@@ -204,8 +220,8 @@ failed check is listed under `failed` and none of its data is used. A mismatch
 in the bisection starts or stop is also listed under `deck_agreement.disagreeing`
 and excludes the unit from the bank grid. A pair of held edges is consistent
 only if both moved inward and every window from the bisection reading onward
-stayed inside the widened interval. Only a consistent pair whose end-window
-means did not cross is used to order two codes.
+stayed inside the widened interval. Both codes need consistent holds with
+verified swing and end-window means that did not cross to establish an order.
 
 ## Run both cores
 
