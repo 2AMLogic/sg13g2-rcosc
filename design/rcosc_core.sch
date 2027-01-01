@@ -88,32 +88,35 @@ C {devices/lab_pin.sym} 220 170 0 1 {name=pXMd2n_D lab=drv}
 C {devices/lab_pin.sym} 180 200 0 1 {name=pXMd2n_G lab=d1}
 C {devices/lab_pin.sym} 220 230 0 1 {name=pXMd2n_S lab=vss}
 C {devices/lab_pin.sym} 220 200 0 1 {name=pXMd2n_B lab=vss}
-C {sg13g2_pr/rppd.sym} 400 200 0 0 {name=XRt w=0.5u l=50u m=1 b=0 body=0 model=rppd}
+C {sg13g2_pr/rppd.sym} 400 200 0 0 {name=XRt w=0.5u l=49u m=1 b=0 body=0 model=rppd}
 C {devices/lab_pin.sym} 400 170 0 1 {name=pXRt_P lab=drv}
-C {devices/lab_pin.sym} 400 230 0 1 {name=pXRt_M lab=cap}
-C {sg13g2_pr/cap_cmim.sym} 600 200 0 0 {name=XCt w=25.8u l=ctim_l m=1 model=cap_cmim}
-C {devices/lab_pin.sym} 600 170 0 1 {name=pXCt_c0 lab=cap}
-C {devices/lab_pin.sym} 600 230 0 1 {name=pXCt_c1 lab=vss}
-C {sg13g2_pr/sg13_lv_pmos.sym} 800 200 0 0 {name=XMo1p l=0.13u w=4u ng=1 m=1 model=sg13_lv_pmos}
-C {devices/lab_pin.sym} 820 230 0 1 {name=pXMo1p_D lab=o1}
-C {devices/lab_pin.sym} 780 200 0 1 {name=pXMo1p_G lab=q}
-C {devices/lab_pin.sym} 820 170 0 1 {name=pXMo1p_S lab=vdd}
-C {devices/lab_pin.sym} 820 200 0 1 {name=pXMo1p_B lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 1000 200 0 0 {name=XMo1n l=0.13u w=2u ng=1 m=1 model=sg13_lv_nmos}
-C {devices/lab_pin.sym} 1020 170 0 1 {name=pXMo1n_D lab=o1}
-C {devices/lab_pin.sym} 980 200 0 1 {name=pXMo1n_G lab=q}
-C {devices/lab_pin.sym} 1020 230 0 1 {name=pXMo1n_S lab=vss}
-C {devices/lab_pin.sym} 1020 200 0 1 {name=pXMo1n_B lab=vss}
-C {sg13g2_pr/sg13_lv_pmos.sym} 1200 200 0 0 {name=XMo2p l=0.13u w=8u ng=1 m=1 model=sg13_lv_pmos}
-C {devices/lab_pin.sym} 1220 230 0 1 {name=pXMo2p_D lab=out}
-C {devices/lab_pin.sym} 1180 200 0 1 {name=pXMo2p_G lab=o1}
-C {devices/lab_pin.sym} 1220 170 0 1 {name=pXMo2p_S lab=vdd}
-C {devices/lab_pin.sym} 1220 200 0 1 {name=pXMo2p_B lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 1400 200 0 0 {name=XMo2n l=0.13u w=4u ng=1 m=1 model=sg13_lv_nmos}
-C {devices/lab_pin.sym} 1420 170 0 1 {name=pXMo2n_D lab=out}
-C {devices/lab_pin.sym} 1380 200 0 1 {name=pXMo2n_G lab=o1}
-C {devices/lab_pin.sym} 1420 230 0 1 {name=pXMo2n_S lab=vss}
-C {devices/lab_pin.sym} 1420 200 0 1 {name=pXMo2n_B lab=vss}
+C {devices/lab_pin.sym} 400 230 0 1 {name=pXRt_M lab=rtm}
+C {sg13g2_pr/rhigh.sym} 600 200 0 0 {name=XRtc w=2u l=0.96u m=1 b=0 body=0 model=rhigh}
+C {devices/lab_pin.sym} 600 170 0 1 {name=pXRtc_P lab=rtm}
+C {devices/lab_pin.sym} 600 230 0 1 {name=pXRtc_M lab=cap}
+C {sg13g2_pr/cap_cmim.sym} 800 200 0 0 {name=XCt w=25.8u l=ctim_l m=1 model=cap_cmim}
+C {devices/lab_pin.sym} 800 170 0 1 {name=pXCt_c0 lab=cap}
+C {devices/lab_pin.sym} 800 230 0 1 {name=pXCt_c1 lab=vss}
+C {sg13g2_pr/sg13_lv_pmos.sym} 1000 200 0 0 {name=XMo1p l=0.13u w=4u ng=1 m=1 model=sg13_lv_pmos}
+C {devices/lab_pin.sym} 1020 230 0 1 {name=pXMo1p_D lab=o1}
+C {devices/lab_pin.sym} 980 200 0 1 {name=pXMo1p_G lab=q}
+C {devices/lab_pin.sym} 1020 170 0 1 {name=pXMo1p_S lab=vdd}
+C {devices/lab_pin.sym} 1020 200 0 1 {name=pXMo1p_B lab=vdd}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1200 200 0 0 {name=XMo1n l=0.13u w=2u ng=1 m=1 model=sg13_lv_nmos}
+C {devices/lab_pin.sym} 1220 170 0 1 {name=pXMo1n_D lab=o1}
+C {devices/lab_pin.sym} 1180 200 0 1 {name=pXMo1n_G lab=q}
+C {devices/lab_pin.sym} 1220 230 0 1 {name=pXMo1n_S lab=vss}
+C {devices/lab_pin.sym} 1220 200 0 1 {name=pXMo1n_B lab=vss}
+C {sg13g2_pr/sg13_lv_pmos.sym} 1400 200 0 0 {name=XMo2p l=0.13u w=8u ng=1 m=1 model=sg13_lv_pmos}
+C {devices/lab_pin.sym} 1420 230 0 1 {name=pXMo2p_D lab=out}
+C {devices/lab_pin.sym} 1380 200 0 1 {name=pXMo2p_G lab=o1}
+C {devices/lab_pin.sym} 1420 170 0 1 {name=pXMo2p_S lab=vdd}
+C {devices/lab_pin.sym} 1420 200 0 1 {name=pXMo2p_B lab=vdd}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1600 200 0 0 {name=XMo2n l=0.13u w=4u ng=1 m=1 model=sg13_lv_nmos}
+C {devices/lab_pin.sym} 1620 170 0 1 {name=pXMo2n_D lab=out}
+C {devices/lab_pin.sym} 1580 200 0 1 {name=pXMo2n_G lab=o1}
+C {devices/lab_pin.sym} 1620 230 0 1 {name=pXMo2n_S lab=vss}
+C {devices/lab_pin.sym} 1620 200 0 1 {name=pXMo2n_B lab=vss}
 C {devices/ipin.sym} -400 -600 0 0 {name=pvdd lab=vdd}
 C {devices/iopin.sym} -200 -600 0 0 {name=pvss lab=vss}
 C {devices/opin.sym} 0 -600 0 0 {name=pout lab=out}
