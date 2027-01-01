@@ -109,11 +109,12 @@ def successful_units(directory):
     return units
 
 
-def collect(work, stage):
+def collect(work, stage, points=core.stage_points):
+    """Write STAGE.csv; points(stage, work) gives the expected (unit id, deck text) pairs."""
     directory = work / stage
     units = successful_units(directory)
     rows = []
-    for name, expected in core.stage_points(stage, work):
+    for name, expected in points(stage, work):
         digest = sha(expected.encode())
         check_result(units.pop(name), name, digest)
         rows.extend(unit_rows(directory / "out" / name, stage, name, digest))
