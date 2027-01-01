@@ -8,6 +8,7 @@ at 1.2 V / 25 C, so there is no floating node and no settling question.
 Variants are edits of the core at 9fb587c; "final" is the committed netlist.
 """
 import csv, json, subprocess, sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -15,12 +16,18 @@ sys.path.insert(0, str(ROOT / "sim/trim-bank"))
 import collect_core as collector
 import core_campaign as core
 
-BASE = subprocess.run(["git", "show", "9fb587c:design/rcosc_core.spice"], cwd=ROOT, check=True,
-                      capture_output=True, text=True).stdout
 CORNERS = [("tt","typ","typ"),("ss","wcs","typ"),("ss","bcs","wcs"),("fs","wcs","wcs"),("sf","typ","typ")]
 # Fields in the per-point echo lines: PT vdd temp f vl vh cx, IDD vdd temp idd.
 LINES = {"PT": 7, "IDD": 4}
 POINTS = [(1.08,-40),(1.32,-40),(1.08,25),(1.32,25),(1.08,125),(1.20,125),(1.32,125),(1.20,-40)]
+
+
+@cache
+def base_core():
+    """Only deck generation needs the historical checkout in Git."""
+    return subprocess.check_output(["git", "show", "9fb587c:design/rcosc_core.spice"],
+                                   cwd=ROOT, text=True)
+
 
 def sub(t, old, new):
     assert t.count(old) == 1, old
@@ -28,7 +35,7 @@ def sub(t, old, new):
 
 def variant(spec):
     """spec: dict nd=(w,l) diode across bottom, pd=(w,l) across top, edits=[(old,new)]"""
-    t = (ROOT / "design/rcosc_core.spice").read_text() if spec.get("final") else BASE
+    t = (ROOT / "design/rcosc_core.spice").read_text() if spec.get("final") else base_core()
     extra = []
     if spec.get("nd"):
         w,l = spec["nd"]; extra.append(f"XXDn vl vl vss vss sg13_lv_nmos w={w}u l={l}u ng=1 m=1")
@@ -42,8 +49,9 @@ def variant(spec):
 
 def deck(spec, corner, cext=0.7e-12):
     """One corner: trim an ideal lumped cap to 16 MHz at 1.2 V/25 C, then walk the PVT points."""
+    # Preserve the original trailing space on RISE=4 for byte-identical decks.
     run = """tran 0.2n 2u 0 0.2n
-meas tran a WHEN v(out)=$&half RISE=4 
+meas tran a WHEN v(out)=$&half RISE=4\x20
 meas tran b WHEN v(out)=$&half RISE=20
 """
     t = f"""* screen {"/".join(corner)}

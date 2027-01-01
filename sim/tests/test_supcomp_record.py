@@ -17,15 +17,35 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tests.test_held_code import bracket, h, run, transcript
+from tests.test_held_code import HELD, bracket, h, load_held_script, run, transcript
 
-RECORD = Path(__file__).resolve().parents[1] / "held-code/records/20270101-035000-supcomp"
-# Sibling records ship modules with the same names; keep this CLI's import path local.
-with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", [str(RECORD), *sys.path]):
-    for name in ("confirm", "screen"):
-        sys.modules.pop(name, None)
-    import confirm
-    import screen
+RECORD = HELD / "records/20270101-035000-supcomp"
+
+
+def load_collectors():
+    confirm = load_held_script(RECORD / "confirm.py", held_code=h)
+    screen = load_held_script(RECORD / "screen.py", collect_core=h.collector, core_campaign=h.core)
+    return confirm, screen
+
+
+confirm, screen = load_collectors()
+
+
+class RecordImports(unittest.TestCase):
+    def test_imports_preserve_other_benches_and_do_not_run_git(self):
+        names = ("analyze", "make_requests", "core_campaign", "collect_core",
+                 "held_code", "confirm", "screen")
+        other = dict.fromkeys(names, mock.sentinel.other_bench)
+        path = sys.path.copy()
+        with mock.patch.dict(sys.modules, other), mock.patch("subprocess.run") as command:
+            bank, ideal = load_collectors()
+            command.assert_not_called()
+            self.assertIs(bank.h, h)
+            self.assertIs(ideal.core, h.core)
+            self.assertIs(ideal.collector, h.collector)
+            self.assertEqual(sys.path, path)
+            for name in names:
+                self.assertIs(sys.modules[name], other[name])
 
 
 def install(directory, name, stdout, deck=None, result=None):
@@ -162,7 +182,7 @@ class ScreenTable(unittest.TestCase):
             screen.main()
         return stream.getvalue()
 
-    def test_reproduces_the_published_table_from_verified_units(self):
+    def test_round_trips_the_published_table_through_synthetic_units(self):
         self.assertEqual(self.table(), self.published)
 
     def test_refuses_a_failed_unit_a_stale_deck_and_a_diagnostic(self):

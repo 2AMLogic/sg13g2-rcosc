@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Attribute held-code drift by measured comparisons (#48).
+"""Historical held-code drift attribution (#48, record 20261231-152500-da16911).
 
     python3 attribution.py decks BASE_CORE W     write the request
     python3 attribution.py grade W OUT.json      grade a collected campaign
 
-BASE_CORE is the pre-change `design/rcosc_core.spice`
-(`git show af41e1a:design/rcosc_core.spice`). Every variant is that netlist,
-or the committed one, with one named substitution. All run at code 128 on
+Regenerate the original decks in a checkout of da16911, with BASE_CORE from
+`git show af41e1a:design/rcosc_core.spice`. The substitutions assume a single
+timing resistor on both cores. All variants run at code 128 on
 five joint corners, three supplies and three temperatures, so the metric is
 `f(V,T) / f(1.20 V, 25 C) - 1` of each variant's own corner.
 """
@@ -71,9 +71,17 @@ def fixed_bias(text):
     return replace_line(text, "XRb", "Ib vdd nb 8u")
 
 
+def require_baseline_resistor(text):
+    # Matching XXRt alone also succeeds on the first leg of the compensated core.
+    timing = [line for line in devices(text) if line.startswith("XXRt")]
+    if timing != ["XXRt drv cap 0 rppd w=0.5u l=78u m=1 b=0"]:
+        raise ValueError("historical attribution requires the single 78u rppd from drv to cap at af41e1a")
+
+
 def ideal_resistor(text):
     # No temperature, voltage or corner dependence; 39.74 kOhm is the
     # schematic device's measured 25 C typical value (record 5c49ccb).
+    require_baseline_resistor(text)
     return replace_line(text, "XRt", "Rt drv cap 39.74k")
 
 
@@ -103,6 +111,7 @@ def step_bias(text):
 
 
 def step_window(text):
+    require_baseline_resistor(text)
     for name, length in (("XR1", "66u"), ("XR2", "132u"), ("XR3", "66u")):
         text = device(text, name, l=length)
     return device(text, "XRt", l="50u")
@@ -134,7 +143,9 @@ def variants(base, final):
     for name, step in LADDER:
         text = step(text)
         out[name] = (text, False)
-    assert devices(text) == devices(final), "ladder does not end at the committed core"
+    if devices(text) != devices(final):
+        raise ValueError("the historical attribution ladder ends at the da16911 core. "
+                         "Regenerate these decks in a checkout of da16911.")
     out["final_ideal_both"] = (ideal_low(ideal_high(final)), False)
     out["final_ideal_switch"] = (final, True)
     return out
