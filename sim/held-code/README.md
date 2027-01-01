@@ -18,7 +18,13 @@ since (decision record 0011). It first gained supply compensation, with a
 [screen and partial real-bank check](records/20270101-035000-supcomp/record.md).
 It now has a two-stage low comparator and a peaking bias instead, with a
 [45-corner screen and partial real-bank check](records/20270101-090000-lowcmp2/record.md).
-Neither check is a grade. In the replay commands below, `design/rcosc_core.spice`
+Neither check is a grade. The
+[qualification record](records/20270101-123000-qualify/record.md) then checks
+the steady-state measurement on that core against transients that do not use
+it, repairs its windows, and adds real-bank held-code grids at four corners
+(−1.63 % at ss/wcs/wcs to +1.72 % at fs/bcs/bcs, both at 1.08 V / 125 °C;
+schematic, code held over 24 points, error against 16 MHz, provisional). It
+is not a grade either. In the replay commands below, `design/rcosc_core.spice`
 is the present core. To regenerate older decks, check out `1eb8a28` for the
 supply-compensated core and `9fb587c` for the pilot's revised core.
 
@@ -39,40 +45,76 @@ Older records: [partial campaign](records/20261231-194000-d8bbecd/record.md),
 The measurement assumes one slow state, the floating bottom-plate voltage
 (`boff` in the reduced bank). `steady.py` starts it on both sides of its
 equilibrium with `.ic v(vc)=0 v(boff)={x0}` and bisects `x0` inside one deck
-using `alterparam` and `reset`. Each 7 µs transient (maximum step 0.1 ns) gives:
+using `alterparam` and `reset`. Each 9.5 µs transient (maximum step 0.1 ns) gives:
 
-- the average of `boff` over 16 cycles, from 1 µs and from 3.5 µs;
-- 20 cycles from 3.5 µs, with each cycle's extrema.
+- the average of `boff` over 16 cycles, from 3.5 µs and from 6 µs;
+- 20 cycles from 6 µs, with each cycle's extrema.
 
 The late window has room for 21 rises even at 6 MHz, below the slowest
 endpoint of 9.20 MHz in the [same-bank screen](../trim-bank/records/20261231-143026-ce60f8e/record.md).
 
 A falling average means the node started above equilibrium, a rising one below.
 Frequency rises with the node voltage, so the steady-state frequency lies
-between the two under that model. An independent long transient disagreed with
-the raw edge by 27 ppm, so both ends are widened by a provisional 100 ppm.
+between the two under that model. Both ends are widened by 100 ppm.
 A change below 20 µV leaves the interval unchanged and the search continues
 on both sides of that initial voltage.
+
+**Two starts that meet.** Hot, at fast corners, the node reaches its
+equilibrium before the first averaging window, so a run can show less than
+20 µV of drift and cannot be classified by it. The deck therefore always
+makes the second run, from the upper start. If the two runs, which start
+0.8 V apart, end with node averages within 20 µV of each other, the lower
+start is not still falling and the upper one not still rising, both have
+arrived and the interval is the span of their two frequencies. Decks
+generated before the qualification record stopped after a first run that did
+not rise and reported such a point `unbracketed`.
 
 | Status | Meaning |
 |---|---|
 | `converged` | raw interval width at most 100 ppm |
 | `too_wide` | bounded, but wider than 100 ppm (slow cold corners) |
-| `unbracketed` | one side of the equilibrium was never shown; no frequency |
+| `unbracketed` | neither a bracket nor two starts that met; no frequency |
 | `insufficient_cycles` | 1–20 rises in the late window; no frequency |
 | `no_oscillation` | no rises in the late window; no frequency |
 
 Collection recomputes the interval from the retained runs and rejects a row
 that disagrees with it. It checks every pair more than 1 mV apart for a
 frequency reversal exceeding 100 ppm. Every rising run and every falling run
-must also bracket a common equilibrium, even at smaller voltage separations.
+must also bracket a common equilibrium, even at smaller voltage separations;
+node averages closer than 20 µV are not ordered, because two runs that have
+both settled differ by microvolts either way.
 All codes use the floating-node measurement. At code 255 the 511-unit bank
 still has 256 switched-off units.
 
-**Limits.** Independent long transients in the record cover two temperatures
-of one corner at 1.20 V. Validation at limiting cold and hot points, including
-from the physical release, remains open. The schematic uses ideal static trim
-drives and switch leakage in the PSP model sets the equilibrium.
+ngspice keeps seven digits of a `meas` result in the vector it creates. The
+deck's decisions and the collector both use those seven digits, so they agree;
+the rounding moves a 20-cycle period by at most 0.4 ppm.
+
+**What has been checked.** The
+[qualification record](records/20270101-123000-qualify/record.md) compares the
+estimate with transients that do not use it, at twelve points of four corners
+on the present core.
+
+- Seven transients from the release, with no initial condition on the plates,
+  settled within 30 to 240 µs (fs/bcs/bcs at 25 and 125 °C over the supply
+  range, ff/wcs/typ at 1.20 V / 25 °C). Each ends within 3.2 ppm of the raw
+  interval. At ss and sf corners and at −40 °C the release does not settle in
+  240 µs, so no release run checks those points.
+- Holding the two bracket edges found the earlier windows (1 and 3.5 µs) wrong
+  at four of twelve points: the window at 1 µs read the node 46 to 175 µV high
+  and a run just below equilibrium was read as falling. At sf/typ/typ, 1.32 V,
+  −40 °C that estimate was 189 to 236 ppm low, outside the allowance.
+  **Intervals in records made with those windows can be about 0.02 % low at
+  −40 °C.**
+- With the present windows, the ten of those points that have bracket edges
+  all close from both sides when the edges are held for 20 to 80 µs, from −40
+  to 125 °C, and the held runs cross by at most 3.8 ppm. The seven settled
+  release runs end within 0.1 ppm of the raw interval. At −40 °C and at the ss
+  and sf corners this hold is the only check, and it tests the one-slow-state
+  model for consistency; it is not an independent frequency.
+- The 100 ppm allowance is wider than the step between adjacent codes near
+  16 MHz (92 ppm at fs/bcs/bcs), so `select` cannot always name one code even
+  where the raw intervals and the independent runs do.
 
 ## Selection and grading
 
@@ -88,8 +130,30 @@ Both bounds in `grade` have status `provisional` and `pass: false` even with
 complete coverage and zero misses. Certifying a pass requires validation of
 the measurement at limiting points.
 
-A converged point typically takes 3 to 10 transients (roughly 1 to 5 minutes
-of one core), so plan the 12,600 decks per core accordingly.
+A point took 2 to 13 transients of 9.5 µs in the qualification record, each
+about a minute of one core, so plan the 12,600 decks per core accordingly.
+
+## Qualify the measurement
+
+`qualify.py` builds three kinds of unit from a record's `points.json`: a long
+transient from the release with only `v(vc)=0` set, the bisection deck followed
+by long transients from its two final bracket edges, and the plain bisection.
+Its report compares each estimate with the runs that did not use it, replays
+the deck's start voltages and stop from what the collector read, and lists
+units the fleet did not return.
+
+```sh
+R=sim/held-code/records/20270101-123000-qualify
+W=sim/held-code/_build/qualify
+python3 sim/held-code/qualify.py decks $R/points.json $W
+klt sim $W/request.json --backend batch --wait-for-capacity 600 \
+    --max-units-per-job 12 --max-concurrent-jobs 3 -o $W/out --report-out $W/report.json
+python3 sim/held-code/qualify.py report $W /tmp/qualified
+```
+
+A release run counts as settled only if the node average moved by less than
+8 µV/µs over its last five windows, the rate the bisection cannot resolve. A
+run that is not settled is used only as an upper bound.
 
 ## Run both cores
 

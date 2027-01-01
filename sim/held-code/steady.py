@@ -33,10 +33,14 @@ MAX_RUNS = 15
 # read 27 ppm above the raw upper edge (record 20261231-210000-52577ec).
 MARGIN = 1e-4
 MIN_GAP = 2e-3  # V; stop once neither side of the unresolved zone is wider
-EARLY_US, LATE_US = 1, 3.5
+# The node average still carries a faster start-up transient in a window from
+# 1 us: it read 46 to 175 uV high there, which at -40 C put the whole bracket
+# below the equilibrium (record 20270101-123000-qualify). Both windows start
+# after it.
+EARLY_US, LATE_US = 3.5, 6
 # The slowest nominal endpoint in the same-bank screen was 9.20 MHz.
 # Allow for all 21 rises regardless of phase down to 6 MHz in the late window.
-STOP_US = 7
+STOP_US = 9.5
 AVERAGED_CYCLES = 16
 LEVELS = tuple(f"{level}{i}" for i in range(WINDOW) for level in ("lo", "hi"))
 VALUES = ("early", "late", "period", *LEVELS)
@@ -128,7 +132,7 @@ while (k < {MAX_RUNS}) and (stop = 0)
   end
   destroy $curplot
   setplot const
-  if ((k = 0) and (flo = 0)) or ((k = 1) and (fhi = 0))
+  if (k = 1) and ((flo = 0) or (fhi = 0))
     let stop = 1
   end
   if (flo > 0) and (fhi > 0)
@@ -196,7 +200,10 @@ def bound(runs, vdd):
         elif drift < -DRIFT_FLOOR:
             falling.append(run)
     if not rising or not falling:
-        return dict(status="unbracketed")
+        pair = settled_pair(runs)
+        if pair is None:
+            return dict(status="unbracketed")
+        return interval(*pair, len(runs), vdd)
     # Adjacent reversals can each fit the tolerance and still add up to a
     # contradiction. There are at most MAX_RUNS samples to compare.
     ordered = sorted(runs, key=lambda r: r["late"])
@@ -204,13 +211,38 @@ def bound(runs, vdd):
         if b["late"] - a["late"] > 1e-3 and b["period"] > a["period"] * (1 + TOLERANCE):
             raise ValueError("frequency is not monotone in the floating-node voltage")
     # All one-sided observations must admit a common equilibrium, even for
-    # nodes within the 1 mV deadband of the monotonicity check.
+    # nodes within the 1 mV deadband of the monotonicity check. Node averages
+    # closer than DRIFT_FLOOR are not ordered: hot, both sides reach the
+    # equilibrium before the late window and then differ by microvolts either
+    # way (record 20270101-123000-qualify).
     for below, above in product(rising, falling):
-        if below["late"] > above["late"] or above["period"] > below["period"] * (1 + TOLERANCE):
+        if (below["late"] - above["late"] > DRIFT_FLOOR
+                or above["period"] > below["period"] * (1 + TOLERANCE)):
             raise ValueError("bracket is inverted")
-    low, high = rising[-1], falling[-1]
-    f_low, f_high = WINDOW / low["period"], WINDOW / high["period"]
+    return interval(rising[-1], falling[-1], len(runs), vdd)
+
+
+def interval(low, high, count, vdd):
+    """The widened interval between the run at or below and the run at or above."""
+    f_low, f_high = sorted(WINDOW / run["period"] for run in (low, high))
     status = "converged" if f_high / f_low - 1 <= TOLERANCE else "too_wide"
-    return dict(status=status, f_low=min(f_low, f_high) * (1 - MARGIN),
-                f_high=max(f_low, f_high) * (1 + MARGIN), swing=swings((low, high), vdd),
-                node_low=low["late"], node_high=high["late"], runs=len(runs))
+    return dict(status=status, f_low=f_low * (1 - MARGIN), f_high=f_high * (1 + MARGIN),
+                swing=swings((low, high), vdd), node_low=low["late"], node_high=high["late"],
+                runs=count)
+
+
+def settled_pair(runs):
+    """The runs from the two outermost starts, if both ended on one node average.
+
+    Hot at fast corners the node reaches its equilibrium before the early window,
+    so a run shows no drift to classify it by. Two runs that start 0.8 V apart and
+    end within DRIFT_FLOOR of each other have both arrived, provided the lower
+    start is not still falling and the upper one not still rising.
+    """
+    if len(runs) < 2 or (runs[0]["x"], runs[1]["x"]) != (X_LOW, X_HIGH):
+        return None
+    low, high = runs[:2]
+    if (low["late"] - low["early"] < -DRIFT_FLOOR or high["late"] - high["early"] > DRIFT_FLOOR
+            or abs(high["late"] - low["late"]) > DRIFT_FLOOR):
+        return None
+    return low, high

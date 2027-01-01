@@ -1,0 +1,738 @@
+{
+ "units": {
+  "requested": 24,
+  "measured": 24,
+  "not_run": [],
+  "failed": {}
+ },
+ "allowance_ppm": 100.0,
+ "bisection_reads_from_us": 6.0,
+ "settled_rule": {
+  "node_rate_uv_per_us": 8.000000000000002,
+  "tail_windows": 5,
+  "tail_spacing_us": 2.0
+ },
+ "release": {
+  "run": 12,
+  "settled": 7,
+  "worst_outside_raw_ppm": 0.0999243741084399,
+  "worst_outside_widened_ppm": 0.0,
+  "worst_tail_spread_ppm": 2.8320428233641337,
+  "inconsistent": []
+ },
+ "hold": {
+  "run": 10,
+  "worst_crossed_ppm": 3.8223708025419967,
+  "worst_beyond_raw_edge_ppm": 0.0,
+  "edges_do_not_bracket": [],
+  "worst_repeat_of_edge_window_ppm": 0.35204354353890466,
+  "inconsistent": []
+ },
+ "deck_agreement": {
+  "units_checked": 12,
+  "disagreeing": {},
+  "worst_print_rounding_ppm": 0.3930968348608843
+ },
+ "repeated_bisections": [],
+ "ordering": [
+  {
+   "corner": "fs-bcs-bcs",
+   "codes": [
+    155,
+    156
+   ],
+   "estimate_raw": {
+    "distance_khz": {
+     "155": [
+      16.7984,
+      18.171
+     ],
+     "156": [
+      15.7541,
+      17.1209
+     ]
+    },
+    "nearest": [
+     155,
+     156
+    ]
+   },
+   "estimate_widened": {
+    "distance_khz": {
+     "155": [
+      15.1967,
+      19.7728
+     ],
+     "156": [
+      14.1556,
+      18.7191
+     ]
+    },
+    "nearest": [
+     155,
+     156
+    ]
+   },
+   "release": {
+    "distance_khz": {
+     "155": [
+      17.6981,
+      17.6981
+     ],
+     "156": [
+      16.2263,
+      16.2263
+     ]
+    },
+    "nearest": [
+     156
+    ]
+   },
+   "hold": null
+  },
+  {
+   "corner": "ff-wcs-typ",
+   "codes": [
+    52,
+    53
+   ],
+   "estimate_raw": {
+    "distance_khz": {
+     "52": [
+      24.4084,
+      25.4869
+     ],
+     "53": [
+      21.3092,
+      22.4708
+     ]
+    },
+    "nearest": [
+     53
+    ]
+   },
+   "estimate_widened": {
+    "distance_khz": {
+     "52": [
+      22.8059,
+      27.0895
+     ],
+     "53": [
+      19.7113,
+      24.0685
+     ]
+    },
+    "nearest": [
+     52,
+     53
+    ]
+   },
+   "release": {
+    "distance_khz": {
+     "52": [
+      24.9171,
+      24.9171
+     ],
+     "53": [
+      21.8838,
+      21.8838
+     ]
+    },
+    "nearest": [
+     53
+    ]
+   },
+   "hold": {
+    "distance_khz": {
+     "52": [
+      24.9164,
+      24.9295
+     ],
+     "53": [
+      21.8888,
+      21.9117
+     ]
+    },
+    "nearest": [
+     53
+    ]
+   }
+  }
+ ],
+ "points": {
+  "ff-wcs-typ-052-1.20-+025": {
+   "id": "ff-wcs-typ-052-1.20-+025",
+   "status": "converged",
+   "bisection_runs": 8,
+   "deck_agreement": [],
+   "raw_low_hz": 16024408.378842652,
+   "raw_high_hz": 16025486.934420502,
+   "raw_width_ppm": 67.3070451246982,
+   "low_hz": 16022805.938004768,
+   "high_hz": 16027089.483113945,
+   "node_low": 0.1808383,
+   "node_high": 0.1829277,
+   "release": {
+    "length_us": 240.0,
+    "hz_at_3p5us": 16145394.444687933,
+    "early_reading_above_raw_ppm": 7482.300585193835,
+    "hz": 16024917.104843974,
+    "tail_spread_ppm": 0.8774763247121342,
+    "node": 0.1820127691460605,
+    "node_moved_uv": -21.38042563451514,
+    "settled": true,
+    "swing": true,
+    "outside_raw_ppm": 0.0,
+    "outside_widened_ppm": 0.0,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 80.0,
+    "below_x": -0.35,
+    "above_x": -0.3375,
+    "below_hz": 16024916.366581762,
+    "above_hz": 16024929.486334825,
+    "below_spread_ppm": 0.4636371702115838,
+    "above_spread_ppm": 0.6533379059980859,
+    "below_node": 0.181870857320489,
+    "above_node": 0.1819006372989718,
+    "below_node_rise_uv": 1032.5353885918819,
+    "above_node_fall_uv": 1027.0550193839933,
+    "repeat_of_edge_window_ppm": 0.2796887530465142,
+    "crossed_ppm": 0.0,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "ff-wcs-typ-053-1.20-+025": {
+   "id": "ff-wcs-typ-053-1.20-+025",
+   "status": "converged",
+   "bisection_runs": 8,
+   "deck_agreement": [],
+   "raw_low_hz": 15977529.202929001,
+   "raw_high_hz": 15978690.817925215,
+   "raw_width_ppm": 72.70304322148924,
+   "low_hz": 15975931.450008709,
+   "high_hz": 15980288.687007006,
+   "node_low": 0.1807808,
+   "node_high": 0.1828851,
+   "release": {
+    "length_us": 240.0,
+    "hz_at_3p5us": 16097562.748606658,
+    "early_reading_above_raw_ppm": 7439.403643012543,
+    "hz": 15978116.19139721,
+    "tail_spread_ppm": 2.2744185841361286,
+    "node": 0.1819331787982196,
+    "node_moved_uv": -26.205824796204922,
+    "settled": true,
+    "swing": true,
+    "outside_raw_ppm": 0.0,
+    "outside_widened_ppm": 0.0,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 80.0,
+    "below_x": -0.35,
+    "above_x": -0.3375,
+    "below_hz": 15978088.344391752,
+    "above_hz": 15978111.231913399,
+    "below_spread_ppm": 0.4292336455158363,
+    "above_spread_ppm": 4.057033423432443,
+    "below_node": 0.1818045238096619,
+    "above_node": 0.181811228345169,
+    "below_node_rise_uv": 1023.7520004025002,
+    "above_node_fall_uv": 1073.8944828103115,
+    "repeat_of_edge_window_ppm": 0.2146278386128131,
+    "crossed_ppm": 0.0,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "fs-bcs-bcs-155-1.08-+025": {
+   "id": "fs-bcs-bcs-155-1.08-+025",
+   "status": "converged",
+   "bisection_runs": 9,
+   "deck_agreement": [],
+   "raw_low_hz": 15863711.680212954,
+   "raw_high_hz": 15864617.698408859,
+   "raw_width_ppm": 57.11262371432824,
+   "low_hz": 15862125.309044933,
+   "high_hz": 15866204.1601787,
+   "node_low": 0.1532075,
+   "node_high": 0.1558919,
+   "release": {
+    "length_us": 240.0,
+    "hz_at_3p5us": 15939377.03422435,
+    "early_reading_above_raw_ppm": 4712.33138022531,
+    "hz": 15864206.82287226,
+    "tail_spread_ppm": 2.8320428233641337,
+    "node": 0.1546179870056724,
+    "node_moved_uv": -5.326101615604761,
+    "settled": true,
+    "swing": true,
+    "outside_raw_ppm": 0.0,
+    "outside_widened_ppm": 0.0,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 80.0,
+    "below_x": -0.29375,
+    "above_x": -0.2875,
+    "below_hz": 15864237.100386564,
+    "above_hz": 15864241.210376333,
+    "below_spread_ppm": 5.0063942256262095,
+    "above_spread_ppm": 4.643050848684993,
+    "below_node": 0.154705139500661,
+    "above_node": 0.1547143367706053,
+    "below_node_rise_uv": 1497.6601273206936,
+    "above_node_fall_uv": 1177.543591765584,
+    "repeat_of_edge_window_ppm": 0.35204354353890466,
+    "crossed_ppm": 0.0,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "fs-bcs-bcs-155-1.08-+125": {
+   "id": "fs-bcs-bcs-155-1.08-+125",
+   "status": "converged",
+   "bisection_runs": 2,
+   "deck_agreement": [],
+   "raw_low_hz": 16274002.118875075,
+   "raw_high_hz": 16274015.3610431,
+   "raw_width_ppm": 0.813700768098613,
+   "low_hz": 16272374.718663188,
+   "high_hz": 16275642.762579203,
+   "node_low": 0.1313645,
+   "node_high": 0.1313636,
+   "release": {
+    "length_us": 30.0,
+    "hz_at_3p5us": 16274014.431615256,
+    "early_reading_above_raw_ppm": -0.05711115680373524,
+    "hz": 16274003.56640276,
+    "tail_spread_ppm": 0.6083324441963356,
+    "node": 0.1313531887337591,
+    "node_moved_uv": 0.17575730928975908,
+    "settled": true,
+    "swing": true,
+    "outside_raw_ppm": 0.0,
+    "outside_widened_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "fs-bcs-bcs-155-1.20-+025": {
+   "id": "fs-bcs-bcs-155-1.20-+025",
+   "status": "converged",
+   "bisection_runs": 8,
+   "deck_agreement": [],
+   "raw_low_hz": 16016798.41818099,
+   "raw_high_hz": 16018171.013197372,
+   "raw_width_ppm": 85.69721492057703,
+   "low_hz": 16015196.73833917,
+   "high_hz": 16019772.830298692,
+   "node_low": 0.1732614,
+   "node_high": 0.1774612,
+   "release": {
+    "length_us": 240.0,
+    "hz_at_3p5us": 16099642.74200573,
+    "early_reading_above_raw_ppm": 5086.206704949969,
+    "hz": 16017698.14373805,
+    "tail_spread_ppm": 1.526386081307507,
+    "node": 0.1760510624780061,
+    "node_moved_uv": -1.4724317548009402,
+    "settled": true,
+    "swing": true,
+    "outside_raw_ppm": 0.0,
+    "outside_widened_ppm": 0.0,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 80.0,
+    "below_x": -0.3375,
+    "above_x": -0.325,
+    "below_hz": 16017905.17916156,
+    "above_hz": 16017843.953022514,
+    "below_spread_ppm": 6.920181163438954,
+    "above_spread_ppm": 12.095332267092473,
+    "below_node": 0.1763138346477771,
+    "above_node": 0.1762054017334891,
+    "below_node_rise_uv": 3052.406485617221,
+    "above_node_fall_uv": 1255.7789552552213,
+    "repeat_of_edge_window_ppm": 0.29494117970152445,
+    "crossed_ppm": 3.8223708025419967,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "fs-bcs-bcs-155-1.32-+125": {
+   "id": "fs-bcs-bcs-155-1.32-+125",
+   "status": "converged",
+   "bisection_runs": 2,
+   "deck_agreement": [],
+   "raw_low_hz": 15990981.086667119,
+   "raw_high_hz": 15990981.086667119,
+   "raw_width_ppm": 0.0,
+   "low_hz": 15989381.988558453,
+   "high_hz": 15992580.184775785,
+   "node_low": 0.1779466,
+   "node_high": 0.1779464,
+   "release": {
+    "length_us": 30.0,
+    "hz_at_3p5us": 15990987.221726919,
+    "early_reading_above_raw_ppm": 0.38365749843727315,
+    "hz": 15990982.684555894,
+    "tail_spread_ppm": 0.3734111704289944,
+    "node": 0.1779338268033352,
+    "node_moved_uv": 0.289319318586001,
+    "settled": true,
+    "swing": true,
+    "outside_raw_ppm": 0.0999243741084399,
+    "outside_widened_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "fs-bcs-bcs-156-1.20-+025": {
+   "id": "fs-bcs-bcs-156-1.20-+025",
+   "status": "converged",
+   "bisection_runs": 8,
+   "deck_agreement": [],
+   "raw_low_hz": 15982879.139865376,
+   "raw_high_hz": 15984245.927214138,
+   "raw_width_ppm": 85.51571571069339,
+   "low_hz": 15981280.85195139,
+   "high_hz": 15985844.351806859,
+   "node_low": 0.1732698,
+   "node_high": 0.1774866,
+   "release": {
+    "length_us": 240.0,
+    "hz_at_3p5us": 16065128.45848825,
+    "early_reading_above_raw_ppm": 5060.140568558413,
+    "hz": 15983773.731636053,
+    "tail_spread_ppm": 2.1881456289118972,
+    "node": 0.1760303612779433,
+    "node_moved_uv": 1.0319779775169735,
+    "settled": true,
+    "swing": true,
+    "outside_raw_ppm": 0.0,
+    "outside_widened_ppm": 0.0,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 80.0,
+    "below_x": -0.3375,
+    "above_x": -0.325,
+    "below_hz": 15983857.640028829,
+    "above_hz": 15983815.15243746,
+    "below_spread_ppm": 4.90548413201175,
+    "above_spread_ppm": 1.086732156707626,
+    "below_node": 0.1762710050532025,
+    "above_node": 0.1761293565377587,
+    "below_node_rise_uv": 3001.1930536885943,
+    "above_node_fall_uv": 1357.2244594111937,
+    "repeat_of_edge_window_ppm": 0.265320858394702,
+    "crossed_ppm": 2.6581633336686394,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "sf-typ-typ-083-1.32-+125": {
+   "id": "sf-typ-typ-083-1.32-+125",
+   "status": "converged",
+   "bisection_runs": 5,
+   "deck_agreement": [],
+   "raw_low_hz": 15878459.916415788,
+   "raw_high_hz": 15878938.969298072,
+   "raw_width_ppm": 30.16998404170579,
+   "low_hz": 15876872.070424147,
+   "high_hz": 15880526.863195002,
+   "node_low": 0.187784,
+   "node_high": 0.1885623,
+   "release": {
+    "length_us": 30.0,
+    "hz_at_3p5us": 15964259.42396371,
+    "early_reading_above_raw_ppm": 5373.183613250676,
+    "hz": 15879096.11975505,
+    "tail_spread_ppm": 34.631788766947835,
+    "node": 0.1884492147271945,
+    "node_moved_uv": -718.0194311257048,
+    "settled": false,
+    "swing": true,
+    "outside_raw_ppm": 9.896785753804593,
+    "outside_widened_ppm": 0.0,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 20.0,
+    "below_x": -0.5,
+    "above_x": -0.4,
+    "below_hz": 15878846.858396992,
+    "above_hz": 15878878.96204162,
+    "below_spread_ppm": 2.105121383433328,
+    "above_spread_ppm": 3.0564708826119613,
+    "below_node": 0.1884002671438912,
+    "above_node": 0.1884311243616101,
+    "below_node_rise_uv": 616.2547087765757,
+    "above_node_fall_uv": 131.12936665729546,
+    "repeat_of_edge_window_ppm": 0.28871315538303577,
+    "crossed_ppm": 0.0,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "sf-typ-typ-083-1.32--040": {
+   "id": "sf-typ-typ-083-1.32--040",
+   "status": "converged",
+   "bisection_runs": 10,
+   "deck_agreement": [],
+   "raw_low_hz": 16026617.005522773,
+   "raw_high_hz": 16027374.75608339,
+   "raw_width_ppm": 47.28075553028788,
+   "low_hz": 16025014.34382222,
+   "high_hz": 16028977.493558997,
+   "node_low": 0.1210352,
+   "node_high": 0.122853,
+   "release": {
+    "length_us": 240.0,
+    "hz_at_3p5us": 16187010.579187322,
+    "early_reading_above_raw_ppm": 9960.197819879557,
+    "hz": 16169944.230132092,
+    "tail_spread_ppm": 42.93167129887365,
+    "node": 0.4919013179167444,
+    "node_moved_uv": -1275.278113238576,
+    "settled": false,
+    "swing": true,
+    "outside_raw_ppm": 8895.372836689176,
+    "outside_widened_ppm": 8794.4933873505,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 80.0,
+    "below_x": -0.4375,
+    "above_x": -0.434375,
+    "below_hz": 16026627.38605291,
+    "above_hz": 16027301.338476807,
+    "below_spread_ppm": 0.9153335900347059,
+    "above_spread_ppm": 5.410713861397909,
+    "below_node": 0.1211299054597537,
+    "above_node": 0.1226274034190447,
+    "below_node_rise_uv": 94.68353213250292,
+    "above_node_fall_uv": 225.57047859120271,
+    "repeat_of_edge_window_ppm": 0.20747645723684371,
+    "crossed_ppm": 0.0,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "ss-bcs-wcs-096-1.08-+125": {
+   "id": "ss-bcs-wcs-096-1.08-+125",
+   "status": "converged",
+   "bisection_runs": 9,
+   "deck_agreement": [],
+   "raw_low_hz": 15814027.041986242,
+   "raw_high_hz": 15814864.865933437,
+   "raw_width_ppm": 52.9797973007895,
+   "low_hz": 15812445.639282044,
+   "high_hz": 15816446.35242003,
+   "node_low": 0.1468848,
+   "node_high": 0.148375,
+   "release": {
+    "length_us": 30.0,
+    "hz_at_3p5us": 15923522.045364887,
+    "early_reading_above_raw_ppm": 6870.572739796632,
+    "hz": 15870576.478087246,
+    "tail_spread_ppm": 1472.8289804508688,
+    "node": 0.2355916290254031,
+    "node_moved_uv": -52502.139356555235,
+    "settled": false,
+    "swing": true,
+    "outside_raw_ppm": 3522.7371606454394,
+    "outside_widened_ppm": 3422.394921153371,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 20.0,
+    "below_x": -0.3125,
+    "above_x": -0.30625,
+    "below_hz": 15814516.440605212,
+    "above_hz": 15814791.631555054,
+    "below_spread_ppm": 18.42033573362656,
+    "above_spread_ppm": 3.9860767728772117,
+    "below_node": 0.1479961154546102,
+    "above_node": 0.1482073777547537,
+    "below_node_rise_uv": 1111.2724067478819,
+    "above_node_fall_uv": 167.60596118428617,
+    "repeat_of_edge_window_ppm": 0.34686293903796184,
+    "crossed_ppm": 0.0,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "ss-bcs-wcs-096-1.08--040": {
+   "id": "ss-bcs-wcs-096-1.08--040",
+   "status": "too_wide",
+   "bisection_runs": 13,
+   "deck_agreement": [],
+   "raw_low_hz": 15837344.140736975,
+   "raw_high_hz": 15839426.232624149,
+   "raw_width_ppm": 131.46723773083124,
+   "low_hz": 15835760.406322902,
+   "high_hz": 15841010.17524741,
+   "node_low": 0.03078877,
+   "node_high": 0.03567359,
+   "release": {
+    "length_us": 240.0,
+    "hz_at_3p5us": 15987910.323848283,
+    "early_reading_above_raw_ppm": 9374.335221707941,
+    "hz": 15980378.626335997,
+    "tail_spread_ppm": 15.566698748914476,
+    "node": 0.4257272593930415,
+    "node_moved_uv": -843.3783687183949,
+    "settled": false,
+    "swing": true,
+    "outside_raw_ppm": 8898.832043646276,
+    "outside_widened_ppm": 8797.952248421614,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 80.0,
+    "below_x": -0.421875,
+    "above_x": -0.415625,
+    "below_hz": 15837787.966541816,
+    "above_hz": 15839340.151236111,
+    "below_spread_ppm": 20.46654899356959,
+    "above_spread_ppm": 15.030363957002635,
+    "below_node": 0.03153293005069724,
+    "above_node": 0.03498396221688884,
+    "below_node_rise_uv": 744.1569739776374,
+    "above_node_fall_uv": 689.6302186084821,
+    "repeat_of_edge_window_ppm": 0.33212303707230717,
+    "crossed_ppm": 0.0,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  },
+  "ss-bcs-wcs-096-1.20-+025": {
+   "id": "ss-bcs-wcs-096-1.20-+025",
+   "status": "too_wide",
+   "bisection_runs": 13,
+   "deck_agreement": [],
+   "raw_low_hz": 15995789.908096189,
+   "raw_high_hz": 15997504.389315266,
+   "raw_width_ppm": 107.183279408396,
+   "low_hz": 15994190.329105379,
+   "high_hz": 15999104.139754197,
+   "node_low": 0.1412909,
+   "node_high": 0.1452612,
+   "release": {
+    "length_us": 240.0,
+    "hz_at_3p5us": 16127120.669127272,
+    "early_reading_above_raw_ppm": 8102.281246978649,
+    "hz": 16113671.985577945,
+    "tail_spread_ppm": 28.881993054064026,
+    "node": 0.45595400613363,
+    "node_moved_uv": -1410.893100655175,
+    "settled": false,
+    "swing": true,
+    "outside_raw_ppm": 7261.607400480985,
+    "outside_widened_ppm": 7160.891311349893,
+    "consistent": true
+   },
+   "hold": {
+    "length_us": 80.0,
+    "below_x": -0.357812,
+    "above_x": -0.353125,
+    "below_hz": 15996064.618369693,
+    "above_hz": 15997279.62451258,
+    "below_spread_ppm": 1.0917535966381564,
+    "above_spread_ppm": 4.605337496021988,
+    "below_node": 0.1419406723013553,
+    "above_node": 0.144691661217193,
+    "below_node_rise_uv": 649.8032173040957,
+    "above_node_fall_uv": 569.56445244849,
+    "repeat_of_edge_window_ppm": 0.32149475504006375,
+    "crossed_ppm": 0.0,
+    "below_above_raw_high_ppm": 0.0,
+    "above_below_raw_low_ppm": 0.0,
+    "below_outside_widened_ppm": 0.0,
+    "above_outside_widened_ppm": 0.0,
+    "swing": true,
+    "steady_state_above_raw_high_ppm": 0.0,
+    "steady_state_below_raw_low_ppm": 0.0,
+    "edges_bracket": true,
+    "beyond_raw_edge_ppm": 0.0,
+    "consistent": true
+   }
+  }
+ }
+}

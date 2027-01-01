@@ -1,0 +1,558 @@
+"""Regression cases for the steady-state qualification record (#48).
+
+The estimate is compared with transients that do not use it, the deck's
+bisection decisions are replayed from what the collector read, and the record's
+tables must replay from its archive.
+"""
+
+import contextlib
+import csv
+import hashlib
+import io
+import json
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+
+from tests.test_held_code import HELD, bracket, h, load_held_script, run, transcript
+from tests.test_supcomp_record import install
+
+RECORD = HELD / "records/20270101-123000-qualify"
+PILOT = HELD / "records/20261231-210000-52577ec"
+LOWCMP2 = HELD / "records/20270101-090000-lowcmp2"
+qualify = load_held_script(HELD / "qualify.py", held_code=h)
+bank = load_held_script(RECORD / "bank.py", held_code=h, qualify=qualify)
+PLAN = qualify.load_plan(RECORD / qualify.PLAN)
+
+POINT = (("fs", "bcs", "bcs"), 155, 1.08, 125)
+NAME = h.point_id(*POINT)
+
+
+def extract(archive, directory):
+    with tarfile.open(archive) as opened:
+        opened.extractall(directory, filter="data")
+
+
+class Workspace(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.work = Path(tmp.name)
+
+
+def model_bisection(rest=-0.33, slope=0.01, rate=5e-3):
+    """Runs of a node that drifts towards `rest`, taken with the deck's own rules."""
+    runs = []
+    while True:
+        starts, stopped = qualify.replay_bisection(runs)
+        if stopped:
+            return runs
+        x = starts[-1]
+        runs.append(run(h.F_TARGET * (1 + slope * x), x, rate * (rest - x)))
+
+
+def long_log(side, x, starts, hz, node, low=0.0, high=1.08):
+    """The transcript of one long run with a frequency and node average per window."""
+    text = f"LONG_RUN {side} {x}\n"
+    for k, start in enumerate(starts):
+        first = start * 1e-6 + 1e-8
+        text += (f"qa{k}                 =  {first!r}\nqb{k}  =  {first + 16 / hz[k]!r}\n"
+                 f"qc{k}  =  {first + 20 / hz[k]!r}\nqn{k}  =  {node[k]!r} from=  1.0 to=  2.0\n")
+    first = starts[-1] * 1e-6 + 1e-8
+    for i in range(21):
+        text += f"qr{i}  =  {first + i / hz[-1]!r}\n"
+    for i in range(20):
+        text += f"qlo{i}  =  {low!r} from= 1 to= 2\nqhi{i}  =  {high!r} from= 1 to= 2\n"
+    return text
+
+
+class Decks(unittest.TestCase):
+    def test_hold_deck_is_the_bisection_deck_with_long_runs_appended(self):
+        core = h.BASE_CORE.read_text()
+        deck = qualify.hold_deck(core, *POINT, 20)
+        self.assertEqual(qualify.bisection_part(deck, POINT[2], 20), h.deck(core, *POINT))
+        self.assertLess(deck.index("echo STEADY_DONE"), deck.index("echo LONG_RUN below $&const.xlo"))
+        self.assertLess(deck.index("echo LONG_RUN below"), deck.index("echo LONG_RUN above $&const.xhi"))
+        self.assertRaisesRegex(ValueError, "not a hold deck", qualify.bisection_part, deck, POINT[2], 80)
+
+    def test_release_deck_sets_nothing_but_the_timing_node(self):
+        deck = qualify.release_deck(h.BASE_CORE.read_text(), *POINT, 30)
+        self.assertIn("\n.ic v(vc)=0\n", deck)
+        self.assertNotIn("v(boff)=", deck)
+        self.assertNotIn("alterparam", deck)
+        self.assertIn("tran 0.1n 30u 0 0.1n", deck)
+        self.assertIn(".option reltol=1e-4 abstol=1e-12 vntol=1e-8 chgtol=1e-15", deck)
+
+    def test_every_run_has_the_estimators_window_and_five_at_its_end(self):
+        for *_, release_us, hold_us in PLAN["points"]:
+            for length in (release_us, hold_us):
+                starts = qualify.window_starts(length)
+                self.assertIn(h.steady.LATE_US, starts)
+                self.assertEqual(starts, sorted(set(starts)))
+                self.assertEqual(starts[-1] + qualify.LAST_START_US, length)
+                tail = starts[-qualify.TAIL_WINDOWS:]
+                self.assertEqual({round(b - a, 9) for a, b in zip(tail, tail[1:])},
+                                 {qualify.TAIL_SPACING_US})
+
+    def test_units_cover_each_point_from_release_and_from_both_edges(self):
+        names = [name for name, _ in qualify.entries("", PLAN, names_only=True)]
+        self.assertEqual(len(names), len(set(names)))
+        points = [qualify.name_of(*point[:4]) for point in PLAN["points"]]
+        self.assertEqual(sorted(n for n in names if n.startswith("rel-")), sorted("rel-" + p for p in points))
+        self.assertEqual(sorted(n for n in names if n.startswith("hold-")), sorted("hold-" + p for p in points))
+        conditions = {point[2:4] for point in PLAN["points"]}
+        self.assertLessEqual({(1.2, 25), (1.08, 125), (1.32, 125), (1.08, -40), (1.32, -40)}, conditions)
+
+
+class DeckRules(Workspace):
+    """The collector must be able to re-derive every start voltage and the stop."""
+
+    def test_every_archived_bisection_follows_the_decks_rules(self):
+        extract(LOWCMP2 / "evidence.tar.xz", self.work)
+        logs = sorted(self.work.glob("bank/*/out/*/stdout.bin"))
+        self.assertEqual(len(logs), 120)
+        for log in logs:
+            deck = (log.parent / f"{log.parent.name}.spice").read_text()
+            self.assertIn(qualify.LEGACY_STOP, deck)
+            self.assertEqual(qualify.deck_agreement(log.read_text(errors="replace"), deck), [],
+                             log.parent.name)
+
+    DECK = h.steady.control(1.2)
+
+    def test_model_bisection_replays_and_a_changed_rule_does_not(self):
+        runs = model_bisection()
+        self.assertGreater(len(runs), 4)
+        self.assertEqual(qualify.deck_agreement(transcript(runs), self.DECK), [])
+        problem, = qualify.deck_agreement(transcript(runs[:-1]), self.DECK)
+        self.assertIn("its rules continue", problem)
+        extra = runs + [run(h.F_TARGET, -0.33, 0)]
+        problem, = qualify.deck_agreement(transcript(extra), self.DECK)
+        self.assertIn(f"its rules stop after {len(runs)}", problem)
+        moved = [dict(r) for r in runs]
+        moved[3]["x"] += 0.01
+        self.assertIn("start voltages", qualify.deck_agreement(transcript(moved), self.DECK)[-1])
+
+    def test_a_first_run_without_drift_is_followed_by_the_other_start(self):
+        # Neither start moves: too slow to resolve, and the two nodes stay apart.
+        runs = model_bisection(rate=1e-9)
+        self.assertEqual([r["x"] for r in runs], [h.steady.X_LOW, h.steady.X_HIGH])
+        self.assertEqual(h.steady.bound(runs, 1.2), {"status": "unbracketed"})
+        self.assertNotIn(qualify.LEGACY_STOP, self.DECK)
+        # The earlier deck stopped after the first of them.
+        legacy = self.DECK + qualify.LEGACY_STOP
+        self.assertEqual(qualify.deck_agreement(transcript(runs[:1]), legacy), [])
+        self.assertIn("its rules continue", qualify.deck_agreement(transcript(runs[:1]), self.DECK)[0])
+        self.assertIn("its rules stop after 1", qualify.deck_agreement(transcript(runs), legacy)[0])
+
+
+class HotPoints(unittest.TestCase):
+    """Hot, both sides reach the equilibrium before the late window."""
+
+    def runs(self, rising, falling):
+        out = []
+        for x, (early, late, period) in ((-0.9, rising), (-0.1, falling)):
+            out.append(dict(run(20 / period, x), early=early, late=late))
+        return out
+
+    def test_settled_sides_that_differ_by_microvolts_are_one_equilibrium(self):
+        # Local ngspice 47 transcripts of this core (probe/ in the record archive):
+        # fs/bcs/bcs code 155 at 1.08 V and ff/wcs/typ code 52 at 1.32 V, both 125 C.
+        for rising, falling in (((0.1310202, 0.1313648, 1.228953e-06), (0.1475883, 0.1313631, 1.228953e-06)),
+                                ((0.1837992, 0.1838244, 1.272209e-06), (0.1845628, 0.1838177, 1.272245e-06))):
+            with self.subTest(rising=rising):
+                self.assertGreater(rising[1], falling[1])
+                result = h.steady.bound(self.runs(rising, falling), 1.32)
+                self.assertEqual(result["status"], "converged")
+                self.assertLessEqual(result["f_low"], result["f_high"])
+                self.assertLess(result["f_high"] / result["f_low"] - 1, 2.5e-4)
+
+    def test_a_settled_node_without_resolvable_drift_has_a_frequency(self):
+        # ff/wcs/bcs code 52 at 1.32 V, 125 C: the first run moves 18.6 uV, under the
+        # floor. The earlier deck stopped there and the point had no frequency.
+        first = (0.1807476, 0.1807662, 1.197105e-06)
+        self.assertEqual(h.steady.bound(self.runs(first, first)[:1], 1.32), {"status": "unbracketed"})
+        for second in ((0.1815, 0.1807601, 1.197131e-06), (0.1807650, 0.1807655, 1.197105e-06)):
+            with self.subTest(second=second):
+                result = h.steady.bound(self.runs(first, second), 1.32)
+                self.assertEqual(result["status"], "converged")
+                self.assertLessEqual(result["f_low"], 20 / 1.197131e-06)
+                self.assertGreaterEqual(result["f_high"], 20 / 1.197105e-06)
+
+    def test_two_starts_that_do_not_meet_have_no_frequency(self):
+        first = (0.1807476, 0.1807662, 1.197105e-06)
+        for second in ((0.5, 0.5, 1.19e-06),                     # still 0.3 V apart
+                       (0.1807100, 0.1807662, 1.197105e-06),     # upper start still rising
+                       (0.1807650, 0.1808000, 1.197105e-06)):    # 34 uV apart
+            with self.subTest(second=second):
+                self.assertEqual(h.steady.bound(self.runs(first, second), 1.32), {"status": "unbracketed"})
+        falling_low = (0.1808000, 0.1807662, 1.197105e-06)
+        self.assertEqual(h.steady.bound(self.runs(falling_low, first), 1.32), {"status": "unbracketed"})
+        moved = self.runs(first, (0.1815, 0.1807601, 1.197131e-06))
+        moved[0]["x"] = -0.6  # not the deck's outermost starts
+        self.assertEqual(h.steady.bound(moved, 1.32), {"status": "unbracketed"})
+
+    def test_sides_further_apart_than_the_drift_floor_are_still_inverted(self):
+        floor = h.steady.DRIFT_FLOOR
+        rising, falling = (0.13, 0.1313, 1.25e-06), (0.14, 0.1313 - floor - 2e-6, 1.25e-06)
+        with self.assertRaisesRegex(ValueError, "inverted"):
+            h.steady.bound(self.runs(rising, falling), 1.2)
+
+
+class LongRuns(unittest.TestCase):
+    STARTS = qualify.window_starts(20)
+
+    def log(self, hz=16e6, node=0.13, **extrema):
+        count = len(self.STARTS)
+        return long_log("below", -0.33, self.STARTS, [hz] * count, [node] * count, **extrema) + "LONG_DONE\n"
+
+    def test_reads_each_window_and_the_last_windows_cycles(self):
+        only, = qualify.long_runs(self.log(), self.STARTS)
+        self.assertEqual((only["side"], only["x"]), ("below", -0.33))
+        self.assertEqual([w["start_us"] for w in only["windows"]], self.STARTS)
+        for window in only["windows"]:
+            self.assertAlmostEqual(window["hz"], 16e6, delta=1e-3)
+        self.assertEqual(len(only["rises"]), 21)
+        self.assertTrue(qualify.swings(only, 1.08))
+        shallow, = qualify.long_runs(self.log(high=0.95), self.STARTS)
+        self.assertFalse(qualify.swings(shallow, 1.08))
+
+    def test_rejects_unfinished_incomplete_and_disordered_runs(self):
+        text = self.log()
+        self.assertRaisesRegex(ValueError, "unfinished", qualify.long_runs,
+                               text.replace("LONG_DONE", ""), self.STARTS)
+        self.assertRaisesRegex(ValueError, "one finite qn3", qualify.long_runs,
+                               text.replace("qn3  =", "qx3  ="), self.STARTS)
+        late = text.replace("qa2                 =  ", "qa2                 =  9")
+        self.assertRaisesRegex(ValueError, "out of order", qualify.long_runs, late, self.STARTS)
+
+    def test_no_long_run_is_not_an_error(self):
+        self.assertEqual(qualify.long_runs("STEADY_DONE\nLONG_DONE\n", self.STARTS), [])
+
+
+class Comparison(unittest.TestCase):
+    """What the report calls consistent with the estimate, and what it does not."""
+
+    STARTS = qualify.window_starts(20)
+
+    def long(self, side, hz, node_end=0.13, node_start=None, first_hz=None):
+        count = len(self.STARTS)
+        node_start = node_end if node_start is None else node_start
+        nodes = [node_start + (node_end - node_start) * k / (count - 1) for k in range(count)]
+        # A different reading up to and including the window the bisection reads.
+        early = sum(start <= h.steady.LATE_US for start in self.STARTS)
+        frequencies = [first_hz or hz] * early + [hz] * (count - early)
+        only, = qualify.long_runs(long_log(side, -0.3, self.STARTS, frequencies, nodes) + "LONG_DONE\n",
+                                  self.STARTS)
+        return only
+
+    def compare(self, release=None, holds=None):
+        return qualify.compare(NAME, 1.08, bracket(half=2e-5), release, holds)
+
+    def test_settled_release_inside_the_interval_is_consistent(self):
+        point = self.compare(self.long("release", h.F_TARGET * (1 + 1e-5), first_hz=h.F_TARGET * 1.01))
+        self.assertTrue(point["release"]["settled"] and point["release"]["consistent"])
+        self.assertEqual(point["release"]["outside_raw_ppm"], 0)
+        self.assertAlmostEqual(point["release"]["early_reading_above_raw_ppm"], 1e4, delta=30)
+
+    def test_settled_release_outside_the_widened_interval_is_not(self):
+        point = self.compare(self.long("release", h.F_TARGET * (1 + 2e-4)))
+        self.assertTrue(point["release"]["settled"])
+        self.assertFalse(point["release"]["consistent"])
+        self.assertAlmostEqual(point["release"]["outside_raw_ppm"], 180, delta=1)
+        self.assertAlmostEqual(point["release"]["outside_widened_ppm"], 80, delta=1)
+
+    def test_unsettled_release_is_only_an_upper_bound(self):
+        above = self.compare(self.long("release", h.F_TARGET * 1.005, node_end=0.40, node_start=0.45))
+        self.assertFalse(above["release"]["settled"])
+        self.assertTrue(above["release"]["consistent"])
+        below = self.compare(self.long("release", h.F_TARGET * 0.999, node_end=0.40, node_start=0.45))
+        self.assertFalse(below["release"]["consistent"])
+
+    def test_an_upper_edge_that_keeps_rising_does_not_bracket(self):
+        # sf/typ/typ code 83 at 1.32 V, -40 C on the 1 us window: both edges rose.
+        holds = [self.long("below", h.F_TARGET * (1 + 2.5e-5), node_end=0.1154, node_start=0.1114),
+                 self.long("above", h.F_TARGET * (1 + 1.0e-4), node_end=0.1171, node_start=0.1142)]
+        hold = self.compare(holds=holds)["hold"]
+        self.assertFalse(hold["edges_bracket"])
+        self.assertAlmostEqual(hold["steady_state_above_raw_high_ppm"], 80, delta=1)
+        self.assertAlmostEqual(hold["beyond_raw_edge_ppm"], 80, delta=1)
+        self.assertFalse(hold["consistent"])
+        falling = [self.long("below", h.F_TARGET * (1 - 9e-5), node_end=0.1110, node_start=0.1114),
+                   self.long("above", h.F_TARGET * (1 - 3e-5), node_end=0.1140, node_start=0.1142)]
+        hold = self.compare(holds=falling)["hold"]
+        self.assertFalse(hold["edges_bracket"])
+        self.assertAlmostEqual(hold["steady_state_below_raw_low_ppm"], 70, delta=1)
+
+    def test_hold_runs_must_not_cross_or_leave_the_widened_interval(self):
+        inside = self.compare(holds=[self.long("below", h.F_TARGET * (1 - 1e-5)),
+                                     self.long("above", h.F_TARGET * (1 + 1e-5))])
+        self.assertTrue(inside["hold"]["consistent"])
+        self.assertEqual(inside["hold"]["crossed_ppm"], 0)
+        crossed = self.compare(holds=[self.long("below", h.F_TARGET * (1 + 5e-5)),
+                                      self.long("above", h.F_TARGET * (1 - 1e-5))])
+        self.assertAlmostEqual(crossed["hold"]["crossed_ppm"], 60, delta=1)
+        self.assertAlmostEqual(crossed["hold"]["below_above_raw_high_ppm"], 30, delta=1)
+        self.assertTrue(crossed["hold"]["edges_bracket"] and crossed["hold"]["consistent"])
+        outside = self.compare(holds=[self.long("below", h.F_TARGET * (1 + 2e-4)),
+                                      self.long("above", h.F_TARGET * (1 + 3e-4))])
+        self.assertFalse(outside["hold"]["consistent"])
+
+
+class ArchivedFalseAcceptance(unittest.TestCase):
+    """tt/wcs/wcs code 43 at 1.20 V, -15 C on the #63 core: a 4 us reading was once accepted."""
+
+    def setUp(self):
+        with (PILOT / "archive.csv").open(newline="") as stream:
+            self.rows = {row["id"].rsplit("-", 1)[1]: row for row in csv.DictReader(stream)}
+        with (PILOT / "archive-bisect.csv").open(newline="") as stream:
+            self.bisection, = [row for row in csv.DictReader(stream)
+                               if row["id"] == "tt-wcs-wcs-043-1.20--015"]
+
+    def windows(self, side):
+        return [dict(start_us=start, hz=float(self.rows[side][f"mhz_{start}us"]) * 1e6,
+                     node=float(self.rows[side][f"node_{start}us"])) for start in (4, 32, 64, 132)]
+
+    def test_the_release_reading_is_never_called_settled(self):
+        release = self.windows("release")
+        for first, last in zip(release, release[1:]):
+            self.assertFalse(qualify.settled([first, last]))
+        # The old rule compared 20-cycle windows 1.25 us apart: under 20 ppm here.
+        per_us = (release[0]["hz"] / release[1]["hz"] - 1) / (release[1]["start_us"] - release[0]["start_us"])
+        self.assertLess(per_us * 1.25, 20e-6)
+
+    def test_the_estimate_excludes_it_and_the_edge_runs_close_on_the_estimate(self):
+        status, (low, high) = h.assess(self.bisection)
+        self.assertEqual(status, "too_wide")
+        self.assertLess(high / low - 1, 5e-4)
+        release, below, above = (self.windows(side) for side in ("release", "below", "above"))
+        self.assertGreater(release[0]["hz"] / high - 1, 0.010)
+        self.assertGreater(release[-1]["hz"] / high - 1, 0.010)
+        for windows, sign in ((below, 1), (above, -1)):
+            changes = [sign * (b["hz"] - a["hz"]) for a, b in zip(windows, windows[1:])]
+            self.assertTrue(all(change > 0 for change in changes))
+        self.assertLess(below[-1]["hz"], above[-1]["hz"])
+        self.assertLessEqual(below[-1]["hz"], high)
+        self.assertGreaterEqual(above[-1]["hz"], low)
+
+
+class BankSelection(Workspace):
+    """A code is held only when the window resolves it; two candidates both get a grid."""
+
+    def rows(self, nearest, step=40e3, half=2e-5):
+        rows = []
+        for name, codes in bank.WINDOWS.items():
+            for code in codes:
+                hz = h.F_TARGET + step * (nearest[name] - code)
+                point = h.point_id(bank.corner_of(name), code, 1.2, 25)
+                runs = bracket(hz, half)
+                result = h.steady.bound(runs, 1.2)
+                rows.append(dict(id=point, evidence=json.dumps(runs),
+                                 **{k: result.get(k, "") for k in h.FIELDS if k != "evidence"}))
+        return rows
+
+    def test_resolved_ambiguous_and_edge_windows(self):
+        centre = {name: codes[len(codes) // 2] for name, codes in bank.WINDOWS.items()}
+        chosen = bank.selection(self.rows(centre))
+        for name, entry in chosen.items():
+            self.assertEqual((entry["held_code"], entry["grid_codes"]), (centre[name], [centre[name]]))
+        halfway = {name: code + 0.5 for name, code in centre.items()}
+        chosen = bank.selection(self.rows(halfway))
+        for name, entry in chosen.items():
+            self.assertIsNone(entry["held_code"])
+            self.assertEqual(entry["grid_codes"], [centre[name], centre[name] + 1])
+        edge = {name: codes[0] for name, codes in bank.WINDOWS.items()}
+        chosen = bank.selection(self.rows(edge))
+        for entry in chosen.values():
+            self.assertEqual((entry["held_code"], entry["grid_codes"]), (None, []))
+
+    def test_missing_calibration_point_prevents_a_held_code(self):
+        centre = {name: codes[len(codes) // 2] for name, codes in bank.WINDOWS.items()}
+        rows = self.rows(centre)[1:]
+        first = next(iter(bank.WINDOWS))
+        chosen = bank.selection(rows)
+        self.assertEqual(chosen[first]["not_run"], [bank.WINDOWS[first][0]])
+        self.assertEqual(chosen[first]["grid_codes"], [])
+
+    def test_grade_needs_all_24_points_and_counts_each_bound(self):
+        name, code = "tt-typ-typ", 83
+        points = bank.grid_ids(name, code)
+        self.assertEqual(len(points), 24)
+        rows = []
+        for i, point in enumerate(points):
+            runs = bracket(h.F_TARGET * (1 + (0.013 if i == 0 else 0.001)))
+            vdd = h.parse_id(point)[2]
+            result = h.steady.bound(runs, vdd)
+            rows.append(dict(id=point, evidence=json.dumps(runs),
+                             **{k: result.get(k, "") for k in h.FIELDS if k != "evidence"}))
+        graded = bank.grade(name, code, rows)
+        self.assertTrue(graded["0.025"]["all_24_inside"])
+        self.assertEqual(graded["0.012"]["outside"], [points[0]])
+        self.assertFalse(graded["0.012"]["all_24_inside"])
+        short = bank.grade(name, code, rows[:-1])
+        self.assertEqual(short["not_run"], [points[-1]])
+        self.assertFalse(short["0.025"]["all_24_inside"])
+
+
+TABLES = ("summary.json", "bisections.csv", "long-runs.csv", "last-window-cycles.csv",
+          "bank-cal.csv", "bank-grid.csv", "bank-summary.json")
+# The second qualification request, made after the windows moved.
+RETIMED = {name: name.replace(".", "-retimed.") for name in TABLES[:4]}
+
+
+class RecordFigures(unittest.TestCase):
+    """What the record concludes, from its committed tables."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.first = json.loads((RECORD / "summary.json").read_text())
+        cls.second = json.loads((RECORD / "summary-retimed.json").read_text())
+
+    def test_the_early_windows_took_a_rising_run_for_the_upper_edge(self):
+        self.assertEqual(self.first["bisection_reads_from_us"], 3.5)
+        self.assertEqual(self.first["hold"]["run"], 12)
+        self.assertEqual(self.first["hold"]["edges_do_not_bracket"],
+                         ["ff-wcs-typ-052-1.20-+025", "sf-typ-typ-083-1.32--040",
+                          "ss-bcs-wcs-096-1.08--040", "ss-bcs-wcs-096-1.20-+025"])
+
+    def test_the_present_windows_close_from_both_sides_wherever_there_are_edges(self):
+        self.assertEqual(self.second["bisection_reads_from_us"], h.steady.LATE_US)
+        hold, release = self.second["hold"], self.second["release"]
+        self.assertEqual((hold["run"], hold["edges_do_not_bracket"], hold["inconsistent"]), (10, [], []))
+        self.assertEqual(hold["worst_beyond_raw_edge_ppm"], 0)
+        self.assertLess(hold["worst_crossed_ppm"], 4)
+        self.assertEqual((release["settled"], release["inconsistent"]), (7, []))
+        self.assertLess(release["worst_outside_raw_ppm"], 0.2)
+        # The two points without edges are two starts that met.
+        without = [p for p in self.second["points"].values() if "hold" not in p]
+        self.assertEqual([(p["bisection_runs"], p["status"]) for p in without], [(2, "converged")] * 2)
+        self.assertTrue(all(p["release"]["settled"] and p["release"]["outside_raw_ppm"] < 0.2 for p in without))
+
+    def test_the_early_windows_missed_the_cold_steady_state_by_more_than_the_allowance(self):
+        name = "sf-typ-typ-083-1.32--040"
+        old, new = self.first["points"][name], self.second["points"][name]
+        self.assertGreater(new["raw_low_hz"], old["high_hz"])
+        self.assertGreater(new["raw_low_hz"] / old["raw_high_hz"] - 1, 1.8e-4)
+        self.assertTrue(new["hold"]["edges_bracket"])
+
+    def test_every_code_that_can_win_is_inside_the_wide_bound_at_four_corners(self):
+        held = json.loads((RECORD / "bank-summary.json").read_text())
+        self.assertEqual((held["status"], held["grid_units_without_a_row"], held["known_units_without_a_row"]),
+                         ("provisional subset", {}, {}))
+        grades = {(name, g["code"]): g for name, c in held["corners"].items() for g in c["held"]}
+        self.assertEqual(sorted(grades), [("fs-bcs-bcs", 155), ("fs-bcs-bcs", 156), ("ss-wcs-typ", 46),
+                                          ("ss-wcs-wcs", 29), ("tt-typ-typ", 83), ("tt-typ-typ", 84)])
+        for key, g in grades.items():
+            self.assertEqual((g["bounded"], g["invalid"], g["0.025"]["all_24_inside"]), (24, [], True), key)
+        self.assertEqual({key: len(g["0.012"]["outside"]) for key, g in grades.items() if g["0.012"]["outside"]},
+                         {("fs-bcs-bcs", 155): 1, ("fs-bcs-bcs", 156): 1, ("ss-wcs-typ", 46): 4, ("ss-wcs-wcs", 29): 4})
+        low = min(grades.values(), key=lambda g: g["min"]["error_low"])["min"]
+        high = max(grades.values(), key=lambda g: g["max"]["error_high"])["max"]
+        self.assertEqual((low["id"], round(low["error_low"], 4)), ("ss-wcs-wcs-029-1.08-+125", -0.0163))
+        self.assertEqual((high["id"], round(high["error_high"], 4)), ("fs-bcs-bcs-155-1.08-+125", 0.0172))
+
+    def test_both_requests_replay_their_decks_decisions(self):
+        for summary, units in ((self.first, 24), (self.second, 12)):
+            self.assertEqual((summary["deck_agreement"]["units_checked"],
+                              summary["deck_agreement"]["disagreeing"]), (units, {}))
+            self.assertLess(summary["deck_agreement"]["worst_print_rounding_ppm"], 0.41)
+            self.assertEqual((summary["units"]["not_run"], summary["units"]["failed"]), ([], {}))
+
+
+class RecordReplay(unittest.TestCase):
+    """The committed tables come from the archive, and the record's figures from the tables."""
+
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.work = Path(tmp.name)
+        extract(RECORD / "evidence.tar.xz", cls.work)
+        cls.out = cls.work / "o"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            qualify.report(cls.work / "qualify", cls.out)
+            qualify.report(cls.work / "qualify-retimed", cls.out / "retimed")
+            bank.report(cls.work / "bank", cls.work / "qualify", cls.out)
+        cls.summary = json.loads((RECORD / "summary.json").read_text())
+        cls.bank = json.loads((RECORD / "bank-summary.json").read_text())
+
+    def test_tables_replay_byte_for_byte(self):
+        for name in TABLES:
+            self.assertEqual((self.out / name).read_bytes(), (RECORD / name).read_bytes(), name)
+
+    def test_retimed_tables_replay_byte_for_byte(self):
+        for name, committed in RETIMED.items():
+            self.assertEqual((self.out / "retimed" / name).read_bytes(), (RECORD / committed).read_bytes(), name)
+
+    def test_the_record_quotes_the_generated_tables(self):
+        tables = load_held_script(RECORD / "tables.py")
+        text = (RECORD / "record.md").read_text()
+        self.assertEqual(tables.fill(text), text)
+        quoted = [(name, int(index)) for _, name, index, _ in tables.MARK.findall(text)]
+        self.assertEqual(len(quoted), len(set(quoted)))
+        self.assertEqual({name for name, _ in quoted}, {"first", "retimed", "bank"})
+        self.assertNotIn("@@", text)
+
+    def test_the_plan_in_the_archive_is_the_records(self):
+        self.assertEqual((self.work / "qualify" / qualify.PLAN).read_bytes(),
+                         (RECORD / qualify.PLAN).read_bytes())
+        self.assertEqual((self.work / "qualify-retimed" / qualify.PLAN).read_bytes(),
+                         (RECORD / "points-retimed.json").read_bytes())
+
+    def test_the_second_request_ran_the_decks_this_revision_writes(self):
+        plan = qualify.load_plan(RECORD / "points-retimed.json")
+        made = dict(qualify.entries(h.BASE_CORE.read_text(), plan))
+        self.assertEqual(len(made), 24)
+        for name, text in made.items():
+            self.assertEqual((self.work / "qualify-retimed" / f"{name}.spice").read_text(), text, name)
+        # A release deck holds no bisection, so the first request's are the same files.
+        for name in (n for n in made if n.startswith("rel-")):
+            self.assertEqual((self.work / "qualify" / f"{name}.spice").read_text(), made[name], name)
+
+    def test_every_deck_holds_the_committed_core_and_bank_revision(self):
+        core = h.BASE_CORE.read_text()
+        named = set(__import__("re").findall(r"sha256 `([0-9a-f]{64})`", (RECORD / "record.md").read_text()))
+        self.assertIn(hashlib.sha256(core.encode()).hexdigest(), named)
+        self.assertIn(hashlib.sha256((h.core.HERE / h.core.BANK).read_bytes()).hexdigest(), named)
+        decks = [d for d in self.work.glob("*/**/*.spice") if "probe" not in d.parts]
+        self.assertGreater(len(decks), 100)
+        for deck in decks:
+            self.assertIn(core, deck.read_text(), deck.name)
+
+    def test_hold_units_ran_the_plain_bisection_deck(self):
+        with (RECORD / "bisections.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        plain = {r["id"]: r for r in rows if r["unit"] == r["id"]}
+        both = [r for r in rows if r["unit"].startswith("hold-") and r["id"] in plain]
+        self.assertGreaterEqual(len(both), 3)
+        for row in both:
+            self.assertEqual(row["bisection_deck_sha256"], plain[row["id"]]["deck_sha256"], row["id"])
+            for field in ("status", "f_low", "f_high", "node_low", "node_high"):
+                self.assertEqual(row[field], plain[row["id"]][field], row["id"])
+        self.assertEqual([r["identical_runs"] for r in self.summary["repeated_bisections"]],
+                         [True] * len(both))
+
+    def test_probe_transcripts_are_the_hot_point_cases(self):
+        probe = self.work / "probe"
+        cases = {"legacy-ff-wcs-typ-052-1.32-+125": ("converged", 2, True),
+                 "legacy-ff-wcs-bcs-052-1.32-+125": ("unbracketed", 1, True),
+                 "ff-wcs-bcs-052-1.32-+125": ("converged", 2, False)}
+        for name, (status, count, legacy) in cases.items():
+            with self.subTest(name=name):
+                log, deck = ((probe / f"{name}.{kind}").read_text(errors="replace") for kind in ("log", "spice"))
+                runs = h.steady.read_runs(log)
+                self.assertEqual((h.steady.bound(runs, 1.32)["status"], len(runs)), (status, count))
+                self.assertEqual(qualify.LEGACY_STOP in deck, legacy)
+                self.assertEqual(qualify.deck_agreement(log, deck), [])
+        # The same netlist and point, old stop rule and new: only that statement differs.
+        old, new = ((probe / f"{name}ff-wcs-bcs-052-1.32-+125.spice").read_text().splitlines()
+                    for name in ("legacy-", ""))
+        changed = [(a, b) for a, b in zip(old, new) if a != b]
+        self.assertEqual(len(old), len(new))
+        self.assertEqual([a.strip() for a, _ in changed], [qualify.LEGACY_STOP])
+        inverted = h.steady.read_runs((probe / "legacy-ff-wcs-typ-052-1.32-+125.log").read_text(errors="replace"))
+        self.assertGreater(inverted[0]["late"], inverted[1]["late"])
+
+
+if __name__ == "__main__":
+    unittest.main()

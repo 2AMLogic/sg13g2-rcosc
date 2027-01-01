@@ -1,0 +1,605 @@
+#!/usr/bin/env python3
+"""Check the steady-state estimate of steady.py against transients that simply run.
+
+    python3 qualify.py decks PLAN WORK [--core NETLIST]   # request.json, decks and the plan
+    python3 qualify.py report WORK OUT                    # csv and summary.json from a finished run
+
+PLAN is a record's points.json: the validation points with the length of their
+long runs, plain bisection points, and pairs of codes to order.
+
+Three kinds of unit, all on the bench of held_code.bench:
+
+* ``rel-<point>``: from the physical release (`.ic v(vc)=0`, the floating node
+  not set), one long transient sampled in 20-cycle windows.
+* ``hold-<point>``: the unchanged bisection of held_code.deck, then two long
+  transients that start the floating node at the final bracket edges.
+* ``<point>``: the unchanged bisection alone.
+
+The report compares each estimate with the transients that did not use it, and
+replays the deck's bisection decisions from the collected runs.
+"""
+
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import held_code as h
+
+steady = h.steady
+STEP = "0.1n"
+AVERAGED = steady.AVERAGED_CYCLES
+WINDOW = steady.WINDOW
+# 21 rises fit in 2.5 us down to 8.4 MHz; tail windows are 2 us apart.
+TAIL_WINDOWS, TAIL_SPACING_US, LAST_START_US = 5, 2.0, 2.5
+# A release run is called settled only if the node average over the tail moved
+# by less than the rate steady.py cannot resolve (DRIFT_FLOOR per 2.5 us).
+FLOOR_RATE = steady.DRIFT_FLOOR / (steady.LATE_US - steady.EARLY_US)  # V per us
+# Node movement over a hold run that counts as the wrong direction. The averages
+# of late windows are quantized to about 25 uV by the seven digits kept of their
+# edges; an edge that has settled moves less than this either way.
+WRONG_WAY_UV = 100
+
+PLAN = "points.json"
+
+
+def load_plan(path):
+    """The validation plan a request was generated from (see a record's points.json).
+
+    points: corner, code, supply, temperature, release length (us), hold length (us).
+    limiting: corner, code, supply, temperature of plain bisection units.
+    pairs: corner and two codes whose nearest-code order is to be checked.
+    """
+    plan = json.loads(path.read_text())
+    return {key: [tuple(item) for item in plan[key]] for key in ("points", "limiting", "pairs")}
+
+
+def name_of(corner, code, vdd, temp):
+    return h.point_id(tuple(corner.split("-")), code, vdd, temp)
+
+
+def window_starts(stop_us):
+    """Early windows that match steady.py, a coarse series, then five at the end."""
+    last = stop_us - LAST_START_US
+    tail = [last - TAIL_SPACING_US * i for i in range(TAIL_WINDOWS)]
+    coarse = [1, 3.5, 6, 10, 14, 20] + list(range(40, int(stop_us), 20))
+    return sorted({s for s in coarse if s < tail[-1] - TAIL_SPACING_US} | set(tail))
+
+
+def window_cards(starts, vdd):
+    """20 cycles and the 16-cycle node average from the first rise after each start."""
+    half = f"{vdd / 2:g}"
+    cards = []
+    for k, start in enumerate(starts):
+        cards += [
+            f"meas tran qa{k} WHEN v(out)={half} RISE=1 TD={start:g}u",
+            f"meas tran qb{k} WHEN v(out)={half} RISE={AVERAGED + 1} TD={start:g}u",
+            f"meas tran qc{k} WHEN v(out)={half} RISE={WINDOW + 1} TD={start:g}u",
+            f"meas tran qn{k} AVG v(boff) FROM=$&qa{k} TO=$&qb{k}",
+        ]
+    # Every crossing and each cycle's extrema in the last window.
+    start = starts[-1]
+    cards += [f"meas tran qr{i} WHEN v(out)={half} RISE={i + 1} TD={start:g}u"
+              for i in range(WINDOW + 1)]
+    cards += [f"meas tran q{name}{i} {op} v(out) FROM=$&qr{i} TO=$&qr{i + 1}"
+              for i in range(WINDOW) for name, op in (("lo", "MIN"), ("hi", "MAX"))]
+    return "\n".join(cards) + "\n"
+
+
+def window_names(count):
+    names = [f"q{kind}{k}" for k in range(count) for kind in "abcn"]
+    names += [f"qr{i}" for i in range(WINDOW + 1)]
+    return names + [f"q{name}{i}" for i in range(WINDOW) for name in ("lo", "hi")]
+
+
+def release_deck(core_text, corner, code, vdd, temp, stop_us):
+    """Run from the release with nothing set but v(vc)=0."""
+    text = h.bench(core_text, corner, code, vdd, temp, h.core.CTIM_LENGTH)
+    saved = ".save v(out) v(vc) i(vdd)"
+    if text.count(saved) != 1 or "boff" in text.split(".ic ")[1].split("\n")[0]:
+        raise ValueError("unexpected bench")
+    text = text.replace(saved, ".save v(out) v(boff)")
+    return (text + f"set numdgt=15\nset measureprec=15\ntran {STEP} {stop_us:g}u 0 {STEP}\n"
+            + "echo LONG_RUN release 0\n" + window_cards(window_starts(stop_us), vdd)
+            + "echo LONG_DONE\nquit\n.endc\n.end\n")
+
+
+END = "quit\n.endc\n.end\n"
+
+
+def hold_block(vdd, hold_us):
+    cards = window_cards(window_starts(hold_us), vdd)
+    runs = "".join(f"""  alterparam x0 = $&const.x{edge}
+  reset
+  tran {STEP} {hold_us:g}u 0 {STEP}
+  echo LONG_RUN {side} $&const.x{edge}
+{cards}  destroy $curplot
+  setplot const
+""" for side, edge in (("below", "lo"), ("above", "hi")))
+    return f"setplot const\nif (flo > 0) and (fhi > 0)\n{runs}end\necho LONG_DONE\n"
+
+
+def hold_deck(core_text, corner, code, vdd, temp, hold_us):
+    """The bisection deck, byte for byte, then long runs from its two bracket edges."""
+    base = h.deck(core_text, corner, code, vdd, temp)
+    if not base.endswith(END):
+        raise ValueError("unexpected bisection deck")
+    return base[:-len(END)] + hold_block(vdd, hold_us) + END
+
+
+def bisection_part(deck, vdd, hold_us):
+    """Recover the plain bisection deck from a hold deck."""
+    block = hold_block(vdd, hold_us) + END
+    if not deck.endswith(block):
+        raise ValueError("not a hold deck of this length")
+    return deck[:-len(block)] + END
+
+
+def entries(core_text, plan, names_only=False):
+    """Unit ids and decks of a plan, in request order."""
+    for corner, code, vdd, temp, release_us, hold_us in plan["points"]:
+        point = (tuple(corner.split("-")), code, vdd, temp)
+        name = h.point_id(*point)
+        yield "rel-" + name, names_only or release_deck(core_text, *point, release_us)
+        yield "hold-" + name, names_only or hold_deck(core_text, *point, hold_us)
+    for corner, code, vdd, temp in plan["limiting"]:
+        point = (tuple(corner.split("-")), code, vdd, temp)
+        yield h.point_id(*point), names_only or h.deck(core_text, *point)
+
+
+# ---------------------------------------------------------------- collection
+
+def long_runs(log, starts):
+    """Every long run after the bisection: side, start voltage and its windows."""
+    body, done, _ = log.partition("LONG_DONE")
+    if not done:
+        raise ValueError("unfinished long run")
+    runs = []
+    for block in re.split(r"^LONG_RUN ", body, flags=re.MULTILINE)[1:]:
+        header, text = block.split("\n", 1)
+        side, x = header.split()
+        values = {}
+        for name in window_names(len(starts)):
+            hits = re.findall(rf"^{name}\s*=\s*(\S+)", text, re.MULTILINE)
+            if len(hits) != 1 or not math.isfinite(float(hits[0])):
+                raise ValueError(f"expected one finite {name} in the {side} run")
+            values[name] = float(hits[0])
+        windows = []
+        for k, start in enumerate(starts):
+            first, last = values[f"qa{k}"], values[f"qc{k}"]
+            if not start * 1e-6 <= first < values[f"qb{k}"] < last:
+                raise ValueError(f"window {k} of the {side} run is out of order")
+            windows.append(dict(start_us=start, first_rise=first, last_rise=last,
+                                hz=WINDOW / (last - first), node=values[f"qn{k}"]))
+        rises = [values[f"qr{i}"] for i in range(WINDOW + 1)]
+        if rises != sorted(set(rises)) or rises[0] != windows[-1]["first_rise"]:
+            raise ValueError(f"last-window crossings of the {side} run are out of order")
+        runs.append(dict(side=side, x=float(x), windows=windows, rises=rises,
+                         lows=[values[f"qlo{i}"] for i in range(WINDOW)],
+                         highs=[values[f"qhi{i}"] for i in range(WINDOW)]))
+    return runs
+
+
+def measured_runs(log):
+    """The bisection's runs as `meas` reported them, to 16 digits.
+
+    ngspice keeps seven digits of a `meas` result in the vector it creates, so
+    the deck's own decisions and the collector (which reads `print`) both use the
+    seven-digit values. These are only for sizing that rounding.
+    """
+    body, done, _ = log.partition("STEADY_DONE")
+    if not done:
+        raise ValueError("unfinished bisection")
+    runs = []
+    for block in re.split(r"^STEADY_RUN ", body, flags=re.MULTILINE)[1:]:
+        header, text = block.split("\n", 1)
+        _, x, count = header.split()
+        run = dict(x=float(x), count=int(count))
+        if run["count"] >= WINDOW + 1:
+            for name, tag in (("early", "from"), ("late", "from"), ("period", "targ")):
+                hits = re.findall(rf"^{name}\s+=\s+(\S+)\s+{tag}=", text, re.MULTILINE)
+                if len(hits) != 1 or not math.isfinite(float(hits[0])):
+                    raise ValueError(f"expected one measured {name}")
+                run[name] = float(hits[0])
+        runs.append(run)
+    return runs
+
+
+# Decks before record 20270101-123000-qualify gave up after a first run that
+# did not rise. The replay applies the rule of the deck that ran.
+LEGACY_STOP = "if ((k = 0) and (flo = 0)) or ((k = 1) and (fhi = 0))"
+
+
+def replay_bisection(runs, legacy=False):
+    """Repeat the deck's decisions on the collected runs.
+
+    Mirrors the loop of steady.control statement for statement, on the values
+    the collector read (steady.read_runs), which are the deck's own vectors.
+    Returns the start voltages the deck must use, one per run it must make, and
+    whether its rules have stopped. While they have not, the last start is the
+    one the next run must use.
+    """
+    xlo, xhi, flo, fhi = steady.X_LOW, steady.X_HIGH, 0.0, 0.0
+    dead, dlo, dhi = False, 0.0, 0.0
+    starts = []
+    for k in range(steady.MAX_RUNS):
+        x = (xlo + xhi) / 2
+        if dead:
+            x = (xlo + dlo) / 2 if (dlo - xlo) > (xhi - dhi) else (dhi + xhi) / 2
+        if k < 2:
+            x = (xlo, xhi)[k]
+        starts.append(float(f"{x:g}"))  # `alterparam x0 = $&x` passes six digits
+        if k >= len(runs):
+            return starts, False
+        run = runs[k]
+        stop = run["count"] < WINDOW + 1
+        if not stop:
+            drift, f = run["late"] - run["early"], WINDOW / run["period"]
+            if drift > steady.DRIFT_FLOOR:
+                xlo, flo = x, f
+            elif drift < -steady.DRIFT_FLOOR:
+                xhi, fhi = x, f
+            else:
+                dlo, dhi = (x, x) if not dead else (min(dlo, x), max(dhi, x))
+                dead = True
+        if (k == 1 and (flo == 0 or fhi == 0)) or (legacy and k == 0 and flo == 0):
+            stop = True
+        if flo > 0 and fhi > 0 and fhi / flo - 1 <= steady.TOLERANCE:
+            stop = True
+        if dead and dlo - xlo <= steady.MIN_GAP and xhi - dhi <= steady.MIN_GAP:
+            stop = True
+        if stop:
+            break
+    return starts, True
+
+
+def deck_agreement(log, deck):
+    """Problems found when the collected runs are replayed through the rules of `deck`."""
+    try:
+        runs = steady.read_runs(log)
+    except ValueError as error:
+        return [str(error)]
+    starts, stopped = replay_bisection(runs, LEGACY_STOP in deck)
+    problems = []
+    if not stopped:
+        problems.append(f"the deck stopped after {len(runs)} runs; its rules continue at {starts[-1]:g} V")
+    elif len(runs) != len(starts):
+        problems.append(f"the deck made {len(runs)} runs; its rules stop after {len(starts)}")
+    used = [run["x"] for run in runs[:len(starts)]]
+    if used != starts[:len(used)]:
+        problems.append(f"start voltages {used} differ from the replayed {starts}")
+    return problems
+
+
+def print_rounding_ppm(log):
+    """Largest change the seven printed digits make to a 20-cycle period."""
+    pairs = zip(measured_runs(log), steady.read_runs(log))
+    return max((abs(ppm(b["period"] / a["period"])) for a, b in pairs if "period" in a), default=0.0)
+
+
+def ppm(ratio):
+    return (ratio - 1) * 1e6
+
+
+def raw_interval(runs, vdd):
+    """The bisection's interval before steady.py widens it."""
+    result = steady.bound(runs, vdd)
+    if "f_low" not in result:
+        return result, None
+    return result, (result["f_low"] / (1 - steady.MARGIN), result["f_high"] / (1 + steady.MARGIN))
+
+
+def edge_runs(runs):
+    """The last rising and the last falling run: the bracket the deck ends with."""
+    drifts = [(run["late"] - run["early"], run) for run in runs if "late" in run]
+    return ([run for drift, run in drifts if drift > steady.DRIFT_FLOOR][-1],
+            [run for drift, run in drifts if drift < -steady.DRIFT_FLOOR][-1])
+
+
+def settled(windows):
+    """No movement of the node average across these windows that steady.py could resolve."""
+    span_us = windows[-1]["start_us"] - windows[0]["start_us"]
+    return abs(windows[-1]["node"] - windows[0]["node"]) < FLOOR_RATE * span_us
+
+
+def tail(run):
+    """The five end windows: mean and spread of frequency, and the node's movement."""
+    last = run["windows"][-TAIL_WINDOWS:]
+    hz = [w["hz"] for w in last]
+    return dict(hz=sum(hz) / len(hz), spread_ppm=ppm(max(hz) / min(hz)), node=last[-1]["node"],
+                node_moved_uv=(last[-1]["node"] - last[0]["node"]) * 1e6, settled=settled(last))
+
+
+def outside_ppm(hz, interval):
+    """How far a frequency lies outside an interval (0 inside), signed by side."""
+    low, high = interval
+    if hz > high:
+        return ppm(hz / high)
+    if hz < low:
+        return -ppm(low / hz)
+    return 0.0
+
+
+def swings(run, vdd):
+    return all(lo <= 0.1 * vdd for lo in run["lows"]) and all(hi >= 0.9 * vdd for hi in run["highs"])
+
+
+def late_start_us(deck):
+    """Where the bisection of this deck reads its frequency (3.5 us before the
+    windows moved, steady.LATE_US since)."""
+    starts = set(re.findall(r"^\s*meas tran latea WHEN \S+ RISE=1 TD=(\S+)u$", deck, re.MULTILINE))
+    if len(starts) != 1:
+        raise ValueError("expected one late window in the bisection deck")
+    return float(starts.pop())
+
+
+def late_window(run, late_us):
+    """The window of a long run that the bisection reads."""
+    window, = [w for w in run["windows"] if w["start_us"] == late_us]
+    return window
+
+
+def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.LATE_US):
+    """One validation point: the estimate against the runs that did not use it."""
+    result, raw = raw_interval(bisection, vdd)
+    out = dict(id=name, status=result["status"], bisection_runs=len(bisection),
+               deck_agreement=list(agreement))
+    if raw is None:
+        return out
+    widened = (result["f_low"], result["f_high"])
+    out.update(raw_low_hz=raw[0], raw_high_hz=raw[1], raw_width_ppm=ppm(raw[1] / raw[0]),
+               low_hz=widened[0], high_hz=widened[1], node_low=result["node_low"],
+               node_high=result["node_high"])
+    if release:
+        end = tail(release)
+        first = late_window(release, late_us)
+        out["release"] = dict(
+            length_us=release["windows"][-1]["start_us"] + LAST_START_US,
+            hz_at_3p5us=first["hz"], early_reading_above_raw_ppm=ppm(first["hz"] / raw[1]),
+            hz=end["hz"], tail_spread_ppm=end["spread_ppm"], node=end["node"],
+            node_moved_uv=end["node_moved_uv"], settled=end["settled"],
+            swing=swings(release, vdd),
+            outside_raw_ppm=outside_ppm(end["hz"], raw),
+            outside_widened_ppm=outside_ppm(end["hz"], widened),
+            # From the release the node approaches from above, so an unsettled
+            # run only has to stay at or above the lower edge.
+            consistent=(outside_ppm(end["hz"], widened) == 0 if end["settled"]
+                        else end["hz"] >= widened[0]))
+    if holds:
+        below, above = holds
+        b, a = tail(below), tail(above)
+        # The copy of each edge run must reproduce the bisection's own window.
+        low_edge, high_edge = sorted(WINDOW / run["period"] for run in edge_runs(bisection))
+        repeat = max(abs(ppm(late_window(run, late_us)["hz"] / edge))
+                     for run, edge in ((below, low_edge), (above, high_edge)))
+        out["hold"] = dict(
+            length_us=below["windows"][-1]["start_us"] + LAST_START_US,
+            below_x=below["x"], above_x=above["x"], below_hz=b["hz"], above_hz=a["hz"],
+            below_spread_ppm=b["spread_ppm"], above_spread_ppm=a["spread_ppm"],
+            below_node=b["node"], above_node=a["node"],
+            below_node_rise_uv=(b["node"] - late_window(below, late_us)["node"]) * 1e6,
+            above_node_fall_uv=(late_window(above, late_us)["node"] - a["node"]) * 1e6,
+            repeat_of_edge_window_ppm=repeat,
+            # Under the one-slow-state model the two runs close on the steady
+            # state from either side and never cross.
+            crossed_ppm=max(0.0, ppm(b["hz"] / a["hz"])),
+            below_above_raw_high_ppm=max(0.0, ppm(b["hz"] / raw[1])),
+            above_below_raw_low_ppm=max(0.0, ppm(raw[0] / a["hz"])),
+            below_outside_widened_ppm=max(0.0, ppm(b["hz"] / widened[1])),
+            above_outside_widened_ppm=max(0.0, ppm(widened[0] / a["hz"])),
+            swing=swings(below, vdd) and swings(above, vdd))
+        hold = out["hold"]
+        # A run from the upper edge whose node keeps rising started below the
+        # equilibrium: the steady state is then at least as high as that run's end.
+        # Likewise for a run from the lower edge that falls.
+        above_rose = hold["above_node_fall_uv"] < -WRONG_WAY_UV
+        below_fell = hold["below_node_rise_uv"] < -WRONG_WAY_UV
+        hold["steady_state_above_raw_high_ppm"] = max(0.0, ppm(a["hz"] / raw[1])) if above_rose else 0.0
+        hold["steady_state_below_raw_low_ppm"] = max(0.0, ppm(raw[0] / b["hz"])) if below_fell else 0.0
+        hold["edges_bracket"] = not above_rose and not below_fell
+        escaped = max(hold["steady_state_above_raw_high_ppm"], hold["steady_state_below_raw_low_ppm"],
+                      hold["below_above_raw_high_ppm"], hold["above_below_raw_low_ppm"])
+        hold["beyond_raw_edge_ppm"] = escaped
+        # Consistent: both edges moved towards each other and stayed inside the
+        # widened interval. An edge moving the wrong way leaves the steady state
+        # unbounded on that side, whatever the run has reached so far.
+        hold["consistent"] = hold["edges_bracket"] and escaped <= steady.MARGIN * 1e6
+    return out
+
+
+def ordering(points, pairs):
+    """Whether each independent measurement keeps the nearest-code order of the estimate."""
+    table = []
+    for corner, low_code, high_code in pairs:
+        ids = [name_of(corner, code, 1.2, 25) for code in (low_code, high_code)]
+        if not all(i in points and "raw_low_hz" in points[i] for i in ids):
+            continue
+        entry = dict(corner=corner, codes=[low_code, high_code])
+        for label, pick in (("estimate_raw", lambda p: (p["raw_low_hz"], p["raw_high_hz"])),
+                            ("estimate_widened", lambda p: (p["low_hz"], p["high_hz"])),
+                            ("release", lambda p: (p["release"]["hz"],) * 2
+                             if p.get("release", {}).get("settled") else None),
+                            ("hold", lambda p: (p["hold"]["below_hz"], p["hold"]["above_hz"])
+                             if "hold" in p and not p["hold"]["crossed_ppm"] else None)):
+            intervals = [pick(points[i]) for i in ids]
+            if None in intervals:
+                entry[label] = None
+                continue
+            candidates = h.nearest_candidates(dict(zip((low_code, high_code), intervals)))
+            entry[label] = dict(
+                distance_khz={str(code): [round(min(abs(f - h.F_TARGET) for f in interval) / 1e3, 4),
+                                          round(max(abs(f - h.F_TARGET) for f in interval) / 1e3, 4)]
+                              for code, interval in zip((low_code, high_code), intervals)},
+                nearest=candidates)
+        table.append(entry)
+    return table
+
+
+def read_unit(work, unit, digest):
+    """Both streams of a unit that passed with its submitted deck, or why not."""
+    root = work / "out" / unit
+    if not (root / "unit.json").exists():
+        return None, "not_run"
+    try:
+        return h.collector.checked_streams(root, unit, digest), None
+    except (OSError, ValueError, KeyError) as error:
+        # The reason must not depend on where the archive was unpacked.
+        return None, str(error).replace(str(work), ".")[:200]
+
+
+def collect(work):
+    """Every unit the request names: its measurements, or why it has none."""
+    request = json.loads((work / "request.json").read_text())
+    plan = load_plan(work / PLAN)
+    if [entry["id"] for entry in request["decks"]] != [name for name, _ in entries("", plan, names_only=True)]:
+        raise ValueError("the request does not hold the units of its plan")
+    lengths = {name_of(c, n, v, t): (rel, hold) for c, n, v, t, rel, hold in plan["points"]}
+    found = dict(bisections={}, releases={}, holds={}, rows=[], not_run=[], failed={},
+                 agreements={}, rounding={}, late_us=set())
+    for entry in request["decks"]:
+        unit = entry["id"]
+        kind, name = "", unit
+        for prefix in ("rel-", "hold-"):
+            if unit.startswith(prefix):
+                kind, name = prefix[:-1], unit[len(prefix):]
+        deck = (work / entry["deck"]).read_bytes()
+        digest = h.collector.sha(deck)
+        streams, reason = read_unit(work, unit, digest)
+        if reason == "not_run":
+            found["not_run"].append(unit)
+            continue
+        if reason:
+            found["failed"][unit] = reason
+            continue
+        log = streams[0].decode(errors="replace")
+        _, _, vdd, _ = h.parse_id(name)
+        hashes = dict(deck_sha256=digest, stdout_sha256=h.collector.sha(streams[0]),
+                      stderr_sha256=h.collector.sha(streams[1]))
+        try:
+            if kind == "rel":
+                run, = long_runs(log, window_starts(lengths[name][0]))
+                found["releases"][name] = dict(run, unit=unit)
+                continue
+            row = dict(h.make_row(name, log), unit=unit, **hashes)
+            found["late_us"].add(late_start_us(deck.decode()))
+            if kind == "hold":
+                row["bisection_deck_sha256"] = h.collector.sha(
+                    bisection_part(deck.decode(), vdd, lengths[name][1]).encode())
+                long = long_runs(log, window_starts(lengths[name][1]))
+                if long:
+                    if [r["side"] for r in long] != ["below", "above"]:
+                        raise ValueError("expected one run from each bracket edge")
+                    found["holds"][name] = [dict(r, unit=unit) for r in long]
+        except ValueError as error:
+            found["failed"][unit] = str(error)
+            continue
+        found["agreements"][unit] = deck_agreement(log, deck.decode())
+        found["rounding"][unit] = print_rounding_ppm(log)
+        found["rows"].append(row)
+        found["bisections"].setdefault(name, []).append(row)
+    return request, plan, found
+
+
+def report(work, out):
+    request, plan, found = collect(work)
+    rows, bisections, releases, holds = (found[k] for k in ("rows", "bisections", "releases", "holds"))
+    agreements, rounding = found["agreements"], found["rounding"]
+    out.mkdir(parents=True, exist_ok=True)
+    fields = ("unit", "id", "deck_sha256", "bisection_deck_sha256", "stdout_sha256",
+              "stderr_sha256", *h.FIELDS)
+    with (out / "bisections.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fields, lineterminator="\n", restval="")
+        writer.writeheader()
+        # Every run of every bisection is in the archive's transcripts.
+        writer.writerows(dict(row, evidence="") for row in rows)
+    with (out / "long-runs.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(("unit", "side", "x0", "window_start_us", "first_rise_s", "last_rise_s",
+                         "hz_20_cycles", "node_avg_16_cycles_v"))
+        for name in sorted(set(releases) | set(holds)):
+            for run in [releases[name]] * (name in releases) + holds.get(name, []):
+                for w in run["windows"]:
+                    writer.writerow((run["unit"], run["side"], repr(run["x"]), f"{w['start_us']:g}",
+                                     repr(w["first_rise"]), repr(w["last_rise"]), repr(w["hz"]), repr(w["node"])))
+    with (out / "last-window-cycles.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(("unit", "side", "cycle", "rise_s", "next_rise_s", "min_v", "max_v"))
+        for name in sorted(set(releases) | set(holds)):
+            for run in [releases[name]] * (name in releases) + holds.get(name, []):
+                for i in range(WINDOW):
+                    writer.writerow((run["unit"], run["side"], i, repr(run["rises"][i]),
+                                     repr(run["rises"][i + 1]), repr(run["lows"][i]), repr(run["highs"][i])))
+
+    # One request is generated by one steady.py, so its decks share their windows.
+    late_us, = found["late_us"] or {steady.LATE_US}
+    points, repeats = {}, []
+    for name in sorted(bisections):
+        _, _, vdd, _ = h.parse_id(name)
+        copies = bisections[name]
+        # A hold unit and a plain unit of one point run the same bisection text.
+        if len(copies) > 1:
+            evidence = {c["evidence"] for c in copies}
+            repeats.append(dict(id=name, units=[c["unit"] for c in copies],
+                                identical_runs=len(evidence) == 1))
+        runs = json.loads(copies[0]["evidence"])
+        points[name] = compare(name, vdd, runs, releases.get(name), holds.get(name),
+                               [p for c in copies for p in agreements[c["unit"]]], late_us)
+    validated = {name: p for name, p in points.items() if "release" in p or "hold" in p}
+    settled = [p for p in validated.values() if p.get("release", {}).get("settled")]
+    held = [p for p in validated.values() if "hold" in p]
+    summary = dict(
+        units=dict(requested=len(request["decks"]),
+                   measured=len(rows) + len(releases), not_run=sorted(found["not_run"]),
+                   failed=dict(sorted(found["failed"].items()))),
+        allowance_ppm=steady.MARGIN * 1e6, bisection_reads_from_us=late_us,
+        settled_rule=dict(node_rate_uv_per_us=FLOOR_RATE * 1e6, tail_windows=TAIL_WINDOWS,
+                          tail_spacing_us=TAIL_SPACING_US),
+        release=dict(
+            run=sum("release" in p for p in validated.values()), settled=len(settled),
+            worst_outside_raw_ppm=max((abs(p["release"]["outside_raw_ppm"]) for p in settled), default=None),
+            worst_outside_widened_ppm=max((abs(p["release"]["outside_widened_ppm"]) for p in settled),
+                                          default=None),
+            worst_tail_spread_ppm=max((p["release"]["tail_spread_ppm"] for p in settled), default=None),
+            inconsistent=sorted(p["id"] for p in validated.values()
+                                if "release" in p and not p["release"]["consistent"])),
+        hold=dict(
+            run=len(held),
+            worst_crossed_ppm=max((p["hold"]["crossed_ppm"] for p in held), default=None),
+            worst_beyond_raw_edge_ppm=max((p["hold"]["beyond_raw_edge_ppm"] for p in held), default=None),
+            edges_do_not_bracket=sorted(p["id"] for p in held if not p["hold"]["edges_bracket"]),
+            worst_repeat_of_edge_window_ppm=max((p["hold"]["repeat_of_edge_window_ppm"] for p in held),
+                                                default=None),
+            inconsistent=sorted(p["id"] for p in held if not p["hold"]["consistent"])),
+        deck_agreement=dict(units_checked=len(agreements),
+                            disagreeing={unit: p for unit, p in sorted(agreements.items()) if p},
+                            worst_print_rounding_ppm=max(rounding.values(), default=None)),
+        repeated_bisections=repeats,
+        ordering=ordering(points, plan["pairs"]),
+        points=points,
+    )
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(json.dumps({k: summary[k] for k in ("units", "release", "hold", "deck_agreement")}, indent=1))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    d = sub.add_parser("decks")
+    d.add_argument("plan", type=Path)
+    d.add_argument("work", type=Path)
+    d.add_argument("--core", type=Path, default=h.BASE_CORE)
+    r = sub.add_parser("report")
+    r.add_argument("work", type=Path)
+    r.add_argument("out", type=Path)
+    args = parser.parse_args()
+    if args.command == "decks":
+        h.write_request(args.work, entries(args.core.read_text(), load_plan(args.plan)))
+        (args.work / PLAN).write_bytes(args.plan.read_bytes())
+    else:
+        report(args.work, args.out)

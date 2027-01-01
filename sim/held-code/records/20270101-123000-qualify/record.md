@@ -1,0 +1,546 @@
+# Steady-state measurement checked against transients that do not use it (#48)
+
+**Not a grade.** The steady-state measurement of `steady.py` was compared, on
+the committed schematic core with the real trim bank, with transients that do
+not use it, at twelve points of four corners.
+
+- **Where a transient from the plain release settles, it agrees.** Seven of
+  twelve did, within 30 to 240 µs (fs/bcs/bcs at 1.08 to 1.32 V, 25 and 125 °C;
+  ff/wcs/typ at 1.20 V / 25 °C). They end within 3.2 ppm of the bisection's raw
+  interval, and within 0.1 ppm after the repair below. At ss and sf corners and
+  at −40 °C the release had not settled after 240 µs, so no release run checks
+  those points.
+- **The measurement had a defect at slow and cold points, now repaired.** Its
+  first window, at 1 µs, read the plate average 46 to 175 µV high. At four of
+  twelve points a run below equilibrium was taken for the upper bracket edge.
+  At sf/typ/typ, 1.32 V, −40 °C the estimate was 189 to 236 ppm low, outside
+  its own 100 ppm allowance. The windows are now at 3.5 and 6 µs. Run again,
+  the ten points that have bracket edges all close from both sides when the
+  edges are held for 20 to 80 µs.
+- Two smaller repairs: a hot point whose first run shows no drift is no longer
+  `unbracketed`, and two settled runs microvolts apart are no longer an
+  inverted bracket.
+- **Nearest code.** The independent runs name 156 at fs/bcs/bcs and 53 at
+  ff/wcs/typ. The 100 ppm allowance is wider than the 92 ppm between 155 and
+  156, so `select` still cannot name one.
+- **Real bank, code held, four corners.** With the code nearest 16 MHz at
+  1.20 V / 25 °C (within a window of codes) held over 1.08, 1.20 and 1.32 V at
+  eight temperatures from −40 to 125 °C, every code that can win is inside
+  ±2.5 % at all 24 points of its corner: **−1.63 % (ss/wcs/wcs, 1.08 V, 125 °C)
+  to +1.72 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)** over fs/bcs/bcs,
+  ss/wcs/wcs, ss/wcs/typ and tt/typ/typ. Error against 16 MHz, provisional
+  intervals from the old windows. Three of the four corners have points
+  outside ±1.2 %.
+
+This is not the C5 campaign: four corners of 45, windows of codes, and cold
+points checked only for consistency. The ±2.5 % bound is **not shown to be
+met** and #48 stays open.
+
+## Conditions
+
+Schematic. Core `design/rcosc_core.spice`, sha256 `d6f2a5c9850a79bd7b43b2865a2260bb22df6442381f5ae0803aadb30fade023`
+(the two-stage low comparator and peaking bias of
+[the previous record](../20270101-090000-lowcmp2/record.md)); the real trim bank
+`design/netlist/rcosc_trim.spice`, sha256 `595f252c40165934f069b6272403f5494f83e4e1890fba7704bac557fcf1b7a0`,
+in the reduced form of record 0010. 20 fF on `out`, 50 fF on the timing bus,
+0.27 fF per bottom plate, `reltol=1e-4`, 0.1 ns maximum step. IHP-Open-PDK
+0.3.0, ngspice 47, one thread per unit, batch fleet (KLT runner 0.10.9).
+Nothing here is extracted. Frequencies are steady-state estimates or long
+transients, as each table says; errors are against 16 MHz and include the
+calibration residual.
+
+## What ran
+
+| Request | Units | `steady.py` that wrote the decks | Returned |
+|---|---:|---|---|
+| `qualify` | 12 from the release, 12 bisections with both edges held, 12 plain bisections | stop rule and windows as merged before this record (1 and 3.5 µs, 7 µs runs) | 36 of 36 |
+| `bank/cal` | 47 calibration points, three corners | the same | 47 of 47 |
+| `bank/known` | 34 grid points at fs/bcs/bcs | second run always made; windows still 1 and 3.5 µs | 34 of 34 |
+| `bank/grid-*` | 92 grid points, three corners | the same as `bank/known` | 92 of 92, on the second submission |
+| `qualify-retimed` | the 12 bisections with both edges held, again | as committed here (3.5 and 6 µs, 9.5 µs runs) | 12 of 12 |
+
+The twelve validation points are in [`points.json`](points.json): five at
+fs/bcs/bcs (codes 155 and 156 at 1.20 V / 25 °C, code 155 at 1.08 V / 25 °C,
+1.08 V / 125 °C and 1.32 V / 125 °C), codes 52 and 53 at ff/wcs/typ, three at
+ss/bcs/wcs code 96 (1.20 V / 25 °C, 1.08 V / 125 °C, 1.08 V / −40 °C) and two at
+sf/typ/typ code 83 (1.32 V at 125 and −40 °C). They are the corners the
+[previous record](../20270101-090000-lowcmp2/record.md) calibrated, so every
+code is one that record could select.
+
+Three kinds of unit, all from [`qualify.py`](../../qualify.py):
+
+- **From the release.** The bench with only `.ic v(vc)=0`: no voltage is set on
+  the floating bottom plates, so the run does not depend on the bisected
+  initial condition in any way. 240 µs at 25 and −40 °C, 30 µs at 125 °C. Each
+  of its windows gives the frequency over 20 cycles and the plate average over
+  16; the last five windows are 2 µs apart.
+- **Both edges held.** The bisection deck of `steady.py`, unchanged, followed
+  in the same ngspice process by an 80 µs (20 µs at 125 °C) transient from each
+  of its two final bracket edges.
+- **Plain bisection.** The deck the campaign uses.
+
+A run from the release counts as **settled** only if the plate average moved
+by less than 8 µV/µs across its last five windows. That is the rate the
+bisection cannot resolve (20 µV over the 2.5 µs between its windows). A run
+that is not settled is used only as an upper bound, because from the release
+the plate approaches its equilibrium from above.
+
+## From the release
+
+<!-- table first 0 -->
+| Corner | Code | Supply | Temp. | Run (µs) | Settled | Reading at the bisection's window, above raw upper edge (ppm) | End of run (MHz) | Spread of the five end windows (ppm) | End of run outside raw interval (ppm) | Outside widened interval (ppm) |
+|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | 240 | yes | +8108 | 16.024917 | 0.9 | +0.0 | +0.0 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | 240 | yes | +8071 | 15.978116 | 2.3 | +3.2 | +0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | 240 | yes | +4848 | 15.864207 | 2.8 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | 30 | yes | +1 | 16.274004 | 0.6 | -0.7 | +0.0 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | 240 | yes | +5224 | 16.017698 | 1.5 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | 30 | yes | +1 | 15.990983 | 0.4 | +0.1 | +0.0 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | 240 | yes | +5198 | 15.983774 | 2.2 | +0.0 | +0.0 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | 30 | no | +7213 | 15.879096 | 34.6 | +0.0 | +0.0 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | 240 | no | +10213 | 16.169944 | 42.9 | +9133.9 | +9033.0 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | 30 | no | +7365 | 15.870576 | 1472.8 | +3518.8 | +3418.4 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | 240 | no | +9514 | 15.980379 | 15.6 | +9033.9 | +8933.0 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | 240 | no | +8184 | 16.113672 | 28.9 | +7334.1 | +7233.4 |
+<!-- end -->
+
+The raw interval is the span of the bisection's last rising and last falling
+run; the widened one adds 100 ppm at each end and is what `steady.py` reports.
+
+- **Seven runs settled, and all seven end inside the widened interval**; the
+  furthest is 3.2 ppm outside the raw one. They are the five fs/bcs/bcs points
+  (1.08, 1.20 and 1.32 V; 25 and 125 °C) and the two ff/wcs/typ codes at
+  1.20 V / 25 °C. Their last five windows agree within 2.8 ppm.
+- **Five did not settle**: every point at ss/bcs/wcs and sf/typ/typ. After
+  240 µs at −40 °C the frequency is still 0.90 to 0.91 % above the estimate and
+  the plate still moving. These runs do not contradict the estimate (they are
+  above it, as an unsettled release must be) and they do not confirm it.
+- The third column is what a transient from the release reads in the window the
+  bisection uses. At 25 °C it is 0.48 to 0.82 % above the estimate, and 0.95 to
+  1.02 % at −40 °C. That is the size of the error in every frequency recorded
+  before the steady-state measurement, and the reason a release run of
+  practical length cannot validate a cold point.
+
+## Holding the two edges
+
+<!-- table first 1 -->
+| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Steady state beyond a raw edge by at least (ppm) |
+|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | converged | 9 | 65.7 | 80 | +1790 | +161 | **no** | 2.1 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | converged | 9 | 57.5 | 80 | +1727 | +50 | yes | 1.4 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | converged | 9 | 65.8 | 80 | +1830 | -1428 | yes | 0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | converged | 2 | 0.0 | 20 | +12 | -10 | yes | 0.6 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | converged | 9 | 56.1 | 80 | +975 | -1561 | yes | 0.0 |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | converged | 2 | 0.0 | 20 | -11 | +14 | yes | 0.4 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | converged | 9 | 53.5 | 80 | +887 | -1673 | yes | 0.0 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | converged | 6 | 97.7 | 20 | +1712 | -609 | yes | 0.0 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | converged | 15 | 76.9 | 80 | +3971 | +2873 | **no** | 78.1 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | converged | 9 | 81.4 | 20 | +1789 | -269 | yes | 0.0 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | converged | 15 | 95.8 | 80 | +2051 | +773 | **no** | 30.4 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | too_wide | 12 | 107.2 | 80 | +1786 | +258 | **no** | 8.2 |
+<!-- end -->
+
+The lower edge is the last run the bisection classified as rising, the upper
+the last it classified as falling. Held for longer, the lower edge's plate
+must keep rising and the upper edge's keep falling. **At four of the twelve
+points the upper edge rose instead** (by more than the 100 µV the comparison
+allows for window quantization): the run the bisection had read as falling was
+below the equilibrium. The steady state is then above the raw interval. The
+last column is how far the run had got when it ended, which is a lower bound:
+at sf/typ/typ, 1.32 V, −40 °C the frequency was 78 ppm above the raw upper edge
+after 80 µs and still climbing. The widened interval still held every one of
+these runs as far as they went, but nothing in this request bounds where the
+cold ones end. The second request below does: **at sf/typ/typ, 1.32 V, −40 °C
+the steady state is 189 to 236 ppm above the raw upper edge, outside the
+100 ppm allowance.**
+
+At the other eight points neither edge moved the wrong way by more than 50 µV.
+Five closed on each other. At ff/wcs/typ code 53 the upper edge rose 50 µV,
+inside the tolerance, so that point is within one such step of the same
+defect. At the two fs/bcs/bcs points at 125 °C, where both starts had already
+arrived, the edges stayed within 14 µV. Over all twelve the two held runs
+never crossed by more than 3.5 ppm.
+
+### Cause: the first window was read too early
+
+<!-- table first 3 -->
+| Corner | Code | Supply | Temp. | Edge | 1 to 3.5 µs (µV) | 3.5 to 6 µs (µV) | 6 µs to the end (µV) |
+|---|---:|---|---:|---|---:|---:|---:|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | upper | -93 | +72 | +88 |
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | lower | +1089 | +757 | +1033 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | upper | -159 | +16 | +34 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | lower | +1005 | +703 | +1024 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | upper | -319 | -250 | -1178 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | lower | +378 | +332 | +1498 |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | upper | -16225 | +1 | -10 |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | lower | +345 | -0 | +12 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | upper | -396 | -305 | -1256 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | lower | +188 | +182 | +793 |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | upper | -30687 | -3 | +17 |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | lower | +305 | +1 | -12 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | upper | -414 | -316 | -1357 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | lower | +170 | +161 | +726 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | upper | -2082 | -478 | -131 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | lower | +6328 | +1324 | +388 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | upper | -28 | +110 | +2762 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | lower | +27 | +171 | +3799 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | upper | -177 | -102 | -168 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | lower | +1066 | +677 | +1111 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | upper | -24 | +29 | +744 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | lower | +32 | +84 | +1967 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | upper | -36 | +10 | +248 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | lower | +28 | +74 | +1712 |
+<!-- end -->
+
+The plate average of each held edge, differenced between the windows. Where the
+plate is far from equilibrium the three columns have one sign. At the eight
+edges nearest it (both ff/wcs/typ upper edges and both edges of the three slow
+or cold points), the step from 1 to 3.5 µs is 46 to 175 µV lower than the step
+from 3.5 to 6 µs: the window at 1 µs still carries a faster start-up transient
+and reads high. A run slightly below equilibrium therefore showed a falling
+average, was classified as above, and became the upper edge. The slow cold
+points are where the true drift over 2.5 µs is smallest, so the transient
+decides the sign there. What that faster transient is was not probed. From
+3.5 µs on, the step of each of the 24 runs either has the sign of the rest of
+its hold or is below the 20 µV floor.
+
+## Three repairs to `steady.py`
+
+1. **Windows at 3.5 and 6 µs, run 9.5 µs** (was 1 and 3.5 µs, 7 µs). This is the
+   repair for the defect above. With the new windows every one of the ten
+   points that has bracket edges closes from both sides when held, and the
+   seven settled release runs end within 0.1 ppm of the raw interval (next
+   section).
+2. **The second run is always made; two starts that meet are a result.** At
+   ff/wcs/bcs, code 52, 1.32 V, 125 °C the first run, from the lower start,
+   moved 18.6 µV between its windows: under the 20 µV floor, so neither rising
+   nor falling. The merged deck stopped there and the point was `unbracketed`.
+   Hot, at a fast corner, the plate reaches its equilibrium before the first
+   window. The deck now stops only after both starts have run, and the collector
+   accepts two starts 0.8 V apart that end within 20 µV of each other, the lower
+   not falling and the upper not rising, as having both arrived. On the same
+   netlist and point the new deck made two runs ending 10.5 µV apart and the
+   point is `converged` at 16.7069 MHz. The two decks differ in that one
+   statement.
+3. **Runs that have both settled are not ordered.** At fs/bcs/bcs, code 155,
+   1.08 V, 125 °C the rising run ended 1.7 µV above the falling one and the
+   collector raised `bracket is inverted`. Plate averages closer than 20 µV are
+   no longer ordered; a frequency reversal beyond 100 ppm still is an error.
+
+Repairs 2 and 3 were found with three single-point local runs (one ngspice
+process each), whose decks and transcripts are under `probe/` in the archive.
+Each has a regression case with the measured values in
+`sim/tests/test_qualify_record.py`.
+
+## The same twelve points with the new windows
+
+`qualify-retimed` runs the twelve hold units again with decks written by the
+committed `steady.py`. The release runs are the first request's: a release deck
+contains no bisection, the two requests' release decks are byte-identical, and
+the collector checks each copied unit against its deck's sha256.
+
+<!-- table retimed 1 -->
+| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Steady state beyond a raw edge by at least (ppm) |
+|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | converged | 8 | 67.3 | 80 | +1033 | -1027 | yes | 0.0 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | converged | 8 | 72.7 | 80 | +1024 | -1074 | yes | 0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | converged | 9 | 57.1 | 80 | +1498 | -1178 | yes | 0.0 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | converged | 8 | 85.7 | 80 | +3052 | -1256 | yes | 0.0 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | converged | 8 | 85.5 | 80 | +3001 | -1357 | yes | 0.0 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | converged | 5 | 30.2 | 20 | +616 | -131 | yes | 0.0 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | converged | 10 | 47.3 | 80 | +95 | -226 | yes | 0.0 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | converged | 9 | 53.0 | 20 | +1111 | -168 | yes | 0.0 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | too_wide | 13 | 131.5 | 80 | +744 | -690 | yes | 0.0 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | too_wide | 13 | 107.2 | 80 | +650 | -570 | yes | 0.0 |
+<!-- end -->
+
+- **Every lower edge rose and every upper edge fell**, at all ten points that
+  have edges, including the four that failed above. No held run passed a raw
+  edge.
+- The two fs/bcs/bcs points at 125 °C have no edges. Both starts arrive before
+  3.5 µs and end 0.9 and 0.2 µV apart, which repair 2 accepts as a result; the
+  deck makes hold runs only from a rising and a falling run. The release checks
+  these two points instead.
+- The two held runs crossed by at most 3.8 ppm (fs/bcs/bcs code 155, 1.20 V,
+  25 °C, where the run from the lower edge ended 108 µV above the other). That
+  is the size of what the one-slow-state model leaves out at these points.
+- ss/bcs/wcs at 25 °C and at −40 °C is `too_wide` after 13 runs (107 and
+  132 ppm): bounded, and wider than the convergence limit.
+
+<!-- table retimed 3 -->
+| Corner | Code | Supply | Temp. | Edge | 1 to 3.5 µs (µV) | 3.5 to 6 µs (µV) | 6 µs to the end (µV) |
+|---|---:|---|---:|---|---:|---:|---:|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | upper | -1248 | -643 | -1027 |
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | lower | +1089 | +757 | +1033 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | upper | -1314 | -695 | -1074 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | lower | +1005 | +703 | +1024 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | upper | -319 | -250 | -1178 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | lower | +378 | +332 | +1498 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | upper | -396 | -305 | -1256 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | lower | +793 | +676 | +3052 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | upper | -414 | -316 | -1357 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | lower | +767 | +648 | +3001 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | upper | -2082 | -478 | -131 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | lower | +11684 | +2245 | +616 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | upper | -186 | -31 | -226 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | lower | -93 | +49 | +95 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | upper | -177 | -102 | -168 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | lower | +1066 | +677 | +1111 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | upper | -90 | -30 | -690 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | lower | -24 | +29 | +744 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | upper | -78 | -27 | -570 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | lower | -18 | +27 | +650 |
+<!-- end -->
+
+At the six edges of the three slow or cold points the step from 1 to 3.5 µs
+is still 45 to 155 µV lower than the next one. The bisection no longer reads
+it.
+
+<!-- table retimed 0 -->
+| Corner | Code | Supply | Temp. | Run (µs) | Settled | Reading at the bisection's window, above raw upper edge (ppm) | End of run (MHz) | Spread of the five end windows (ppm) | End of run outside raw interval (ppm) | Outside widened interval (ppm) |
+|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | 240 | yes | +7482 | 16.024917 | 0.9 | +0.0 | +0.0 |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | 240 | yes | +7439 | 15.978116 | 2.3 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | 240 | yes | +4712 | 15.864207 | 2.8 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | 30 | yes | -0 | 16.274004 | 0.6 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | 240 | yes | +5086 | 16.017698 | 1.5 | +0.0 | +0.0 |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | 30 | yes | +0 | 15.990983 | 0.4 | +0.1 | +0.0 |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | 240 | yes | +5060 | 15.983774 | 2.2 | +0.0 | +0.0 |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | 30 | no | +5373 | 15.879096 | 34.6 | +9.9 | +0.0 |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | 240 | no | +9960 | 16.169944 | 42.9 | +8895.4 | +8794.5 |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | 30 | no | +6871 | 15.870576 | 1472.8 | +3522.7 | +3422.4 |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | 240 | no | +9374 | 15.980379 | 15.6 | +8898.8 | +8798.0 |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | 240 | no | +8102 | 16.113672 | 28.9 | +7261.6 | +7160.9 |
+<!-- end -->
+
+The seven settled release runs end within 0.1 ppm of the raw interval (3.2 ppm
+in the first request). The five that did not settle are above it, as an
+unsettled release must be.
+
+<!-- table retimed 4 -->
+| Corner | Code | Supply | Temp. | Raw interval, first request (MHz) | Raw interval, second request (MHz) | Second's lower edge above first's raw upper edge (ppm) | Above first's widened upper edge (ppm) | First's widened interval holds the second's raw one |
+|---|---:|---|---:|---|---|---:|---:|---|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | 16.023921 to 16.024973 | 16.024408 to 16.025487 | -35 | -135 | yes |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | 15.977146 to 15.978065 | 15.977529 to 15.978691 | -34 | -134 | yes |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | 15.863649 to 15.864693 | 15.863712 to 15.864618 | -62 | -162 | yes |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | 16.274015 to 16.274015 | 16.274002 to 16.274015 | -1 | -101 | yes |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | 16.017388 to 16.018286 | 16.016798 to 16.018171 | -93 | -193 | yes |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | 15.990981 to 15.990981 | 15.990981 to 15.990981 | +0 | -100 | yes |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | 15.983492 to 15.984348 | 15.982879 to 15.984246 | -92 | -192 | yes |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | 15.877716 to 15.879267 | 15.878460 to 15.878939 | -51 | -151 | yes |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | 16.022354 to 16.023587 | 16.026617 to 16.027375 | +189 | +89 | **no** |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | 15.813639 to 15.814927 | 15.814027 to 15.814865 | -57 | -157 | yes |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | 15.835789 to 15.837307 | 15.837344 to 15.839426 | +2 | -98 | **no** |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | 15.994639 to 15.996353 | 15.995790 to 15.997504 | -35 | -135 | yes |
+<!-- end -->
+
+**What the old windows cost.** At ten points the two requests' raw intervals
+overlap and the first request's widened interval holds the second's raw one.
+At the two −40 °C points it does not. At sf/typ/typ, 1.32 V, −40 °C the second
+request's interval lies wholly above the first's widened one, by 89 to
+136 ppm: the first estimate was 189 to 236 ppm (0.02 %) low, twice the
+allowance. At ss/bcs/wcs, 1.08 V, −40 °C the second interval starts at the
+first's raw upper edge and ends 34 ppm above its widened one. Frequencies from
+decks with the 1 and 3.5 µs windows (this record's `qualify` and `bank/*`, and
+every earlier steady-state record) can therefore be low by about 0.02 % at
+−40 °C, at the corners tried.
+
+<!-- table retimed 2 -->
+| Corner | Measurement | Lower code: distance (kHz) | Higher code: distance (kHz) | Can be nearest |
+|---|---|---|---|---|
+| fs/bcs/bcs | bisection, raw interval | 155 : 16.798 to 18.171 | 156 : 15.754 to 17.121 | 155, 156 |
+| fs/bcs/bcs | bisection, widened by 100 ppm | 155 : 15.197 to 19.773 | 156 : 14.156 to 18.719 | 155, 156 |
+| fs/bcs/bcs | from the release, settled | 155 : 17.698 to 17.698 | 156 : 16.226 to 16.226 | 156 |
+| fs/bcs/bcs | between the two held edges | — | — | not available |
+| ff/wcs/typ | bisection, raw interval | 52 : 24.408 to 25.487 | 53 : 21.309 to 22.471 | 53 |
+| ff/wcs/typ | bisection, widened by 100 ppm | 52 : 22.806 to 27.090 | 53 : 19.711 to 24.069 | 52, 53 |
+| ff/wcs/typ | from the release, settled | 52 : 24.917 to 24.917 | 53 : 21.884 to 21.884 | 53 |
+| ff/wcs/typ | between the two held edges | 52 : 24.916 to 24.930 | 53 : 21.889 to 21.912 | 53 |
+<!-- end -->
+
+The release run names 156 at fs/bcs/bcs, as before. The second request's raw
+intervals there are 86 ppm wide (54 to 56 in the first) and no longer separate
+the two codes by themselves, and its held runs crossed (3.8 and 2.7 ppm), so
+they are not used as a bracket. At ff/wcs/typ every measurement names 53.
+
+## The deck and the collector agree
+
+The bisection's decisions are made by the deck, inside ngspice, and checked
+afterwards by the collector from the printed transcript. `qualify.py` replays
+every start voltage and the stop from the printed values.
+
+- All 24 bisection transcripts of `qualify` and all 12 of `qualify-retimed`
+  replay exactly, as do all 120 archived transcripts of the previous record
+  under its stop rule.
+- ngspice keeps seven significant digits of a `meas` result in the vector the
+  deck then reads, and prints the same seven. The deck and the collector
+  therefore decide on identical numbers. Against the 16-digit value ngspice
+  also prints, the rounding moves a 20-cycle period by at most 0.40 ppm.
+- Three points ran as both a hold unit and a plain unit in `qualify`. The
+  bisection text is the same (its sha256 is in `bisections.csv`) and all runs
+  are identical.
+
+## Which code is nearest
+
+<!-- table first 2 -->
+| Corner | Measurement | Lower code: distance (kHz) | Higher code: distance (kHz) | Can be nearest |
+|---|---|---|---|---|
+| fs/bcs/bcs | bisection, raw interval | 155 : 17.389 to 18.287 | 156 : 15.652 to 16.508 | 156 |
+| fs/bcs/bcs | bisection, widened by 100 ppm | 155 : 15.787 to 19.888 | 156 : 14.053 to 18.106 | 155, 156 |
+| fs/bcs/bcs | from the release, settled | 155 : 17.698 to 17.698 | 156 : 16.226 to 16.226 | 156 |
+| fs/bcs/bcs | between the two held edges | 155 : 17.710 to 17.844 | 156 : 16.185 to 16.228 | 156 |
+| ff/wcs/typ | bisection, raw interval | 52 : 23.921 to 24.973 | 53 : 21.935 to 22.854 | 53 |
+| ff/wcs/typ | bisection, widened by 100 ppm | 52 : 22.318 to 26.576 | 53 : 20.337 to 24.451 | 52, 53 |
+| ff/wcs/typ | from the release, settled | 52 : 24.917 to 24.917 | 53 : 21.884 to 21.884 | 53 |
+| ff/wcs/typ | between the two held edges | 52 : 24.916 to 25.006 | 53 : 21.883 to 21.912 | 53 |
+<!-- end -->
+
+Distances to 16 MHz at 1.20 V / 25 °C, first request. The release run and the
+held edges are independent of each other, and both give the order of the raw
+interval: **156 at fs/bcs/bcs and 53 at ff/wcs/typ**. The two codes of a pair
+are 1.5 and 3.0 kHz apart in distance, 92 and 190 ppm of 16 MHz, so an interval
+widened by 100 ppm each way cannot separate them. `select` therefore still
+reports both codes as able to win, and this record holds both at fs/bcs/bcs.
+The changed initial condition does not reorder them: the bisection and the
+release agree on each code's frequency within 3.2 ppm.
+
+## Real bank, held code
+
+**Conditions.** Schematic, real bank. The code is the one nearest 16 MHz at
+1.20 V / 25 °C within a window of codes (not all 256), then held over 1.08,
+1.20 and 1.32 V at −40, −15, 0, 25, 55, 85, 105 and 125 °C: 24 points. Error is
+against 16 MHz and includes the calibration residual. Intervals are the
+provisional ones of `steady.py` with the 1 and 3.5 µs windows, so a −40 °C
+point can be about 0.02 % low (the defect above). Four corners of 45.
+
+<!-- table bank 0 -->
+| Corner | Code | Selection | At 1.20 V / 25 °C (%) | Points bounded | Lowest (%) | Highest (%) | Outside / straddling ±2.5 % | Outside / straddling ±1.2 % | All 24 inside ±2.5 % |
+|---|---:|---|---|---:|---|---|---|---|---|
+| ss/wcs/wcs | 29 | unique in its window | -0.039 to -0.009 | 24 of 24 | -1.631 (1.08 V, 125 °C) | +0.508 (1.32 V, 25 °C) | 0 / 0 | 4 / 0 | yes |
+| ss/wcs/typ | 46 | unique in its window | +0.003 to +0.033 | 24 of 24 | -1.571 (1.08 V, 125 °C) | +0.544 (1.32 V, 25 °C) | 0 / 0 | 4 / 0 | yes |
+| tt/typ/typ | 83 | one of 83 / 84 | +0.110 to +0.136 | 24 of 24 | -0.863 (1.08 V, 125 °C) | +0.466 (1.32 V, 0 °C) | 0 / 0 | 0 / 0 | yes |
+| tt/typ/typ | 84 | one of 83 / 84 | -0.154 to -0.129 | 24 of 24 | -1.123 (1.08 V, 125 °C) | +0.201 (1.32 V, 0 °C) | 0 / 0 | 0 / 0 | yes |
+| fs/bcs/bcs | 155 | one of 155 / 156 | +0.099 to +0.124 | 24 of 24 | -0.862 (1.08 V, 25 °C) | +1.723 (1.08 V, 125 °C) | 0 / 0 | 1 / 0 | yes |
+| fs/bcs/bcs | 156 | one of 155 / 156 | -0.113 to -0.088 | 24 of 24 | -1.070 (1.08 V, 25 °C) | +1.512 (1.08 V, 125 °C) | 0 / 0 | 1 / 0 | yes |
+<!-- end -->
+
+- **fs/bcs/bcs** is the corner of the ideal-capacitor screen's highest point
+  (+2.23 % at 1.08 V / 125 °C). With the real bank and the code held, both
+  codes that can win stay inside ±2.5 % at all 24 points: **−0.86 % to +1.72 %
+  at code 155, −1.07 % to +1.51 % at code 156**. The high point is the same one
+  as in the screen, 1.08 V / 125 °C, and it is the one point of each code
+  outside ±1.2 %. The low point is 1.08 V / 25 °C. All 48 points are
+  `converged` (raw span at most 100 ppm). Seven points of each code are units
+  of `qualify`, the other 17 of `bank/known`. The independent runs above make
+  156 the nearer code.
+- **ss/wcs/wcs**, code 29: **−1.63 % (1.08 V, 125 °C) to +0.51 % (1.32 V,
+  25 °C)**, inside ±2.5 % at all 24 points. Four points are outside ±1.2 %, all
+  at 1.08 V (−40, 85, 105 and 125 °C). The screen gave −1.24 % at that point of
+  this corner, against its own 1.20 V / 25 °C; the real bank is about 0.4
+  points lower, and why was not investigated. Nine intervals are `too_wide`,
+  the widest 190 ppm.
+- **ss/wcs/typ**, code 46: **−1.57 % (1.08 V, 125 °C) to +0.54 % (1.32 V,
+  25 °C)**, inside ±2.5 % at all 24 points and outside ±1.2 % at the same four
+  points. Ten intervals are `too_wide`, the widest 139 ppm.
+- **tt/typ/typ**: codes 83 and 84 are 17.7 to 21.8 kHz and 20.6 to 24.7 kHz
+  from 16 MHz at 1.20 V / 25 °C, which overlap, so both were held. **−0.86 % to
+  +0.47 % at code 83 and −1.12 % to +0.20 % at code 84** (low at 1.08 V /
+  125 °C, high at 1.32 V / 0 °C). Either code is inside ±1.2 % at all 24
+  points. All 48 points are `converged`.
+- **Calibration windows** (47 units at 1.20 V / 25 °C): codes 24 to 40 at
+  ss/wcs/wcs, 42 to 56 at ss/wcs/typ, 76 to 90 at tt/typ/typ. 25 of the 47
+  intervals converged and 22 were `too_wide`.
+- At every one of the four corners the largest error is at 1.08 V / 125 °C:
+  high at fs/bcs/bcs, low at the other three.
+
+The calibration is a window around an estimate, so "unique" means unique among
+the codes of the window, with 16 MHz bracketed inside it and the winner not at
+its edge.
+
+## Convergence rule, uncertainty and supported range
+
+- **Rule.** A run is rising or falling when its plate average changes by more
+  than 20 µV between the two windows. The interval is the span of the last
+  rising and last falling run, or of two starts that met, widened by 100 ppm at
+  each end; it is `converged` when the raw span is at most 100 ppm.
+- **Measured against a settled release (seven points):** the release ends at
+  most 0.1 ppm outside the raw interval with the new windows (3.2 ppm with the
+  old). Raw intervals were 0 to 86 ppm wide.
+- **Supported by that comparison:** fs/bcs/bcs at 25 and 125 °C over the supply
+  range, and ff/wcs/typ at 1.20 V / 25 °C.
+- **Not supported by any release run:** −40 °C, and the ss and sf points at any
+  temperature tried. 240 µs is not enough there; the hold runs are the only
+  check.
+- **Measured by holding the edges, new windows (ten points):** both edges close
+  at every point, from −40 to 125 °C, at ss/bcs/wcs, sf/typ/typ, fs/bcs/bcs
+  and ff/wcs/typ; the held runs cross by at most 3.8 ppm. This is the only
+  check at −40 °C, and it is a consistency check of the one-slow-state model,
+  not an independent frequency: no transient here reached the steady state at
+  a cold or slow point without starting from the bisected plate voltage.
+- **Allowance.** 100 ppm covered every comparison made with the new windows.
+  It did not cover the old windows at −40 °C (189 to 236 ppm).
+- **Not covered at all:** the other 41 corners, codes outside the previous
+  record's windows, the baseline core of `dcbc37c`, −15 to 0 °C and 55 to
+  105 °C, and any extracted netlist.
+
+## Fleet
+
+The first submission of the three `bank/grid-*` requests (2027-01-01 12:24 to
+12:27 UTC, eight jobs, 92 units) returned no unit: every unit ended
+`batch_launch_unknown`, "launch timed out after 900.0s". Those reports are in
+the archive as `report-launch-failed.json`. The requests were submitted again
+at 12:50 UTC with `batch.launch_timeout_s` 2400. All 92 units then returned, in eight jobs.
+Six of those jobs were first refused for the fleet's shared vCPU budget
+(`batch_no_capacity`) and launched later; the last returned at 13:54 UTC. The
+other requests (`qualify`, `bank/cal`, `bank/known`, `qualify-retimed`: 129
+units) returned in full on their first submission.
+
+## Replay
+
+```sh
+R=sim/held-code/records/20270101-123000-qualify
+T=$(mktemp -d)
+tar -xJf $R/evidence.tar.xz -C $T
+python3 sim/held-code/qualify.py report $T/qualify $T/o
+python3 sim/held-code/qualify.py report $T/qualify-retimed $T/o-retimed
+python3 $R/bank.py report $T/bank $T/qualify $T/o
+python3 $R/tables.py
+```
+
+The first two commands write `summary.json`, `bisections.csv`, `long-runs.csv`
+and `last-window-cycles.csv`; the committed `*-retimed.*` files are the second
+command's. `sim/tests/test_qualify_record.py` replays all three and compares
+every committed table byte for byte, and checks that the tables quoted above
+are the ones `tables.py` produces. [`pack.py`](pack.py) wrote the archive.
+
+The archive holds each request, its decks, the KLT report and every returned
+unit's deck copy, `unit.json`, `stdout.bin` and `stderr.bin`. The decks of
+`qualify`, `bank/cal`, `bank/known` and `bank/grid-*` were written before the
+windows moved, so `qualify.py decks` and `bank.py` at this revision write
+different decks from the ones archived; the collector reads the archived ones.
+The decks of `qualify-retimed` are the ones this revision writes, which the
+test also checks.
+
+## Open
+
+- **No independent transient reaches a cold or slow steady state.** A release
+  run would need milliseconds there: after 240 µs at −40 °C the plate was
+  still 0.37 to 0.39 V from where the bisection puts it and moving 105 to
+  160 µV/µs. A millisecond is one to two hours of one core. Until one is run,
+  or the steady state is found some other way, −40 °C and the ss and sf
+  corners rest on the hold check.
+- What the faster transient in the 1 µs window is was not probed, and that
+  3.5 µs is late enough is shown at four corners, not 45.
+- Every steady-state frequency recorded with the 1 and 3.5 µs windows (the
+  pilot, the two earlier real-bank checks and the grids of this record) can be
+  about 0.02 % low at −40 °C. None was run again.
+- `select` cannot separate adjacent codes while the allowance (100 ppm each
+  way) is wider than their spacing (92 ppm at fs/bcs/bcs). With the new
+  windows the comparisons here disagree by 0.1 ppm (release) and 3.8 ppm
+  (held runs crossing), which is evidence for a smaller allowance, at seven
+  and ten points. The allowance is unchanged here.
+- The real-bank grids are four corners with codes from windows, measured with
+  the old windows. ss/wcs is 0.4 points lower than its screen at 1.08 V /
+  125 °C and that difference is unexplained.
+- The full campaign on both cores (256 codes at 45 corners, 1,080 held points
+  per core) and the baseline core of `dcbc37c` are not run.

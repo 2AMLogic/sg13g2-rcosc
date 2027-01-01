@@ -1,0 +1,26 @@
+{
+ "_comment": [
+  "Second validation plan of record 20270101-123000-qualify: the points of points.json",
+  "again, on decks generated after the bisection's windows moved to 3.5 and 6 us.",
+  "No plain bisection units."
+ ],
+ "points": [
+  ["fs-bcs-bcs", 155, 1.2, 25, 240, 80],
+  ["fs-bcs-bcs", 156, 1.2, 25, 240, 80],
+  ["ff-wcs-typ", 52, 1.2, 25, 240, 80],
+  ["ff-wcs-typ", 53, 1.2, 25, 240, 80],
+  ["ss-bcs-wcs", 96, 1.2, 25, 240, 80],
+  ["fs-bcs-bcs", 155, 1.08, 25, 240, 80],
+  ["fs-bcs-bcs", 155, 1.08, 125, 30, 20],
+  ["fs-bcs-bcs", 155, 1.32, 125, 30, 20],
+  ["ss-bcs-wcs", 96, 1.08, 125, 30, 20],
+  ["sf-typ-typ", 83, 1.32, 125, 30, 20],
+  ["ss-bcs-wcs", 96, 1.08, -40, 240, 80],
+  ["sf-typ-typ", 83, 1.32, -40, 240, 80]
+ ],
+ "limiting": [],
+ "pairs": [
+  ["fs-bcs-bcs", 155, 156],
+  ["ff-wcs-typ", 52, 53]
+ ]
+}
