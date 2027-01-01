@@ -6,53 +6,81 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**Settled campaign status: incomplete, grade pending.** The
-[partial settled campaign](records/20261231-194000-d8bbecd/record.md) has 420
-of 1,080 grid points; at the tested bracket winners of two corners, errors at
-1.08 V miss ±2.5 %. That is neither a 0–255 selection nor a proven steady
-state. It also records a slow downward frequency drift, which the settling
-test below can accept too early, and a rounding defect in that test, now fixed.
-#48 remains open.
+**C5 grade pending.** A
+[five-corner steady-state pilot](records/20261231-210000-52577ec/record.md)
+estimates revised-core extrema of −3.10 / +2.98 %, outside ±2.5 %. The cold
+extremum is conditional on holding code 48 at `ss/wcs/typ`, where the pilot
+cannot distinguish codes 48 and 49. The full 45-corner, 256-code campaign
+and independent validation at limiting points remain open.
 
-Older records: [settling spot checks](records/20261231-162700-7b4f751/record.md)
-(replay from a checkout of `d8bbecd`), the
-[merged-bank screen](records/20261231-160500-d96dd31/record.md) of rising
-crossings 10–30 with local code brackets, and the
-[earlier screen and attribution](records/20261231-152500-da16911/record.md) on
-the bank before record 0010.
+**Every earlier frequency in `records/` is from an unsettled transient.** Those
+records started each run from the `.ic v(vc)=0` release and read a window 1 to
+128 µs later. The floating bottom plates of the switched-off trim units take
+far longer than that to reach equilibrium, so their codes and errors must not
+be quoted as steady state. Replay them from a checkout of `5a40780` or earlier
+(the revision each record names): their scripts use the removed `settling.py`.
 
-## Measurement and grading
+Older records: [partial campaign](records/20261231-194000-d8bbecd/record.md),
+[settling spot checks](records/20261231-162700-7b4f751/record.md), the
+[merged-bank screen](records/20261231-160500-d96dd31/record.md) and the
+[first screen and attribution](records/20261231-152500-da16911/record.md).
 
-Calibration and grid decks use the same ngspice transient at a maximum step
-of 0.1 ns. Each attempt starts from the bench's original `.ic` release.
-After delays of D and 2D µs, take the first 21 rising output crossings at
-half the actual supply in each window. Divide each window into two ten-cycle
-intervals, timed with `TRIG`/`TARG` because ngspice rounds a stored `WHEN`
-result to about seven digits. The deck prints the four stored intervals and
-`collect` applies the same test to them. Accept the later window when the windows are disjoint and the
-longest of the four intervals divided by the shortest is ≤ 1.00002. The
-20 ppm tolerance is about 320 Hz at 16 MHz. Comparing separated windows
-also tests for drift between two locally steady intervals.
+## Steady-state measurement
 
-D starts at 4 µs and doubles through 64 µs by default. For a longer campaign,
-set the same power-of-two `--max-delay-us` on `calibrate` and `grid`, and set
-`--timeout-s` to the worker budget appropriate for that horizon. Each transient runs to 2D + 4 µs.
-The worker counts rising transitions before attempting crossing measurements.
-At the last attempt, zero late rises, fewer than 21 rises, or excessive period
-spread are reported as point failures. An incomplete worker run stops collection.
+The measurement assumes one slow state, the floating bottom-plate voltage
+(`boff` in the reduced bank). `steady.py` starts it on both sides of its
+equilibrium with `.ic v(vc)=0 v(boff)={x0}` and bisects `x0` inside one deck
+using `alterparam` and `reset`. Each 7 µs transient (maximum step 0.1 ns) gives:
 
-The qualifying frequency is 20 divided by the time between the first and last
-rise in the later window. Every rise-to-rise cycle must reach ≤ 0.1 VDD and
-≥ 0.9 VDD. The CSV retains all 21 crossing times, both extremes for each of
-the 20 cycles, the comparison crossings, counts, final simulation time and
-average current in the graded window. Full worker logs retain earlier attempts.
+- the average of `boff` over 16 cycles, from 1 µs and from 3.5 µs;
+- 20 cycles from 3.5 µs, with each cycle's extrema.
 
-Select the closest measured frequency to 16 MHz across all 256 codes per
-corner at 1.20 V and 25 °C, taking the lower code on a tie. Selection requires
-11,520 qualified frequencies and an interior winner at each corner. Grid
-grading requires the 45-code map and exactly 1,080 matching unique rows. At
-each bound a failed point is counted once, including silence, too few cycles,
-drift, insufficient swing or frequency error. Extrema use qualifying points.
+The late window has room for 21 rises even at 6 MHz, below the slowest
+endpoint of 9.20 MHz in the [same-bank screen](../trim-bank/records/20261231-143026-ce60f8e/record.md).
+
+A falling average means the node started above equilibrium, a rising one below.
+Frequency rises with the node voltage, so the steady-state frequency lies
+between the two under that model. An independent long transient disagreed with
+the raw edge by 27 ppm, so both ends are widened by a provisional 100 ppm.
+A change below 20 µV leaves the interval unchanged and the search continues
+on both sides of that initial voltage.
+
+| Status | Meaning |
+|---|---|
+| `converged` | raw interval width at most 100 ppm |
+| `too_wide` | bounded, but wider than 100 ppm (slow cold corners) |
+| `unbracketed` | one side of the equilibrium was never shown; no frequency |
+| `insufficient_cycles` | 1–20 rises in the late window; no frequency |
+| `no_oscillation` | no rises in the late window; no frequency |
+
+Collection recomputes the interval from the retained runs and rejects a row
+that disagrees with it. It checks every pair more than 1 mV apart for a
+frequency reversal exceeding 100 ppm. Every rising run and every falling run
+must also bracket a common equilibrium, even at smaller voltage separations.
+All codes use the floating-node measurement. At code 255 the 511-unit bank
+still has 256 switched-off units.
+
+**Limits.** Independent long transients in the record cover two temperatures
+of one corner at 1.20 V. Validation at limiting cold and hot points, including
+from the physical release, remains open. The schematic uses ideal static trim
+drives and switch leakage in the PSP model sets the equilibrium.
+
+## Selection and grading
+
+Calibration selects the code nearest 16 MHz over all 256 codes per corner at
+1.20 V and 25 °C. `select` accepts a winner only when its worst-case distance
+to the target beats every rival's best case, applying the lower-code rule
+at equality. Selection requires 11,520 usable provisional intervals and an
+interior winner at each corner. Grid screening requires the 45-code map and
+exactly 1,080 matching unique rows. An interval wholly outside a bound counts
+as a provisional miss. Straddling the bound, insufficient cycles, silence,
+an unbracketed equilibrium and weak swing are reported separately.
+Both bounds in `grade` have status `provisional` and `pass: false` even with
+complete coverage and zero misses. Certifying a pass requires validation of
+the measurement at limiting points.
+
+A converged point typically takes 3 to 10 transients (roughly 1 to 5 minutes
+of one core), so plan the 12,600 decks per core accordingly.
 
 ## Run both cores
 
@@ -92,8 +120,5 @@ The same request works with `--backend local-parallel --max-workers N` in place
 of the batch flags. Preserve each stage's request, submitted decks, KLT report
 and `out/` directory, including each worker's deck copy, `unit.json`,
 `stdout.bin` and `stderr.bin`. Replay with `collect`, `select` and `grade`.
-Collection checks both report and unit completion, deck identity, diagnostics
-in both streams, transient duration and finite ordered measurements.
-
-To reproduce the historical screens, run the commands in their records in a
-checkout of the recording revision (`7b4f751` for the merged-bank archive).
+Collection checks both report and unit completion, deck identity and
+diagnostics in both streams.

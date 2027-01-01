@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Calibrate across all 256 codes, hold one code per corner, and grade settled cycles.
+"""Calibrate across all 256 codes, hold one code per corner, and grade steady-state bounds.
 
 See README.md for the two-core campaign and replay commands.
 """
@@ -7,7 +7,6 @@ See README.md for the two-core campaign and replay commands.
 import argparse
 import csv
 import json
-import math
 import re
 import sys
 from itertools import product
@@ -18,7 +17,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "sim/trim-bank"))
 import collect_core as collector
 import core_campaign as core
-import settling
+import steady
 
 BASE_CORE = ROOT / "design/rcosc_core.spice"
 VDDS = (1.08, 1.20, 1.32)
@@ -70,9 +69,13 @@ quit
 """
 
 
-def deck(core_text, corner, code, vdd=1.2, temp=25, ctim=core.CTIM_LENGTH, delays=settling.DELAYS_US):
-    return (bench(core_text, corner, code, vdd, temp, ctim)
-            + settling.measurements(vdd, "0.1n", delays) + "quit\n.endc\n.end\n")
+def deck(core_text, corner, code, vdd=1.2, temp=25, ctim=core.CTIM_LENGTH):
+    if not core.bank_counts(code)[False]:
+        raise ValueError(f"code {code}: the bank has no floating off-state node to measure")
+    text = bench(core_text, corner, code, vdd, temp, ctim)
+    text = text.replace(".ic v(vc)=0", f".param x0={steady.X_LOW:g}\n.ic v(vc)=0 v(boff)={{x0}}")
+    text = text.replace(".save v(out) v(vc) i(vdd)", ".save v(out) v(boff)")
+    return text + steady.control(vdd) + "quit\n.endc\n.end\n"
 
 
 def write_request(work, entries, timeout=3000):
@@ -88,99 +91,41 @@ def write_request(work, entries, timeout=3000):
     print(f"{work}: {len(decks)} decks")
 
 
-# Blanks have meaning only when the final attempt lacked cycles or failed settling.
-COMPARED = (*settling.PROBES, *settling.INTERVALS)
-FIELDS = (*settling.PROBES[:3], *settling.INTERVALS, *settling.RISES, *settling.LEVELS, "idd")
+# Every attempted run is retained, so the collector's interval can be recomputed.
+FIELDS = ("status", "f_low", "f_high", "swing", "node_low", "node_high", "evidence")
 
 
-def window_status(row):
-    """Check the counts, horizon and period agreement before accepting any frequency."""
-    if "delay_us" not in row:
-        raise ValueError("settling evidence is missing from the row")
-    delay = int(row["delay_us"])
-    end = settling.finite(row["endtime"])
-    early, late = int(row["early_rises"]), int(row["late_rises"])
-    if (delay < 4 or delay & (delay - 1) or not 0 <= late <= early
-            or not math.isclose(end, (2 * delay + 4) * 1e-6, rel_tol=1e-9)):
-        raise ValueError("invalid transient coverage")
-    if late < 21:
-        return "no_oscillation" if late == 0 else "insufficient_cycles"
-    spread = settling.period_spread(row)
-    if not (float(row["early0"]) >= delay * 1e-6 and
-            2 * delay * 1e-6 <= float(row["rise0"]) < float(row["rise20"]) <= end):
-        raise ValueError("crossings outside the measurement window")
-    if float(row["early20"]) > float(row["rise0"]) or spread > settling.TOLERANCE:
-        return "unsettled"
-    return "settled"
+def assess(row):
+    """Recompute the interval from the retained runs; reject a row that disagrees."""
+    _, _, vdd, _ = parse_id(row["id"])
+    result = steady.bound(json.loads(row["evidence"]), vdd)
+    for key in ("status", "f_low", "f_high", "swing"):
+        if str(row.get(key, "")) != str(result.get(key, "")):
+            raise ValueError(f"{row['id']}: {key} disagrees with the retained runs")
+    if "f_low" not in result:
+        return result["status"], None
+    if not result["swing"]:
+        return "swing_below_10_90", None
+    return result["status"], (result["f_low"], result["f_high"])
 
 
-def read_windows(log, delays=settling.DELAYS_US):
-    blocks = re.split(r"^HELD_WINDOW ", log, flags=re.MULTILINE)[1:]
-    if not 1 <= len(blocks) <= len(delays):
-        raise ValueError("missing or unexpected settling attempts")
-    for index, block in enumerate(blocks):
-        header, body = block.split("\n", 1)
-        delay, end, early, late = header.split()
-        if int(delay) != delays[index]:
-            raise ValueError("out-of-sequence settling attempt")
-        row = dict(delay_us=int(delay), endtime=float(end),
-                   early_rises=int(early), late_rises=int(late))
-        if row["late_rises"] >= 21:
-            row.update(collector.finite_measurements(body, COMPARED))
-        status = window_status(row)
-        done = re.findall(r"^HELD_DONE$", body, re.M)
-        if status == "settled":
-            if index != len(blocks) - 1 or len(done) != 1:
-                raise ValueError("incomplete or unexpected settled measurement")
-            row.update(collector.finite_measurements(body, FIELDS))
-        elif done or index == len(blocks) - 1 and row["delay_us"] != delays[-1]:
-            raise ValueError("unconverged run ended before its last attempt")
-    return row
-
-
-def frequency(row):
-    return settling.WINDOW / (float(row["rise20"]) - float(row["rise0"]))
-
-
-def assess(row, vdd):
-    """Recheck the retained evidence, including every cycle at the actual supply."""
-    status = window_status(row)
-    if status != "settled":
-        if int(row["delay_us"]) < settling.DELAYS_US[-1]:
-            raise ValueError("unconverged transient requires extension")
-        return status
-    rises = [settling.finite(row[k]) for k in settling.RISES]
-    if any(b <= a for a, b in zip(rises, rises[1:])):
-        raise ValueError("unordered rising crossings")
-    settling.finite(row["idd"])
-    weak = False
-    for i in range(settling.WINDOW):
-        lo, hi = (settling.finite(row[f"{level}{i}"]) for level in ("lo", "hi"))
-        if lo > hi:
-            raise ValueError("inverted cycle extrema")
-        weak |= lo > 0.1 * vdd or hi < 0.9 * vdd
-    return "swing_below_10_90" if weak else "settled"
+def make_row(name, log):
+    _, _, vdd, _ = parse_id(name)
+    runs = steady.read_runs(log)
+    result = steady.bound(runs, vdd)
+    return dict(id=name, evidence=json.dumps(runs, separators=(",", ":")),
+                **{key: result.get(key, "") for key in FIELDS if key != "evidence"})
 
 
 def unit_row(directory, name, digest):
     stdout, stderr = collector.checked_streams(directory, name, digest)
-    # An unsuccessful window is a circuit result only after the final attempt
-    # specified in this worker's verified deck.
-    ranges = re.findall(r"^foreach delay ([0-9 ]+)$", (directory / f"{name}.spice").read_text(), re.M)
-    if len(ranges) != 1:
-        raise ValueError(f"{name}: missing settling schedule")
-    delays = tuple(map(int, ranges[0].split()))
-    if not delays or delays != settling.delay_schedule(delays[-1]):
-        raise ValueError(f"{name}: invalid settling schedule")
-    row = read_windows(stdout.decode(errors="replace"), delays)
-    assess(row, parse_id(name)[2])
-    return dict(id=name, deck_sha256=digest, stdout_sha256=collector.sha(stdout),
-                stderr_sha256=collector.sha(stderr), **row)
+    row = make_row(name, stdout.decode(errors="replace"))
+    return dict(row, deck_sha256=digest, stdout_sha256=collector.sha(stdout),
+                stderr_sha256=collector.sha(stderr))
 
 
 def write_rows(out, rows):
-    fields = ("id", "deck_sha256", "stdout_sha256", "stderr_sha256",
-              "delay_us", "endtime", "early_rises", "late_rises", *FIELDS)
+    fields = ("id", "deck_sha256", "stdout_sha256", "stderr_sha256", *FIELDS)
     with out.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fields, lineterminator="\n")
         writer.writeheader()
@@ -212,77 +157,126 @@ def validate_codes(codes):
 
 
 def require_points(rows, expected):
-    if len(rows) != len(expected) or {r["id"] for r in rows} != expected:
-        raise ValueError(f"expected {len(expected)} distinct campaign points")
+    actual = {r["id"] for r in rows}
+    if len(rows) != len(expected) or actual != expected:
+        raise ValueError(f"expected {len(expected)} distinct campaign points, got {len(rows)} rows "
+                         f"with {len(rows) - len(actual)} duplicates, {len(expected - actual)} missing "
+                         f"and {len(actual - expected)} unexpected IDs")
+
+
+def nearest_candidates(intervals):
+    """Codes that can win for some set of frequencies allowed by the intervals."""
+    distances = {}
+    for code, (f_low, f_high) in intervals.items():
+        low, high = f_low - F_TARGET, f_high - F_TARGET
+        nearest = 0 if low <= 0 <= high else min(abs(low), abs(high))
+        distances[code] = (nearest, max(abs(low), abs(high)))
+    # A code can win if its best case beats every rival's worst case.
+    # Comparing (distance, code) applies the lower-code rule at equality.
+    cutoff = min((far, code) for code, (_, far) in distances.items())
+    return sorted(code for code, (near, _) in distances.items() if (near, code) <= cutoff)
+
+
+def calibration_candidates(rows, code_ranges, *, bracket_target=False):
+    expected = {point_id(c, n, 1.2, 25) for c, codes in code_ranges.items() for n in codes}
+    require_points(rows, expected)
+    frequencies = {corner: {} for corner in code_ranges}
+    for row in rows:
+        corner, code, _, _ = parse_id(row["id"])
+        status, interval = assess(row)
+        if interval is None:
+            raise ValueError(f"{row['id']}: calibration has no usable interval ({status})")
+        frequencies[corner][code] = interval
+    candidates = {}
+    for corner, intervals in frequencies.items():
+        if bracket_target and not (min(high for _, high in intervals.values()) < F_TARGET
+                                   < max(low for low, _ in intervals.values())):
+            raise ValueError(f"{'-'.join(corner)}: calibration intervals do not bracket the target")
+        candidates[corner] = nearest_candidates(intervals)
+    return candidates
 
 
 def select_codes(rows):
-    expected = {point_id(c, n, 1.2, 25) for c in core.CORNERS for n in range(core.CODES)}
-    require_points(rows, expected)
-    nearest = {}
-    for row in rows:
-        corner, code, vdd, _ = parse_id(row["id"])
-        if assess(row, vdd) != "settled":
-            raise ValueError(f"{row['id']}: calibration frequency does not qualify")
-        rank = (abs(frequency(row) - F_TARGET), code)
-        if corner not in nearest or rank < nearest[corner]:
-            nearest[corner] = rank
-    codes = {corner: nearest[corner][1] for corner in core.CORNERS}
+    """Select a code only if it is nearest throughout the provisional intervals."""
+    candidates = calibration_candidates(rows, dict.fromkeys(core.CORNERS, range(core.CODES)))
+    unresolved = [f"{'-'.join(corner)}: {possible}" for corner, possible in candidates.items()
+                  if len(possible) != 1]
+    if unresolved:
+        raise ValueError("code selection not resolved by the intervals: " + "; ".join(unresolved))
+    codes = {corner: possible[0] for corner, possible in candidates.items()}
     validate_codes(codes)
     return codes
 
 
 def extrema(points):
+    """Outer edges of the measured intervals: lowest lower edge, highest upper edge."""
     if points:
-        return {"min": min(points, key=lambda p: p["error"]),
-                "max": max(points, key=lambda p: p["error"])}
+        return {"min": min(points, key=lambda p: p["error_low"]),
+                "max": max(points, key=lambda p: p["error_high"])}
     return None
 
 
+def grid_points(codes):
+    for corner, code in codes.items():
+        for vdd, temp in product(VDDS, TEMPS):
+            yield corner, code, vdd, temp
+
+
+def require_grid_points(rows, codes):
+    require_points(rows, {point_id(*point) for point in grid_points(codes)})
+
+
 def grade(rows, codes, bounds=(0.025, 0.012)):
+    """Screen the grid against the bounds, pending validation of the method."""
     validate_codes(codes)
-    require_points(rows, {point_id(c, n, v, t) for c, n in codes.items()
-                          for v, t in product(VDDS, TEMPS)})
-    qualified, invalid = [], []
+    require_grid_points(rows, codes)
+    bounded, invalid = [], []
     for row in rows:
         corner, code, vdd, temp = parse_id(row["id"])
-        status = assess(row, vdd)
+        status, interval = assess(row)
         point = dict(id=row["id"], corner="-".join(corner), code=code, vdd=vdd, temp=temp)
-        if status == "settled":
-            hz = frequency(row)
-            qualified.append(dict(point, error=hz / F_TARGET - 1, mhz=hz / 1e6))
+        if interval:
+            low, high = (f / F_TARGET - 1 for f in interval)
+            bounded.append(dict(point, error_low=low, error_high=high))
         else:
             invalid.append(dict(point, reason=status))
     result = {
-        "points": len(rows), "qualifying_points": len(qualified),
-        "extremes": extrema(qualified),
-        "at_1p20v_25c": extrema([p for p in qualified if p["vdd"] == 1.2 and p["temp"] == 25]),
-        "supply_slice_25c": extrema([p for p in qualified if p["temp"] == 25]),
-        "temperature_slice_1p20v": extrema([p for p in qualified if p["vdd"] == 1.2]),
+        "points": len(rows), "bounded_points": len(bounded),
+        "extremes": extrema(bounded),
+        "at_1p20v_25c": extrema([p for p in bounded if p["vdd"] == 1.2 and p["temp"] == 25]),
+        "supply_slice_25c": extrema([p for p in bounded if p["temp"] == 25]),
+        "temperature_slice_1p20v": extrema([p for p in bounded if p["vdd"] == 1.2]),
         "bounds": {},
     }
     for bound in bounds:
-        outside = [dict(p, reason="frequency") for p in qualified if abs(p["error"]) > bound]
-        failures = invalid + sorted(outside, key=lambda p: -abs(p["error"]))
+        outside, undecided = [], []
+        for p in bounded:
+            if p["error_low"] > bound or p["error_high"] < -bound:
+                outside.append(dict(p, reason="frequency"))
+            elif p["error_high"] > bound or p["error_low"] < -bound:
+                undecided.append(dict(p, reason="interval_straddles_bound"))
+        failures = invalid + undecided + sorted(
+            outside, key=lambda p: -max(abs(p["error_low"]), abs(p["error_high"])))
+        # The numerical allowance still needs independent validation at the limits.
         result["bounds"][f"{bound:g}"] = {
-            "pass": not failures, "failing_points": len(failures),
+            "status": "provisional", "pass": False,
+            "failing_points": len(failures), "provisional_misses": len(outside),
             "corners_with_a_failure": len({p["corner"] for p in failures}),
             "failures": failures,
         }
     return result
 
 
-def grid_entries(core_text, codes, ctim=core.CTIM_LENGTH, delays=settling.DELAYS_US):
+def grid_entries(core_text, codes, ctim=core.CTIM_LENGTH):
     validate_codes(codes)
-    for corner, code in codes.items():
-        for vdd, temp in product(VDDS, TEMPS):
-            yield point_id(corner, code, vdd, temp), deck(core_text, corner, code, vdd, temp, ctim, delays)
+    for point in grid_points(codes):
+        yield point_id(*point), deck(core_text, *point, ctim=ctim)
 
 
-def calibration_entries(core_text, ctim=core.CTIM_LENGTH, delays=settling.DELAYS_US):
+def calibration_entries(core_text, ctim=core.CTIM_LENGTH):
     for corner in core.CORNERS:
         for code in range(core.CODES):
-            yield point_id(corner, code, 1.2, 25), deck(core_text, corner, code, ctim=ctim, delays=delays)
+            yield point_id(corner, code, 1.2, 25), deck(core_text, corner, code, ctim=ctim)
 
 
 def read(path):
@@ -304,7 +298,6 @@ if __name__ == "__main__":
             p.add_argument("codes", type=Path)
         p.add_argument("work", type=Path)
         p.add_argument("--ctim", default=core.CTIM_LENGTH)
-        p.add_argument("--max-delay-us", type=int, default=settling.DELAYS_US[-1])
         p.add_argument("--timeout-s", type=int, default=3000)
     c = sub.add_parser("collect")
     c.add_argument("work", type=Path)
@@ -321,17 +314,15 @@ if __name__ == "__main__":
         result = grade(read(args.rows), read_codes(args.codes))
         args.out.write_text(json.dumps(result, indent=1) + "\n")
         for bound, outcome in result["bounds"].items():
-            print(bound, "PASS" if outcome["pass"] else "FAIL", outcome["failing_points"])
+            print(bound, outcome["status"].upper(), outcome["failing_points"])
         print(json.dumps(result["extremes"]))
     elif args.command == "select":
         codes = select_codes(read(args.rows))
         args.out.write_text(json.dumps({"-".join(c): n for c, n in codes.items()}, indent=1) + "\n")
     elif args.command == "calibrate":
-        delays = settling.delay_schedule(args.max_delay_us)
-        write_request(args.work, calibration_entries(args.core.read_text(), args.ctim, delays), args.timeout_s)
+        write_request(args.work, calibration_entries(args.core.read_text(), args.ctim), args.timeout_s)
     elif args.command == "grid":
-        delays = settling.delay_schedule(args.max_delay_us)
-        entries = grid_entries(args.core.read_text(), read_codes(args.codes), args.ctim, delays)
+        entries = grid_entries(args.core.read_text(), read_codes(args.codes), args.ctim)
         write_request(args.work, entries, args.timeout_s)
     else:
         collect(args.work, args.out)

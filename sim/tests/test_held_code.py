@@ -1,4 +1,4 @@
-"""Regression cases for the held-code calibration, transient collector and C5 grade."""
+"""Regression cases for the held-code calibration, steady-state bisection and C5 grade."""
 
 import json
 import shutil
@@ -11,50 +11,67 @@ from pathlib import Path
 from unittest import mock
 
 HERE = Path(__file__).resolve().parents[1]
+PILOT = HERE / "held-code/records/20261231-210000-52577ec"
 # Both the period-split and trim-bank benches have a script called analyze.py.
 # Reproduce this CLI's import path without changing the rest of discovery.
-with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", [str(HERE / "held-code"), *sys.path]):
+with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", [str(HERE / "held-code"), str(PILOT), *sys.path]):
     sys.modules.pop("analyze", None)
     sys.modules.pop("make_requests", None)
     import held_code as h
+    import pilot
 
 
-def measured(hz=h.F_TARGET):
-    dt = 1 / hz
-    row = dict(delay_us=4, endtime=12e-6, early_rises=124, late_rises=61, idd=-90e-6)
-    row.update({f"early{i}": 4.01e-6 + i * dt for i in (0, 10, 20)})
-    row.update({f"rise{i}": 8.01e-6 + i * dt for i in range(21)})
-    row.update(intervals(row))
+VDD = {"1.08": 1.08, "1.20": 1.2, "1.32": 1.32}
+
+
+def run(hz=h.F_TARGET, x=-0.3, drift=0.0, count=24):
+    """One bisection run whose node average ends at x + 0.45 and moves by drift."""
+    values = dict(x=x, count=count, early=x + 0.45 - drift, late=x + 0.45, period=20 / hz)
     for i in range(20):
-        row.update({f"lo{i}": 0.0, f"hi{i}": 1.32})
-    return row
+        values.update({f"lo{i}": 0.0, f"hi{i}": 1.32})
+    return values
 
 
-def intervals(row):
-    return {f"dt{n}": row[f"{p}{i+10}"] - row[f"{p}{i}"]
-            for n, (p, i) in enumerate(product(("early", "rise"), (0, 10)))}
+def bracket(hz=h.F_TARGET, half=2e-5):
+    return [run(hz * (1 - half), -0.31, 1e-3), run(hz * (1 + half), -0.30, -1e-3)]
 
 
-def transcript(row, complete=True):
-    header = "HELD_WINDOW {delay_us} {endtime} {early_rises} {late_rises}".format(**row)
-    names = h.FIELDS if complete else h.COMPARED
-    return "\n".join([header, *(f"{k} = {row[k]}" for k in names),
-                      "HELD_DONE" if complete else ""]) + "\n"
+def row(name, runs):
+    vdd = h.parse_id(name)[2]
+    result = h.steady.bound(runs, vdd)
+    return dict(id=name, evidence=json.dumps(runs),
+                **{k: result.get(k, "") for k in h.FIELDS if k != "evidence"})
+
+
+def transcript(runs):
+    text = ""
+    for k, values in enumerate(runs):
+        text += f"STEADY_RUN {k} {values['x']} {values['count']}\n"
+        if values["count"] >= 21:
+            text += "".join(f"{n} = {values[n]!r}\n" for n in h.steady.VALUES)
+    return text + "STEADY_DONE\n"
 
 
 class HeldCodeGrading(unittest.TestCase):
     def setUp(self):
         self.codes = dict.fromkeys(h.core.CORNERS, 61)
-        row = measured()
-        self.grid = [dict(row, id=h.point_id(c, 61, v, t))
+        self.grid = [row(h.point_id(c, 61, v, t), bracket())
                      for c, v, t in product(h.core.CORNERS, h.VDDS, h.TEMPS)]
 
+    def change(self, index, runs):
+        self.grid[index] = row(self.grid[index]["id"], runs)
+
     def test_requires_45_interior_codes_and_1080_unique_points(self):
-        self.assertTrue(h.grade(self.grid, self.codes)["bounds"]["0.012"]["pass"])
+        result = h.grade(self.grid, self.codes)
+        self.assertEqual(result["bounded_points"], 1080)
+        for outcome in result["bounds"].values():
+            self.assertFalse(outcome["pass"])
+            self.assertEqual(outcome["status"], "provisional")
+            self.assertEqual(outcome["failing_points"], 0)
         with self.assertRaisesRegex(ValueError, "45 joint corners"):
             h.grade(self.grid[:24], {h.core.CORNERS[0]: 61})
         for bad in (0, 255, True, 61.5, "61"):
-            codes = self.codes.copy()
+            codes = dict(self.codes, **{})
             codes[h.core.CORNERS[0]] = bad
             with self.assertRaisesRegex(ValueError, "interior"):
                 h.grade(self.grid, codes)
@@ -62,47 +79,130 @@ class HeldCodeGrading(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "1080 distinct"):
                 h.grade(bad_grid, self.codes)
 
-    def test_weak_silent_unsettled_and_frequency_failures_count_once(self):
-        # Both a weak cycle and an out-of-bound frequency at the same point.
-        self.grid[0].update(measured(15e6), hi17=0.80)
-        self.grid[24] = dict(id=self.grid[24]["id"], delay_us=64, endtime=132e-6,
-                             early_rises=0, late_rises=0)
-        self.grid[25] = dict(self.grid[24], id=self.grid[25]["id"], early_rises=8, late_rises=4)
-        self.grid[48].update(delay_us=64, endtime=132e-6, early0=64.1e-6,
-                             early10=64.8e-6, early20=65.5e-6,
-                             rise0=128.1e-6, rise10=128.7e-6, rise20=129.3e-6)
-        self.grid[48].update(intervals(self.grid[48]))
-        self.grid[-1].update(measured(15.7e6))
+    def test_unqualified_straddling_and_missed_points_all_prevent_a_pass(self):
+        weak = bracket(15e6)
+        weak[0]["hi17"] = 0.80
+        self.change(0, weak)
+        self.change(24, [run(count=0)])
+        self.change(25, [run(drift=0.0), run(drift=-1e-3)])
+        self.change(26, [run(count=16)])
+        self.change(48, bracket(h.F_TARGET * 0.975, 1e-4))  # straddles -2.5 %
+        self.change(-1, bracket(15.7e6))
         result = h.grade(self.grid, self.codes)
         wide, tight = (result["bounds"][s] for s in ("0.025", "0.012"))
-        self.assertFalse(wide["pass"])
-        self.assertEqual((wide["failing_points"], tight["failing_points"]), (4, 5))
-        self.assertEqual((wide["corners_with_a_failure"], tight["corners_with_a_failure"]), (3, 4))
-        self.assertEqual({p["reason"] for p in tight["failures"]},
-                         {"swing_below_10_90", "no_oscillation", "insufficient_cycles", "unsettled", "frequency"})
-        self.assertEqual(result["extremes"]["min"]["id"], self.grid[-1]["id"])
-        silent = [dict(self.grid[24], id=r["id"]) for r in self.grid]
-        result = h.grade(silent, self.codes)
-        self.assertIsNone(result["extremes"])
-        self.assertEqual(result["bounds"]["0.025"]["failing_points"], 1080)
+        self.assertEqual((wide["failing_points"], wide["provisional_misses"]), (5, 0))
+        self.assertEqual((tight["failing_points"], tight["provisional_misses"]), (6, 2))
+        self.assertEqual(sorted(p["reason"] for p in wide["failures"]),
+                         ["insufficient_cycles", "interval_straddles_bound", "no_oscillation",
+                          "swing_below_10_90", "unbracketed"])
 
-    def test_rejects_nonfinite_disordered_and_out_of_window_data(self):
-        for edits in (dict(rise1="nan"), dict(lo3="-inf"), dict(rise11=8.1e-6),
-                      dict(early0=1e-7), dict(endtime=6e-6)):
-            with self.subTest(edits=edits), self.assertRaises(ValueError):
-                h.assess(dict(measured(), **edits), 1.2)
+    def test_rows_must_agree_with_their_retained_runs(self):
+        bad = dict(self.grid[0], f_low=h.F_TARGET)
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            h.assess(bad)
+        inverted = [run(16e6, -0.30, 1e-3), run(15.9e6, -0.31, -1e-3)]
+        with self.assertRaises(ValueError):
+            h.steady.bound(inverted, 1.2)
 
-    def test_selection_is_exhaustive_and_breaks_ties_by_code(self):
-        # The two best codes deliberately violate a monotonic-bracket assumption.
-        far, nearest = measured(15e6), measured()
-        rows = [dict(nearest if n in (39, 201) else far, id=h.point_id(c, n, 1.2, 25))
-                for c in h.core.CORNERS for n in reversed(range(256))]
-        self.assertEqual(set(h.select_codes(rows).values()), {39})
-        with self.assertRaisesRegex(ValueError, "11520 distinct"):
-            h.select_codes(rows[1:])
-        rows[0].update(nearest, hi3=0.7)
-        with self.assertRaisesRegex(ValueError, "does not qualify"):
+    def test_selection_is_exhaustive_and_refuses_an_undecided_code(self):
+        rows = [row(h.point_id(c, n, 1.2, 25), bracket(h.F_TARGET + (n - 60.4) * 2e4, 0))
+                for c, n in product(h.core.CORNERS, range(h.core.CODES))]
+        self.assertEqual(set(h.select_codes(rows).values()), {60})
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            h.select_codes(rows[:-1])
+        for n in (60, 61):
+            rows[n] = row(rows[n]["id"], bracket(h.F_TARGET))
+        with self.assertRaisesRegex(ValueError, "not resolved"):
             h.select_codes(rows)
+
+    def test_tie_rule_applies_at_exact_and_touching_distances(self):
+        f = h.F_TARGET
+        self.assertEqual(h.nearest_candidates({60: (f, f), 61: (f, f)}), [60])
+        self.assertEqual(h.nearest_candidates({60: (f + 1, f + 2), 61: (f + 2, f + 3)}), [60])
+        self.assertEqual(h.nearest_candidates({60: (f + 2, f + 3), 61: (f + 1, f + 2)}), [60, 61])
+
+
+class PilotReport(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.work = Path(tmp.name)
+        self.corner = ("ss", "wcs", "typ")
+        self.name = "revised"
+        self.grid = [row(h.point_id(*p), bracket()) for p in h.grid_points({self.corner: 48})]
+        self.write_stage("grid", self.grid)
+        self.cal = [row(h.point_id(self.corner, code, 1.2, 25), bracket(h.F_TARGET + offset, 4e-5))
+                    for code, offset in enumerate((85000, 21000, -23000, -65000), 47)]
+        self.write_stage("cal", self.cal)
+        ranges = mock.patch.object(pilot, "calibration_ranges", return_value={self.corner: range(47, 51)})
+        ranges.start()
+        self.addCleanup(ranges.stop)
+
+    def write_stage(self, stage, rows):
+        stage_dir = self.work / self.name / stage
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        h.write_rows(stage_dir / "rows.csv", rows)
+
+    def test_ambiguous_extreme_reports_held_code_and_rejects_stale_grid(self):
+        result = pilot.summary(self.work, self.name)
+        self.assertEqual(result["status"], "provisional")
+        self.assertEqual(result["corners"]["ss-wcs-typ"]["nearest_candidates"], [48, 49])
+        self.assertEqual(result["min"]["conditional_on_code"], 48)
+        self.cal[2] = row(self.cal[2]["id"], bracket(h.F_TARGET - 5000))
+        self.write_stage("cal", self.cal)
+        with self.assertRaisesRegex(ValueError, "24 distinct"):
+            pilot.summary(self.work, self.name)
+
+    def test_grid_rejects_duplicate_and_wrong_operating_points(self):
+        points = [
+            self.grid[1]["id"],
+            h.point_id(self.corner, 48, 1.09, -40),
+            h.point_id(self.corner, 48, 1.08, -41),
+            h.point_id(("tt", "typ", "typ"), 48, 1.08, -40),
+        ]
+        for point in points:
+            with self.subTest(point=point):
+                self.write_stage("grid", [dict(self.grid[0], id=point), *self.grid[1:]])
+                with self.assertRaisesRegex(ValueError, "24 distinct"):
+                    pilot.summary(self.work, self.name)
+
+    def test_retry_must_replace_a_distinct_unbracketed_point(self):
+        retry = self.grid[0]
+        self.grid[0] = row(retry["id"], [run(drift=0)])
+        self.write_stage("grid", self.grid)
+        self.write_stage("retry", [retry])
+        self.assertEqual(pilot.summary(self.work, self.name)["statuses"], {"converged": 24})
+        for bad in ([retry, retry], [self.grid[1]]):
+            self.write_stage("retry", bad)
+            with self.assertRaisesRegex(ValueError, "distinct unbracketed"):
+                pilot.summary(self.work, self.name)
+
+    def test_retry_only_submits_a_new_lower_start(self):
+        point = self.grid[0]["id"]
+        current = dict(pilot.grid_entries(self.work, self.name))[point]
+        with mock.patch.object(h.steady, "X_LOW", -0.6):
+            original = dict(pilot.grid_entries(self.work, self.name))[point]
+        self.grid[0] = dict(row(point, [run(x=-0.6)]), deck_sha256=h.collector.sha(original.encode()))
+        self.write_stage("grid", self.grid)
+        self.assertEqual(dict(pilot.retry_entries(self.work, self.name)), {point: current})
+        with mock.patch.object(h, "deck", return_value=original):
+            self.assertEqual(list(pilot.retry_entries(self.work, self.name)), [])
+
+        # A template change alone can't justify another run at the same start.
+        for deck in (current + "* older template\n", current):
+            self.grid[0] = dict(row(point, [run(x=-0.9)]), deck_sha256=h.collector.sha(deck.encode()))
+            self.write_stage("grid", self.grid)
+            self.assertEqual(list(pilot.retry_entries(self.work, self.name)), [])
+        with mock.patch.object(sys, "argv", ["pilot.py", "retry", str(self.work), self.name]):
+            pilot.main()
+            retry = self.work / self.name / "retry"
+            self.assertFalse(retry.exists())
+            self.assertEqual(pilot.summary(self.work, self.name)["statuses"]["unbracketed"], 1)
+            # A caller chaining submission to success must not submit an old request.
+            retry.mkdir()
+            (retry / "request.json").write_text(json.dumps({"decks": [{"id": point}]}))
+            with self.assertRaisesRegex(SystemExit, "No eligible decks"):
+                pilot.main()
 
 
 class HeldCodeCollector(unittest.TestCase):
@@ -110,21 +210,23 @@ class HeldCodeCollector(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.w = Path(tmp.name)
-        self.name = "tt-typ-typ-061-1.20-+025"
-        self.unit = self.w / "out" / self.name
+        self.install_unit("tt-typ-typ-061-1.20-+025", b"example\n", transcript(bracket()).encode())
+
+    def install_unit(self, name, deck, stdout, stderr=b""):
+        self.name = name
+        self.unit = self.w / "out" / name
         self.unit.mkdir(parents=True)
-        filename = self.name + ".spice"
-        data = b"example\nforeach delay 4 8 16 32 64\n"
+        filename = name + ".spice"
         for parent in (self.w, self.unit):
-            (parent / filename).write_bytes(data)
-        self.result = dict(id=self.name, status="pass", deck_sha256=h.collector.sha(data),
+            (parent / filename).write_bytes(deck)
+        self.result = dict(id=name, status="pass", deck_sha256=h.collector.sha(deck),
                            timed_out=False, exit_code=0, missing_outputs=[])
         self.write_unit(self.result)
         (self.w / "request.json").write_text(json.dumps({"decks": [{"id": self.name, "deck": filename}]}))
         (self.w / "report.json").write_text(json.dumps(dict(engine="ngspice", status="pass",
                                                              passed=1, unit_count=1, units=[self.result])))
-        (self.unit / "stdout.bin").write_text(transcript(measured()))
-        (self.unit / "stderr.bin").write_bytes(b"")
+        (self.unit / "stdout.bin").write_bytes(stdout)
+        (self.unit / "stderr.bin").write_bytes(stderr)
         self.csv = self.w / "rows.csv"
 
     def write_unit(self, result):
@@ -132,7 +234,7 @@ class HeldCodeCollector(unittest.TestCase):
 
     def test_worker_status_diagnostics_and_executed_deck_are_mandatory(self):
         h.collect(self.w, self.csv)
-        self.assertEqual(h.assess(h.read(self.csv)[0], 1.2), "settled")
+        self.assertEqual(h.assess(h.read(self.csv)[0])[0], "converged")
         for edits in (dict(status="error"), dict(exit_code=1), dict(timed_out=True),
                       dict(missing_outputs=["out"]), dict(deck_sha256="stale")):
             self.write_unit(dict(self.result, **edits))
@@ -151,94 +253,117 @@ class HeldCodeCollector(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             h.collect(self.w, self.csv)
 
-    def test_rejects_truncated_nonfinite_and_prematurely_graded_runs(self):
-        good = transcript(measured())
-        first = measured()
-        first["early20"] += 50e-9
-        first.update(intervals(first))
-        for log in (good.replace("HELD_DONE", ""), good + good,
-                    good.replace("lo11 = 0.0", "lo11 = nan"), good.replace("rise7 =", "rise6 ="),
-                    transcript(first), transcript(first, complete=False),
-                    good.replace("dt2 =", "gone ="),
-                    transcript(dict(measured(), dt2=measured()["dt2"] * 1.001)),
-                    "HELD_WINDOW 4 1.2e-5 0 0\n"):
+    def test_rejects_truncated_nonfinite_and_out_of_sequence_transcripts(self):
+        good = transcript(bracket())
+        for log in (good.replace("STEADY_DONE", ""), good.replace("lo11 = 0.0", "lo11 = nan", 1),
+                    good.replace("late =", "gone =", 1), good.replace("STEADY_RUN 1", "STEADY_RUN 3"),
+                    "STEADY_DONE\n"):
             with self.assertRaises(ValueError):
-                h.read_windows(log)
+                h.make_row(self.name, log)
 
+    def test_all_drift_bounds_must_admit_a_common_equilibrium(self):
+        # The nodes are within 1 mV, where the monotonicity check allows noise.
+        # The final two runs alone form a valid bracket in both cases.
+        last = [run(16e6, -0.3001, 1e-3), run(16e6, -0.3000, -1e-3)]
+        for earlier in (run(16.008e6, -0.3002, 1e-3), run(16e6, -0.3002, -1e-3)):
+            with self.subTest(earlier=earlier["period"]), self.assertRaisesRegex(ValueError, "inverted"):
+                h.make_row(self.name, transcript([earlier, *last]))
 
-    def test_longer_run_must_reach_its_requested_horizon_or_qualify(self):
-        delays = h.settling.delay_schedule(128)
-        log = "".join(f"HELD_WINDOW {d} {(2*d+4)*1e-6} 0 0\n" for d in delays)
-        row = h.read_windows(log, delays)
-        self.assertEqual(h.assess(row, 1.2), "no_oscillation")
-        with self.assertRaises(ValueError):
-            h.read_windows(log.rsplit("HELD_WINDOW ", 1)[0], delays)
-        for invalid in (0, 32, 65):
-            with self.assertRaises(ValueError):
-                h.settling.delay_schedule(invalid)
+    @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
+    def test_collects_generated_slow_endpoint_with_its_off_group(self):
+        # Only the PDK device models and oscillator are replaced. The bench
+        # generates the real bank topology, initial condition and measurements.
+        stand_in = """\
+.subckt rcosc_core vdd vss out vc params: ctim_l=9.5u
+Vvc vc vss 0
+Vout out vss PULSE(0 1.2 5n 1n 1n 50n 108.75n)
+.ends
+.subckt cap_cmim top bottom params: w=1.5u l=1.5u m=1
+Cplate top bottom 1p
+.ends
+.subckt sg13_lv_nmos d g s b params: w=0.5u l=0.13u ng=1 m=1
+Bleak d s I={v(g,s)>0.6 ? v(d,s)/100 : (v(d,s)+0.35)/1e8}
+.ends
+"""
+        corner = ("ss", "wcs", "wcs")
+        code = 255
+        with mock.patch.object(h.core, "model_cards", return_value=""), mock.patch.object(h.core, "PRELOADS", ""):
+            deck = h.deck(stand_in, corner, code)
+        self.assertIn("Foff vc 0 Vsoff 255", deck)
+        self.assertIn(".ic v(vc)=0 v(boff)={x0}", deck)
+        path = self.w / "endpoint.spice"
+        path.write_text(deck)
+        sim = subprocess.run(["ngspice", "-b", path.name], cwd=self.w,
+                             capture_output=True, check=True, timeout=60)
+        self.install_unit(h.point_id(corner, code, 1.2, 25), path.read_bytes(), sim.stdout, sim.stderr)
+        h.collect(self.w, self.csv)
+        collected, = h.read(self.csv)
+        status, interval = h.assess(collected)
+        self.assertEqual(status, "converged")
+        self.assertLess(interval[0], 1 / 108.75e-9)
+        self.assertGreater(interval[1], 1 / 108.75e-9)
 
 
 @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
-class NgspiceWindow(unittest.TestCase):
-    def simulate(self, source):
+class NgspiceBisection(unittest.TestCase):
+    """An ideal oscillator whose frequency follows a slowly leaking node."""
+
+    REST, START, F0 = -0.34, -0.6, 16e6
+
+    def simulate(self, tau, phase_current, step="1n"):
+        deck = ("slow node\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
+                f".param x0={self.START}\n.ic v(boff)={{x0}} v(phase)=0\n"
+                f"Vrest rest 0 {self.REST}\nCb boff 0 1p\nRb boff rest {tau / 1e-12:g}\n"
+                f"Bph 0 phase I={phase_current}\nCph phase 0 1\n"
+                "Bsig out 0 V=min(max(0.6+3*sin(6.283185307179586*v(phase)),0),1.2)\n"
+                "Rout out 0 1k\n.control\n" + h.steady.control(1.2, step) + "quit\n.endc\n.end\n")
         with tempfile.TemporaryDirectory() as tmp:
-            deck = Path(tmp) / "wave.spice"
-            deck.write_text("window regression\nVdd vdd 0 1.2\n" + source +
-                            "\nRload out 0 1k\n.control\n" + h.settling.measurements(1.2, "1n")
-                            + "quit\n.endc\n.end\n")
-            p = subprocess.run(["ngspice", "-b", deck.name], cwd=tmp, text=True,
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
-            self.assertNotIn("error", p.stderr.lower(), p.stderr)
-            return h.read_windows(p.stdout)
-
-    def test_quiet_output_reaches_last_attempt_without_missing_measure_errors(self):
-        row = self.simulate("Vsig out 0 0")
-        self.assertEqual(h.assess(row, 1.2), "no_oscillation")
-        self.assertEqual(row["delay_us"], h.settling.DELAYS_US[-1])
-
-    def test_switch_to_a_new_period_forces_extension_and_checks_a_single_weak_cycle(self):
-        # Earlier and later halves separately agree on the first attempt. Their
-        # periods across the 7 us transition disagree. The later run has one
-        # weak peak at 16.55 us inside the graded window.
-        row = self.simulate("Va a 0 PULSE(0 1.2 1n 1n 1n 20n 50n)\n"
-                            "Vb b 0 PULSE(0 1.2 5n 1n 1n 25n 60n)\n"
-                            "Bsig out 0 V=(time < 7u ? v(a) : v(b)) * "
-                            "(time > 16.53u && time < 16.60u ? 0.8 : 1)")
-        self.assertEqual(row["delay_us"], 8)
-        self.assertAlmostEqual(h.frequency(row) / 1e6, 1 / 0.06, places=7)
-        self.assertEqual(h.assess(row, 1.2), "swing_below_10_90")
-
-
-@unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
-class NgspiceCutoff(unittest.TestCase):
-    def test_deck_and_collector_agree_on_both_sides_of_the_tolerance(self):
-        # The period steps from 62.5 ns at 7 us, between the first two windows.
-        # ngspice stores 625.01249 ns as 625.0125 ns, so the middle case is under
-        # 20 ppm from the printed crossings and over it from the stored values.
-        for period, delay in (("62.50124n", 4), ("62.501249n", 8), ("62.50126n", 8)):
-            deck = ("cutoff\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
-                    "Va a 0 PULSE(0 1.2 1n 1n 1n 20n 62.5n)\n"
-                    f"Vb b 0 PULSE(0 1.2 5n 1n 1n 20n {period})\n"
-                    "Bsig out 0 V=time < 7u ? v(a) : v(b)\nRout out 0 1k\n.control\n"
-                    + h.settling.measurements(1.2, "0.1n", (4, 8)) + "quit\n.endc\n.end\n")
-            with self.subTest(period=period), tempfile.TemporaryDirectory() as tmp:
-                (Path(tmp) / "cut.spice").write_text(deck)
-                p = subprocess.run(["ngspice", "-b", "cut.spice"], cwd=tmp, text=True,
-                                   capture_output=True, check=True, timeout=600)
-                row = h.read_windows(p.stdout, (4, 8))
-                self.assertEqual((row["delay_us"], h.window_status(row)), (delay, "settled"))
-
-
-@unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
-class NgspiceLateWindow(unittest.TestCase):
-    def test_periodic_source_passes_late_in_a_long_transient(self):
-        # ngspice stores a WHEN result to about seven digits. After 64 us that
-        # rounding alone exceeds the settling tolerance.
-        deck = ("late window\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
-                "Vout out 0 PULSE(0 1.2 0 1n 1n 30.25n 62.5137n)\nRout out 0 1k\n.control\n"
-                + h.settling.measurements(1.2, "0.1n", (64,)) + "quit\n.endc\n.end\n")
-        with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "late.spice").write_text(deck)
-            p = subprocess.run(["ngspice", "-b", "late.spice"], cwd=tmp, text=True,
+            (Path(tmp) / "slow.spice").write_text(deck)
+            p = subprocess.run(["ngspice", "-b", "slow.spice"], cwd=tmp, text=True,
                                capture_output=True, check=True, timeout=600)
-        self.assertIn("\nHELD_DONE\n", p.stdout, p.stdout[-2000:])
+        return h.steady.read_runs(p.stdout)
+
+    def bisect(self, tau, gain):
+        runs = self.simulate(tau, f"{self.F0:g}*(1+{gain}*v(boff))")
+        return runs, h.steady.bound(runs, 1.2)
+
+    def test_cumulative_frequency_reversal_rejects_apparent_convergence(self):
+        # Each adjacent drop is under 100 ppm, but the early rising runs already
+        # exceed the final upper bound. At equilibrium the source is 16.008 MHz.
+        current = ("pwl(v(boff), -0.90,16005600, -0.50,16004200, -0.40,16002700,"
+                   " -0.35,16001200, -0.34,16008000, -0.325,16001500,"
+                   " -0.30,16015000, -0.10,16017000)")
+        runs = self.simulate(500e-6, current, "0.5n")
+        with self.assertRaisesRegex(ValueError, "not monotone"):
+            h.steady.bound(runs, 1.2)
+
+    def test_two_agreeing_early_windows_are_not_the_steady_state(self):
+        # tau = 10 ms: windows a few us apart agree far inside 20 ppm while the
+        # node is still 0.25 V, or 2500 ppm, from its rest voltage.
+        runs, result = self.bisect(10e-3, 0.01)
+        steady = self.F0 * (1 + 0.01 * self.REST)
+        release = 20 / runs[0]["period"]
+        self.assertGreater(steady / release - 1, 2e-3)
+        self.assertLessEqual(result["f_low"], steady * (1 + 2e-6))
+        self.assertGreaterEqual(result["f_high"], steady * (1 - 2e-6))
+        self.assertEqual(result["status"], "too_wide")
+
+    def test_converges_and_refuses_a_drift_too_slow_to_resolve(self):
+        _, result = self.bisect(100e-6, 0.02)
+        self.assertEqual(result["status"], "converged")
+        steady = self.F0 * (1 + 0.02 * self.REST)
+        self.assertLessEqual(result["f_low"], steady * (1 + 2e-6))
+        self.assertGreaterEqual(result["f_high"], steady * (1 - 2e-6))
+        _, result = self.bisect(1.0, 0.01)
+        self.assertEqual(result["status"], "unbracketed")
+        self.assertNotIn("f_low", result)
+
+    def test_short_measurement_window_is_distinct_from_silence(self):
+        for frequency, expected in ((4e6, "insufficient_cycles"), (0, "no_oscillation")):
+            with self.subTest(frequency=frequency), mock.patch.object(self, "F0", frequency):
+                _, result = self.bisect(100e-6, 0.02)
+                self.assertEqual(result, {"status": expected})
+
+
+if __name__ == "__main__":
+    unittest.main()
