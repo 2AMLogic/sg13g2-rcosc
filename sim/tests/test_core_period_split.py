@@ -521,8 +521,8 @@ class DesignBuildProducts(unittest.TestCase):
         for line in body:
             self.assertTrue(line.startswith(("X", ".subckt", ".ends")), line)
         self.assertNotIn(".control", netlist)
-        self.assertIn("XXRt drv rtm 0 rppd w=0.5u l=49u", netlist)
-        self.assertIn("XXRtc rtm cap 0 rhigh w=2u l=0.96u", netlist)
+        self.assertIn("XXRt drv rtm 0 rppd w=0.5u l=46.5u", netlist)
+        self.assertIn("XXRtc rtm cap 0 rsil w=0.5u l=37u", netlist)
 
     def test_core_and_enable_bias_have_distinct_subcircuits(self):
         core = (ROOT / "design" / "rcosc_core.spice").read_text()

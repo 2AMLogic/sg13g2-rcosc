@@ -88,10 +88,10 @@ C {devices/lab_pin.sym} 220 170 0 1 {name=pXMd2n_D lab=drv}
 C {devices/lab_pin.sym} 180 200 0 1 {name=pXMd2n_G lab=d1}
 C {devices/lab_pin.sym} 220 230 0 1 {name=pXMd2n_S lab=vss}
 C {devices/lab_pin.sym} 220 200 0 1 {name=pXMd2n_B lab=vss}
-C {sg13g2_pr/rppd.sym} 400 200 0 0 {name=XRt w=0.5u l=49u m=1 b=0 body=0 model=rppd}
+C {sg13g2_pr/rppd.sym} 400 200 0 0 {name=XRt w=0.5u l=46.5u m=1 b=0 body=0 model=rppd}
 C {devices/lab_pin.sym} 400 170 0 1 {name=pXRt_P lab=drv}
 C {devices/lab_pin.sym} 400 230 0 1 {name=pXRt_M lab=rtm}
-C {sg13g2_pr/rhigh.sym} 600 200 0 0 {name=XRtc w=2u l=0.96u m=1 b=0 body=0 model=rhigh}
+C {sg13g2_pr/rsil.sym} 600 200 0 0 {name=XRtc w=0.5u l=37u m=1 b=0 body=0 model=rsil}
 C {devices/lab_pin.sym} 600 170 0 1 {name=pXRtc_P lab=rtm}
 C {devices/lab_pin.sym} 600 230 0 1 {name=pXRtc_M lab=cap}
 C {sg13g2_pr/cap_cmim.sym} 800 200 0 0 {name=XCt w=25.8u l=ctim_l m=1 model=cap_cmim}
