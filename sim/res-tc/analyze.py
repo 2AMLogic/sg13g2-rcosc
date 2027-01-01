@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 RUNS = ("rt", "pair", "joint", "volt", "rc", "mc", "mcoff")
 UNITS = {"rt": 39, "pair": 117, "joint": 26, "volt": 3, "rc": 351,
          "mc": 900, "mcoff": 20}
-VOLTS = (0.01, 0.1, 0.3, 0.6, 0.9, 1.2, 1.32)
+VOLTS = rq.VOLTS
 T = rq.TEMPS
 TYP = (260, 1360)
 
