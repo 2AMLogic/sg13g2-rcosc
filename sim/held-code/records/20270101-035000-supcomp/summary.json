@@ -1,22 +1,36 @@
 {
  "status": "provisional subset",
- "rows": 70,
- "missing": [],
+ "attempted": 155,
+ "measured": 70,
+ "bounded": 70,
+ "invalid": [],
  "not_run": 85,
  "corners": {
   "ss-wcs-typ": {
+   "held_code": 47,
    "calibration_error_pct": -0.7471345367625837,
    "drift_pct": [
     -2.8339132629546793,
     1.8968165528071124
    ],
-   "held_code": 47,
    "nearest_candidates": [
     44,
     45
    ],
+   "nearest_resolved": false,
    "target_bracketed": true,
-   "grid_points": 7,
+   "calibration": {
+    "attempted": 8,
+    "bounded": 8,
+    "invalid": [],
+    "not_run": 0
+   },
+   "grid": {
+    "attempted": 24,
+    "bounded": 7,
+    "invalid": [],
+    "not_run": 17
+   },
    "min": [
     -0.035724948907598586,
     1.08,
@@ -32,17 +46,29 @@
    "outside_1p2": 4
   },
   "ss-bcs-wcs": {
+   "held_code": 93,
    "calibration_error_pct": 0.09040351325717566,
    "drift_pct": [
     -2.7265101179208995,
     1.837255015626038
    ],
-   "held_code": 93,
    "nearest_candidates": [
     93
    ],
+   "nearest_resolved": true,
    "target_bracketed": true,
-   "grid_points": 7,
+   "calibration": {
+    "attempted": 8,
+    "bounded": 8,
+    "invalid": [],
+    "not_run": 0
+   },
+   "grid": {
+    "attempted": 24,
+    "bounded": 7,
+    "invalid": [],
+    "not_run": 17
+   },
    "min": [
     -0.026549051647126953,
     1.08,
@@ -58,17 +84,29 @@
    "outside_1p2": 5
   },
   "fs-wcs-wcs": {
+   "held_code": 34,
    "calibration_error_pct": -3.0417354411703124,
    "drift_pct": [
     -2.497472512098764,
     1.8152723926328163
    ],
-   "held_code": 34,
    "nearest_candidates": [
     30
    ],
+   "nearest_resolved": true,
    "target_bracketed": false,
-   "grid_points": 7,
+   "calibration": {
+    "attempted": 8,
+    "bounded": 8,
+    "invalid": [],
+    "not_run": 0
+   },
+   "grid": {
+    "attempted": 24,
+    "bounded": 7,
+    "invalid": [],
+    "not_run": 17
+   },
    "min": [
     -0.05472838117768419,
     1.08,
@@ -84,17 +122,29 @@
    "outside_1p2": 7
   },
   "sf-typ-typ": {
+   "held_code": 86,
    "calibration_error_pct": -0.8912645654478801,
    "drift_pct": [
     -1.688399199896573,
     1.5849795099789565
    ],
-   "held_code": 86,
    "nearest_candidates": [
     83
    ],
+   "nearest_resolved": true,
    "target_bracketed": true,
-   "grid_points": 7,
+   "calibration": {
+    "attempted": 8,
+    "bounded": 8,
+    "invalid": [],
+    "not_run": 0
+   },
+   "grid": {
+    "attempted": 24,
+    "bounded": 7,
+    "invalid": [],
+    "not_run": 17
+   },
    "min": [
     -0.025783465346380208,
     1.08,
@@ -110,17 +160,29 @@
    "outside_1p2": 3
   },
   "tt-typ-typ": {
+   "held_code": 86,
    "calibration_error_pct": -1.7407603025455076,
    "drift_pct": [
     -2.0047831340187394,
     1.645722395964544
    ],
-   "held_code": 86,
    "nearest_candidates": [
     82
    ],
+   "nearest_resolved": true,
    "target_bracketed": false,
-   "grid_points": 7,
+   "calibration": {
+    "attempted": 8,
+    "bounded": 8,
+    "invalid": [],
+    "not_run": 0
+   },
+   "grid": {
+    "attempted": 24,
+    "bounded": 7,
+    "invalid": [],
+    "not_run": 17
+   },
    "min": [
     -0.03721423586450634,
     1.08,

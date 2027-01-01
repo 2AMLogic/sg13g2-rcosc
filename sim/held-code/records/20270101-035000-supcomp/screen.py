@@ -12,11 +12,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "sim/trim-bank"))
+import collect_core as collector
 import core_campaign as core
 
 BASE = subprocess.run(["git", "show", "9fb587c:design/rcosc_core.spice"], cwd=ROOT, check=True,
                       capture_output=True, text=True).stdout
 CORNERS = [("tt","typ","typ"),("ss","wcs","typ"),("ss","bcs","wcs"),("fs","wcs","wcs"),("sf","typ","typ")]
+# Fields in the per-point echo lines: PT vdd temp f vl vh cx, IDD vdd temp idd.
+LINES = {"PT": 7, "IDD": 4}
 POINTS = [(1.08,-40),(1.32,-40),(1.08,25),(1.32,25),(1.08,125),(1.20,125),(1.32,125),(1.20,-40)]
 
 def sub(t, old, new):
@@ -60,10 +63,6 @@ set num_threads=1
 let cx = {cext:g}
 let half = 0.6
 """
-    for i in range(3):
-        t += "alter cext = $&const.cx\n" + run + """let per = (b-a)/16
-destroy $curplot
-"""  if False else ""
     # secant-free trim: T is close to linear in total capacitance (C_tim 1 pF + cext)
     for i in range(3):
         t += "alter cext = $&cx\n" + run + "let const.cx = const.cx + (62.5n/((b-a)/16) - 1)*(const.cx+0.45e-12)\n"
@@ -83,13 +82,42 @@ setplot const
 """
     return t + "quit\n.endc\n.end\n"
 
-def parse(log):
-    pts = {}
+UNITS = [f"{name}--{'-'.join(corner)}" for name in ("base", "final") for corner in CORNERS]
+
+
+def parse(log, key):
+    """Exactly one echo line per expected supply/temperature point, or refuse the unit."""
+    pts, duplicates = {}, set()
     for l in log.splitlines():
-        if l.startswith("PT ") and len(l.split())==7:
-            _,v,T,f,vl,vh,cx = l.split()
-            pts[(float(v),int(T))] = (float(f),float(vl),float(vh),float(cx))
+        if l.startswith(key + " ") and len(l.split()) == LINES[key]:
+            f = l.split()[1:]
+            point = (float(f[0]), int(f[1]))
+            if point in pts:
+                duplicates.add(point)
+            pts[point] = f[2:]
+    wanted = set(POINTS) | {(1.2, 25)}
+    if duplicates or set(pts) != wanted:
+        raise ValueError(f"{key}: {sorted(wanted - set(pts))} missing, "
+                         f"{sorted(set(pts) - wanted)} unexpected, {sorted(duplicates)} repeated")
     return pts
+
+
+def read_unit(root, name, digest):
+    """Both streams of one completed klt unit, bound to the deck that was executed."""
+    stdout, _ = collector.checked_streams(root, name, digest)
+    log = stdout.decode(errors="replace")
+    idd = parse(log, "IDD")
+    return {point: (*values, idd[point][0]) for point, values in parse(log, "PT").items()}
+
+
+def read_units(directory):
+    """Every unit the generated request expected, read through the shared collector."""
+    root = Path(directory)
+    entries = json.loads((root / "request.json").read_text())["decks"]
+    for entry in entries:
+        name = entry["id"]
+        digest = collector.sha((root / entry["deck"]).read_bytes())
+        yield name, read_unit(root / "out" / name, name, digest)
 
 
 def main():
@@ -108,18 +136,19 @@ def main():
     writer.writerow("variant corner vdd temp f_hz error_pct cext_f idd_a".split())
     found = {}
     for directory in sys.argv[2:]:
-        for log in Path(directory).glob("**/stdout.bin"):
-            found[log.parent.name] = log.read_text(errors="replace")
-    for unit, text in sorted(found.items()):
-        points = parse(text)
-        if len(points) != len(POINTS) + 1:
-            continue
-        idd = {(float(l.split()[1]), int(l.split()[2])): l.split()[3]
-               for l in text.splitlines() if l.startswith("IDD ") and len(l.split()) == 4}
-        f0 = points[(1.2, 25)][0]
-        for (vdd, temp), (f, _, _, cx) in sorted(points.items()):
-            writer.writerow([*unit.split("--"), vdd, temp, f, f"{100 * (f / f0 - 1):.3f}", cx,
-                             idd.get((vdd, temp), "")])
+        for unit, points in read_units(directory):
+            if unit in found:
+                raise ValueError(f"{unit}: read twice")
+            found[unit] = points
+    if set(found) != set(UNITS):
+        raise ValueError(f"units {sorted(set(UNITS) - set(found))} missing, "
+                         f"{sorted(set(found) - set(UNITS))} unexpected")
+    for unit in sorted(found):
+        points = found[unit]
+        f0 = float(points[(1.2, 25)][0])
+        for (vdd, temp), (f, _, _, cx, idd) in sorted(points.items()):
+            writer.writerow([*unit.split("--"), vdd, temp, float(f),
+                             f"{100 * (float(f) / f0 - 1):.3f}", float(cx), idd])
 
 
 if __name__ == "__main__":
