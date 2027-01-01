@@ -752,6 +752,17 @@ class IntegratedTrim(unittest.TestCase):
                 for frequency in endpoints[corner].values():
                     self.assertGreaterEqual(abs(frequency / 16e6 - 1) * 100, 2.1609)
 
+    def test_topup_and_calibration_share_the_measured_bracket_rule(self):
+        pick = self.core.analyze.bracketed_code
+        f = self.core.analyze.F_TARGET
+        self.assertEqual(pick({9: f + 2, 10: f, 11: f - 2}), 10)
+        self.assertEqual(pick({9: f + 2, 10: f + 1, 11: f - 1, 12: f - 2}), 10)  # tie: lower code
+        self.assertEqual(pick({9: f, 10: f, 11: f - 2}), None)  # lower of the tie lacks code 8
+        self.assertEqual(pick({9: f, 10: f - 1, 11: f - 2}), None)  # endpoint-only
+        self.assertEqual(pick({10: f, 11: f - 2}), None)
+        self.assertEqual(pick({9: f - 2, 10: f, 11: f + 2}), None)
+        self.assertEqual(pick({}), None)
+
     def test_nominal_current_multiplicities_include_one_physical_copy(self):
         for code in range(self.core.CODES):
             text = self.core.nominal_bank(code, False)
