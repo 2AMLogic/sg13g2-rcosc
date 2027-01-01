@@ -412,6 +412,36 @@ class RampCampaignGrid(unittest.TestCase):
         self.assertEqual(len(table), 2 + 5)
 
 
+class DeckInputs(unittest.TestCase):
+    def test_edits_during_a_build_do_not_reach_later_decks(self):
+        builder = _load("build_decks_inputs", EXP / "build_decks.py")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bench, out, dut = root / "testbench", root / "out", root / "dut.spice"
+            shutil.copytree(EXP / "testbench", bench)
+            fragment = testbench.load(bench).netlist
+            dut.write_bytes(builder.DUT.read_bytes())
+            pdk = _fake_pdk(root / "pdk")
+            compose = builder.runner.compose_deck
+
+            def compose_then_edit(*args, **kwargs):
+                deck = compose(*args, **kwargs)
+                for path in (dut, fragment):
+                    path.write_text(path.read_text() + "* edited mid-build\n")
+                return deck
+
+            argv = ["build_decks.py", "--points", "tt/27/1.2,ff/27/1.2", "--out", str(out)]
+            with mock.patch.object(builder, "EXP", root), mock.patch.object(builder, "DUT", dut), \
+                    mock.patch.object(builder.pdk_mod, "find_pdk", return_value=pdk), \
+                    mock.patch.object(builder.runner, "compose_deck", compose_then_edit), \
+                    mock.patch.object(sys, "argv", argv):
+                self.assertEqual(builder.main(), 0)
+            decks = sorted((out / "decks" / "base").glob("*.spice"))
+            self.assertEqual(len(decks), 2)
+            for deck in decks:
+                self.assertNotIn("edited mid-build", deck.read_text())
+
+
 class Testbench(unittest.TestCase):
     def test_builder_refuses_drift_before_writing_a_request_or_decks(self):
         with tempfile.TemporaryDirectory() as td:

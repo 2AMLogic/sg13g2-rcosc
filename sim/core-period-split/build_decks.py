@@ -48,10 +48,6 @@ from harness.corners import build_grid, resolve_corners, supply_points  # noqa: 
 DUT = SIM.parent / "design" / "rcosc_core.spice"
 
 
-def _dut_lines(_pdk):
-    return DUT.read_text().splitlines()
-
-
 def _fleet_paths(deck: str, pdk) -> str:
     root = str(pdk.path).rstrip("/")
     variant = pdk.variant
@@ -63,7 +59,7 @@ def _inline_fragment(deck: str, tb) -> str:
     for line in deck.splitlines():
         if line.startswith(".include ") and line.strip().endswith(str(tb.include_path) + '"'):
             lines.append("* ---- testbench (inlined from testbench/%s) ----" % tb.include_path.name)
-            lines.extend(tb.include_path.read_text().splitlines())
+            lines.extend(tb.captured_netlist().decode().splitlines())
         else:
             lines.append(line)
     return "\n".join(lines) + "\n"
@@ -119,13 +115,15 @@ def main() -> int:
         ap.error(str(drift))
     points = parse_points(args.points, tb, pdk)
     out = Path(args.out)
+    # Read once so every deck of this build holds the same DUT text.
+    dut_lines = DUT.read_text().splitlines()
     decks = []
     for variant in args.variants.split(","):
         vtb = _variant_tb(tb, variant, args.cpar_ff)
         vdir = out / "decks" / variant
         vdir.mkdir(parents=True, exist_ok=True)
         for point in points:
-            deck = runner.compose_deck(vtb, pdk, point, num_threads=1, extra_subckts=_dut_lines)
+            deck = runner.compose_deck(vtb, pdk, point, num_threads=1, extra_subckts=lambda _pdk: dut_lines)
             deck = _inline_fragment(deck, vtb)
             if args.fleet_paths:
                 deck = _fleet_paths(deck, pdk)
