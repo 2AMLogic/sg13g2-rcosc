@@ -34,6 +34,22 @@ class Netlist(unittest.TestCase):
         self.assertEqual(h, [[-2.0]] * 4)
 
 
+class InjectionUnits(unittest.TestCase):
+    """The ids and slices are fixed: existing work directories use them."""
+
+    def test_regular_case_is_one_unit_per_node(self):
+        phases = list(range(120))
+        self.assertEqual(list(J.injection_units("tt_27_1p20", 3, phases)),
+                         [("inj__tt_27_1p20__03__0", phases)])
+
+    def test_refined_case_is_four_units_in_phase_order(self):
+        phases = list(range(240))
+        self.assertEqual(
+            list(J.injection_units("fine", 11, phases)),
+            [(f"inj__fine__11__{c}", phases[60 * c:60 * (c + 1)])
+             for c in range(4)])
+
+
 class Spectrum(unittest.TestCase):
     def test_fit_recovers_white_flicker_and_f2(self):
         w, k, c = 1e-23, 8e-17, 2e-41

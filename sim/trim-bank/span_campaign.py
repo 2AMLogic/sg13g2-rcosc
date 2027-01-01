@@ -12,8 +12,6 @@ Schematic stage only: the loads are lumped allowances, not an extraction.
 """
 
 import argparse
-import csv
-import hashlib
 import json
 import re
 from pathlib import Path
@@ -154,21 +152,7 @@ def write(stage, work):
 
 def collect(stage, work):
     """Crossing times per unit, bound to the generator's deck and a passing run."""
-    directory = work / stage
-    report = json.loads((directory / "report.json").read_text())
-    units = {row["id"]: row for row in report["units"]}
-    rows = []
-    for unit, expected in points(stage, work):
-        digest = hashlib.sha256(expected.encode()).hexdigest()
-        collect_core.check_result(units.pop(unit), unit, digest)
-        rows.extend(collect_core.unit_rows(directory / "out" / unit, stage, unit, digest))
-    if units or not rows:
-        raise ValueError(f"{stage}: unexpected or empty coverage")
-    with (work / f"{stage}.csv").open("w") as out:
-        writer = csv.DictWriter(out, rows[0].keys(), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    print(f"{stage}: {len(rows)} measured frequencies")
+    collect_core.collect(work, stage, points)
 
 
 if __name__ == "__main__":

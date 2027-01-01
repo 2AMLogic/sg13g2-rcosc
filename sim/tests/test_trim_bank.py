@@ -163,6 +163,17 @@ class TrimGrader(unittest.TestCase):
             fixture.setUp()
         fixture.put_job("sweep", [])
 
+    def test_frequency_uses_the_period_count_of_the_measured_crossings(self):
+        bank = sys.modules["make_requests"]  # the module the grader imports from
+        for rise_b in (bank.RISE_B, bank.RISE_B + 2):
+            with self.subTest(rise_b=rise_b), mock.patch.object(bank, "RISE_B", rise_b):
+                an = load_script("analyze")
+                rise = {c["name"]: int(re.search(r"RISE=(\d+)", c["spice"]).group(1))
+                        for c in bank.meas_cards(1.2) if c["name"].startswith(("th_", "tl_"))}
+                meas = {name: n / 16e6 for name, n in rise.items()}
+                self.assertAlmostEqual(an.freq({"m": meas}), 16e6, delta=1e-3)
+                self.assertAlmostEqual(an.freq_low({"m": meas}), 16e6, delta=1e-3)
+
     def test_reads_batch_set_members_and_both_kinds_of_row(self):
         self.put("sweep/report.json", [row("tt-typ-typ", 0, 16e6)])
         self.put("cal.report.json", [row("tt-typ-typ", 0, 16e6, sample=3)])
@@ -751,6 +762,17 @@ class IntegratedTrim(unittest.TestCase):
                 self.assertEqual(endpoints[corner].keys(), {0, 255})
                 for frequency in endpoints[corner].values():
                     self.assertGreaterEqual(abs(frequency / 16e6 - 1) * 100, 2.1609)
+
+    def test_topup_and_calibration_share_the_measured_bracket_rule(self):
+        pick = self.core.analyze.bracketed_code
+        f = self.core.analyze.F_TARGET
+        self.assertEqual(pick({9: f + 2, 10: f, 11: f - 2}), 10)
+        self.assertEqual(pick({9: f + 2, 10: f + 1, 11: f - 1, 12: f - 2}), 10)  # tie: lower code
+        self.assertEqual(pick({9: f, 10: f, 11: f - 2}), None)  # lower of the tie lacks code 8
+        self.assertEqual(pick({9: f, 10: f - 1, 11: f - 2}), None)  # endpoint-only
+        self.assertEqual(pick({10: f, 11: f - 2}), None)
+        self.assertEqual(pick({9: f - 2, 10: f, 11: f + 2}), None)
+        self.assertEqual(pick({}), None)
 
     def test_nominal_current_multiplicities_include_one_physical_copy(self):
         for code in range(self.core.CODES):

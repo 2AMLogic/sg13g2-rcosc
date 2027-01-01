@@ -25,12 +25,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from make_requests import BANK, BLOCK, FAST, MOS, PASSIVE, REF_CORNERS, SLOW, TYP, ULP_CODES, sections
+from make_requests import (BANK, BLOCK, FAST, MOS, PASSIVE, REF_CORNERS, RISE_A, RISE_B, SLOW, TYP,
+                           ULP_CODES, sections)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 F_TARGET = 16e6
-PERIODS = 20           # between RISE=10 and RISE=30
+PERIODS = RISE_B - RISE_A
 STEP_LIMIT = 0.005
 CODES = 256
 MC_SAMPLES = 30
@@ -309,15 +310,24 @@ def cmd_sweep(work: Path) -> None:
         print(corner_name(p["corner"]), p["code"])
 
 
+def bracketed_code(fs: dict) -> int | None:
+    """The measured code nearest the target, the lower one on a tie, if both its
+    neighbours are measured and bracket the target (inclusive); otherwise None."""
+    best = min(fs, key=lambda n: (abs(fs[n] - F_TARGET), n), default=None)
+    if (best is None or best - 1 not in fs or best + 1 not in fs
+            or not fs[best - 1] >= F_TARGET >= fs[best + 1]):
+        return None
+    return best
+
+
 def select_calibration(by: dict) -> tuple[list, list]:
-    """Select the nearest measured frequency only with a measured bracket at both neighbours."""
+    """Select each corner's `bracketed_code` and list the corners that have none."""
     cal, unresolved = [], []
     for corner in product(MOS, PASSIVE, PASSIVE):
         name = corner_name(corner)
         fs = by.get(name, {})
-        best = min(fs, key=lambda n: (abs(fs[n] - F_TARGET), n), default=None)
-        if (best is None or best - 1 not in fs or best + 1 not in fs
-                or not fs[best - 1] >= F_TARGET >= fs[best + 1]):
+        best = bracketed_code(fs)
+        if best is None:
             unresolved.append(name)
             continue
         lo, hi = min(fs), max(fs)

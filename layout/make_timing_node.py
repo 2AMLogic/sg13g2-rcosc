@@ -47,7 +47,6 @@ class L:
         self.ly = db.Layout()
         self.ly.dbu = 0.001
         self.top = self.ly.create_cell("timing_node")
-        self.n = 0
 
     def box(self, layer, x0, y0, x1, y1):
         self.top.shapes(self.ly.layer(*layer)).insert(db.Box(int(x0 * 1000), int(y0 * 1000), int(x1 * 1000), int(y1 * 1000)))
@@ -111,11 +110,12 @@ class L:
             self.box(M1, x0 - 0.1, y - 0.1, x0 + w + 0.1, y + 0.4)
             self.label(M1PIN, net, x0 + w / 2, y + 0.15)
 
-    def via_stack(self, x, y, layers, size, pitch):
-        """Vertical via stack: [(via), (metal)] from Metal1 upward; pads on each metal."""
-        half = max(0.45, size * 1.5)
-        for i, (via, metal) in enumerate(layers):
-            self.box(via, x - size / 2, y - size / 2, x + size / 2, y + size / 2)
+    def via_stack(self, x, y):
+        """Metal5-to-Metal1 landing at (x, y): one 0.26 um cut per via layer
+        and a 0.9 um square pad on each metal below Metal5."""
+        cut, half = 0.26, 0.45
+        for via, metal in ((V4, M4), (V3, M3), (V2, M2), (V1, M1)):
+            self.box(via, x - cut / 2, y - cut / 2, x + cut / 2, y + cut / 2)
             self.box(metal, x - half, y - half, x + half, y + half)
 
     def mim(self, x0, y0, s, net_top, net_bot):
@@ -132,14 +132,14 @@ class L:
             yy += 1.0
         # bottom-plate tab below the plate and its via stack down to Metal1
         self.box(M5, x0 + 0.5, y0 - 1.6, x0 + 2.0, y0)
-        self.via_stack(x0 + 1.25, y0 - 1.0, [(V4, M4), (V3, M3), (V2, M2), (V1, M1)], 0.26, 0.5)
+        self.via_stack(x0 + 1.25, y0 - 1.0)
         self.box(M1, x0 + 0.8, y0 - 1.45, x0 + 1.7, y0 - 0.55)
         self.name(net_bot, x0 + 1.25, y0 - 1.0)
         # top-plate strip led down past the plate, TopVia1 to Metal5, stack down to Metal1
         self.box(TM1, tx, y0 - 3.2, tx + 1.0, y0 + 0.5)  # overlaps the plate strip
         self.box(TV1, tx + 0.2, y0 - 2.9, tx + 0.8, y0 - 2.3)
         self.box(M5, tx - 0.4, y0 - 3.4, tx + 1.4, y0 - 1.8)
-        self.via_stack(tx + 0.5, y0 - 2.6, [(V4, M4), (V3, M3), (V2, M2), (V1, M1)], 0.26, 0.5)
+        self.via_stack(tx + 0.5, y0 - 2.6)
         self.box(M1, tx + 0.05, y0 - 3.05, tx + 0.95, y0 - 2.15)
         self.name(net_top, tx + 0.5, y0 - 2.6)
         return (tx + 0.5, y0 - 2.6)  # Metal1 landing of the top plate
