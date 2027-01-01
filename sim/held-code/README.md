@@ -102,7 +102,8 @@ deck's decisions and the collector both use those seven digits, so they agree;
 the rounding moves a 20-cycle period by at most 0.4 ppm.
 
 Collection also repeats the deck's decisions from the retained runs and refuses
-a unit whose start voltages or stop differ. The decks name their models through
+a unit whose start voltages or stop differ, or whose start voltage is not a
+finite number. The decks name their models through
 `$PDK_ROOT`, which the deck hash does not cover, so each unit must carry the
 worker's stamp of the PDK release pinned in [`toolchain.json`](../toolchain.json).
 A unit without a stamp (a local run) is refused as well.
@@ -183,8 +184,18 @@ fit that needs a plate excursion from the mean larger than the supply. Both
 the 95 % drift interval and the net change allowing for **every** constant
 edge offset up to one supply in magnitude must fit inside ±64 µV. The
 [record](records/20270101-123000-qualify/record.md#what-ran) gives the model,
-its limits and a direct plate measurement. Only a settled run orders codes.
-Unresolved runs (`settled` is `null`) and moving runs give only upper bounds.
+its limits and a direct plate measurement. Unresolved runs (`settled` is
+`null`) and moving runs give only upper bounds.
+
+Settled does not mean arrived: a slow plate can move little over 8 µs and still
+have further to go. Two releases order two codes only if both are settled, swing
+through 10 and 90 % of the supply and show no resolved drift. Each then counts as
+an interval (`equilibrium_hz`): its five end readings, widened by the largest
+change the plate's own relaxation still allows (`residual_hz`). Codes whose
+intervals overlap in distance are both reported. The bound assumes that the
+plate's rate relative to its distance from equilibrium does not fall on the way
+in. Bisections and holds without full swing name no code either; their
+frequencies stay in the comparison.
 
 Held runs are accepted only as a repeat of their own bisection: both must be
 present when it has two edges, and each must start at its edge's voltage and
@@ -230,9 +241,11 @@ campaign "$W/revised" design/rcosc_core.spice
 campaign "$W/baseline" "$W/baseline.spice"
 ```
 
-The same request works with `--backend local-parallel --max-workers N` in place
-of the batch flags. Preserve each stage's request, submitted decks, KLT report
-and `out/` directory, including each worker's deck copy, `unit.json`,
-`stdout.bin` and `stderr.bin`. Replay with `collect`, `select` and `grade`.
+The campaign has to run on the batch fleet. `collect` refuses units without a
+worker's PDK stamp, and local runs (`--backend local` or `local-parallel`) have
+none, so they serve only to debug a deck. Preserve each stage's request,
+submitted decks, KLT report and `out/` directory, including each worker's deck
+copy, `unit.json`, `stdout.bin` and `stderr.bin`. Replay with `collect`,
+`select` and `grade`.
 Collection checks both report and unit completion, deck identity and
 diagnostics in both streams.

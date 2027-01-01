@@ -120,12 +120,12 @@
    "release": {
     "distance_khz": {
      "155": [
-      17.6981,
-      17.6981
+      17.6154,
+      17.7758
      ],
      "156": [
-      16.2263,
-      16.2263
+      16.1974,
+      16.257
      ]
     },
     "nearest": [
@@ -188,12 +188,12 @@
    "release": {
     "distance_khz": {
      "52": [
-      24.9171,
-      24.9171
+      24.7326,
+      25.1025
      ],
      "53": [
-      21.8838,
-      21.8838
+      21.7026,
+      22.0655
      ]
     },
     "nearest": [
@@ -209,6 +209,7 @@
    "status": "converged",
    "bisection_runs": 9,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16023920.508535141,
    "raw_high_hz": 16024973.318419427,
    "raw_width_ppm": 65.70239060565974,
@@ -231,6 +232,11 @@
     "node_drift_uncertainty_uv": 44.36347090291712,
     "settled": true,
     "swing": true,
+    "residual_hz": 177.909,
+    "equilibrium_hz": [
+     16024732.589440247,
+     16025102.468919815
+    ],
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 0.0,
     "outside_widened_ppm": 0.0,
@@ -271,6 +277,7 @@
    "status": "converged",
    "bisection_runs": 9,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15977146.289946862,
    "raw_high_hz": 15978065.311939768,
    "raw_width_ppm": 57.52103512279838,
@@ -293,6 +300,11 @@
     "node_drift_uncertainty_uv": 32.23852710850732,
     "settled": true,
     "swing": true,
+    "residual_hz": 163.265,
+    "equilibrium_hz": [
+     15977934.546348253,
+     15978297.417230856
+    ],
     "outside_raw_ppm": 3.184331547556596,
     "worst_end_window_outside_raw_ppm": 4.308424689902779,
     "outside_widened_ppm": 0.0,
@@ -333,6 +345,7 @@
    "status": "converged",
    "bisection_runs": 9,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15863648.7661254,
    "raw_high_hz": 15864693.204596635,
    "raw_width_ppm": 65.8384767988629,
@@ -355,6 +368,11 @@
     "node_drift_uncertainty_uv": 31.515094246567987,
     "settled": true,
     "swing": true,
+    "residual_hz": 40.684,
+    "equilibrium_hz": [
+     15864148.255581973,
+     15864274.551644407
+    ],
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 0.0,
     "outside_widened_ppm": 0.0,
@@ -395,6 +413,7 @@
    "status": "converged",
    "bisection_runs": 2,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16274015.3610431,
    "raw_high_hz": 16274015.3610431,
    "raw_width_ppm": 0.0,
@@ -417,6 +436,8 @@
     "node_drift_uncertainty_uv": 5.878036166042373,
     "settled": true,
     "swing": true,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": -0.72475345680445,
     "worst_end_window_outside_raw_ppm": -1.0367393956656201,
     "outside_widened_ppm": 0.0,
@@ -457,6 +478,7 @@
    "status": "converged",
    "bisection_runs": 9,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15911734.426787723,
    "raw_high_hz": 15913291.656422485,
    "raw_width_ppm": 97.86674368705839,
@@ -470,6 +492,7 @@
    "status": "converged",
    "bisection_runs": 9,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16017388.476930557,
    "raw_high_hz": 16018286.475840818,
    "raw_width_ppm": 56.06400266522371,
@@ -492,6 +515,11 @@
     "node_drift_uncertainty_uv": 50.549514887907804,
     "settled": true,
     "swing": true,
+    "residual_hz": 67.958,
+    "equilibrium_hz": [
+     16017615.396678466,
+     16017775.761847395
+    ],
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 0.0,
     "outside_widened_ppm": 0.0,
@@ -532,6 +560,7 @@
    "status": "converged",
    "bisection_runs": 8,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16073281.304121753,
    "raw_high_hz": 16074663.597477565,
    "raw_width_ppm": 85.9994502464545,
@@ -545,6 +574,7 @@
    "status": "converged",
    "bisection_runs": 2,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15990981.086667119,
    "raw_high_hz": 15990981.086667119,
    "raw_width_ppm": 0.0,
@@ -567,6 +597,8 @@
     "node_drift_uncertainty_uv": 5.442913247255905,
     "settled": true,
     "swing": true,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 0.0999243741084399,
     "worst_end_window_outside_raw_ppm": 0.3559818018139538,
     "outside_widened_ppm": 0.0,
@@ -607,6 +639,7 @@
    "status": "converged",
    "bisection_runs": 12,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16054714.466903206,
    "raw_high_hz": 16056132.238305114,
    "raw_width_ppm": 88.30872731069306,
@@ -620,6 +653,7 @@
    "status": "converged",
    "bisection_runs": 9,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15830311.722583285,
    "raw_high_hz": 15831426.965669552,
    "raw_width_ppm": 70.44984999726722,
@@ -633,6 +667,7 @@
    "status": "converged",
    "bisection_runs": 2,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16240291.350826835,
    "raw_high_hz": 16240291.350826835,
    "raw_width_ppm": 0.0,
@@ -646,6 +681,7 @@
    "status": "converged",
    "bisection_runs": 10,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15878359.066860596,
    "raw_high_hz": 15879165.899173647,
    "raw_width_ppm": 50.813330877197416,
@@ -659,6 +695,7 @@
    "status": "converged",
    "bisection_runs": 9,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15983492.249205021,
    "raw_high_hz": 15984348.126314713,
    "raw_width_ppm": 53.547566223111076,
@@ -681,6 +718,11 @@
     "node_drift_uncertainty_uv": 12.421267789943732,
     "settled": true,
     "swing": true,
+    "residual_hz": 12.312,
+    "equilibrium_hz": [
+     15983742.962333277,
+     15983802.561117517
+    ],
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 0.0,
     "outside_widened_ppm": 0.0,
@@ -721,6 +763,7 @@
    "status": "converged",
    "bisection_runs": 8,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16039109.76525159,
    "raw_high_hz": 16040486.187136332,
    "raw_width_ppm": 85.81660110107414,
@@ -734,6 +777,7 @@
    "status": "converged",
    "bisection_runs": 2,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15957081.832702763,
    "raw_high_hz": 15957081.832702763,
    "raw_width_ppm": 0.0,
@@ -747,6 +791,7 @@
    "status": "converged",
    "bisection_runs": 12,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16020839.908553047,
    "raw_high_hz": 16022392.896311887,
    "raw_width_ppm": 96.9354770226083,
@@ -760,6 +805,7 @@
    "status": "converged",
    "bisection_runs": 6,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15877716.181059947,
    "raw_high_hz": 15879266.758978136,
    "raw_width_ppm": 97.65749056778184,
@@ -782,6 +828,8 @@
     "node_drift_uncertainty_uv": 1149.7640929778113,
     "settled": null,
     "swing": true,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 0.0,
     "worst_end_window_outside_raw_ppm": 12.76525734295042,
     "outside_widened_ppm": 0.0,
@@ -822,6 +870,7 @@
    "status": "converged",
    "bisection_runs": 15,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 16022354.388843315,
    "raw_high_hz": 16023586.719651328,
    "raw_width_ppm": 76.91321625435954,
@@ -844,6 +893,8 @@
     "node_drift_uncertainty_uv": 225.99821550628087,
     "settled": false,
     "swing": true,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 9133.879514083399,
     "worst_end_window_outside_raw_ppm": 9155.91943258698,
     "outside_widened_ppm": 9032.976216461819,
@@ -884,6 +935,7 @@
    "status": "converged",
    "bisection_runs": 9,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15813639.422137989,
    "raw_high_hz": 15814927.393668335,
    "raw_width_ppm": 81.44687607725132,
@@ -906,6 +958,8 @@
     "node_drift_uncertainty_uv": null,
     "settled": false,
     "swing": true,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 3518.7695165259656,
     "worst_end_window_outside_raw_ppm": 4261.152905000953,
     "outside_widened_ppm": 3418.4276737585506,
@@ -946,6 +1000,7 @@
    "status": "converged",
    "bisection_runs": 15,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15835789.200308481,
    "raw_high_hz": 15837306.517605936,
    "raw_width_ppm": 95.81570443151222,
@@ -968,6 +1023,8 @@
     "node_drift_uncertainty_uv": 8.101227081931338,
     "settled": false,
     "swing": true,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 9033.866243038923,
     "worst_end_window_outside_raw_ppm": 9042.295779453147,
     "outside_widened_ppm": 8932.972945744355,
@@ -1008,6 +1065,7 @@
    "status": "too_wide",
    "bisection_runs": 12,
    "deck_agreement": [],
+   "swing": true,
    "raw_low_hz": 15994638.597142238,
    "raw_high_hz": 15996352.831554407,
    "raw_width_ppm": 107.17556397144001,
@@ -1030,6 +1088,8 @@
     "node_drift_uncertainty_uv": 97.25600677394684,
     "settled": false,
     "swing": true,
+    "residual_hz": null,
+    "equilibrium_hz": null,
     "outside_raw_ppm": 7334.118924415822,
     "worst_end_window_outside_raw_ppm": 7350.102409956483,
     "outside_widened_ppm": 7233.3955848573605,

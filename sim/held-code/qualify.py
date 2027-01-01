@@ -51,6 +51,9 @@ EDGE_SLIP_S = 1e-9  # largest slip a window may have and still be the one asked 
 LONGEST_US = 1000
 NODE_SCATTER = 1e-6  # V; the least scatter assumed of an average once slip is removed
 STUDENT_95 = {2: 4.303, 3: 3.182}  # two-sided 95 % factor by degrees of freedom
+# Windows with the plate this far (V) from its end show how it relaxes and what it
+# does to the frequency: far above what slip moves an average.
+RELAXING = 5e-3
 # Node movement over a hold run that counts as the wrong direction: above what the
 # slip does in a run of at most 80 us.
 WRONG_WAY_UV = 100
@@ -179,6 +182,8 @@ def long_runs(log, starts):
     for block in re.split(r"^LONG_RUN ", body, flags=re.MULTILINE)[1:]:
         header, text = block.split("\n", 1)
         side, x = header.split()
+        if not math.isfinite(float(x)):
+            raise ValueError(f"the {side} run has no finite start voltage")
         values = {}
         for name in window_names(len(starts)):
             hits = re.findall(rf"^{name}\s*=\s*(\S+)", text, re.MULTILINE)
@@ -392,6 +397,53 @@ def tail(run, vdd=max(h.VDDS)):
                 node_range_uv=(max(nodes) - min(nodes)) * 1e6, **release_motion(last, vdd))
 
 
+def distance_left(moved, time, drift, span):
+    """Largest distance from equilibrium that the end of a relaxing node allows.
+
+    The node moved at least `moved` over the last `time` and at most `drift` over the
+    last `span` of it. With R left at the end, its mean relative rate over the two is
+    ln(1 + moved/R)/time and ln(1 + drift/R)/span. An exponential has equal rates.
+    The bound holds for any node whose relative rate does not fall on the way in.
+    Infinite if the movement is compatible with a constant rate of change.
+    """
+    if drift / span >= moved / time:
+        return math.inf
+    low, high = 1e-12, 1e3
+    for _ in range(100):
+        left = math.sqrt(low * high)
+        if math.log1p(drift / left) / span >= math.log1p(moved / left) / time:
+            low = left
+        else:
+            high = left
+    return high
+
+
+def residual_hz(windows, vdd):
+    """Bound on how far the frequency is from its equilibrium at the end of a release.
+
+    A small change over the end windows does not bound the change still to come. That
+    takes the drift's upper limit and how fast the node has relaxed. Every window from
+    the bisection's own on that is still RELAXING bounds the distance left and the
+    frequency per volt, and the largest of each count. None if there is no bound: no
+    such window, no usable drift, or a drift resolved at the end.
+    """
+    last = windows[-TAIL_WINDOWS:]
+    end, span = last[-1], last[-1]["start_us"] - last[0]["start_us"]
+    drift, uncertainty = node_drift(last, vdd)
+    if drift is None or abs(drift) > uncertainty:
+        return None
+    left, per_volt = [], []
+    for w in windows[:-TAIL_WINDOWS]:
+        change = abs(w["node"] - end["node"])
+        moved = change - vdd * abs(w["slip"] - end["slip"])
+        if w["start_us"] >= steady.LATE_US and moved >= RELAXING:
+            left.append(distance_left(moved, end["start_us"] - w["start_us"],
+                                      abs(drift) + uncertainty, span))
+            per_volt.append(abs(w["hz"] - end["hz"]) / change)
+    bound = max(left, default=math.inf) * max(per_volt, default=math.inf)
+    return round(bound, 3) if math.isfinite(bound) else None
+
+
 def outside_ppm(hz, interval):
     """How far a frequency lies outside an interval (0 inside), signed by side."""
     low, high = interval
@@ -430,12 +482,15 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
     if raw is None:
         return out
     widened = (result["f_low"], result["f_high"])
-    out.update(raw_low_hz=raw[0], raw_high_hz=raw[1], raw_width_ppm=ppm(raw[1] / raw[0]),
+    out.update(swing=result["swing"],
+               raw_low_hz=raw[0], raw_high_hz=raw[1], raw_width_ppm=ppm(raw[1] / raw[0]),
                low_hz=widened[0], high_hz=widened[1], node_low=result["node_low"],
                node_high=result["node_high"])
     if release:
         end = tail(release, vdd)
         first = late_window(release, late_us)
+        readings = [w["hz"] for w in release["windows"][-TAIL_WINDOWS:]]
+        residual = residual_hz(release["windows"], vdd) if end["settled"] else None
         out["release"] = dict(
             length_us=release["windows"][-1]["start_us"] + LAST_START_US,
             bisection_window_us=late_us, hz_at_bisection_window=first["hz"],
@@ -447,6 +502,9 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             node_drift_uv=end["node_drift_uv"],
             node_drift_uncertainty_uv=end["node_drift_uncertainty_uv"],
             settled=end["settled"], swing=swings(release, vdd),
+            # Where the equilibrium can be: the end readings and the change still to come.
+            residual_hz=residual,
+            equilibrium_hz=None if residual is None else [min(readings) - residual, max(readings) + residual],
             outside_raw_ppm=outside_ppm(end["hz"], raw),
             worst_end_window_outside_raw_ppm=worst_outside_ppm(release["windows"][-TAIL_WINDOWS:], raw),
             outside_widened_ppm=outside_ppm(end["hz"], widened),
@@ -499,27 +557,41 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
     return out
 
 
+def estimated_interval(point, low, high):
+    return (point[low], point[high]) if point["swing"] else None
+
+
+def released_interval(point):
+    """Where the equilibrium can be after a settled release, if what is left is bounded."""
+    release = point.get("release")
+    if not release or not release["settled"] or not release["swing"]:
+        return None
+    return release["equilibrium_hz"]
+
+
 def held_interval(point):
     """The span between the two held ends, if the hold shows that it is a bracket."""
     hold = point.get("hold")
-    if not hold or not hold["consistent"] or hold["crossed_ppm"]:
+    if not hold or not hold["consistent"] or hold["crossed_ppm"] or not hold["swing"]:
         return None
     return hold["below_hz"], hold["above_hz"]
 
 
 def ordering(points, pairs):
-    """Whether each independent measurement keeps the nearest-code order of the estimate."""
+    """Whether each independent measurement keeps the nearest-code order of the estimate.
+
+    Only runs that swing through 10 and 90 % of the supply name a code, as in
+    held_code.assess. Their frequencies stay in the comparison of each point.
+    """
     table = []
     for corner, low_code, high_code in pairs:
         ids = [name_of(corner, code, 1.2, 25) for code in (low_code, high_code)]
         if not all(i in points and "raw_low_hz" in points[i] for i in ids):
             continue
         entry = dict(corner=corner, codes=[low_code, high_code])
-        for label, pick in (("estimate_raw", lambda p: (p["raw_low_hz"], p["raw_high_hz"])),
-                            ("estimate_widened", lambda p: (p["low_hz"], p["high_hz"])),
-                            ("release", lambda p: (p["release"]["hz"],) * 2
-                             if p.get("release", {}).get("settled") else None),
-                            ("hold", held_interval)):
+        for label, pick in (("estimate_raw", lambda p: estimated_interval(p, "raw_low_hz", "raw_high_hz")),
+                            ("estimate_widened", lambda p: estimated_interval(p, "low_hz", "high_hz")),
+                            ("release", released_interval), ("hold", held_interval)):
             intervals = [pick(points[i]) for i in ids]
             if None in intervals:
                 entry[label] = None

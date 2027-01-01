@@ -280,7 +280,9 @@ codes of the previous record's calibration windows). It is not a grade.
 - **Nearest code.** The release run and the held edges agree that code 156 is
   nearest 16 MHz at fs/bcs/bcs and code 53 at ff/wcs/typ (1.20 V, 25 °C; the
   held edges of the first request at fs/bcs/bcs and of the second at
-  ff/wcs/typ, the ones that bracket without crossing). The two codes of each
+  ff/wcs/typ, the ones that bracket without crossing). The release order allows
+  for the change still to come, at most 68 and 178 Hz against the 1.5 and
+  3.0 kHz between the codes' distances. The two codes of each
   pair differ by 92 and 190 ppm in distance, which an interval widened by
   100 ppm each way cannot separate, so `select` still reports both.
 - **Real bank at fs/bcs/bcs**, the corner of the screen's +2.23 % point, with

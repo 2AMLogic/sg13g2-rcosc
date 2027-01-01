@@ -193,6 +193,9 @@ def read_runs(log, starts=(EARLY_US, LATE_US)):
         if int(k) != len(runs):
             raise ValueError("out-of-sequence bisection run")
         run = dict(x=float(x), count=int(count))
+        # A start that is not a number would pass every comparison of the replay.
+        if not math.isfinite(run["x"]):
+            raise ValueError(f"bisection run {k} has no finite start voltage")
         if run["count"] >= WINDOW + 1:
             for name in VALUES:
                 hits = re.findall(rf"^{name} = (\S+)$", text, re.MULTILINE)
@@ -357,6 +360,6 @@ def replay_problems(runs, deck):
         problems.append(f"the deck made {len(runs)} runs; its rules stop after {len(starts)}")
     used = [run["x"] for run in runs[:len(starts)]]
     # A tie in the sixth digit may round either way; two starts are 5e-5 V apart or more.
-    if any(abs(a - b) > 1.5e-6 for a, b in zip(used, starts)):
+    if not all(abs(a - b) <= 1.5e-6 for a, b in zip(used, starts)):
         problems.append(f"start voltages {used} differ from the replayed {starts}")
     return problems
