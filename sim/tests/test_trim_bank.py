@@ -163,6 +163,17 @@ class TrimGrader(unittest.TestCase):
             fixture.setUp()
         fixture.put_job("sweep", [])
 
+    def test_frequency_uses_the_period_count_of_the_measured_crossings(self):
+        bank = sys.modules["make_requests"]  # the module the grader imports from
+        for rise_b in (bank.RISE_B, bank.RISE_B + 2):
+            with self.subTest(rise_b=rise_b), mock.patch.object(bank, "RISE_B", rise_b):
+                an = load_script("analyze")
+                rise = {c["name"]: int(re.search(r"RISE=(\d+)", c["spice"]).group(1))
+                        for c in bank.meas_cards(1.2) if c["name"].startswith(("th_", "tl_"))}
+                meas = {name: n / 16e6 for name, n in rise.items()}
+                self.assertAlmostEqual(an.freq({"m": meas}), 16e6, delta=1e-3)
+                self.assertAlmostEqual(an.freq_low({"m": meas}), 16e6, delta=1e-3)
+
     def test_reads_batch_set_members_and_both_kinds_of_row(self):
         self.put("sweep/report.json", [row("tt-typ-typ", 0, 16e6)])
         self.put("cal.report.json", [row("tt-typ-typ", 0, 16e6, sample=3)])

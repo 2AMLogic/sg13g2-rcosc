@@ -25,12 +25,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from make_requests import BANK, BLOCK, FAST, MOS, PASSIVE, REF_CORNERS, SLOW, TYP, ULP_CODES, sections
+from make_requests import (BANK, BLOCK, FAST, MOS, PASSIVE, REF_CORNERS, RISE_A, RISE_B, SLOW, TYP,
+                           ULP_CODES, sections)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 F_TARGET = 16e6
-PERIODS = 20           # between RISE=10 and RISE=30
+PERIODS = RISE_B - RISE_A
 STEP_LIMIT = 0.005
 CODES = 256
 MC_SAMPLES = 30
