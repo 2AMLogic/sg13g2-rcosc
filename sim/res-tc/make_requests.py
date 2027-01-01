@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 MODELS = "libs.tech/ngspice/models"
 TEMPS = [-40, -25, -10, 0, 15, 25, 40, 55, 70, 85, 100, 115, 125]
 BIAS = 0.6  # V across a resistor, far end and substrate at 0 V
+VOLTS = (0.01, 0.1, 0.3, 0.6, 0.9, 1.2, 1.32)  # sweep points of `volt`, by index
 TYPES = ("rppd", "rhigh", "rsil")
 WIDTHS = (0.5, 1, 2)  # um
 SQUARES = (20, 80)  # drawn l/w
@@ -148,9 +149,8 @@ def pair_runs(sizing) -> None:
             + "B_pair h_pair 0 V=v(s)\nV_pair h_pair p 0\nXpair p 0 0 rtc_pair\n"
             + "V_off o 0 0.6\nB_high h_high o V=v(s)*0.5\nV_high h_high q 0\n"
             + "Xhigh q o 0 rtc_pair\n")
-    points = [0.01, 0.1, 0.3, 0.6, 0.9, 1.2, 1.32]
     vm = []
-    for i, v in enumerate(points):
+    for i, v in enumerate(VOLTS):
         vm.append(meas(f"i_pair_{i}", f".meas dc i_pair_{i} find i(v_pair) at={v}", "A"))
         vm.append(meas(f"i_high_{i}", f".meas dc i_high_{i} find i(v_high) at={v}", "A"))
     write("volt", volt, request("volt.spice", typ, [-40, 25, 125],
