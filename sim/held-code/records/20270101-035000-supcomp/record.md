@@ -106,6 +106,38 @@ is marked `nearest_resolved: false`, as is a corner with more than one candidate
 
 ## Replay
 
+The original ideal-capacitor run logs were not archived. The table round-trip
+test builds synthetic logs from `screen.csv`, so it checks the parser and
+cannot independently confirm the measured values.
+
+**Independent rerun (2027-01-01).** [`screen-rerun.tar.xz`](screen-rerun.tar.xz)
+contains the request, decks, KLT report, raw units, model hashes and
+`rerun.csv` for a second run under the [same screen conditions](#screen-with-an-ideal-capacitor).
+It used `klt sim --backend local-parallel --max-workers 4`, ngspice 47 and
+IHP-Open-PDK 0.3.0 with models compiled using OpenVAF-Reloaded
+`osdi_0.4-153-g2e066436`.
+
+All ten units completed. Compared with `screen.csv`, 75 of 90 frequencies
+matched and 15 differed by 100 Hz. The largest difference in reported error
+was 0.001 percentage point. The baseline minimum moved from −2.994 % to
+−2.995 %. The compensated extrema stayed at −2.531 % and +2.026 %. No point
+changed sides of the proposed ±2.5 % bound. The cause of the small differences
+is unresolved. Nine screen units and six archived real-bank units logged
+resistor-model `vmax` warnings. Their effect has not been established.
+
+Replay the independent rerun without a simulator or Git history.
+
+```sh
+R=sim/held-code/records/20270101-035000-supcomp
+D=$(mktemp -d)
+tar -xJf "$R/screen-rerun.tar.xz" -C "$D"
+python3 "$R/screen.py" table "$D/screen" > "$D/replay.csv"
+cmp "$D/replay.csv" "$D/screen/rerun.csv"
+```
+
+To run new simulations and compare them with the original table, use a
+checkout with commit `9fb587c` available.
+
 ```sh
 R=sim/held-code/records/20270101-035000-supcomp
 python3 $R/screen.py requests /tmp/screen
@@ -127,8 +159,9 @@ cmp "$D/o/points.csv" $R/points.csv && cmp "$D/o/summary.json" $R/summary.json
 
 `confirm.py decks WORK` regenerates the requests from the committed core.
 Both collectors read the expected units from the generated `request.json` and
-take both streams through `collect_core.checked_streams`, so a failed unit, a
-stale deck or an ngspice diagnostic fails the replay instead of dropping rows;
-`screen.py table` additionally requires one frequency and one supply current per
-expected supply/temperature point of every expected unit.
+check both streams with `collect_core.checked_streams`. A failed unit, stale
+deck or recognized ngspice error stops `screen.py table` and appears as an
+invalid point in `confirm.py report`. The collector retains `vmax` warnings
+in the logs and treats them as nonfatal. The screen also requires one frequency
+and one supply current per expected supply/temperature point of every unit.
 `PDK_ROOT` on the executing host must hold IHP-Open-PDK 0.3.0.
