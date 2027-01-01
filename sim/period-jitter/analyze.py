@@ -221,7 +221,7 @@ def corner_jitter(work, meta, label):
     flick = sum(d["flicker"] for d in devices.values())
     alt = sum(d["flicker_1khz"] for d in devices.values())
     var = white + flick
-    return {
+    result = {
         "corner": m["corner"], "period_s": period, "phases": count,
         "step_s": m["step"],
         "sigma_s": math.sqrt(var), "sigma_white_s": math.sqrt(white),
@@ -239,6 +239,7 @@ def corner_jitter(work, meta, label):
         "resistor_4ktr_error": resistor_check(m["corner"], ri, rn),
         "devices": devices,
     }
+    return result, corner_evidence(m, resp, spectra)
 
 
 def injected_sigma(work, m, node, rms, gated):
@@ -340,21 +341,19 @@ def fleet_environment(work, stage):
             "klt": env.get("klt_version"), "jobs": jobs}
 
 
-def write_evidence(path, work, meta):
-    """What the numbers are computed from: responses, fitted spectra and the
-    edge times of the transient-noise runs."""
-    doc = {"injection_nodes": J.injection_nodes(), "corners": {}}
-    for label, m in meta.items():
-        resp = responses(work, meta, label)[0]
-        spectra = noise_results(work, label)[0]
-        doc["corners"][label] = {
-            "period_s": m["period"], "phases": m["phases"],
-            "cap_v": m["cap"], "device_spectrum_index": m["table"],
-            "spectra_w_k_a_residual_upper":
-                [[float(f"{x:.6g}") for x in spectra[i]]
-                 for i in range(len(spectra))],
-            "h_s_per_c": {n: [[float(f"{x:.6g}") for x in row] for row in h]
-                          for n, h in resp.items()}}
+def corner_evidence(m, resp, spectra):
+    """Archive the responses and fits for this corner at six significant digits."""
+    return {
+        "period_s": m["period"], "phases": m["phases"],
+        "cap_v": m["cap"], "device_spectrum_index": m["table"],
+        "spectra_w_k_a_residual_upper":
+            [[float(f"{x:.6g}") for x in spectra[i]] for i in range(len(spectra))],
+        "h_s_per_c": {n: [[float(f"{x:.6g}") for x in row] for row in h]
+                      for n, h in resp.items()}}
+
+
+def write_evidence(path, work, corners):
+    doc = {"injection_nodes": J.injection_nodes(), "corners": corners}
     doc["transient_edges_s"] = {
         name: J.read_edges(J.stdout_of(
             J.stage_dir(work, "validate", f"val__{name}")))
@@ -367,9 +366,9 @@ def main(argv):
     work = Path(argv[0]).resolve()
     limits = json.loads((HERE / "limits.json").read_text())
     meta = json.loads((work / "meta.json").read_text())
-    results = {}
+    results, corners = {}, {}
     for label in meta:
-        results[label] = corner_jitter(work, meta, label)
+        results[label], corners[label] = corner_jitter(work, meta, label)
         print(label, results[label]["sigma_s"], results[label]["jitter_percent"])
     trans = transient_results(work, meta)
     bias_err, bias_n = bias_reconstruction(work)
@@ -418,7 +417,7 @@ def main(argv):
         .splitlines() if "/libs.tech/" in line and len(line.split()) == 2)
     provenance["pdk_version"] = json.loads(
         (HERE.parent / "toolchain.json").read_text())["pdk_version"]
-    write_evidence(out / "evidence.json.gz", work, meta)
+    write_evidence(out / "evidence.json.gz", work, corners)
     doc = {"results": results, "checks": grades, "transient": trans,
            "bias_cell_devices": bias_n, "provenance": provenance}
     (out / "results.json").write_text(json.dumps(doc, indent=1) + "\n")
