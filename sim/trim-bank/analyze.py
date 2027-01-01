@@ -309,15 +309,24 @@ def cmd_sweep(work: Path) -> None:
         print(corner_name(p["corner"]), p["code"])
 
 
+def bracketed_code(fs: dict) -> int | None:
+    """The measured code nearest the target, the lower one on a tie, if both its
+    neighbours are measured and bracket the target (inclusive); otherwise None."""
+    best = min(fs, key=lambda n: (abs(fs[n] - F_TARGET), n), default=None)
+    if (best is None or best - 1 not in fs or best + 1 not in fs
+            or not fs[best - 1] >= F_TARGET >= fs[best + 1]):
+        return None
+    return best
+
+
 def select_calibration(by: dict) -> tuple[list, list]:
-    """Select the nearest measured frequency only with a measured bracket at both neighbours."""
+    """Select each corner's `bracketed_code` and list the corners that have none."""
     cal, unresolved = [], []
     for corner in product(MOS, PASSIVE, PASSIVE):
         name = corner_name(corner)
         fs = by.get(name, {})
-        best = min(fs, key=lambda n: (abs(fs[n] - F_TARGET), n), default=None)
-        if (best is None or best - 1 not in fs or best + 1 not in fs
-                or not fs[best - 1] >= F_TARGET >= fs[best + 1]):
+        best = bracketed_code(fs)
+        if best is None:
             unresolved.append(name)
             continue
         lo, hi = min(fs), max(fs)

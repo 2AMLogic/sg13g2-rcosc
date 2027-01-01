@@ -349,14 +349,8 @@ def stage_points(stage, work):
         prior = frequencies(read_stage(work, "cal")) if stage == "topup" else {}
         for corner in CORNERS:
             fs = prior.get(corner, endpoints[corner])
-            if stage == "topup":
-                best = min(fs, key=lambda n: (abs(fs[n] - analyze.F_TARGET), n))
-                if (
-                    best - 1 in fs
-                    and best + 1 in fs
-                    and fs[best - 1] >= analyze.F_TARGET >= fs[best + 1]
-                ):
-                    continue
+            if stage == "topup" and analyze.bracketed_code(fs) is not None:
+                continue
             a, b = min(fs), max(fs)
             code = round(a + (b - a) * (1 / analyze.F_TARGET - 1 / fs[a]) / (1 / fs[b] - 1 / fs[a]))
             for n in range(max(0, code - 2), min(CODES, code + 3)):
