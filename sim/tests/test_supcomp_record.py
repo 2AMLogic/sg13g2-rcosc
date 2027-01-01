@@ -12,6 +12,7 @@ import io
 import json
 import shutil
 import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -175,15 +176,56 @@ class ScreenTable(unittest.TestCase):
             decks.append({"id": unit, "deck": f"{unit}.spice"})
         (self.work / "request.json").write_text(json.dumps({"decks": decks}))
 
-    def table(self, *directories):
+    def table(self, *directories, stream=None):
         argv = ["screen.py", "table", *(directories or [str(self.work)])]
-        stream = io.StringIO()
+        if stream is None:
+            stream = io.StringIO()
         with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(stream):
             screen.main()
         return stream.getvalue()
 
     def test_round_trips_the_published_table_through_synthetic_units(self):
         self.assertEqual(self.table(), self.published)
+
+    def test_replays_the_archived_screen_byte_for_byte(self):
+        with tarfile.open(RECORD / "screen-rerun.tar.xz") as archive:
+            archive.extractall(self.work, filter="data")
+        rerun = self.work / "screen"
+        self.assertEqual(self.table(str(rerun)).encode(), (rerun / "rerun.csv").read_bytes())
+
+    def test_rejects_invalid_measurements_before_writing_the_table(self):
+        unit = "final--ss-bcs-wcs"
+        log = self.logs[unit]
+        # The cold, low-supply point is the compensated screen's only miss.
+        self.assertIn("PT 1.08 -40 15595100.0 0.4 0.8 6.91875e-13", log)
+        for original, bad in (
+            ("15595100.0", "NaN"), ("15595100.0", "inf"), ("15595100.0", "0"),
+            ("15595100.0", "-1"), ("0.4", "-inf"), ("0.8", "failed"),
+            ("6.91875e-13", "NaN"), ("6.91875e-13", "6.91876e-13"),
+            ("-8.42043E-05", "failed"), ("-8.42043E-05", "NaN"),
+            ("16000000.0", "1e-310"),  # finite reference, overflowing relative error
+        ):
+            with self.subTest(original=original, bad=bad):
+                self.assertIn(original, log)
+                install(self.work, unit, log.replace(original, bad, 1))
+                output = io.StringIO()
+                with self.assertRaisesRegex(ValueError, unit):
+                    self.table(stream=output)
+                self.assertEqual(output.getvalue(), "")
+
+    def test_requires_positive_capacitance_even_when_held(self):
+        unit = "final--ss-bcs-wcs"
+        for cx in ("0", "-6.91875e-13"):
+            with self.subTest(cx=cx):
+                install(self.work, unit, self.logs[unit].replace("6.91875e-13", cx))
+                with self.assertRaisesRegex(ValueError, "positive"):
+                    self.table()
+
+    def test_compares_capacitance_numerically_and_preserves_signed_current_text(self):
+        unit = "final--ss-bcs-wcs"
+        log = self.logs[unit].replace("6.91875e-13", "0.6918750E-12", 1)
+        install(self.work, unit, log.replace("-8.42043E-05", "+8.4204300E-05"))
+        self.assertEqual(self.table(), self.published.replace("-8.42043E-05", "+8.4204300E-05"))
 
     def test_refuses_a_failed_unit_a_stale_deck_and_a_diagnostic(self):
         unit = "final--ss-bcs-wcs"
@@ -212,6 +254,7 @@ class ScreenTable(unittest.TestCase):
             self.table(str(self.work), str(self.work))
         for text, pattern in ((log.replace("PT 1.08 125", "PT 1.08 126", 1), r"PT: .*missing"),
                               (log.replace("IDD 1.2 25", "#", 1), r"IDD: .*missing"),
+                              (log + "PT 1.08 -40 failed\n", "malformed echo"),
                               (log + log.split("\n")[1] + "\n", r"PT: .*repeated")):
             with self.subTest(pattern=pattern):
                 install(self.work, unit, text)

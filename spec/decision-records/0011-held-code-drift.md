@@ -142,5 +142,6 @@ off-state nodes are unchanged.
 A [partial check on the real bank](../../sim/held-code/records/20270101-035000-supcomp/record.md)
 (seven supply/temperature points per corner, codes predicted and several steps
 high at three corners) measures drift of −2.83 / +1.90 % from each corner's own
-1.2 V / 25 °C point. At ss/bcs/wcs code 93 one point is at −2.65 %. **±2.5 % is
-not met.**
+1.2 V / 25 °C point. At ss/bcs/wcs, with code 93 held from the 1.2 V / 25 °C
+calibration check, the provisional error at 1.08 V / −40 °C spans −2.655 %
+to −2.622 % relative to 16 MHz. **±2.5 % is not met.**

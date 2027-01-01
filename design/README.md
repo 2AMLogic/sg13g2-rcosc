@@ -70,7 +70,10 @@ XR  vdd vss vh vl rcosc_refdiv
 XCH vdd vss cap vh nb oh rcosc_cmp_n      high comparator: oh low when cap > vh
 XCL vdd vss cap vl nbp ol rcosc_cmp_p     low comparator:  ol low when cap < vl
 NAND latch: q = nand(ol, qb); qb = nand(oh, q)
-drive: d1 = inv(q); drv = inv(d1); XRt drv cap rppd; XCt cap vss cap_cmim
+drive: d1 = inv(q); drv = inv(d1)
+XRt  drv rtm rppd
+XRtc rtm cap rhigh
+XCt  cap vss cap_cmim
 buffer: o1 = inv(q); out = inv(o1)
 ```
 

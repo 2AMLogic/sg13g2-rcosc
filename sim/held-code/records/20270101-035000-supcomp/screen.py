@@ -7,7 +7,11 @@ The trim bank is replaced by one ideal capacitor, trimmed per corner to 16 MHz
 at 1.2 V / 25 C, so there is no floating node and no settling question.
 Variants are edits of the core at 9fb587c; "final" is the committed netlist.
 """
-import csv, json, subprocess, sys
+import csv
+import json
+import math
+import subprocess
+import sys
 from functools import cache
 from pathlib import Path
 
@@ -19,6 +23,7 @@ import core_campaign as core
 CORNERS = [("tt","typ","typ"),("ss","wcs","typ"),("ss","bcs","wcs"),("fs","wcs","wcs"),("sf","typ","typ")]
 # Fields in the per-point echo lines: PT vdd temp f vl vh cx, IDD vdd temp idd.
 LINES = {"PT": 7, "IDD": 4}
+REFERENCE = (1.2, 25)
 POINTS = [(1.08,-40),(1.32,-40),(1.08,25),(1.32,25),(1.08,125),(1.20,125),(1.32,125),(1.20,-40)]
 
 
@@ -75,7 +80,7 @@ let half = 0.6
     for i in range(3):
         t += "alter cext = $&cx\n" + run + "let const.cx = const.cx + (62.5n/((b-a)/16) - 1)*(const.cx+0.45e-12)\n"
     t += "alter cext = $&const.cx\n"
-    for vdd,temp in [(1.2,25)]+POINTS:
+    for vdd, temp in [REFERENCE, *POINTS]:
         t += f"""set temp={temp}
 alter vdd dc = {vdd}
 let const.half = {vdd/2}
@@ -94,16 +99,31 @@ UNITS = [f"{name}--{'-'.join(corner)}" for name in ("base", "final") for corner 
 
 
 def parse(log, key):
-    """Exactly one echo line per expected supply/temperature point, or refuse the unit."""
+    """Require one valid echo per point, retaining the printed current verbatim."""
     pts, duplicates = {}, set()
-    for l in log.splitlines():
-        if l.startswith(key + " ") and len(l.split()) == LINES[key]:
-            f = l.split()[1:]
-            point = (float(f[0]), int(f[1]))
-            if point in pts:
-                duplicates.add(point)
-            pts[point] = f[2:]
-    wanted = set(POINTS) | {(1.2, 25)}
+    for line in log.splitlines():
+        fields = line.split()
+        if not fields or fields[0] != key:
+            continue
+        if len(fields) != LINES[key]:
+            raise ValueError(f"malformed echo: {line}")
+        try:
+            point = (float(fields[1]), int(fields[2]))
+            values = tuple(map(float, fields[3:]))
+        except ValueError as error:
+            raise ValueError(f"nonnumeric echo: {line}") from error
+        if point in pts:
+            duplicates.add(point)
+        if not all(map(math.isfinite, values)):
+            raise ValueError(f"nonfinite measurement: {line}")
+        if key == "PT":
+            frequency, _, _, cx = values
+            if frequency <= 0 or cx <= 0:
+                raise ValueError(f"expected positive frequency and capacitance: {line}")
+            pts[point] = frequency, cx
+        else:
+            pts[point] = fields[3]
+    wanted = set(POINTS) | {REFERENCE}
     if duplicates or set(pts) != wanted:
         raise ValueError(f"{key}: {sorted(wanted - set(pts))} missing, "
                          f"{sorted(set(pts) - wanted)} unexpected, {sorted(duplicates)} repeated")
@@ -111,11 +131,24 @@ def parse(log, key):
 
 
 def read_unit(root, name, digest):
-    """Both streams of one completed klt unit, bound to the deck that was executed."""
+    """Validate a complete held-capacitance sweep before returning its table rows."""
     stdout, _ = collector.checked_streams(root, name, digest)
     log = stdout.decode(errors="replace")
-    idd = parse(log, "IDD")
-    return {point: (*values, idd[point][0]) for point, values in parse(log, "PT").items()}
+    try:
+        points = parse(log, "PT")
+        idd = parse(log, "IDD")
+    except ValueError as error:
+        raise ValueError(f"{name}: {error}") from error
+    f0, held_cx = points[REFERENCE]
+    rows = {}
+    for point, (frequency, cx) in points.items():
+        if cx != held_cx:
+            raise ValueError(f"{name} {point}: capacitance changed from {held_cx} to {cx}")
+        error_pct = 100 * (frequency / f0 - 1)
+        if not math.isfinite(error_pct):
+            raise ValueError(f"{name} {point}: nonfinite frequency error")
+        rows[point] = frequency, f"{error_pct:.3f}", cx, idd[point]
+    return rows
 
 
 def read_units(directory):
@@ -140,8 +173,6 @@ def main():
             {"engine": "ngspice", "models": {"pdk": "ihp-sg13g2"}, "decks": decks,
              "batch": {"job_timeout_s": 3600}, "options": {"max_workers": 16}}, indent=1))
         return
-    writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow("variant corner vdd temp f_hz error_pct cext_f idd_a".split())
     found = {}
     for directory in sys.argv[2:]:
         for unit, points in read_units(directory):
@@ -151,12 +182,11 @@ def main():
     if set(found) != set(UNITS):
         raise ValueError(f"units {sorted(set(UNITS) - set(found))} missing, "
                          f"{sorted(set(found) - set(UNITS))} unexpected")
-    for unit in sorted(found):
-        points = found[unit]
-        f0 = float(points[(1.2, 25)][0])
-        for (vdd, temp), (f, _, _, cx, idd) in sorted(points.items()):
-            writer.writerow([*unit.split("--"), vdd, temp, float(f),
-                             f"{100 * (float(f) / f0 - 1):.3f}", float(cx), idd])
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow("variant corner vdd temp f_hz error_pct cext_f idd_a".split())
+    for unit, points in sorted(found.items()):
+        for point, values in sorted(points.items()):
+            writer.writerow([*unit.split("--"), *point, *values])
 
 
 if __name__ == "__main__":

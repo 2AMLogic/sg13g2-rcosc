@@ -67,9 +67,10 @@ The predictions were poor, so the errors are **not** a held-code grade:
 | tt/typ/typ | 86 | 82, target not bracketed | −1.74 % | −2.00 / +1.65 % | not meaningful |
 | fs/wcs/wcs | 34 | 30, target not bracketed | −3.04 % | −2.50 / +1.82 % | not meaningful |
 
-Drift uses interval midpoints. It was measured at the code run, not at the
-nearest code. Each row's errors are the outer edges of the measured intervals,
-not single frequencies.
+Calibration error compares the 1.20 V / 25 °C interval midpoint with 16 MHz.
+Drift compares each grid point's midpoint with that calibration midpoint at
+the same held code. The last column counts a miss only if both interval edges
+are below 15.6 MHz or both are above 16.4 MHz (±2.5 % of 16 MHz).
 
 `summary.json` accounts for all 155 attempted points: per corner, 8 calibration
 candidates and 24 grid points, each counted as bounded, invalid (with its id and
@@ -79,9 +80,8 @@ is marked `nearest_resolved: false`, as is a corner with more than one candidate
 
 - **±2.5 % is not met.** At ss/bcs/wcs, with code 93 held from the
   1.20 V / 25 °C calibration check, the 1.08 V / −40 °C result is a provisional
-  `too_wide` interval spanning **−2.655 % to −2.622 %** of 16 MHz. Both edges
-  are outside ±2.5 %; −2.65 % is only that interval's lower edge, and the table
-  above reports lower edges. At ss/wcs/typ the drift alone reaches −2.83 %.
+  `too_wide` interval spanning **−2.655 % to −2.622 %** relative to 16 MHz.
+  Both edges fall below −2.5 %. At ss/wcs/typ the drift alone reaches −2.83 %.
 - For orientation, the [pilot](../20261231-210000-52577ec/record.md) on the
   previous core had, at these corners and over 24 points each, worst points of
   −3.08 % (calibration error +0.13 %) and +2.97 % (+0.07 %). The seven points
@@ -162,6 +162,8 @@ Both collectors read the expected units from the generated `request.json` and
 check both streams with `collect_core.checked_streams`. A failed unit, stale
 deck or recognized ngspice error stops `screen.py table` and appears as an
 invalid point in `confirm.py report`. The collector retains `vmax` warnings
-in the logs and treats them as nonfatal. The screen also requires one frequency
-and one supply current per expected supply/temperature point of every unit.
+in the logs and treats them as nonfatal. The screen requires one frequency
+and one signed supply current per expected supply/temperature point. All
+measurements must be finite. Frequency and capacitance must be positive, and
+each unit must hold its 1.20 V / 25 °C capacitance throughout the sweep.
 `PDK_ROOT` on the executing host must hold IHP-Open-PDK 0.3.0.
