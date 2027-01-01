@@ -43,12 +43,12 @@ Older records: [partial campaign](records/20261231-194000-d8bbecd/record.md),
 ## Steady-state measurement
 
 The measurement assumes one slow state, the floating bottom-plate voltage
-(`boff` in the reduced bank). `steady.py` starts it on both sides of its
-equilibrium with `.ic v(vc)=0 v(boff)={x0}` and bisects `x0` inside one deck
-using `alterparam` and `reset`. Each 9.5 µs transient (maximum step 0.1 ns) gives:
-
-- the average of `boff` over 16 cycles, from 3.5 µs and from 6 µs;
-- 20 cycles from 6 µs, with each cycle's extrema.
+(`boff` in the reduced bank). `steady.py` tries two initial voltages
+with `.ic v(vc)=0 v(boff)={x0}`. If they show opposite drift, the deck
+bisects `x0` using `alterparam` and `reset`. Each 9.5 µs transient (maximum
+step 0.1 ns) measures the average of `boff` over 16 cycles from 3.5 µs
+and again from 6 µs. It also measures 20 cycles from 6 µs and records
+each cycle's extrema.
 
 The late window has room for 21 rises even at 6 MHz, below the slowest
 endpoint of 9.20 MHz in the [same-bank screen](../trim-bank/records/20261231-143026-ce60f8e/record.md).
@@ -59,25 +59,22 @@ between the two under that model. Both ends are widened by 100 ppm.
 A change below 20 µV leaves the interval unchanged and the search continues
 on both sides of that initial voltage.
 
-**Two starts that meet.** Hot, at fast corners, the node reaches its
-equilibrium before the first averaging window, so a run can show less than
-20 µV of drift and cannot be classified by it. The deck therefore makes a
-second run, from the upper start, unless the first one fell. (A falling lower
-start puts the equilibrium below the range searched: the deck repeats that
-start and the point is `unbracketed`.) If the two runs, which start
-0.8 V apart, end with node averages within 20 µV of each other, the lower
-start is not still falling and the upper one not still rising, both have
-arrived and the interval is the span of their two frequencies. A lower
-frequency from the upper start by more than 100 ppm is refused, as it is for a
-rising and a falling run. Decks
-generated before the qualification record stopped after a first run that did
-not rise and reported such a point `unbracketed`.
+**Two starts that meet.** The deck tries the upper start even if the lower
+start's drift is too small to classify. If the lower start falls, the deck
+repeats that start and the point is `unbracketed`. The two outer starts are
+0.8 V apart. They can end within 20 µV of one another while both are still
+approaching equilibrium from the same side. Without a resolved rise and fall,
+the collector records this agreement as `starts_met` when the lower start
+does not fall and the upper start does not rise beyond the drift floor.
+The qualification report keeps the individual frequencies in `start_readings`
+and any release measurements. Selection and grading have no interval to use.
 
 | Status | Meaning |
 |---|---|
 | `converged` | raw interval width at most 100 ppm |
 | `too_wide` | bounded, but wider than 100 ppm (slow cold corners) |
-| `unbracketed` | neither a bracket nor two starts that met; no frequency |
+| `starts_met` | close final averages without a demonstrated bracket, no interval |
+| `unbracketed` | no bracket and no agreement of the two outer starts |
 | `insufficient_cycles` | 1–20 rises in the late window; no frequency |
 | `no_oscillation` | no rises in the late window; no frequency |
 | `mistimed_windows` | a plate average was not taken at its intended time; no frequency |
@@ -114,7 +111,9 @@ a unit whose start voltages or stop differ, or whose start voltage is not a
 finite number. The decks name their models through
 `$PDK_ROOT`, which the deck hash does not cover, so each unit must carry the
 worker's stamp of the PDK release pinned in [`toolchain.json`](../toolchain.json).
-A unit without a stamp (a local run) is refused as well.
+A unit without a stamp (a local run) is refused as well. The submitted deck
+title and every ngspice `Circuit:` line must identify the requested corner,
+code, supply and temperature. A missing or conflicting title fails that unit.
 
 **What has been checked.** The
 [qualification record](records/20270101-123000-qualify/record.md) compares the
@@ -124,7 +123,7 @@ on the present core.
 - Seven transients from the release, with no initial condition on the plates,
   settled within 30 to 240 µs (fs/bcs/bcs at 25 and 125 °C over the supply
   range, ff/wcs/typ at 1.20 V / 25 °C). The mean of each run's five end windows
-  is within 3.2 ppm of the raw interval, the worst single one within 4.3 ppm.
+  is within 3.2 ppm of the original raw interval, the worst single one within 4.3 ppm.
   None of the ss or sf releases demonstrated settlement. They ran for 30 µs
   at 125 °C and 240 µs at 25 and −40 °C.
 - Holding the two bracket edges found the earlier windows (1 and 3.5 µs) wrong
@@ -137,8 +136,9 @@ on the present core.
   all close from both sides when the edges are held for 20 to 80 µs, from −40
   to 125 °C. The held runs cross by at most 3.8 ppm in the mean of their end
   windows, and by up to 16.5 ppm in a single window; why is not known. The
-  seven settled release runs end within 0.1 ppm of the raw interval in the
-  mean, 0.4 ppm in any end window. At −40 °C and at the ss
+  five settled releases with a bracket have all five end windows inside
+  their raw intervals. The two settled releases at fs/bcs/bcs code 155,
+  125 °C, 1.08 and 1.32 V have `starts_met` bisections. At −40 °C and at the ss
   and sf corners this hold is the only check, and it tests the one-slow-state
   model for consistency; it is not an independent frequency.
 - At fs/bcs/bcs, 1.20 V and 25 °C, the release frequencies of codes 155 and
@@ -172,10 +172,12 @@ transient from the release with only `v(vc)=0` set, the bisection deck followed
 by long transients from its two final bracket edges, and the plain bisection.
 Its report compares each estimate with the runs that did not use it, replays
 the deck's start voltages and stop from what the collector read, and lists
-units the fleet did not return. A release or hold with any window not taken at
-its intended time fails as a unit. Runs beyond 1 ms are not generated: the
-edges passed to the plate averages would be cut to steps of 10 ns, which allows
-a correction of millivolts against the 64 µV limit for settlement.
+units the fleet did not return. A release or hold with a missing or mistimed
+window fails as a unit. Plan 18.5 to 1,000 µs for each release and hold.
+The shortest run includes the 6 µs reading and five end windows 2 µs apart,
+starting at 8 µs. Beyond 1 ms the edges passed to the plate averages would
+be cut to steps of 10 ns, which allows a correction of millivolts against
+the 64 µV limit for settlement.
 
 ```sh
 R=sim/held-code/records/20270101-123000-qualify

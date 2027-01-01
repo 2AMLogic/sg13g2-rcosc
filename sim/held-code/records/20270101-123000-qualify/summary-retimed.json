@@ -18,11 +18,12 @@
  "release": {
   "run": 12,
   "settled": 7,
+  "settled_with_interval": 5,
   "inconclusive": [
    "sf-typ-typ-083-1.32-+125"
   ],
-  "worst_outside_raw_ppm": 0.0999243741084399,
-  "worst_end_window_outside_raw_ppm": 0.3559818018139538,
+  "worst_outside_raw_ppm": 0.0,
+  "worst_end_window_outside_raw_ppm": 0.0,
   "worst_outside_widened_ppm": 0.0,
   "worst_tail_spread_ppm": 2.8320428233641337,
   "worst_node_range_uv": 299.91461490899707,
@@ -328,22 +329,27 @@
   },
   "fs-bcs-bcs-155-1.08-+125": {
    "id": "fs-bcs-bcs-155-1.08-+125",
-   "status": "converged",
+   "status": "starts_met",
    "bisection_runs": 2,
    "deck_agreement": [],
    "swing": true,
-   "raw_low_hz": 16274002.118875075,
-   "raw_high_hz": 16274015.3610431,
-   "raw_width_ppm": 0.813700768098613,
-   "low_hz": 16272374.718663188,
-   "high_hz": 16275642.762579203,
-   "node_low": 0.1313645,
-   "node_high": 0.1313636,
+   "start_readings": [
+    {
+     "x": -0.9,
+     "node": 0.1313645,
+     "hz": 16274015.3610431
+    },
+    {
+     "x": -0.1,
+     "node": 0.1313636,
+     "hz": 16274002.118875075
+    }
+   ],
    "release": {
     "length_us": 30.0,
     "bisection_window_us": 6.0,
     "hz_at_bisection_window": 16274014.431615256,
-    "early_reading_above_raw_ppm": -0.05711115680373524,
+    "early_reading_above_raw_ppm": null,
     "hz": 16274003.56640276,
     "tail_spread_ppm": 0.6083324441963356,
     "node": 0.1313531887337591,
@@ -357,10 +363,10 @@
     "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
-    "outside_raw_ppm": 0.0,
-    "worst_end_window_outside_raw_ppm": -0.22303844615656487,
-    "outside_widened_ppm": 0.0,
-    "consistent": true
+    "outside_raw_ppm": null,
+    "worst_end_window_outside_raw_ppm": null,
+    "outside_widened_ppm": null,
+    "consistent": null
    }
   },
   "fs-bcs-bcs-155-1.20-+025": {
@@ -431,22 +437,27 @@
   },
   "fs-bcs-bcs-155-1.32-+125": {
    "id": "fs-bcs-bcs-155-1.32-+125",
-   "status": "converged",
+   "status": "starts_met",
    "bisection_runs": 2,
    "deck_agreement": [],
    "swing": true,
-   "raw_low_hz": 15990981.086667119,
-   "raw_high_hz": 15990981.086667119,
-   "raw_width_ppm": 0.0,
-   "low_hz": 15989381.988558453,
-   "high_hz": 15992580.184775785,
-   "node_low": 0.1779466,
-   "node_high": 0.1779464,
+   "start_readings": [
+    {
+     "x": -0.9,
+     "node": 0.1779466,
+     "hz": 15990981.086667119
+    },
+    {
+     "x": -0.1,
+     "node": 0.1779464,
+     "hz": 15990981.086667119
+    }
+   ],
    "release": {
     "length_us": 30.0,
     "bisection_window_us": 6.0,
     "hz_at_bisection_window": 15990987.221726919,
-    "early_reading_above_raw_ppm": 0.38365749843727315,
+    "early_reading_above_raw_ppm": null,
     "hz": 15990982.684555894,
     "tail_spread_ppm": 0.3734111704289944,
     "node": 0.1779338268033352,
@@ -460,10 +471,10 @@
     "max_hz_per_v": null,
     "residual_hz": null,
     "equilibrium_hz": null,
-    "outside_raw_ppm": 0.0999243741084399,
-    "worst_end_window_outside_raw_ppm": 0.3559818018139538,
-    "outside_widened_ppm": 0.0,
-    "consistent": true
+    "outside_raw_ppm": null,
+    "worst_end_window_outside_raw_ppm": null,
+    "outside_widened_ppm": null,
+    "consistent": null
    }
   },
   "fs-bcs-bcs-156-1.20-+025": {

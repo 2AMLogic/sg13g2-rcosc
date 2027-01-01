@@ -36,8 +36,12 @@ def parse_id(name):
     return (m[1], m[2], m[3]), int(m[4]), float(m[5]), int(m[6])
 
 
+def point_title(corner, code, vdd, temp):
+    return f"* Held-code point {'/'.join(corner)}, code {code}, {vdd:g} V, {temp} C"
+
+
 def bench(core_text, corner, code, vdd, temp, ctim):
-    return f"""* Held-code point {"/".join(corner)}, code {code}, {vdd:g} V, {temp} C
+    return f"""{point_title(corner, code, vdd, temp)}
 .temp {temp}
 .option reltol=1e-4 abstol=1e-12 vntol=1e-8 chgtol=1e-15
 {core.model_cards(corner, False)}
@@ -117,8 +121,15 @@ def make_row(name, log, deck):
                 **{key: result.get(key, "") for key in FIELDS if key != "evidence"})
 
 
+def unit_streams(directory, unit, digest):
+    """All held-code units, including releases, must report the requested point."""
+    name = unit.removeprefix("hold-").removeprefix("rel-")
+    return collector.checked_streams(directory, unit, digest, stamped=True,
+                                     expected_title=point_title(*parse_id(name)))
+
+
 def unit_row(directory, name, digest):
-    stdout, stderr = collector.checked_streams(directory, name, digest, stamped=True)
+    stdout, stderr = unit_streams(directory, name, digest)
     row = make_row(name, stdout.decode(errors="replace"), (directory / f"{name}.spice").read_text())
     return dict(row, deck_sha256=digest, stdout_sha256=collector.sha(stdout),
                 stderr_sha256=collector.sha(stderr))

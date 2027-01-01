@@ -101,6 +101,16 @@ class Decks(unittest.TestCase):
                 self.assertEqual({round(b - a, 9) for a, b in zip(tail, tail[1:])},
                                  {qualify.TAIL_SPACING_US})
 
+    def test_release_and_hold_require_room_for_the_bisection_window(self):
+        # At 18 us the old schedule jumped from 3.5 us straight to 7.5 us.
+        for release, hold in ((18, 20), (20, 18)):
+            plan = dict(PLAN, points=[("fs-bcs-bcs", 155, 1.08, 125, release, hold)], limiting=[])
+            with self.subTest(release=release, hold=hold), self.assertRaisesRegex(ValueError, "6 us"):
+                list(qualify.entries(h.BASE_CORE.read_text(), plan))
+        starts = qualify.window_starts(18.5)
+        self.assertEqual(starts[-6:], [6, 8, 10, 12, 14, 16])
+        self.assertRaisesRegex(ValueError, "finite run length", qualify.window_starts, math.nan)
+
     def test_units_cover_each_point_from_release_and_from_both_edges(self):
         names = [name for name, _ in qualify.entries("", PLAN, names_only=True)]
         self.assertEqual(len(names), len(set(names)))
@@ -196,7 +206,7 @@ class DeckRules(Workspace):
 
 
 class HotPoints(unittest.TestCase):
-    """Hot, both sides reach the equilibrium before the late window."""
+    """Close final plate averages can occur with or without a bracket."""
 
     def runs(self, rising, falling):
         out = []
@@ -216,7 +226,7 @@ class HotPoints(unittest.TestCase):
                 self.assertLessEqual(result["f_low"], result["f_high"])
                 self.assertLess(result["f_high"] / result["f_low"] - 1, 2.5e-4)
 
-    def test_a_settled_node_without_resolvable_drift_has_a_frequency(self):
+    def test_one_or_two_unresolved_drifts_leave_no_bracket(self):
         # ff/wcs/bcs code 52 at 1.32 V, 125 C: the first run moves 18.6 uV, under the
         # floor. The earlier deck stopped there and the point had no frequency.
         first = (0.1807476, 0.1807662, 1.197105e-06)
@@ -224,9 +234,9 @@ class HotPoints(unittest.TestCase):
         for second in ((0.1815, 0.1807601, 1.197131e-06), (0.1807650, 0.1807655, 1.197105e-06)):
             with self.subTest(second=second):
                 result = h.steady.bound(self.runs(first, second), 1.32)
-                self.assertEqual(result["status"], "converged")
-                self.assertLessEqual(result["f_low"], 20 / 1.197131e-06)
-                self.assertGreaterEqual(result["f_high"], 20 / 1.197105e-06)
+                self.assertEqual(result["status"], "starts_met")
+                self.assertNotIn("f_low", result)
+                self.assertNotIn("f_high", result)
 
     def test_two_starts_that_do_not_meet_have_no_frequency(self):
         first = (0.1807476, 0.1807662, 1.197105e-06)
@@ -257,6 +267,10 @@ class HotPoints(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "inverted"):
                     h.steady.bound(runs(16.010e6, 16.000e6), 1.2)
                 within = h.steady.bound(runs(16.0008e6, 16.000e6), 1.2)  # 50 ppm
+                if drift < h.steady.DRIFT_FLOOR:
+                    self.assertEqual(within["status"], "starts_met")
+                    self.assertNotIn("f_low", within)
+                    continue
                 self.assertEqual(within["status"], "converged")
                 self.assertLess(within["f_low"], within["f_high"])
                 self.assertEqual(h.steady.bound(runs(16.000e6, 16.010e6), 1.2)["status"], "too_wide")
@@ -363,8 +377,8 @@ class WindowTiming(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
-class DelayedOscillation(unittest.TestCase):
-    """A slowly relaxing oscillator whose output appears only after the windows open."""
+class SyntheticOscillator(unittest.TestCase):
+    """Exercise the actual deck and measurement cards on known transients."""
 
     HEAD = ("late start\n.option reltol=1e-4 abstol=1e-12 vntol=1e-8 chgtol=1e-15\n{cards}"
             ".save v(out) v(boff)\n.control\n")
@@ -375,6 +389,57 @@ class DelayedOscillation(unittest.TestCase):
                 self.HEAD.format(cards=cards) + control + "quit\n.endc\n.end\n")
             return subprocess.run(["ngspice", "-b", "late.spice"], cwd=tmp, text=True,
                                   capture_output=True, check=True, timeout=300).stdout
+
+    def test_two_starts_meeting_below_equilibrium_cannot_select_the_wrong_code(self):
+        # The clamp brings both starts to 0.18 V. Leakage needs 10 ms per
+        # time constant for the remaining 40 mV, worth 16 kHz in both runs.
+        corner = "ff-wcs-typ"
+        points, observations, rows = {}, {}, []
+        for code, rest_hz in ((52, 16016000), (53, 16000000)):
+            name = qualify.name_of(corner, code, 1.2, 25)
+            cards = f""".param x0=-0.9
+.ic v(boff)={{x0}} v(phase)=0
+Cb boff 0 1p
+Vref ref 0 0.22
+Rleak ref boff 10G
+Bclip 0 boff I=max(0,(0.18-v(boff))/100k)
+Bph 0 phase I={rest_hz}+400k*(v(boff)-0.22)
+Cph phase 0 1
+Bout out 0 V=0.6+0.6*sin(6.283185307179586*v(phase))
+"""
+            control = h.steady.control(1.2) + qualify.hold_block(1.2, 20)
+            log = self.ngspice(cards, control)
+            self.assertEqual(qualify.deck_agreement(log, control), [])
+            self.assertEqual(qualify.long_runs(log, qualify.window_starts(20)), [])
+            row = h.make_row(name, log, control)
+            rows.append(row)
+            runs = json.loads(row["evidence"])
+            self.assertEqual(len(runs), 2)
+            self.assertTrue(h.steady.swings(runs, 1.2))
+            for r in runs:
+                self.assertAlmostEqual(r["late"] - r["early"], 10e-6, delta=1e-6)
+                self.assertAlmostEqual(r["late"], 0.18002, delta=1e-6)
+            readings = [h.steady.WINDOW / r["period"] for r in runs]
+            observations[code] = (min(readings) * (1 - h.steady.MARGIN),
+                                  max(readings) * (1 + h.steady.MARGIN))
+            # Release the plate with no initial voltage. Even the shortest
+            # allowed run now measures both the 6 us reading and the tail.
+            starts = qualify.window_starts(18.5)
+            control = ("set numdgt=15\nset measureprec=15\ntran 0.1n 18.5u 0 0.1n\necho LONG_RUN release 0\n"
+                       + qualify.window_cards(starts, 1.2) + "echo LONG_DONE\n")
+            released = self.ngspice(cards.replace("v(boff)={x0} ", ""), control)
+            release, = qualify.long_runs(released, starts)
+            points[name] = qualify.compare(name, 1.2, runs, release, [])
+            self.assertAlmostEqual(points[name]["release"]["hz"], rest_hz, delta=1)
+            self.assertEqual(h.assess(row), ("starts_met", None))
+            self.assertNotIn("raw_low_hz", points[name])
+            self.assertEqual([r["hz"] for r in points[name]["start_readings"]], readings)
+        # Treating the two observed frequencies as bounds would pick 52.
+        # At 0.22 V it is 53 that hits the target exactly.
+        self.assertEqual(h.nearest_candidates(observations), [52])
+        self.assertEqual(qualify.ordering(points, [(corner, 52, 53)]), [])
+        with self.assertRaisesRegex(ValueError, "no usable interval .*starts_met"):
+            h.calibration_candidates(rows, {tuple(corner.split("-")): (52, 53)})
 
     def test_a_weak_cycle_cannot_borrow_the_previous_low(self):
         # $&qr0 rounds 117.50035 us down to 117.500 us. The preceding low
@@ -404,10 +469,10 @@ Bplate boff 0 v=0.18+0.04*exp(-time/tau)-0.27*cos(phase(time))+(x0+0.05)*exp(-ti
         late = runs("(time > 6.035u)")
         self.assertEqual([r["early"] - r["late"] for r in late], [0, 0])
         self.assertEqual(h.steady.bound(late, 1.2), {"status": "mistimed_windows"})
-        # Without the check the two starts pass for one equilibrium, above 16 MHz.
+        # Even without the timing check, the two close readings cannot bound a frequency.
         believed = h.steady.bound([{k: v for k, v in r.items() if k != "mistimed"} for r in late], 1.2)
-        self.assertEqual(believed["status"], "converged")
-        self.assertGreater(believed["f_low"], h.F_TARGET * 1.0007)
+        self.assertEqual(believed["status"], "starts_met")
+        self.assertGreater(20 / late[0]["period"], h.F_TARGET * 1.0007)
         # With the output on throughout, the same plate falls 3.8 mV.
         whole = runs("1")
         self.assertAlmostEqual(whole[0]["late"] - whole[0]["early"], -3.829e-3, delta=1e-6)
@@ -1126,12 +1191,21 @@ class RecordFigures(unittest.TestCase):
         accepted = [p["release"] for p in self.second["points"].values() if p["release"]["settled"]]
         worst = max(abs(r["node_moved_uv"]) + r["node_slip_bound_uv"] for r in accepted)
         self.assertAlmostEqual(worst, 46.2, delta=0.1)
-        self.assertLess(release["worst_outside_raw_ppm"], 0.2)
-        self.assertLess(release["worst_end_window_outside_raw_ppm"], 0.4)
+        self.assertEqual(release["settled_with_interval"], 5)
+        self.assertEqual(release["worst_outside_raw_ppm"], 0)
+        self.assertEqual(release["worst_end_window_outside_raw_ppm"], 0)
         # The two points without edges are two starts that met.
         without = [p for p in self.second["points"].values() if "hold" not in p]
-        self.assertEqual([(p["bisection_runs"], p["status"]) for p in without], [(2, "converged")] * 2)
-        self.assertTrue(all(p["release"]["settled"] and p["release"]["outside_raw_ppm"] < 0.2 for p in without))
+        self.assertEqual([(p["bisection_runs"], p["status"]) for p in without], [(2, "starts_met")] * 2)
+        for p in without:
+            self.assertNotIn("raw_low_hz", p)
+            self.assertNotIn("low_hz", p)
+            self.assertTrue(p["release"]["settled"])
+            self.assertIsNone(p["release"]["outside_raw_ppm"])
+            self.assertIsNone(p["release"]["consistent"])
+            self.assertEqual(len(p["start_readings"]), 2)
+            for reading in p["start_readings"]:
+                self.assertAlmostEqual(reading["hz"], p["release"]["hz"], delta=12)
 
     def test_the_archive_does_not_establish_an_independent_code_order(self):
         for summary in (self.first, self.second):
@@ -1353,6 +1427,46 @@ class RecordReplay(unittest.TestCase):
         self.assertIsNone(summary["ordering"][0]["release"])
         self.assertEqual(summary["points"][self.PAIR[1]]["hold"], whole["points"][self.PAIR[1]]["hold"])
 
+    def test_a_release_from_another_code_fails_alone(self):
+        source = self.work / "qualify-retimed/out" / f"rel-{self.PAIR[0]}" / "stdout.bin"
+        summary, rows = self.reported(lambda _: source.read_text(errors="replace"), kind="rel")
+        bad = f"rel-{self.PAIR[1]}"
+        self.assertEqual(list(summary["units"]["failed"]), [bad])
+        self.assertIn("circuit title", summary["units"]["failed"][bad])
+        self.assertEqual(summary["units"]["measured"], 3)
+        self.assertEqual(rows, {f"hold-{point}" for point in self.PAIR})
+        self.assertIn("release", summary["points"][self.PAIR[0]])
+        self.assertNotIn("release", summary["points"][self.PAIR[1]])
+
+    def test_a_returned_short_release_does_not_lose_the_other_units(self):
+        # A request generated before the duration check. Its release measured
+        # every window it was asked for, but none at the bisection's 6 us.
+        with tempfile.TemporaryDirectory() as tmp:
+            work, out = Path(tmp) / "work", Path(tmp) / "o"
+            shutil.copytree(self.work / "qualify-retimed", work)
+            plan = json.loads((work / qualify.PLAN).read_text())
+            point = next(p for p in plan["points"] if qualify.name_of(*p[:4]) == NAME)
+            point[4] = 18
+            (work / qualify.PLAN).write_text(json.dumps(plan))
+            starts = [1, 3.5, 7.5, 9.5, 11.5, 13.5, 15.5]
+            unit = "rel-" + NAME
+            deck = (work / f"{unit}.spice").read_text().split("tran 0.1n 30u")[0]
+            deck += ("tran 0.1n 18u 0 0.1n\necho LONG_RUN release 0\n"
+                     + qualify.window_cards(starts, POINT[2]) + "echo LONG_DONE\n" + qualify.END)
+            log = ("Circuit: " + deck.splitlines()[0].lower() + "\n"
+                   + long_log("release", 0, starts, [16e6] * 7, [0.13] * 7) + "LONG_DONE\n")
+            install(work, unit, log, deck=deck.encode())
+            with contextlib.redirect_stdout(io.StringIO()):
+                qualify.report(work, out)
+            summary = json.loads((out / "summary.json").read_text())
+            self.assertEqual(summary["units"]["measured"], 23)
+            self.assertEqual(list(summary["units"]["failed"]), [unit])
+            self.assertIn("6 us", summary["units"]["failed"][unit])
+            self.assertEqual(summary["points"][NAME]["status"], "starts_met")
+            self.assertNotIn("release", summary["points"][NAME])
+            self.assertNotIn(unit, (out / "long-runs.csv").read_text())
+            self.assertEqual(summary["hold"]["run"], 10)
+
     def test_a_hold_with_wrong_bisection_starts_cannot_order_codes(self):
         good, bad = (f"hold-{point}" for point in self.PAIR)
         summary, rows = self.reported(lambda text: text.replace("STEADY_RUN 2 -0.5 ", "STEADY_RUN 2 -0.6 "))
@@ -1362,23 +1476,18 @@ class RecordReplay(unittest.TestCase):
         self.assertEqual(list(summary["points"]), [self.PAIR[0]])
         self.assertEqual(summary["ordering"], [])
 
-    def test_a_truncated_bisection_is_missing_from_the_bank_grid(self):
-        bad = "fs-bcs-bcs-156-1.08--040"
+    def check_missing_grid_point(self, bad, replacement):
+        """Fail just the edited qualification unit and withdraw it from code 156's grid."""
         with tempfile.TemporaryDirectory() as tmp:
             work, out = Path(tmp) / "qualify", Path(tmp) / "o"
             shutil.copytree(self.work / "qualify", work)
-            log = work / "out" / bad / "stdout.bin"
-            start, _ = log.read_bytes().split(b"STEADY_RUN 9 -0.309375 56")
-            log.write_bytes(start + b"STEADY_DONE\n")
+            (work / "out" / bad / "stdout.bin").write_bytes(replacement)
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 qualify.report(work, out)
                 bank.report(self.work / "bank", work, out)
             summary = json.loads((out / "summary.json").read_text())
             self.assertEqual(summary["units"]["measured"], 35)
             self.assertEqual(list(summary["units"]["failed"]), [bad])
-            reason = summary["units"]["failed"][bad]
-            self.assertIn("continue at -0.309375 V", reason)
-            self.assertEqual(summary["deck_agreement"]["disagreeing"], {bad: [reason]})
             self.assertNotIn(bad, summary["points"])
             self.assertNotIn(bad, (out / "bisections.csv").read_text())
             corners = json.loads((out / "bank-summary.json").read_text())["corners"]
@@ -1386,6 +1495,23 @@ class RecordReplay(unittest.TestCase):
             self.assertEqual(good, self.bank["corners"]["fs-bcs-bcs"]["held"][0])
             self.assertEqual((partial["code"], partial["bounded"], partial["not_run"]), (156, 23, [bad]))
             self.assertFalse(partial["0.025"]["all_24_inside"])
+            self.assertFalse(partial["0.012"]["all_24_inside"])
+            return summary
+
+    def test_a_truncated_bisection_is_missing_from_the_bank_grid(self):
+        bad = "fs-bcs-bcs-156-1.08--040"
+        log = self.work / "qualify/out" / bad / "stdout.bin"
+        start, _ = log.read_bytes().split(b"STEADY_RUN 9 -0.309375 56")
+        summary = self.check_missing_grid_point(bad, start + b"STEADY_DONE\n")
+        reason = summary["units"]["failed"][bad]
+        self.assertIn("continue at -0.309375 V", reason)
+        self.assertEqual(summary["deck_agreement"]["disagreeing"], {bad: [reason]})
+
+    def test_a_copied_transcript_cannot_hide_a_stretch_miss(self):
+        bad = "fs-bcs-bcs-156-1.08-+125"
+        source = self.work / "qualify/out/fs-bcs-bcs-156-1.08-+025/stdout.bin"
+        summary = self.check_missing_grid_point(bad, source.read_bytes())
+        self.assertIn("circuit title", summary["units"]["failed"][bad])
 
     def test_a_start_that_is_no_number_is_not_counted(self):
         bad = "fs-bcs-bcs-155-1.08--015"
@@ -1524,7 +1650,7 @@ class RecordReplay(unittest.TestCase):
         probe = self.work / "probe"
         cases = {"legacy-ff-wcs-typ-052-1.32-+125": ("converged", 2, True),
                  "legacy-ff-wcs-bcs-052-1.32-+125": ("unbracketed", 1, True),
-                 "ff-wcs-bcs-052-1.32-+125": ("converged", 2, False)}
+                 "ff-wcs-bcs-052-1.32-+125": ("starts_met", 2, False)}
         for name, (status, count, legacy) in cases.items():
             with self.subTest(name=name):
                 log, deck = ((probe / f"{name}.{kind}").read_text(errors="replace") for kind in ("log", "spice"))

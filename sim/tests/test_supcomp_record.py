@@ -50,13 +50,16 @@ class RecordImports(unittest.TestCase):
 
 
 def stand_in_deck(name):
-    """A deck as far as the collectors read it: its windows and its stop rule."""
-    return f"* {name}\n".encode() + h.steady.control(1.2).encode()
+    """A deck as far as the collectors read it: title, windows and stop rule."""
+    title = f"* {name}" if name in screen.UNITS else h.point_title(*h.parse_id(name))
+    return f"{title}\n".encode() + h.steady.control(1.2).encode()
 
 
 def install(directory, name, stdout, deck=None, result=None):
     """One completed klt unit, deck copy included, as the collectors expect it."""
-    deck = deck if deck is not None else stand_in_deck(name)
+    if deck is None:
+        deck = stand_in_deck(name)
+        stdout = "Circuit: " + deck.splitlines()[0].decode().lower() + "\n" + stdout
     (directory / f"{name}.spice").write_bytes(deck)
     unit = directory / "out" / name
     unit.mkdir(parents=True, exist_ok=True)

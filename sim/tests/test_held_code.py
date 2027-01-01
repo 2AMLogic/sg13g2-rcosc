@@ -84,8 +84,10 @@ def transcript(runs):
     return text + "STEADY_DONE\n"
 
 
-# A unit's deck as far as the collectors read it: its windows and its stop rule.
-DECK = "* example\n" + h.steady.control(1.2)
+# A unit's deck as far as the collectors read it.
+TITLE = "* Held-code point tt/typ/typ, code 61, 1.2 V, 25 C"
+DECK = TITLE + "\n" + h.steady.control(1.2)
+CIRCUIT = "Circuit: " + TITLE.lower() + "\n"
 
 
 class HistoricalAttribution(unittest.TestCase):
@@ -266,7 +268,7 @@ class HeldCodeCollector(unittest.TestCase):
         self.w = Path(tmp.name)
         # Both outer starts, and a span the deck stops at.
         self.runs = [dict(r, x=x) for x, r in zip((h.steady.X_LOW, h.steady.X_HIGH), bracket())]
-        self.install_unit("tt-typ-typ-061-1.20-+025", DECK.encode(), transcript(self.runs).encode())
+        self.install_unit("tt-typ-typ-061-1.20-+025", DECK.encode(), (CIRCUIT + transcript(self.runs)).encode())
 
     def install_unit(self, name, deck, stdout, stderr=b""):
         self.name = name
@@ -324,8 +326,21 @@ class HeldCodeCollector(unittest.TestCase):
         h.collector.checked_streams(self.unit, self.name, self.result["deck_sha256"])
 
     def test_the_campaign_collector_replays_the_decks_decisions(self):
-        (self.unit / "stdout.bin").write_text(transcript(self.runs[:1]))
+        (self.unit / "stdout.bin").write_text(CIRCUIT + transcript(self.runs[:1]))
         with self.assertRaisesRegex(ValueError, "its rules continue at -0.1 V"):
+            h.collect(self.w, self.csv)
+
+    def test_the_campaign_refuses_missing_or_conflicting_circuit_titles(self):
+        log = self.unit / "stdout.bin"
+        log.write_text(CIRCUIT * 2 + transcript(self.runs))
+        h.collect(self.w, self.csv)
+        for title in ("", CIRCUIT.replace("1.2 v", "1.32 v"), CIRCUIT + CIRCUIT.replace("tt/", "ff/")):
+            with self.subTest(title=title), self.assertRaisesRegex(ValueError, "circuit title"):
+                log.write_text(title + transcript(self.runs))
+                h.collect(self.w, self.csv)
+        # Matching deck and transcript titles must still agree with the request.
+        self.install_unit("ff-typ-typ-061-1.20-+025", DECK.encode(), (CIRCUIT + transcript(self.runs)).encode())
+        with self.assertRaisesRegex(ValueError, "circuit title"):
             h.collect(self.w, self.csv)
 
     def test_a_late_window_leaves_a_row_without_a_frequency(self):
@@ -336,7 +351,7 @@ class HeldCodeCollector(unittest.TestCase):
             shifted = log.replace(f"earlya  =  {first!r}", f"earlya  =  {first + late!r}", 1)
             self.assertNotEqual(shifted, log)
             shifted = shifted.replace(f"earlyb  =  {first + 16 * cycle!r}", f"earlyb  =  {first + late + 16 * cycle!r}", 1)
-            (self.unit / "stdout.bin").write_text(shifted)
+            (self.unit / "stdout.bin").write_text(CIRCUIT + shifted)
             h.collect(self.w, self.csv)
             self.assertEqual(h.assess(h.read(self.csv)[0]), ("mistimed_windows", None))
         h.make_row(self.name, log, DECK)

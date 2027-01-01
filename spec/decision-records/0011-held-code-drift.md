@@ -252,7 +252,7 @@ codes of the previous record's calibration windows). It is not a grade.
 - **From the release, with no initial condition on the floating plates**, seven
   of twelve runs settled within 30 to 240 µs: fs/bcs/bcs at 1.08, 1.20 and
   1.32 V, 25 and 125 °C, and ff/wcs/typ at 1.20 V / 25 °C. All seven end within
-  3.2 ppm of the bisection's raw interval in the mean of their last five
+  3.2 ppm of the original raw interval in the mean of their last five
   windows, and within 4.3 ppm in any one of them. Both the fitted 95 % drift
   interval and the net movement allowing for window rounding must lie inside
   ±64 µV over the last 8 µs. The latter check allows any constant plate offset
@@ -267,16 +267,19 @@ codes of the previous record's calibration windows). It is not a grade.
   175 µV high. `steady.py` now reads at 3.5 and 6 µs. Run again with those
   windows, the ten points that have bracket edges all close from both sides.
   The held runs cross by at most 3.8 ppm in the mean of their last five windows
-  and by up to 16.5 ppm in a single window, which is unexplained. The seven
-  settled release runs end within 0.1 ppm of the raw interval in the mean and
-  0.4 ppm in any one end window. At sf/typ/typ, 1.32 V, −40 °C the
+  and by up to 16.5 ppm in a single window, which is unexplained. Five settled
+  releases have a retimed bracket, all at 25 °C. All 25 end windows lie inside
+  their respective raw intervals. At sf/typ/typ, 1.32 V, −40 °C the
   earlier estimate was 189 to 236 ppm low, outside its 100 ppm allowance, so
   **the cold points of every earlier steady-state result in this record can be
   about 0.02 % low**. None of them has been run again.
-- Two further repairs: the deck always makes its second run, and two starts
-  0.8 V apart that end within 20 µV of each other are a result (a hot, fast
-  point was `unbracketed` before); two settled runs microvolts apart are no
-  longer an inverted bracket.
+- **The two hot releases support the measured frequencies.** At fs/bcs/bcs
+  code 155, 125 °C and 1.08 or 1.32 V, both retimed readings are within 12 Hz
+  of the settled release mean. The deck tries both starts even when the
+  first drift is unresolved. They can meet on the same side of equilibrium,
+  so the collector reports `starts_met` without an interval at both points.
+  A bracket requires a resolved rise and fall. The rising run's final
+  plate average may exceed the falling run's by up to 20 µV.
 - **Nearest code remains unresolved.** At 1.20 V and 25 °C, the release
   means of codes 155 and 156 at fs/bcs/bcs differ in distance to 16 MHz by
   92 ppm of the target. Codes 52 and 53 at ff/wcs/typ differ by 190 ppm.

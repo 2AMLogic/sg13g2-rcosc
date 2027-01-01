@@ -80,13 +80,22 @@ def name_of(corner, code, vdd, temp):
 
 def window_starts(stop_us):
     """Early windows that match steady.py, a coarse series, then five at the end."""
+    if not math.isfinite(stop_us):
+        raise ValueError("expected a finite run length")
     if stop_us > LONGEST_US:
         raise ValueError(f"a {stop_us:g} us run cannot show settlement: beyond {LONGEST_US} us "
                          "the plate averages' edges are cut to steps of 10 ns")
+    # The comparison always needs the bisection reading. Leave one spacing
+    # before the tail so it also has five distinct, evenly spaced windows.
+    minimum = steady.LATE_US + TAIL_WINDOWS * TAIL_SPACING_US + LAST_START_US
+    if stop_us < minimum:
+        raise ValueError(f"need at least {minimum:g} us for the {steady.LATE_US:g} us window "
+                         f"and {TAIL_WINDOWS} end windows, got {stop_us:g} us")
     last = stop_us - LAST_START_US
     tail = [last - TAIL_SPACING_US * i for i in range(TAIL_WINDOWS)]
-    coarse = [1, 3.5, 6, 10, 14, 20] + list(range(40, int(stop_us), 20))
-    return sorted({s for s in coarse if s < tail[-1] - TAIL_SPACING_US} | set(tail))
+    coarse = [1, 10, 14, 20] + list(range(40, int(stop_us), 20))
+    extra = {s for s in coarse if s < tail[-1] - TAIL_SPACING_US}
+    return sorted({steady.EARLY_US, steady.LATE_US, *tail} | extra)
 
 
 def window_cards(starts, vdd):
@@ -463,8 +472,10 @@ def swings(run, vdd):
 
 def late_window(run, late_us):
     """The window of a long run that the bisection reads."""
-    window, = [w for w in run["windows"] if w["start_us"] == late_us]
-    return window
+    windows = [w for w in run["windows"] if w["start_us"] == late_us]
+    if len(windows) != 1:
+        raise ValueError(f"expected one {late_us:g} us window in the {run['side']} run")
+    return windows[0]
 
 
 def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.LATE_US, *,
@@ -473,13 +484,19 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
     result, raw = raw_interval(bisection, vdd)
     out = dict(id=name, status=result["status"], bisection_runs=len(bisection),
                deck_agreement=list(agreement))
-    if raw is None:
+    if raw is not None:
+        widened = (result["f_low"], result["f_high"])
+        out.update(swing=result["swing"],
+                   raw_low_hz=raw[0], raw_high_hz=raw[1], raw_width_ppm=ppm(raw[1] / raw[0]),
+                   low_hz=widened[0], high_hz=widened[1], node_low=result["node_low"],
+                   node_high=result["node_high"])
+    elif result["status"] == "starts_met":
+        # Preserve the two measurements and any independent release. Neither
+        # start supplies an edge for an interval or a code comparison.
+        out.update(swing=result["swing"], start_readings=[
+            dict(x=r["x"], node=r["late"], hz=WINDOW / r["period"]) for r in bisection])
+    else:
         return out
-    widened = (result["f_low"], result["f_high"])
-    out.update(swing=result["swing"],
-               raw_low_hz=raw[0], raw_high_hz=raw[1], raw_width_ppm=ppm(raw[1] / raw[0]),
-               low_hz=widened[0], high_hz=widened[1], node_low=result["node_low"],
-               node_high=result["node_high"])
     if release:
         end = tail(release, vdd)
         first = late_window(release, late_us)
@@ -488,7 +505,7 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         out["release"] = dict(
             length_us=release["windows"][-1]["start_us"] + LAST_START_US,
             bisection_window_us=late_us, hz_at_bisection_window=first["hz"],
-            early_reading_above_raw_ppm=ppm(first["hz"] / raw[1]),
+            early_reading_above_raw_ppm=ppm(first["hz"] / raw[1]) if raw else None,
             # hz is the mean of the five end windows.
             hz=end["hz"], tail_spread_ppm=end["spread_ppm"], node=end["node"],
             node_moved_uv=end["node_moved_uv"], node_range_uv=end["node_range_uv"],
@@ -499,14 +516,18 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             # Where the equilibrium can be: the end readings and the change still to come.
             max_hz_per_v=max_hz_per_v, residual_hz=residual,
             equilibrium_hz=None if residual is None else [min(readings) - residual, max(readings) + residual],
-            outside_raw_ppm=outside_ppm(end["hz"], raw),
-            worst_end_window_outside_raw_ppm=worst_outside_ppm(release["windows"][-TAIL_WINDOWS:], raw),
-            outside_widened_ppm=outside_ppm(end["hz"], widened),
+            outside_raw_ppm=None, worst_end_window_outside_raw_ppm=None, outside_widened_ppm=None,
+            consistent=None)
+        if raw is not None:
+            outside = outside_ppm(end["hz"], widened)
             # From the release the node approaches from above, so a run that is not
             # shown to have settled only has to stay at or above the lower edge.
-            consistent=(outside_ppm(end["hz"], widened) == 0 if end["settled"]
-                        else end["hz"] >= widened[0]))
-    if holds:
+            out["release"].update(
+                outside_raw_ppm=outside_ppm(end["hz"], raw),
+                worst_end_window_outside_raw_ppm=worst_outside_ppm(release["windows"][-TAIL_WINDOWS:], raw),
+                outside_widened_ppm=outside,
+                consistent=outside == 0 if end["settled"] else end["hz"] >= widened[0])
+    if holds and raw is not None:
         below, above = holds
         b, a = tail(below, vdd), tail(above, vdd)
         # The copy of each edge run must reproduce the bisection's own window.
@@ -606,7 +627,7 @@ def read_unit(work, unit, digest):
     if not (root / "unit.json").exists():
         return None, "not_run"
     try:
-        return h.collector.checked_streams(root, unit, digest, stamped=True), None
+        return h.unit_streams(root, unit, digest), None
     except (OSError, ValueError, KeyError) as error:
         # The reason must not depend on where the archive was unpacked.
         return None, str(error).replace(str(work), ".")[:200]
@@ -687,6 +708,16 @@ def report(work, out):
     request, plan, found = collect(work)
     rows, bisections, releases, holds = (found[k] for k in ("rows", "bisections", "releases", "holds"))
     agreements, rounding = found["agreements"], found["rounding"]
+    # Releases may precede their bisections in the request. Check each one
+    # against the deck's actual reading time before writing any of its data.
+    late_us, = found["late_us"] or {steady.LATE_US}
+    for name, run in list(releases.items()):
+        try:
+            late_window(run, late_us)
+        except ValueError as error:
+            found["failed"][run["unit"]] = str(error)
+            del releases[name]
+
     out.mkdir(parents=True, exist_ok=True)
     fields = ("unit", "id", "deck_sha256", "bisection_deck_sha256", "stdout_sha256",
               "stderr_sha256", *h.FIELDS)
@@ -715,8 +746,6 @@ def report(work, out):
                                  repr(run["low_times"][i]), repr(run["high_times"][i]),
                                  steady.cycle_swings(run, i, vdd)))
 
-    # One request is generated by one steady.py, so its decks share their windows.
-    late_us, = found["late_us"] or {steady.LATE_US}
     points, repeats = {}, []
     for name in sorted(bisections):
         _, _, vdd, _ = h.parse_id(name)
@@ -731,6 +760,7 @@ def report(work, out):
                                [p for c in copies for p in agreements[c["unit"]]], late_us)
     validated = {name: p for name, p in points.items() if "release" in p or "hold" in p}
     settled = [p for p in validated.values() if p.get("release", {}).get("settled")]
+    compared = [p["release"] for p in settled if "raw_low_hz" in p]
     held = [p for p in validated.values() if "hold" in p]
     summary = dict(
         units=dict(requested=len(request["decks"]),
@@ -742,17 +772,17 @@ def report(work, out):
                           max_edge_excursion="VDD", require_bounded_net_move=True),
         release=dict(
             run=sum("release" in p for p in validated.values()), settled=len(settled),
+            settled_with_interval=len(compared),
             inconclusive=sorted(p["id"] for p in validated.values()
                                 if "release" in p and p["release"]["settled"] is None),
-            worst_outside_raw_ppm=max((abs(p["release"]["outside_raw_ppm"]) for p in settled), default=None),
+            worst_outside_raw_ppm=max((abs(r["outside_raw_ppm"]) for r in compared), default=None),
             worst_end_window_outside_raw_ppm=max(
-                (abs(p["release"]["worst_end_window_outside_raw_ppm"]) for p in settled), default=None),
-            worst_outside_widened_ppm=max((abs(p["release"]["outside_widened_ppm"]) for p in settled),
-                                          default=None),
+                (abs(r["worst_end_window_outside_raw_ppm"]) for r in compared), default=None),
+            worst_outside_widened_ppm=max((abs(r["outside_widened_ppm"]) for r in compared), default=None),
             worst_tail_spread_ppm=max((p["release"]["tail_spread_ppm"] for p in settled), default=None),
             worst_node_range_uv=max((p["release"]["node_range_uv"] for p in settled), default=None),
             inconsistent=sorted(p["id"] for p in validated.values()
-                                if "release" in p and not p["release"]["consistent"])),
+                                if "release" in p and p["release"]["consistent"] is False)),
         hold=dict(
             run=len(held),
             worst_crossed_ppm=max((p["hold"]["crossed_ppm"] for p in held), default=None),

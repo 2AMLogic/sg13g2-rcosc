@@ -75,21 +75,30 @@ def check_pdk(metadata, name, stamped):
                              f"not that of the pinned {PINS['pdk_version']}")
 
 
-def checked_streams(root, name, digest, stamped=False):
+def checked_streams(root, name, digest, stamped=False, *, expected_title=None):
     """Read both streams only from a successful unit with its matching deck copy.
 
     Fleet units carry the PDK stamp of their worker, which must be the pinned one.
     Single local runs have none; `stamped` refuses those too.
+    If supplied, `expected_title` must match the deck and all ngspice circuit titles.
     """
     metadata = json.loads((root / "unit.json").read_text())
     if not isinstance(metadata, dict):
         raise ValueError(f"{name}: expected an object in unit.json")
     check_result(metadata.get("result"), name, digest)
     check_pdk(metadata, name, stamped)
-    if sha((root / (name + ".spice")).read_bytes()) != digest:
+    deck = (root / (name + ".spice")).read_bytes()
+    if sha(deck) != digest:
         raise ValueError(f"{name}: executed deck hash mismatch")
     stdout = (root / "stdout.bin").read_bytes()
     stderr = (root / "stderr.bin").read_bytes()
+    if expected_title is not None:
+        # ngspice lowercases the deck title and repeats it on every reset.
+        # A correct deck copy and unit.json cannot identify a copied stdout.
+        title = expected_title.encode().lower()
+        titles = re.findall(rb"^Circuit:[ \t]*(.*)$", stdout, re.MULTILINE)
+        if deck.partition(b"\n")[0].lower() != title or set(titles) != {title}:
+            raise ValueError(f"{name}: expected circuit title {expected_title!r} in deck and transcript")
     diagnostic = (stdout + b"\n" + stderr).decode(errors="replace")
     if re.search(
         r"^\s*(?:Error|PPerror|Fatal|doAnalyses:)|Unknown model type .* - ignored|timestep too small|: no such command available",

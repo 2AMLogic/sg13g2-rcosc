@@ -18,6 +18,7 @@
  "release": {
   "run": 12,
   "settled": 7,
+  "settled_with_interval": 7,
   "inconclusive": [
    "sf-typ-typ-083-1.32-+125"
   ],

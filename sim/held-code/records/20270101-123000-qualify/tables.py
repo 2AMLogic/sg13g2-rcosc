@@ -34,6 +34,9 @@ def drift(r):
 
 def release(summary):
     """From the release: where the run ended against the bisection's interval."""
+    def comparison(value, digits=1):
+        return "—" if value is None else f"{value:+.{digits}f}"
+
     lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate net move / range as read (µV) | Max. correction to net move (µV) | Fitted drift ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) | Swing verified |",
              "|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     state = {True: "yes", False: "no", None: "not resolved"}
@@ -43,9 +46,9 @@ def release(summary):
             lines.append(f"| {point(name)} | {r['length_us']:g} | {state[r['settled']]} | "
                          f"{r['node_moved_uv']:+.0f} / {r['node_range_uv']:.0f} | "
                          f"{r['node_slip_bound_uv']:.2f} | {drift(r)} | "
-                         f"{r['early_reading_above_raw_ppm']:+.0f} | {mhz(r['hz'])} | {r['tail_spread_ppm']:.1f} | "
-                         f"{r['outside_raw_ppm']:+.1f} | {r['worst_end_window_outside_raw_ppm']:+.1f} | "
-                         f"{r['outside_widened_ppm']:+.1f} | {'yes' if r['swing'] else 'no'} |")
+                         f"{comparison(r['early_reading_above_raw_ppm'], 0)} | {mhz(r['hz'])} | {r['tail_spread_ppm']:.1f} | "
+                         f"{comparison(r['outside_raw_ppm'])} | {comparison(r['worst_end_window_outside_raw_ppm'])} | "
+                         f"{comparison(r['outside_widened_ppm'])} | {'yes' if r['swing'] else 'no'} |")
     return "\n".join(lines)
 
 
@@ -130,6 +133,10 @@ def shift(first, second):
              "|---|---:|---|---:|---|---|---:|---:|---|"]
     for name, new in second["points"].items():
         old = first["points"][name]
+        if "raw_low_hz" not in new:
+            lines.append(f"| {point(name)} | {mhz(old['raw_low_hz'])} to {mhz(old['raw_high_hz'])} | "
+                         f"{new['status']} | — | — | — |")
+            continue
         inside = old["low_hz"] <= new["raw_low_hz"] and new["raw_high_hz"] <= old["high_hz"]
         lines.append(f"| {point(name)} | {mhz(old['raw_low_hz'])} to {mhz(old['raw_high_hz'])} | "
                      f"{mhz(new['raw_low_hz'])} to {mhz(new['raw_high_hz'])} | "

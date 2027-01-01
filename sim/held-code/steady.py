@@ -2,8 +2,8 @@
 
 Each switched-off trim unit leaves its bottom plate floating. Leakage moves that
 node (`boff` in the reduced bank) to its equilibrium over tens of microseconds to
-milliseconds, and the frequency moves with it. Instead of waiting, the deck starts
-the node on both sides of the equilibrium and bisects:
+milliseconds, and the frequency moves with it. Instead of waiting, the deck tries
+two initial voltages and bisects if they show opposite drift:
 
 * a run whose node average falls started above equilibrium, one whose node average
   rises started below it;
@@ -26,7 +26,7 @@ from itertools import combinations, product
 WINDOW = 20
 TOLERANCE = 1e-4  # relative width of the frequency interval
 DRIFT_FLOOR = 2e-5  # V between the two averaging windows, 2.5 us apart
-# Initial node voltages that straddle the equilibrium before any bisection.
+# Initial node voltages to test for a bracket before any bisection.
 X_LOW, X_HIGH = -0.90, -0.10
 MAX_RUNS = 15
 # Numerical allowance added to both ends of the interval. A rising long transient
@@ -319,11 +319,11 @@ def bound(runs, vdd):
         elif drift < -DRIFT_FLOOR:
             falling.append(run)
     if not rising or not falling:
-        # Two starts that met stand for the two sides, under the checks below.
-        pair = settled_pair(runs)
-        if pair is None:
+        if not starts_met(runs):
             return dict(status="unbracketed")
-        rising, falling = [pair[0]], [pair[1]]
+        if runs[1]["period"] > runs[0]["period"] * (1 + TOLERANCE):
+            raise ValueError("frequency order of the two starts is inverted")
+        return dict(status="starts_met", swing=swings(runs, vdd))
     # Adjacent reversals can each fit the tolerance and still add up to a
     # contradiction. There are at most MAX_RUNS samples to compare.
     ordered = sorted(runs, key=lambda r: r["late"])
@@ -347,21 +347,18 @@ def bound(runs, vdd):
                 runs=len(runs))
 
 
-def settled_pair(runs):
-    """The runs from the two outermost starts, if both ended on one node average.
+def starts_met(runs):
+    """Did the two outer starts end within the resolution of the plate average?
 
-    Hot at fast corners the node reaches its equilibrium before the early window,
-    so a run shows no drift to classify it by. Two runs that start 0.8 V apart and
-    end within DRIFT_FLOOR of each other have both arrived, provided the lower
-    start is not still falling and the upper one not still rising.
+    Both can approach from the same side and still have a slow drift left.
+    Agreement alone supplies neither a bracket nor a bound on that drift.
     """
-    if len(runs) < 2 or (runs[0]["x"], runs[1]["x"]) != (X_LOW, X_HIGH):
-        return None
-    low, high = runs[:2]
-    if (low["late"] - low["early"] < -DRIFT_FLOOR or high["late"] - high["early"] > DRIFT_FLOOR
-            or abs(high["late"] - low["late"]) > DRIFT_FLOOR):
-        return None
-    return low, high
+    if len(runs) != 2 or (runs[0]["x"], runs[1]["x"]) != (X_LOW, X_HIGH):
+        return False
+    low, high = runs
+    return (low["late"] - low["early"] >= -DRIFT_FLOOR
+            and high["late"] - high["early"] <= DRIFT_FLOOR
+            and abs(high["late"] - low["late"]) <= DRIFT_FLOOR)
 
 
 # Decks before record 20270101-123000-qualify gave up after a first run that
