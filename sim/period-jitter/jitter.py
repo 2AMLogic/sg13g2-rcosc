@@ -303,6 +303,17 @@ def injection_deck(corner, node, phases, t0, period, step):
                      "v(out)")
 
 
+def injection_units(label, node_index, phases):
+    """(unit id, phase slice) of each injection deck for one node of a case,
+    in phase order. measure() writes these and analyze.py reads them back."""
+    # the fine run is split so one deck stays within the unit timeout
+    chunks = 4 if label == "fine" else 1
+    size = len(phases) // chunks
+    for c in range(chunks):
+        yield (f"inj__{label}__{node_index:02d}__{c}",
+               phases[c * size:(c + 1) * size])
+
+
 def noise_keys(corner, wave, t0, phases):
     """Terminal voltages of every noisy device at every phase, rounded to
     2 mV and shared between devices of the same geometry."""
@@ -434,16 +445,10 @@ def measure(work):
                        "cap": [interp(wave["time"], wave["cap"], t0 + p)
                                for p, _ in phases],
                        "biases": len(biases), "step": step}
-        # the fine run is split so one deck stays within the unit timeout
-        chunks = 4 if label == "fine" else 1
-        size = len(phases) // chunks
         for n, node in enumerate(injection_nodes()):
-            for c in range(chunks):
-                units.append((
-                    f"inj__{label}__{n:02d}__{c}",
-                    injection_deck(corner, node,
-                                   phases[c * size:(c + 1) * size],
-                                   t0, period, step), None))
+            for unit_id, part in injection_units(label, n, phases):
+                units.append((unit_id, injection_deck(
+                    corner, node, part, t0, period, step), None))
     units.append(("bias_iso", bias_iso_deck(work), None))
     (work / "meta.json").write_text(json.dumps(meta))
     write_stage(work, "measure", units)

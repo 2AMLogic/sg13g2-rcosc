@@ -43,19 +43,17 @@ def node_response(work, meta_label, label, node_index, node):
     """h[lag][phase] (s/C) and the measured actual phases for one node."""
     m = meta_label
     phases, period, t0 = m["phases"], m["period"], m["t0"]
-    chunks = 4 if label == "fine" else 1
-    size = len(phases) // chunks
     q = J.CHARGE.get(node, J.CHARGE_DEFAULT)
     h = [[] for _ in J.LAGS]
     even = [[] for _ in J.LAGS]
     slip = 0.0
-    for c in range(chunks):
-        unit = J.stage_dir(work, "measure", f"inj__{label}__{node_index:02d}__{c}")
+    for unit_id, part in J.injection_units(label, node_index, phases):
+        unit = J.stage_dir(work, "measure", unit_id)
         edges = J.read_edges(J.stdout_of(unit))
-        expect = J.BLOCK * size * 2 + 1
+        expect = J.BLOCK * len(part) * 2 + 1
         if len(edges) != expect:
             raise SystemExit(f"{unit.name}: {len(edges)} edges, not {expect}")
-        for k in range(size):
+        for k in range(len(part)):
             periods = []
             for s in (0, 1):
                 first = J.BLOCK * (2 * k + s)
