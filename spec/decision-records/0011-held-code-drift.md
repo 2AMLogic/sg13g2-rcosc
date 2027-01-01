@@ -81,7 +81,7 @@ How long that takes on silicon depends on leakage that no measurement here
 establishes. Holding the off-state nodes at a defined voltage is the obvious
 repair candidate; it has not been designed or simulated.
 
-
+## Tradeoffs
 
 - Supply current at the nominal point rises from 58.1 to 90.6 µA.
 - The wider window puts the comparators' inputs nearer the rails: the high
