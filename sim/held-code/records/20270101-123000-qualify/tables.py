@@ -25,15 +25,24 @@ def mhz(hz):
     return f"{hz / 1e6:.6f}"
 
 
+def drift(r):
+    """A release's fitted drift with its uncertainty, if the fit could give one."""
+    if r["node_drift_uncertainty_uv"] is None:
+        return "—"
+    return f"{r['node_drift_uv']:+.0f} ± {r['node_drift_uncertainty_uv']:.0f}"
+
+
 def release(summary):
     """From the release: where the run ended against the bisection's interval."""
-    lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate over the five end windows: net move / range (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) |",
-             "|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|"]
+    lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate over the five end windows: net move / range, as read (µV) | Drift over them, edge slip removed, ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) |",
+             "|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    state = {True: "yes", False: "no", None: "not resolved"}
     for name, p in summary["points"].items():
         r = p.get("release")
         if r:
-            lines.append(f"| {point(name)} | {r['length_us']:g} | {'yes' if r['settled'] else 'no'} | "
+            lines.append(f"| {point(name)} | {r['length_us']:g} | {state[r['settled']]} | "
                          f"{r['node_moved_uv']:+.0f} / {r['node_range_uv']:.0f} | "
+                         f"{drift(r)} | "
                          f"{r['early_reading_above_raw_ppm']:+.0f} | {mhz(r['hz'])} | {r['tail_spread_ppm']:.1f} | "
                          f"{r['outside_raw_ppm']:+.1f} | {r['worst_end_window_outside_raw_ppm']:+.1f} | "
                          f"{r['outside_widened_ppm']:+.1f} |")

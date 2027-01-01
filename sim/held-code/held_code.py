@@ -164,13 +164,15 @@ def require_points(rows, expected):
                          f"and {len(actual - expected)} unexpected IDs")
 
 
+def target_distance(interval):
+    """Smallest and largest distance to the target of a frequency in the interval (Hz)."""
+    low, high = (f - F_TARGET for f in interval)
+    return 0 if low <= 0 <= high else min(abs(low), abs(high)), max(abs(low), abs(high))
+
+
 def nearest_candidates(intervals):
     """Codes that can win for some set of frequencies allowed by the intervals."""
-    distances = {}
-    for code, (f_low, f_high) in intervals.items():
-        low, high = f_low - F_TARGET, f_high - F_TARGET
-        nearest = 0 if low <= 0 <= high else min(abs(low), abs(high))
-        distances[code] = (nearest, max(abs(low), abs(high)))
+    distances = {code: target_distance(interval) for code, interval in intervals.items()}
     # A code can win if its best case beats every rival's worst case.
     # Comparing (distance, code) applies the lower-code rule at equality.
     cutoff = min((far, code) for code, (_, far) in distances.items())

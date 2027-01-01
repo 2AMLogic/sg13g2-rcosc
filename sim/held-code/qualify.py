@@ -37,13 +37,22 @@ AVERAGED = steady.AVERAGED_CYCLES
 WINDOW = steady.WINDOW
 # 21 rises fit in 2.5 us down to 8.4 MHz; tail windows are 2 us apart.
 TAIL_WINDOWS, TAIL_SPACING_US, LAST_START_US = 5, 2.0, 2.5
-# A release run is called settled only if the node average over the tail moved
-# by less than the rate steady.py cannot resolve (DRIFT_FLOOR per 2.5 us).
+# A release run is called settled only if the node average over the tail is shown
+# to move by less than the rate steady.py cannot resolve (DRIFT_FLOOR per 2.5 us).
 FLOOR_RATE = steady.DRIFT_FLOOR / (steady.LATE_US - steady.EARLY_US)  # V per us
-# Node movement over a hold run that counts as the wrong direction. The averages
-# of late windows are quantized to about 25 uV by the seven digits kept of their
-# edges; an edge that has settled moves less than this either way.
+# `$&` passes six digits of a crossing time to the AVG cards: steps of 10 ps up to
+# 10 us, 0.1 ns up to 100 us and 1 ns beyond. The plate carries the oscillation, so
+# a slipped window edge moves the average, by up to about 300 uV beyond 100 us
+# and 30 uV before (see node_drift).
+EDGE_SLIP_S = 1e-9  # largest slip a window may have and still be the one asked for
+NODE_SCATTER = 1e-6  # V; the least scatter assumed of an average once slip is removed
+STUDENT_95 = {2: 4.303, 3: 3.182}  # two-sided 95 % factor by degrees of freedom
+# Node movement over a hold run that counts as the wrong direction: above what the
+# slip does in a run of at most 80 us.
 WRONG_WAY_UV = 100
+# A held run repeats its bracket edge's transient. The seven digits kept of the
+# bisection's period are worth 0.4 ppm.
+REPEAT_PPM = 1
 
 PLAN = "points.json"
 
@@ -171,18 +180,37 @@ def long_runs(log, starts):
             values[name] = float(hits[0])
         windows = []
         for k, start in enumerate(starts):
-            first, last = values[f"qa{k}"], values[f"qc{k}"]
-            if not start * 1e-6 <= first < values[f"qb{k}"] < last:
+            first, end, last = (values[f"q{kind}{k}"] for kind in "abc")
+            if not start * 1e-6 <= first < end < last:
                 raise ValueError(f"window {k} of the {side} run is out of order")
             windows.append(dict(start_us=start, first_rise=first, last_rise=last,
-                                hz=WINDOW / (last - first), node=values[f"qn{k}"]))
+                                hz=WINDOW / (last - first), node=values[f"qn{k}"],
+                                slip=edge_slip(text, k, first, end)))
         rises = [values[f"qr{i}"] for i in range(WINDOW + 1)]
-        if rises != sorted(set(rises)) or rises[0] != windows[-1]["first_rise"]:
-            raise ValueError(f"last-window crossings of the {side} run are out of order")
+        # The last window's cycles are the cycles its frequency was taken over.
+        if (rises != sorted(set(rises)) or rises[0] != first or rises[AVERAGED] != end
+                or rises[WINDOW] != last):
+            raise ValueError(f"last-window crossings of the {side} run are not those of its frequency")
         runs.append(dict(side=side, x=float(x), windows=windows, rises=rises,
                          lows=[values[f"qlo{i}"] for i in range(WINDOW)],
                          highs=[values[f"qhi{i}"] for i in range(WINDOW)]))
     return runs
+
+
+def edge_slip(text, k, first, end):
+    """How much longer window k's average ran than its 16 cycles, as a fraction of them.
+
+    ngspice prints the edges it used beside the average. Both lie in the same phase
+    of the oscillation, so only the change of length matters to the average.
+    """
+    hits = re.findall(rf"^qn{k}\s*=\s*\S+\s+from=\s*(\S+)\s+to=\s*(\S+)", text, re.MULTILINE)
+    if len(hits) != 1:
+        raise ValueError(f"expected the edges of average {k}")
+    used = [float(value) for value in hits[0]]
+    slips = [value - asked for value, asked in zip(used, (first, end))]
+    if not all(abs(slip) <= EDGE_SLIP_S for slip in slips):
+        raise ValueError(f"average {k} was taken over another window")
+    return (slips[1] - slips[0]) / (end - first)
 
 
 def measured_runs(log):
@@ -206,6 +234,8 @@ def measured_runs(log):
                 if len(hits) != 1 or not math.isfinite(float(hits[0])):
                     raise ValueError(f"expected one measured {name}")
                 run[name] = float(hits[0])
+            if not run["period"] > 0:
+                raise ValueError("invalid measured period")
         runs.append(run)
     return runs
 
@@ -295,30 +325,91 @@ def raw_interval(runs, vdd):
 
 
 def edge_runs(runs):
-    """The last rising and the last falling run: the bracket the deck ends with."""
+    """The last rising and the last falling run, the bracket the deck ends with. None for a side without one."""
     drifts = [(run["late"] - run["early"], run) for run in runs if "late" in run]
-    return ([run for drift, run in drifts if drift > steady.DRIFT_FLOOR][-1],
-            [run for drift, run in drifts if drift < -steady.DRIFT_FLOOR][-1])
+    return (next((run for drift, run in reversed(drifts) if drift > steady.DRIFT_FLOOR), None),
+            next((run for drift, run in reversed(drifts) if drift < -steady.DRIFT_FLOOR), None))
+
+
+def check_hold(bisection, long, late_us):
+    """Refuse long runs that are not the two bracket edges of their own bisection."""
+    edges = edge_runs(bisection)
+    # The deck holds edges only when it has both; two starts that met have none.
+    expected = [] if None in edges else ["below", "above"]
+    if [run["side"] for run in long] != expected:
+        raise ValueError(f"expected held runs {expected}, found {[run['side'] for run in long]}")
+    for run, edge in zip(long, edges):
+        if run["x"] != edge["x"]:
+            raise ValueError(f"the {run['side']} run starts at {run['x']:g} V, its bracket edge at {edge['x']:g} V")
+        if abs(repeat_ppm(run, edge, late_us)) > REPEAT_PPM:
+            raise ValueError(f"the {run['side']} run does not repeat the frequency of its bracket edge")
+
+
+def repeat_ppm(run, edge, late_us):
+    """A held run's reading in the bisection's window against the edge run it repeats."""
+    return ppm(late_window(run, late_us)["hz"] * edge["period"] / WINDOW)
+
+
+def node_drift(windows):
+    """Movement of the node average over these windows, and its 95 % uncertainty (V).
+
+    A window whose length slipped by a fraction s of itself reads s * e too high,
+    where e is how far the plate at the window's edge is above its mean. The edges
+    are all rises of v(out), so e is one number for the run. It is fitted together
+    with a straight drift, and what the two leave over gives the uncertainty. It
+    is infinite where slip and drift cannot be told apart.
+    """
+    def centred(values):
+        mean = sum(values) / len(values)
+        return [value - mean for value in values]
+
+    def dot(a, b):
+        return sum(x * y for x, y in zip(a, b))
+
+    def without(a, b, factor):
+        return [x - factor * y for x, y in zip(a, b)]
+
+    times = centred([w["start_us"] for w in windows])
+    nodes, slips = centred([w["node"] for w in windows]), centred([w["slip"] for w in windows])
+    span, freedom = windows[-1]["start_us"] - windows[0]["start_us"], len(windows) - 2
+    spread = dot(times, times)
+    if any(slips):
+        size = dot(slips, slips)
+        times = without(times, slips, dot(times, slips) / size)
+        nodes = without(nodes, slips, dot(nodes, slips) / size)
+        freedom -= 1
+    left = dot(times, times)
+    if left < 1e-9 * spread:
+        return 0.0, math.inf
+    rate = dot(times, nodes) / left
+    rest = without(nodes, times, rate)
+    scatter = max(NODE_SCATTER, math.sqrt(dot(rest, rest) / freedom))
+    return rate * span, STUDENT_95[freedom] * scatter / math.sqrt(left) * span
 
 
 def settled(windows):
-    """No net movement of the node average that steady.py could resolve.
-
-    Compares the first and last of these windows only. Single averages scatter by
-    more than that (see node_range_uv of `tail`), so this bounds the net drift and
-    not the excursions between.
-    """
-    span_us = windows[-1]["start_us"] - windows[0]["start_us"]
-    return abs(windows[-1]["node"] - windows[0]["node"]) < FLOOR_RATE * span_us
+    """Whether the node moves by less than steady.py can resolve. None if that is not shown either way."""
+    limit = FLOOR_RATE * (windows[-1]["start_us"] - windows[0]["start_us"])
+    moved, uncertainty = node_drift(windows)
+    if abs(moved) + uncertainty < limit:
+        return True
+    return False if abs(moved) - uncertainty >= limit else None
 
 
 def tail(run):
-    """The five end windows: mean and spread of frequency, the node's net movement and range."""
+    """The five end windows: mean and spread of frequency, and the node's movement.
+
+    node_moved_uv and node_range_uv are of the averages as read; node_drift_uv has
+    the slip of the window edges removed and decides whether the run has settled.
+    """
     last = run["windows"][-TAIL_WINDOWS:]
     hz, nodes = [w["hz"] for w in last], [w["node"] for w in last]
+    moved, uncertainty = node_drift(last)
     return dict(hz=sum(hz) / len(hz), spread_ppm=ppm(max(hz) / min(hz)), node=last[-1]["node"],
                 node_moved_uv=(nodes[-1] - nodes[0]) * 1e6,
-                node_range_uv=(max(nodes) - min(nodes)) * 1e6, settled=settled(last))
+                node_range_uv=(max(nodes) - min(nodes)) * 1e6, node_drift_uv=moved * 1e6,
+                node_drift_uncertainty_uv=uncertainty * 1e6 if math.isfinite(uncertainty) else None,
+                settled=settled(last))
 
 
 def outside_ppm(hz, interval):
@@ -381,21 +472,21 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             # hz is the mean of the five end windows.
             hz=end["hz"], tail_spread_ppm=end["spread_ppm"], node=end["node"],
             node_moved_uv=end["node_moved_uv"], node_range_uv=end["node_range_uv"],
+            node_drift_uv=end["node_drift_uv"],
+            node_drift_uncertainty_uv=end["node_drift_uncertainty_uv"],
             settled=end["settled"], swing=swings(release, vdd),
             outside_raw_ppm=outside_ppm(end["hz"], raw),
             worst_end_window_outside_raw_ppm=worst_outside_ppm(release["windows"][-TAIL_WINDOWS:], raw),
             outside_widened_ppm=outside_ppm(end["hz"], widened),
-            # From the release the node approaches from above, so an unsettled
-            # run only has to stay at or above the lower edge.
+            # From the release the node approaches from above, so a run that is not
+            # shown to have settled only has to stay at or above the lower edge.
             consistent=(outside_ppm(end["hz"], widened) == 0 if end["settled"]
                         else end["hz"] >= widened[0]))
     if holds:
         below, above = holds
         b, a = tail(below), tail(above)
         # The copy of each edge run must reproduce the bisection's own window.
-        low_edge, high_edge = sorted(WINDOW / run["period"] for run in edge_runs(bisection))
-        repeat = max(abs(ppm(late_window(run, late_us)["hz"] / edge))
-                     for run, edge in ((below, low_edge), (above, high_edge)))
+        repeat = max(abs(repeat_ppm(run, edge, late_us)) for run, edge in zip(holds, edge_runs(bisection)))
         held_below, held_above = held_windows(below, late_us), held_windows(above, late_us)
         crossings = [(ppm(lo["hz"] / hi["hz"]), lo["start_us"]) for lo, hi in zip(held_below, held_above)]
         out["hold"] = hold = dict(
@@ -463,8 +554,7 @@ def ordering(points, pairs):
                 continue
             candidates = h.nearest_candidates(dict(zip((low_code, high_code), intervals)))
             entry[label] = dict(
-                distance_khz={str(code): [round(min(abs(f - h.F_TARGET) for f in interval) / 1e3, 4),
-                                          round(max(abs(f - h.F_TARGET) for f in interval) / 1e3, 4)]
+                distance_khz={str(code): [round(d / 1e3, 4) for d in h.target_distance(interval)]
                               for code, interval in zip((low_code, high_code), intervals)},
                 nearest=candidates)
         table.append(entry)
@@ -511,26 +601,30 @@ def collect(work):
         _, _, vdd, _ = h.parse_id(name)
         hashes = dict(deck_sha256=digest, stdout_sha256=h.collector.sha(streams[0]),
                       stderr_sha256=h.collector.sha(streams[1]))
+        # A unit's data are kept only once all of it has been read and checked.
         try:
             if kind == "rel":
                 run, = long_runs(log, window_starts(lengths[name][0]))
+                if run["side"] != "release":
+                    raise ValueError("expected a run from the release")
                 found["releases"][name] = dict(run, unit=unit)
                 continue
+            text, long = deck.decode(), []
             row = dict(h.make_row(name, log), unit=unit, **hashes)
-            found["late_us"].add(late_start_us(deck.decode()))
+            late_us = late_start_us(text)
             if kind == "hold":
                 row["bisection_deck_sha256"] = h.collector.sha(
-                    bisection_part(deck.decode(), vdd, lengths[name][1]).encode())
+                    bisection_part(text, vdd, lengths[name][1]).encode())
                 long = long_runs(log, window_starts(lengths[name][1]))
-                if long:
-                    if [r["side"] for r in long] != ["below", "above"]:
-                        raise ValueError("expected one run from each bracket edge")
-                    found["holds"][name] = [dict(r, unit=unit) for r in long]
+                check_hold(json.loads(row["evidence"]), long, late_us)
+            agreement, rounding = deck_agreement(log, text), print_rounding_ppm(log)
         except ValueError as error:
             found["failed"][unit] = str(error)
             continue
-        found["agreements"][unit] = deck_agreement(log, deck.decode())
-        found["rounding"][unit] = print_rounding_ppm(log)
+        if long:
+            found["holds"][name] = [dict(run, unit=unit) for run in long]
+        found["late_us"].add(late_us)
+        found["agreements"][unit], found["rounding"][unit] = agreement, rounding
         found["rows"].append(row)
         found["bisections"].setdefault(name, []).append(row)
     return request, plan, found
@@ -595,9 +689,11 @@ def report(work, out):
                    failed=dict(sorted(found["failed"].items()))),
         allowance_ppm=steady.MARGIN * 1e6, bisection_reads_from_us=late_us,
         settled_rule=dict(node_rate_uv_per_us=FLOOR_RATE * 1e6, tail_windows=TAIL_WINDOWS,
-                          tail_spacing_us=TAIL_SPACING_US),
+                          tail_spacing_us=TAIL_SPACING_US, confidence=0.95),
         release=dict(
             run=sum("release" in p for p in validated.values()), settled=len(settled),
+            inconclusive=sorted(p["id"] for p in validated.values()
+                                if "release" in p and p["release"]["settled"] is None),
             worst_outside_raw_ppm=max((abs(p["release"]["outside_raw_ppm"]) for p in settled), default=None),
             worst_end_window_outside_raw_ppm=max(
                 (abs(p["release"]["worst_end_window_outside_raw_ppm"]) for p in settled), default=None),
