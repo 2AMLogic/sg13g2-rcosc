@@ -13,12 +13,14 @@ extremum is conditional on holding code 48 at `ss/wcs/typ`, where the pilot
 cannot distinguish codes 48 and 49. The full 45-corner, 256-code campaign
 and independent validation at limiting points remain open.
 
-**The pilot above predates the present core.** The core now has supply
-compensation (decision record 0011). Its
-[screen and partial real-bank check](records/20270101-035000-supcomp/record.md)
-are the evidence for it. In the replay commands below, `design/rcosc_core.spice`
-is the present core; check out `9fb587c` to regenerate the pilot's revised-core
-decks.
+**The pilot above predates the present core.** The core has changed twice
+since (decision record 0011). It first gained supply compensation, with a
+[screen and partial real-bank check](records/20270101-035000-supcomp/record.md).
+It now has a two-stage low comparator and a peaking bias instead, with a
+[45-corner screen and partial real-bank check](records/20270101-090000-lowcmp2/record.md).
+Neither check is a grade. In the replay commands below, `design/rcosc_core.spice`
+is the present core. To regenerate older decks, check out `1eb8a28` for the
+supply-compensated core and `9fb587c` for the pilot's revised core.
 
 **Every earlier frequency in `records/` is from an unsettled transient.** Those
 records started each run from the `.ic v(vc)=0` release and read a window 1 to

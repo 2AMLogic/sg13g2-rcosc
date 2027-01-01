@@ -12,18 +12,19 @@ the netlist:
     python3 design/gen_rcosc.py && ./design/netlist.sh
 
 Everything the core instantiates is an `sg13g2_pr` primitive:
-sg13_lv_nmos, sg13_lv_pmos, rppd, rhigh and cap_cmim. There are no
+sg13_lv_nmos, sg13_lv_pmos, rppd, rhigh, rsil and cap_cmim. There are no
 behavioural sources, ideal switches or ideal capacitors in the core; the
 timing-node parasitic allowance is a testbench element (sim/), never a
 schematic one.
 
 Hierarchy (see design/README.md for the net table):
-    rcosc_core_bias R into an NMOS diode, PMOS diode fed by an NMOS copy
-    rcosc_refdiv   1:2:1 rhigh ladder: vh = 3/4 vdd, vl = 1/4 vdd,
-                   with a weak diode-connected FET across each end segment
+    rcosc_core_bias R into an NMOS peaking source (a small resistor between
+                   the diode's gate and drain), PMOS diode fed by an NMOS copy
+    rcosc_refdiv   1:2:1 rhigh ladder: vh = 3/4 vdd, vl = 1/4 vdd
     rcosc_cmp_n    NMOS-input pair, PMOS mirror load, common-source second
                    stage and two inverters (high threshold)
-    rcosc_cmp_p    PMOS-input pair, NMOS mirror load, first stage only (low)
+    rcosc_cmp_p    PMOS-input pair, NMOS mirror load, common-source second
+                   stage and one inverter (low threshold)
     rcosc_core     bias + refdiv + both comparators + NAND latch + drive
                    + rppd/cap_cmim timing network + output buffer
 """
@@ -50,6 +51,7 @@ PINS = {
     "pmos": {"D": (20, 30), "G": (-20, 0), "S": (20, -30), "B": (20, 0)},
     "rppd": {"P": (0, -30), "M": (0, 30)},
     "rhigh": {"P": (0, -30), "M": (0, 30)},
+    "rsil": {"P": (0, -30), "M": (0, 30)},
     "cap_cmim": {"c0": (0, -30), "c1": (0, 30)},
 }
 SYMBOL = {k: f"sg13g2_pr/{k}.sym" for k in PINS}
@@ -59,27 +61,30 @@ SYMBOL["pmos"] = "sg13g2_pr/sg13_lv_pmos.sym"
 #: Sizing (m). One table, read by the schematic generator and quoted by
 #: the decision record.
 SIZING = {
-    # bias: 10 uA at 1.2 V nominal through a 10u/0.5u diode
+    # bias: a resistor from the supply into an NMOS diode
     "rb": {"w": 0.5e-6, "l": 80e-6},           # rppd, standalone core bias (#48)
-    "mnb": {"w": 10e-6, "l": 0.5e-6},          # NMOS diode (tail bias nb)
+    # Standalone core (#48): peaking source. The drop across `rpk` holds the
+    # mirrored current near its maximum, where it is flat against supply.
+    "rpk": {"w": 0.5e-6, "l": 7e-6},           # rppd between the diode's gate and drain
+    "mnb": {"w": 5e-6, "l": 0.5e-6},           # NMOS diode (tail bias nb)
     "mnp": {"w": 10e-6, "l": 0.5e-6},          # NMOS copy into the PMOS diode
     "mpb": {"w": 10e-6, "l": 0.5e-6},          # PMOS diode (tail bias nbp)
     # reference divider: three equal rhigh segments, 1.7 uA
     "rdiv": {"w": 0.5e-6, "l": 88e-6},         # rhigh, 239 kOhm each
     "cdec": {"w": 40e-6, "l": 40e-6},          # cap_cmim, 2.4 pF on each tap
-    # Standalone core (#48): weak diode-connected devices across the ladder's
-    # end segments widen the comparator window as the supply rises.
-    "dcomp_n": {"w": 0.22e-6, "l": 1.5e-6},    # vl to vss
-    "dcomp_p": {"w": 0.66e-6, "l": 1.5e-6},    # vh to vdd
     # Standalone core (#48): 1:2:1 ladder (vh = 3/4, vl = 1/4 vdd), shorter
     # comparator channels and a second stage on the high comparator.
     "rdiv_outer": {"w": 0.5e-6, "l": 66e-6},
     "rdiv_mid": {"w": 0.5e-6, "l": 132e-6},
     "pair_core": {"w": 4e-6, "l": 0.25e-6},
     "mirror_core": {"w": 2e-6, "l": 0.5e-6},
-    "ptail_core": {"w": 20e-6, "l": 1e-6},     # low comparator tail
+    "ptail_core": {"w": 10e-6, "l": 1e-6},     # low comparator tail
     "stage2_p": {"w": 2e-6, "l": 0.5e-6},
     "stage2_n": {"w": 5e-6, "l": 0.5e-6},
+    # Standalone core (#48): the low comparator's second stage, the
+    # complement of the high one (NMOS common source on a PMOS source).
+    "stage2l_n": {"w": 2e-6, "l": 0.5e-6},
+    "stage2l_p": {"w": 5e-6, "l": 0.5e-6},
     "buf_h_p": {"w": 2e-6, "l": 0.13e-6},
     "buf_h_n": {"w": 1e-6, "l": 0.13e-6},
     # Integrated variant: reduced tap capacitance for startup, new RC and bias.
@@ -101,11 +106,11 @@ SIZING = {
     "drv1_n": {"w": 1e-6, "l": 0.13e-6},
     "drv2_p": {"w": 16e-6, "l": 0.13e-6},
     "drv2_n": {"w": 8e-6, "l": 0.13e-6},
-    # timing network: R_tim rppd 49u/0.5u + rhigh 0.96u/2u, C_tim 1.0 pF MIM
-    "rtim": {"w": 0.5e-6, "l": 49e-6},         # rppd
-    # Standalone core (#48): series rhigh, whose negative tempco offsets the
-    # hot-side slowdown the compensation diodes add.
-    "rtim_tc": {"w": 2e-6, "l": 0.96e-6},      # rhigh
+    # timing network: R_tim rppd 46.5u/0.5u + rsil 37u/0.5u, C_tim 1.0 pF MIM
+    "rtim": {"w": 0.5e-6, "l": 46.5e-6},       # rppd
+    # Standalone core (#48): series rsil, whose positive tempco offsets the
+    # speed-up with temperature that the peaking bias adds.
+    "rtim_tc": {"w": 0.5e-6, "l": 37e-6},      # rsil
     "ctim": {"w": 25.8e-6, "l": 25.8e-6},      # cap_cmim, 1.0 pF
     # output buffer, 20 fF load at the pin
     "buf1_p": {"w": 4e-6, "l": 0.13e-6},
@@ -219,8 +224,9 @@ CELL_PINS["rcosc_cmp_p_en"] = dict(CELL_PINS["rcosc_cmp_p"], eni=(100, 20), enb=
 def gen_bias() -> None:
     s = SIZING
     w = Sch()
-    w.res("rppd", "XRb", s["rb"], "vdd", "nb")
-    w.fet("nmos", "XMnb", s["mnb"], "nb", "nb", "vss", "vss")
+    w.res("rppd", "XRb", s["rb"], "vdd", "nbx")
+    w.res("rppd", "XRp", s["rpk"], "nbx", "nb")
+    w.fet("nmos", "XMnb", s["mnb"], "nb", "nbx", "vss", "vss")
     w.fet("nmos", "XMnp", s["mnp"], "nbp", "nb", "vss", "vss")
     w.fet("pmos", "XMpb", s["mpb"], "nbp", "nbp", "vdd", "vdd")
     w.pin("ipin", "vdd", 0, -400)
@@ -243,8 +249,6 @@ def _ladder(w: Sch, bottom: str, decap: dict, outer: dict, mid: dict) -> None:
 def gen_refdiv() -> None:
     w = Sch()
     _ladder(w, "vss", SIZING["cdec"], SIZING["rdiv_outer"], SIZING["rdiv_mid"])
-    w.fet("nmos", "XMdn", SIZING["dcomp_n"], "vl", "vl", "vss", "vss")
-    w.fet("pmos", "XMdp", SIZING["dcomp_p"], "vh", "vh", "vdd", "vdd")
     w.pin("ipin", "vdd", 0, -400)
     w.pin("opin", "vh", 200, -400)
     w.pin("opin", "vl", 400, -400)
@@ -260,12 +264,12 @@ def _pair(w: Sch, kind: str, s: dict, pre: str, inp: str, ref: str, bias: str,
     NMOS pair (kind nmos): sources at `tn`, tail NMOS to vss gated by `bias`
     (nb), PMOS mirror load to vdd. PMOS pair: the complement. `inp` drives
     the diode-side device, `ref` the output-side one; `oa` is the
-    first-stage output and `out` the inverter's output when `inverter` is
-    set, else `oa` itself.
+    first-stage output and `out` the output of the inverter or second stage
+    when `inverter` or `stage2` is set, else `oa` itself.
     """
-    # With the inverter the pair's output is the internal node `oa`; without
-    # it the pair drives the cell pin `out` directly.
-    oa = "oa" if inverter else "out"
+    # With an inverter or second stage the pair's output is the internal node
+    # `oa`; without either the pair drives the cell pin `out` directly.
+    oa = "oa" if inverter or stage2 else "out"
     if kind == "nmos":
         w.fet("nmos", f"XM{pre}1", s["pair"], oa, ref, "tn", vss)       # output side
         w.fet("nmos", f"XM{pre}2", s["pair"], "ob", inp, "tn", vss)     # diode side
@@ -278,7 +282,14 @@ def _pair(w: Sch, kind: str, s: dict, pre: str, inp: str, ref: str, bias: str,
         w.fet("pmos", f"XM{pre}3", s["tail"], "tp", bias, vdd, vdd)
         w.fet("nmos", f"XM{pre}4", s["mirror"], "ob", "ob", vss, vss)
         w.fet("nmos", f"XM{pre}5", s["mirror"], oa, "ob", vss, vss)
-    if stage2:
+    if stage2 and kind == "pmos":
+        # The complement of the stage below. `oa` falls when the input drops
+        # below the reference, so one inverter gives the active-low output.
+        w.fet("nmos", f"XM{pre}6", s["stage2l_n"], "s2", "oa", vss, vss)
+        w.fet("pmos", f"XM{pre}7", s["stage2l_p"], "s2", bias, vdd, vdd)
+        w.fet("pmos", f"XM{pre}8", s["buf_h_p"], "out", "s2", vdd, vdd)
+        w.fet("nmos", f"XM{pre}9", s["buf_h_n"], "out", "s2", vss, vss)
+    elif stage2:
         # Common-source second stage: its trip point is where `oa` equals the
         # mirror diode's voltage, so it follows the mirror over PVT. Two
         # inverters restore the edge and the polarity.
@@ -303,8 +314,8 @@ def gen_cmp(cell: str, kind: str, pre: str, bias: str, inverter: bool,
         s = {**s, "pair": s["pair_core"], "mirror": s["mirror_core"]}
         if kind == "pmos":
             s["tail"] = s["ptail_core"]
-    # The second stage is the standalone core's high comparator only.
-    stage2 = inverter and not enabled
+    # Both standalone comparators have a second stage; the enabled cells do not.
+    stage2 = not enabled
     _pair(w, kind, s, pre, "in", "ref", bias, "vdd", "vss", inverter, stage2)
     w.pin("ipin", "vdd", 0, -400)
     w.pin("ipin", "in", 200, -400)
@@ -333,9 +344,10 @@ def gen_cmp(cell: str, kind: str, pre: str, bias: str, inverter: bool,
 def _nand_latch(w: Sch) -> None:
     """Cross-coupled NAND latch: q = nand(ol, qb); qb = nand(oh, q).
 
-    `ol` is the low comparator's first-stage output (low when cap < vl:
-    active-low set, driving the NAND's PMOS directly); `oh` is the high
-    comparator's inverter output (low when cap > vh: active-low reset).
+    `ol` is the low comparator's output (low when cap < vl: active-low set;
+    the first-stage output in the enabled cell, the inverter's in the
+    standalone core); `oh` is the high comparator's inverter output (low
+    when cap > vh: active-low reset).
     Four PMOS in parallel (2 per gate) and four NMOS (2 per gate),
     minimum length.
     """
@@ -364,7 +376,7 @@ def _timing_and_drive(w: Sch, rtim: dict, *, ctim_length: str | None = None,
     _inverter(w, "d2", "drv", "d1", s["drv2_p"], s["drv2_n"])
     w.res("rppd", "XRt", rtim, "drv", "rtm" if rtim_tc else "cap")
     if rtim_tc:
-        w.res("rhigh", "XRtc", rtim_tc, "rtm", "cap")
+        w.res("rsil", "XRtc", rtim_tc, "rtm", "cap")
     w.cap("XCt", s["ctim"], "cap", "vss", length=ctim_length)
     _inverter(w, "o1", "o1", "q", s["buf1_p"], s["buf1_n"])
     _inverter(w, "o2", "out", "o1", s["buf2_p"], s["buf2_n"])

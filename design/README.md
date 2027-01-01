@@ -29,10 +29,11 @@ timing node `cap` charges toward VDD and discharges toward ground through
 `vh` and `vl` taps of a three-segment `rhigh` divider. A NAND latch holds
 the direction and drives the timing resistor through two inverters.
 
-The ideal tap voltages are `3/4 VDD` and `1/4 VDD`, shifted by the compensation diodes of
-the refdiv cell so the window widens with supply (decision record 0011;
-record 0002 used `2/3` and `1/3`). Instantaneous switching at those ratios
-gives an RC period of `2 R C ln 3`, independent of VDD.
+The tap voltages are `3/4 VDD` and `1/4 VDD` (decision record 0011; record
+0002 used `2/3` and `1/3`). Instantaneous switching at those ratios
+gives an RC period of `2 R C ln 3`, independent of VDD. Both comparators have
+a common-source second stage, and the bias is a peaking source whose mirrored
+current is nearly flat against supply (record 0011, "Two-stage low comparator").
 In the simulated core the comparator trip points move relative to the taps,
 and each RC interval includes recovery from the previous overshoot or
 undershoot. For the #4 sizing of record 0002, at tt, 27 °C, typical R and C
@@ -44,11 +45,11 @@ the RC interval. See decision record 0002 and `sim/core-period-split/`.
 
 | Cell | Contents | Pins |
 |---|---|---|
-| `rcosc_core_bias` | `rppd` (0.5 x 80 um) into an NMOS diode (`nb`); an NMOS copy feeds a PMOS diode (`nbp`); 10u/0.5u devices | `vdd vss nb nbp` |
-| `rcosc_refdiv` | 1:2:1 `rhigh` ladder (0.5 um wide, 66 / 132 / 66 um) and a 2.4 pF `cap_cmim` (40 x 40 um) on each tap; a weak diode-connected FET across each end segment (NMOS 0.22/1.5 on `vl`, PMOS 0.66/1.5 on `vh`) | `vdd vss vh vl` |
+| `rcosc_core_bias` | `rppd` (0.5 x 80 um) into an NMOS peaking source: a 5u/0.5u device whose gate is at the top and whose drain (`nb`) is at the bottom of a second `rppd` (0.5 x 7 um); a 10u/0.5u NMOS copy feeds a 10u/0.5u PMOS diode (`nbp`) | `vdd vss nb nbp` |
+| `rcosc_refdiv` | 1:2:1 `rhigh` ladder (0.5 um wide, 66 / 132 / 66 um) and a 2.4 pF `cap_cmim` (40 x 40 um) on each tap | `vdd vss vh vl` |
 | `rcosc_cmp_n` | NMOS input pair 4/0.25, PMOS mirror load 2/0.5, NMOS tail 10/1, PMOS common-source second stage 2/0.5 on an NMOS sink 5/0.5, two inverters 1n/2p; the moving input is on the diode side | `vdd vss in ref nb out` |
-| `rcosc_cmp_p` | PMOS input pair 4/0.25, NMOS mirror load 2/0.5, PMOS tail 20/1; the first stage drives the latch directly | `vdd vss in ref nbp out` |
-| `rcosc_core` | the four cells above, the NAND latch (2/1, 0.13 um), the drive (1u/2u then 8n/16p), `R_tim` `rppd` 0.5 x 49 um in series with `rhigh` 2 x 0.96 um, `C_tim` `cap_cmim` 25.8 x 25.8 um (1.0 pF), the output buffer (2n/4p then 4n/8p) | `vdd vss out cap` |
+| `rcosc_cmp_p` | PMOS input pair 4/0.25, NMOS mirror load 2/0.5, PMOS tail 10/1, NMOS common-source second stage 2/0.5 on a PMOS source 5/0.5, one inverter 1n/2p; the moving input is on the diode side | `vdd vss in ref nbp out` |
+| `rcosc_core` | the four cells above, the NAND latch (2/1, 0.13 um), the drive (1u/2u then 8n/16p), `R_tim` `rppd` 0.5 x 46.5 um in series with `rsil` 0.5 x 37 um, `C_tim` `cap_cmim` 25.8 x 25.8 um (1.0 pF), the output buffer (2n/4p then 4n/8p) | `vdd vss out cap` |
 
 The optional `ctim_l` instance parameter sets the length of the fixed MIM
 on `cap`. Its default is 25.8 µm for standalone core measurements. The
@@ -62,7 +63,7 @@ and the testbenches can attach to it. The core has no ideal parts: the
 timing-node parasitic allowance and the 20 fF pin load are testbench
 elements.
 
-Netlist `design/rcosc_core.spice` (sha256 `c9b49860c29ef39cecd3c79c987d5c40d996a9268d790e4eb91b12bdae4f1454`):
+Netlist `design/rcosc_core.spice` (sha256 `d6f2a5c9850a79bd7b43b2865a2260bb22df6442381f5ae0803aadb30fade023`):
 
 ```
 XB  vdd vss nb nbp rcosc_core_bias
@@ -72,7 +73,7 @@ XCL vdd vss cap vl nbp ol rcosc_cmp_p     low comparator:  ol low when cap < vl
 NAND latch: q = nand(ol, qb); qb = nand(oh, q)
 drive: d1 = inv(q); drv = inv(d1)
 XRt  drv rtm rppd
-XRtc rtm cap rhigh
+XRtc rtm cap rsil
 XCt  cap vss cap_cmim
 buffer: o1 = inv(q); out = inv(o1)
 ```

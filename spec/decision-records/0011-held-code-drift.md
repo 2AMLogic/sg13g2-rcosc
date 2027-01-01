@@ -145,3 +145,98 @@ high at three corners) measures drift of −2.83 / +1.90 % from each corner's ow
 1.2 V / 25 °C point. At ss/bcs/wcs, with code 93 held from the 1.2 V / 25 °C
 calibration check, the provisional error at 1.08 V / −40 °C spans −2.655 %
 to −2.622 % relative to 16 MHz. **±2.5 % is not met.**
+
+## Two-stage low comparator and a supply-flat bias (2027-01-01, later than everything above)
+
+The standalone core changes again:
+
+| Change | From | To | Purpose |
+|---|---|---|---|
+| Low comparator | first stage drives the latch; tail 20/1 | NMOS common-source second stage (2/0.5) on a PMOS source (5/0.5), one inverter; tail 10/1 | Its trip point no longer depends on the swing from the tail node to the latch threshold, which moved with supply and temperature |
+| Bias | `rppd` 80 µm into an NMOS diode 10/0.5 | the same into an NMOS 5/0.5 with a second `rppd` (7 µm) between its gate and drain | A peaking source: the mirrored current sits near its maximum against the resistor current, so it is nearly flat against supply |
+| Ladder diodes | NMOS 0.22/1.5 (`vl`), PMOS 0.66/1.5 (`vh`) | removed | They over-compensated at fast corners and slowed the core when hot |
+| `R_tim` | `rppd` 49 µm plus `rhigh` 2/0.96 µm | `rppd` 46.5 µm plus `rsil` 0.5/37 µm | Positive tempco offsets the speed-up with temperature that the peaking bias adds |
+
+Every figure earlier in this record is for a core **before** this change.
+
+**Named contributions, measured at one corner.** A local probe at ss/wcs/typ,
+25 °C, with the bank replaced by an ideal capacitor, times the loop from the
+timing node crossing a tap to the drive node. From 1.08 to 1.32 V the delay
+after the low tap fell by 1.37 ns on the previous core and falls by
+0.27 ns now; after the high tap, 0.68 ns and 0.27 ns.
+The low tap moved from 0.2468 / 0.2439 / 0.2400 of the supply (the NMOS diode) and is now
+constant to four digits. Frequency at 1.08 / 1.32 V against 1.20 V goes from
+−2.08 / +1.14 % to −0.90 / +0.43 %. What remains at this corner is not split further
+between the comparators' residual delay change, the logic and the drive.
+
+**Screen.** An
+[ideal-capacitor screen](../../sim/held-code/records/20270101-090000-lowcmp2/record.md)
+(schematic, all 45 joint corners, 1.08–1.32 V, −40 / 25 / 125 °C, bank replaced
+by one capacitor trimmed per corner at 1.2 V / 25 °C and held, error relative
+to that point) gives −2.53 % (ss/bcs/wcs, 1.08 V, −40 °C) / +2.11 % (ff/bcs/bcs, 1.32 V, 125 °C) on the previous core and
+**−1.24 % (ss/wcs/wcs, 1.08 V, 125 °C) / +2.23 % (fs/bcs/bcs, 1.08 V, 125 °C)** on this one. The previous core's screen in this record
+used five corners and no ff corner. The screen is not a C5 grade.
+
+The low side is repaired and the high side is not. 42 corners lie within
+−1.24 / +0.96 %. The three fs corners with a bcs resistor reach +2.20 to +2.23 % at
+one point, 1.08 V / 125 °C, and lie within −0.92 / +0.90 % at their other
+eight. The values were chosen on seven corners that had no fs corner with a bcs
+resistor, where they read −1.23 / +0.61 %, and were not chosen again after the
+45-corner screen.
+
+**Real bank.** A
+[check on the real bank](../../sim/held-code/records/20270101-090000-lowcmp2/record.md#real-bank-check)
+(schematic, bank of record 0010, 20 fF on `out`, 50 fF on `cap`, 0.27 fF per
+bottom plate, eight joint corners, trim code nearest 16 MHz at 1.20 V / 25 °C
+within a window of codes and held, 1.08 and 1.32 V at −40 / 25 / 125 °C plus
+the calibration point, provisional steady-state intervals, error relative to
+16 MHz including the calibration residual) has a held-code result at two
+corners. The error spans **−1.17 % to +0.54 %** at ss/bcs/wcs (code 96),
+where the previous core measured −2.655 to −2.622 % at 1.08 V / −40 °C, and
+**−1.29 % to +0.37 %** at sf/typ/typ (code 83). All seven points of both are
+inside ±2.5 %.
+
+At fs/bcs/bcs, the corner that limits the screen, the window could not tell
+codes 155 and 156 apart. The limiting points ran at codes 160 to 162. Drift
+relative to those codes' own 1.20 V / 25 °C points spans −0.98 % to +1.66 %.
+Neither candidate has a held-code result. At ff/wcs/typ the window could
+not distinguish codes 52 and 53, and only two limiting points ran, both
+at 49. At fs/wcs/wcs eight limiting points ran at codes 32 and 33 without
+any calibration points. Three corners had no measurements. In all, 132
+of 252 points did not run for lack of fleet capacity.
+
+**The C5 grade is still pending.** The full calibration over 256 codes, the
+1,080-point grid on both cores and the validation of the steady-state
+measurement are not done, the screen leaves 0.27 points at fs/bcs, and the real
+bank has no held-code result there. The ±2.5 % bound is not shown to be met.
+
+Tradeoffs:
+
+- `vdd` current at 1.2 V / 25 °C over the 45 corners goes from 93–136 to
+  86–116 µA.
+- The result depends on the bias operating point. In the seven-corner screen a
+  bias diode 4 µm wide instead of 5 µm reaches +5.3 % at fs/wcs/wcs, 1.08 V,
+  125 °C, and a 5 µm peaking resistor instead of 7 µm reaches +2.1 %. The
+  fs/bcs excursion above is the same effect at the resistor corner with the
+  most bias current. Mismatch between the bias diode and its mirrors is not
+  simulated.
+- The weak-inversion ladder diodes, whose mismatch and leakage were unchecked,
+  are gone.
+- The low comparator has one more internal node and one more bias branch.
+  Startup was run only from the `.ic` release.
+- `R_tim` now has a silicided-poly piece (7 Ω/sq, about 0.5 kΩ of 24 kΩ). Record
+  0007's resistor pair would need sizing again.
+
+Alternatives screened (seven corners, in the same record): the second stage
+with the diodes kept (worse at ff corners, −5.0 / +3.3 %); the peaking bias
+without the second stage (−2.5 / +2.4 %); the second stage without the peaking
+bias (−1.8 / +1.6 %); a silicided peaking resistor that tracks temperature
+(no better after re-trimming the tempco, and two units failed to converge).
+
+Open:
+
+- The hot, low-supply, fast-NMOS excursion is the largest remaining term and is
+  not removed at its cause. A local probe at fs/bcs/bcs places it in the high comparator, which switches 2.4 ns sooner at 1.08 V / 125 °C than at 25 °C while the delay after the low tap moves 0.2 ns. Its input pair leaving saturation under the PMOS mirror is the suspected cause. A second probe with the mirror and second-stage PMOS three times wider no longer switches early at that corner (−1.05 % instead of +2.23 % at that point, against its own 1.20 V / 25 °C); it is a lead with no screen behind it and is not in the committed core.
+- The ss corners keep about −0.9 to −1.2 % at 1.08 V in the screen.
+- The floating off-state nodes, the measurement validation and the full
+  campaign, as before.
