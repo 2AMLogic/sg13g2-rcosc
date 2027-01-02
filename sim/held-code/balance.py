@@ -243,7 +243,6 @@ def read_unit(log):
 PLATE_V = 5e-3  # plate equilibrium from the static curve against long transients of the cell
 SLOPE_SHARE = 0.2  # of the correction from the simulated plate voltage to equilibrium
 SOLVER = 100e-6  # of frequency: these tolerances against ones ten times tighter
-PAIR_NOISE = 5e-6  # of frequency: two starts that end on the same plate voltage agree within 1.1e-6
 SLOPE_RANGE = (0.01, 0.2)  # 1/V; wider than every slope the archived pairs resolve, 0.018 to 0.17
 
 
@@ -254,20 +253,35 @@ def finite(run):
                for x in values)
 
 
-def slope_range(f, df, moved):
+def crossing_hz(run):
+    """Largest change in frequency for one measured step at each end of the span."""
+    fraction = 2 * run["coarse"] * run["f"] / CYCLES
+    if not 0 < fraction < 1:
+        raise ValueError("crossing step cannot bound the measured span")
+    return run["f"] * fraction / (1 - fraction)
+
+
+def slope_range(a, b):
     """Lowest and highest slope (Hz/V) that two starts allow.
 
     `moved` is how far apart their plates really were in the measured window. It can be
     small or negative: a hot plate settles before the window, and the decks of the first
     record could cancel the kick. The less it is, the nearer this is to SLOPE_RANGE.
     """
-    low, high = SLOPE_RANGE
-    if moved:
-        slope, error = df / f / moved, PAIR_NOISE / abs(moved)
-        low, high = max(low, slope - error), min(high, slope + error)
+    moved = b["plate"] - a["plate"]
+    df = b["f"] - a["f"]
+    # Opposite crossing errors can add in the difference, even for settled plates.
+    error = crossing_hz(a) + crossing_hz(b)
+    low, high = (s * a["f"] for s in SLOPE_RANGE)
+    if not moved:
+        if abs(df) > error:
+            raise ValueError("equal plate voltages but incompatible frequencies")
+        return low, high
+    slope, half = df / moved, error / abs(moved)
+    low, high = max(low, slope - half), min(high, slope + half)
     if not low <= high:
-        raise ValueError(f"slope {df / f / moved:.3g}/V is outside {SLOPE_RANGE}")
-    return low * f, high * f
+        raise ValueError(f"slope {slope / a['f']:.3g}/V is outside {SLOPE_RANGE}")
+    return low, high
 
 
 def between(a, b, code):
@@ -275,11 +289,15 @@ def between(a, b, code):
     return a[1] if a[0] == b[0] else a[1] + (b[1] - a[1]) * (code - a[0]) / (b[0] - a[0])
 
 
-def swings(run, vdd):
-    if not run.get("swing", True):  # the collector's check, made before the archive rounded the extrema
+def swings(run, vdd, *, compact=False):
+    if run.get("swing", True) is not True:  # collector's check before the archive rounded the extrema
         return False
-    if "low_times" not in run:  # a calibration run of the archive, its weakest cycle only
-        return run["lows"][0] <= 0.1 * vdd and run["highs"][0] >= 0.9 * vdd
+    if compact and "low_times" not in run and "high_times" not in run:
+        # Only calibration blocks may retain the collector's check and weakest extrema.
+        return (run.get("swing") is True and len(run["lows"]) == len(run["highs"]) == 1
+                and run["lows"][0] <= 0.1 * vdd and run["highs"][0] >= 0.9 * vdd)
+    if any(len(run.get(k, ())) != CYCLES for k in ("lows", "highs", "low_times", "high_times")):
+        return False
     r = run["rises"]
     return all(r[i] < run["low_times"][i] < r[i + 1] and r[i] < run["high_times"][i] < r[i + 1]
                and run["lows"][i] <= 0.1 * vdd and run["highs"][i] >= 0.9 * vdd for i in range(CYCLES))
@@ -296,17 +314,21 @@ def results(name, runs, curve):
         if not finite(r):
             raise ValueError(f"{name}: a measurement at code {r['code']} is not finite")
         rises = r["rises"]
+        if len(rises) != CYCLES + 1 or rises[-1] <= rises[0]:
+            raise ValueError(f"{name}: invalid crossing span at code {r['code']}")
         cycle = (rises[-1] - rises[0]) / CYCLES
         if (any(abs((b - a) / cycle - 1) > 0.01 for a, b in zip(rises, rises[1:]))
-                or not 0 <= rises[0] - START_US * 1e-6 <= 1.05 * cycle or not 0 <= r["coarse"] <= 1e-10):
+                or not 0 <= rises[0] - START_US * 1e-6 <= 1.05 * cycle or not 0 < r["coarse"] <= 1e-10):
             raise ValueError(f"{name}: irregular cycles at code {r['code']}")
+        if not swings(r, vdd, compact=len(codes) > 1):
+            raise ValueError(f"{name}: unverified swing at code {r['code']}, kick {r['kick']:g}")
         r["f"] = 1 / cycle
     plain = {r["code"]: r for r in runs if not r["kick"]}
     kicked = {r["code"]: r for r in runs if r["kick"]}
     slopes, levels = [], []
     for c in ends:
         a, b = plain[c], kicked[c]
-        slopes.append((c, *slope_range(a["f"], b["f"] - a["f"], b["plate"] - a["plate"])))
+        slopes.append((c, *slope_range(a, b)))
         wave, cycle = a["wave"], 1 / a["f"]
         stop = wave[0][0] + cycle
         inside = [p for p in wave if p[0] < stop]
@@ -324,10 +346,10 @@ def results(name, runs, curve):
         low, high = (between((slopes[0][0], slopes[0][k]), (slopes[-1][0], slopes[-1][k]), c) for k in (1, 2))
         slope, away = (low + high) / 2, plate_eq - r["plate"]
         f = r["f"] + slope * away
-        u = ((2 * r["coarse"] * r["f"] / CYCLES + SOLVER) * f + high * (PLATE_V + SLOPE_SHARE * abs(away))
+        u = (crossing_hz(r) + SOLVER * f + high * (PLATE_V + SLOPE_SHARE * abs(away))
              + (high - low) / 2 * abs(away))
         rows.append(dict(id=h.point_id(corner, c, vdd, temp), f_hz=f, f_low=f - u, f_high=f + u,
-                         swing=swings(r, vdd), f_raw=r["f"], plate=r["plate"], plate_eq=plate_eq,
+                         swing=True, f_raw=r["f"], plate=r["plate"], plate_eq=plate_eq,
                          hz_per_v=slope, hz_per_v_half=(high - low) / 2, coarse_s=r["coarse"], unit=name))
     return rows
 
@@ -508,9 +530,10 @@ def collect(work, out, extrema):
         try:
             log, deck_sha, out_sha = stream(work, name)
             runs = read_unit(log)
-            vdd = parse_unit(name)[2]
+            _, codes, vdd, _ = parse_unit(name)
+            keep_cycles = extrema or len(codes) == 1
             kept.append(dict(unit=name, deck_sha256=deck_sha, stdout_sha256=out_sha,
-                             runs=[dict(rounded(r, extrema), swing=swings(r, vdd)) for r in runs]))
+                             runs=[dict(rounded(r, keep_cycles), swing=swings(r, vdd)) for r in runs]))
         except (ValueError, KeyError, OSError) as error:
             missing.append(dict(unit=name, reason=str(error)))
     with lzma.open(out, "wt", preset=9) as stream_out:
@@ -567,6 +590,8 @@ def check_row(row):
     if not (all(math.isfinite(row[k]) for k in ("f_low", "f_hz", "f_high"))
             and 0 < row["f_low"] <= row["f_hz"] <= row["f_high"]):
         raise ValueError(f"{row.get('id', 'row')}: invalid frequency interval")
+    if type(row.get("swing")) is not bool:
+        raise ValueError(f"{row.get('id', 'row')}: missing swing check")
     return row
 
 
@@ -606,20 +631,46 @@ def screen(rows, corner, code):
         if not row["swing"]:
             weak.append(name)
         found.append(dict(id=name, corner="-".join(corner), code=code, vdd=vdd, temp=temp,
-                          error=row["f_hz"] / h.F_TARGET - 1,
-                          error_low=row["f_low"] / h.F_TARGET - 1,
-                          error_high=row["f_high"] / h.F_TARGET - 1))
+                          error=(row["f_hz"] - h.F_TARGET) / h.F_TARGET,
+                          error_low=(row["f_low"] - h.F_TARGET) / h.F_TARGET,
+                          error_high=(row["f_high"] - h.F_TARGET) / h.F_TARGET))
     out = dict(code=code, points=found, missing=missing, weak=weak, bounds={})
     for bound in BOUNDS:
-        misses = [p["id"] for p in found if p["error_low"] > bound or p["error_high"] < -bound]
-        unsure = [p["id"] for p in found if p["id"] not in misses
-                  and (p["error_high"] > bound or p["error_low"] < -bound)]
+        limit = bound * h.F_TARGET
+        misses, unsure = [], []
+        for p in found:
+            row = rows[p["id"]]
+            low, high = row["f_low"] - h.F_TARGET, row["f_high"] - h.F_TARGET
+            if low > limit or high < -limit:
+                misses.append(p["id"])
+            elif low < -limit or high > limit:
+                unsure.append(p["id"])
         verdict = "FAIL" if misses or weak else "unresolved" if unsure or missing else "PASS"
         out["bounds"][f"{bound:g}"] = dict(verdict=verdict, misses=misses, straddling=unsure)
     return out
 
 
-def grade(rows, codes, complete_calibration):
+def overlap(name, original, repeat):
+    """Common frequencies allowed by two measurements of the same point."""
+    check_row(original)
+    check_row(repeat)
+    low = max(original["f_low"], repeat["f_low"])
+    high = min(original["f_high"], repeat["f_high"])
+    if low > high:
+        raise ValueError(f"{name}: disjoint calibration and repeat intervals")
+    return low, high
+
+
+def check_trim(rows, codes, calibration):
+    """The grid remeasures the trim point. Its interval must agree with selection."""
+    for corner, possible in codes.items():
+        for code in possible:
+            name = h.point_id(corner, code, 1.2, 25)
+            if name in rows:  # a missing point already blocks a pass
+                overlap(name, calibration[name], rows[name])
+
+
+def grade(rows, codes, calibration=None):
     """Campaign verdict at both bounds. `codes` maps a corner to the codes that can be nearest.
 
     A corner fails only if every one of its codes fails. The campaign fails with one such
@@ -628,13 +679,17 @@ def grade(rows, codes, complete_calibration):
     """
     if not codes or not all(codes.values()):
         raise ValueError("no codes to grade")
+    if calibration is not None:
+        if candidates(calibration)[1] != codes:
+            raise ValueError("selected codes disagree with the calibration")
+        check_trim(rows, codes, calibration)
     screens = {corner: [screen(rows, corner, code) for code in possible] for corner, possible in codes.items()}
     every = [s for group in screens.values() for s in group]
     found = [p for s in every for p in s["points"]]
     if not found:
         raise ValueError("no graded points")
     missing = [m for s in every for m in s["missing"]]
-    checks = {"codes not chosen from all 256": not complete_calibration,
+    checks = {"codes not chosen from all 256": calibration is None,
               "not exactly the 45 corners": set(codes) != set(core.CORNERS),
               "corners with more than one possible code": any(len(k) != 1 for k in codes.values()),
               "code at the end of the range": any(not 1 <= c <= core.CODES - 2 for k in codes.values() for c in k),
@@ -698,7 +753,7 @@ def main():
         if stage not in ("leak", "collect"):
             p.add_argument("--swing", type=float, required=True, help="comparator window about mid-supply, / VDD")
         if stage == "collect":
-            p.add_argument("--extrema", action="store_true", help="keep every cycle's extrema (the grid)")
+            p.add_argument("--extrema", action="store_true", help="keep cycle extrema even for calibration blocks")
         if stage == "select":
             p.add_argument("--ties", type=Path, help="tight repeats of the codes that could not be ordered")
     a = parser.parse_args()
@@ -717,26 +772,27 @@ def campaign(a):
     if a.stage == "calibrate":
         h.write_request(a.work, entries(text, calibration_units(), curves, a.swing))
     elif a.stage == "ties":
-        units = tie_units(read_codes(a.codes, same))
+        codes, _ = read_codes(a.codes, same)
+        units = tie_units(codes)
         h.write_request(a.work, [(n, tighten(d)) for n, d in entries(text, units, curves, a.swing)])
     elif a.stage == "grid":
-        h.write_request(a.work, entries(text, grid_units(read_codes(a.codes, same)), curves, a.swing))
+        codes, _ = read_codes(a.codes, same)
+        h.write_request(a.work, entries(text, grid_units(codes), curves, a.swing))
     elif a.stage == "select":
         runs = check_decks(load_runs(a.calibration), calibration_units(), text, curves, a.swing)
-        nearest, possible = candidates(points(runs, curves))
+        calibration = evidence(points(runs, curves))
+        repeats = None
         if a.ties:
+            _, possible = candidates(calibration)
             runs = check_decks(load_runs(a.ties), tie_units(possible), text, curves, a.swing, tight=True)
-            nearest, possible = break_ties(points(runs, curves), nearest, possible)
-        for corner, codes in possible.items():
-            if not all(1 <= c <= core.CODES - 2 for c in codes):
-                raise ValueError(f"{'-'.join(corner)}: code at the end of the range")
-        save(a.out, dict(identity=same, codes={"-".join(c): dict(nearest=nearest[c], possible=possible[c])
-                                               for c in possible}))
+            repeats = evidence(points(runs, curves))
+        table, possible, _ = selection(calibration, repeats)
+        save(a.out, dict(identity=same, codes=table, calibration=calibration, repeats=repeats))
         print(f"{sum(len(v) == 1 for v in possible.values())} of {len(possible)} corners have one nearest code")
     else:
-        codes = read_codes(a.codes, same)
+        codes, calibration = read_codes(a.codes, same)
         rows = points(check_decks(load_runs(a.grid), grid_units(codes), text, curves, a.swing), curves)
-        out = dict(identity=same, **grade(rows, codes, complete_calibration=True))  # select needs all 256
+        out = dict(identity=same, **grade(rows, codes, calibration))
         if not out["missing"]:
             out["effects"] = effects(rows, codes)
         save(a.out, out)
@@ -752,25 +808,46 @@ def identity(core_text, curves, swing):
                 reference_deck_sha256=h.collector.sha(reference.encode()), swing=swing)
 
 
+def evidence(rows):
+    """Keep the inputs to candidate selection, including the codes it ruled out."""
+    return {name: {k: row[k] for k in ("f_low", "f_hz", "f_high", "swing")} for name, row in rows.items()}
+
+
+def selection(calibration, repeats=None):
+    """Reproduce the selected codes and the intervals they rely on."""
+    nearest, possible = candidates(calibration)
+    if repeats is not None:
+        expected = {h.point_id(corner, code, v, t)
+                    for corner, codes, v, t in tie_units(possible) for code in codes}
+        if set(repeats) != expected:
+            raise ValueError("missing or unexpected tight repeats")
+        calibration = dict(calibration)
+        for name, repeat in repeats.items():
+            low, high = overlap(name, calibration[name], repeat)
+            if not repeat["swing"]:
+                raise ValueError(f"{name}: a repeat lacks verified swing")
+            # Tight runs can narrow an interval, never discard the earlier constraint.
+            calibration[name] = dict(f_low=low, f_hz=min(high, max(low, repeat["f_hz"])), f_high=high, swing=True)
+        nearest, possible = candidates(calibration)
+    table = {}
+    for corner, codes in possible.items():
+        if not all(1 <= c <= core.CODES - 2 for c in codes):
+            raise ValueError(f"{'-'.join(corner)}: code at the end of the range")
+        table["-".join(corner)] = dict(nearest=nearest[corner], possible=codes)
+    return table, possible, calibration
+
+
 def read_codes(path, same):
-    """Selected codes by corner, refused if they were selected on another circuit or setting."""
+    """Check the campaign identity and reselect from the stored calibration and repeats."""
     data = json.loads(Path(path).read_text())
     if data.get("identity") != same:
         raise ValueError(f"{path}: selected with another circuit, leakage curve, solver setting or window")
-    return {tuple(k.split("-")): v["possible"] for k, v in data["codes"].items()}
-
-
-def break_ties(repeats, nearest, possible):
-    """Order the remaining codes of a corner by their repeats with tight tolerances."""
-    nearest, possible = dict(nearest), dict(possible)
-    for corner, codes in possible.items():
-        if len(codes) > 1:
-            rows = {c: repeats.get(h.point_id(corner, c, 1.2, 25)) for c in codes}
-            if not all(row and check_row(row)["swing"] for row in rows.values()):
-                raise ValueError(f"{'-'.join(corner)}: a repeat is missing or lacks verified swing")
-            nearest[corner] = min(rows, key=lambda c: (abs(rows[c]["f_hz"] - h.F_TARGET), c))
-            possible[corner] = h.nearest_candidates({c: (r["f_low"], r["f_high"]) for c, r in rows.items()})
-    return nearest, possible
+    if "calibration" not in data or "repeats" not in data:
+        raise ValueError(f"{path}: missing calibration evidence, run select again")
+    table, possible, calibration = selection(data["calibration"], data["repeats"])
+    if table != data.get("codes"):
+        raise ValueError(f"{path}: nearest or possible codes disagree with the calibration")
+    return possible, calibration
 
 
 if __name__ == "__main__":

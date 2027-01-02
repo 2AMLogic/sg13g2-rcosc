@@ -6,12 +6,15 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**C5 grade pending: 1,464 points, all inside ±2.5 %.** The
+**C5 grade pending. All 1,464 fleet points are inside ±2.5 %.** The
 [latest record](records/20270102-070000-balance/record.md) gives
 −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)
 on the present core (schematic, code held from 1.20 V / 25 °C, no mismatch),
-or −2.27 % to +1.81 % with uncertainty. ±1.2 % fails at 25 of 45 corners whichever code is nearest.
-The calibration over all 256 codes and the baseline core are not done.
+or −2.27 % to +1.83 % with uncertainty. The fleet results establish a ±1.2 % miss
+at every candidate in 24 of 45 corners. The six-code windows leave 17 corners
+with two possible codes. For ss/bcs/wcs code 97 the 24 points are local checks
+only. The fleet grid for that code, calibration over all 256 codes and the
+baseline core remain open.
 
 **An older five-corner pilot ([record](records/20261231-210000-52577ec/record.md), −3.10 / +2.98 %) predates the present core.** The core has changed twice
 since (decision record 0011). It first gained supply compensation, with a
@@ -56,11 +59,13 @@ passes no net charge per cycle. `balance.py` uses that condition directly:
    waveform, is zero. It moves the frequency there with the slope measured
    between the two starts.
 
-The interval is the sum of two sample steps at the crossings (as they were,
-5 to 17 ps), 5 mV of plate voltage, 20 % of the correction applied, the
-uncertainty of the slope, and a solver allowance. The closer the two plates end,
-the less is known about the slope and the wider the interval. The record gives the
-comparisons behind each.
+The interval includes the measured sample step at both end crossings, 5 mV
+of plate voltage, 20 % of the correction, the uncertainty of the slope and
+a solver allowance. The slope uses the sum of the two starts' timing
+allowances. If their mean plates coincide, their frequencies must agree
+within that sum and the full slope range applies. Every start must pass the
+swing check. Grid collection always keeps all 20 pairs of extrema and their
+times. Use `collect --extrema` to retain them for calibration blocks too.
 
 **Why not wait or bisect.** The bisection below reads the direction of the
 plate's drift in the oscillator's transient. That transient runs with
@@ -81,7 +86,7 @@ campaign() {  # directory, core netlist, comparator window about mid-supply over
     python3 $B collect "$1/cal" "$1/cal.jsonl.xz"
     python3 $B select "$2" $W/leak "$1/cal.jsonl.xz" "$1/codes.json" --swing "$3"
     python3 $B grid "$2" "$1/codes.json" $W/leak "$1/grid" --swing "$3"; simulate "$1/grid" 216
-    python3 $B collect --extrema "$1/grid" "$1/grid.jsonl.xz"
+    python3 $B collect "$1/grid" "$1/grid.jsonl.xz"
     python3 $B grade "$2" $W/leak "$1/grid.jsonl.xz" "$1/codes.json" "$1/grade.json" --swing "$3"
 }
 git show dcbc37ce78befe3746c560c284a1c0763d251b66:design/rcosc_core.spice > $W/baseline.spice
@@ -93,10 +98,18 @@ campaign $W/baseline $W/baseline.spice 0.17
 two codes possible, `grid` holds both, and `ties` writes repeats with
 tighter tolerances that `select --ties` uses to order them.
 
-`select` and `grade` write every deck again and refuse a unit that ran another one,
-and `codes.json` only works with the core, leakage curves, solver settings and window
-it was selected with. A corner fails only if all its possible codes fail. The campaign passes
-only with one interior code at each of the 45 corners and all 24 points inside.
+`select` and `grade` regenerate the decks and check their digests. `codes.json`
+binds the selection to the core, leakage curves, solver settings and window.
+It retains the frequencies, intervals and swing checks for all 11,520
+calibration points and any tight repeats. Regenerate older files with
+`select`. Each later stage recomputes the nearest and possible codes.
+Tight repeats narrow the original intervals by intersection. The grid
+measurement at 1.20 V / 25 °C must overlap the resulting calibration
+interval. A disjoint repeat stops selection or grading.
+
+A corner fails only if all its possible codes fail. A campaign pass requires
+one interior code at each of the 45 corners with all 24 intervals inside the
+inclusive limit (±400,000 Hz for the target, ±192,000 Hz for the stretch).
 
 ## Bisection (`steady.py`, superseded)
 

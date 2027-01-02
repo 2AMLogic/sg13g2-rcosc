@@ -6,10 +6,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests.test_held_code import HELD, h, load_held_script
 
 b = load_held_script(HELD / "balance.py", held_code=h)
+RECORD = HELD / "records/20270102-070000-balance"
 
 FLAT = [(k * 0.05 - 1, 1e-12 * (0.2 - (k * 0.05 - 1))) for k in range(53)]  # ohmic, zero at 0.2 V
 
@@ -33,6 +35,11 @@ def unit(name, freq, plate=0.25, slope=3e5, **kw):
         if end:
             runs.append(run(c, freq(c) + slope * b.KICK, plate + b.KICK, b.KICK, **kw))
     return runs
+
+
+def calibration(f=lambda c: 16e6 - 3e4 * (c - 90)):
+    return {h.point_id(corner, c, 1.2, 25): dict(f_hz=f(c), f_low=f(c) - 2e3, f_high=f(c) + 2e3, swing=True)
+            for corner in b.core.CORNERS for c in range(b.core.CODES)}
 
 
 class Plate(unittest.TestCase):
@@ -101,6 +108,56 @@ class Results(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "slope"):
             self.single(f=(16e6, 15.9e6))
 
+    def test_both_crossing_allowances_reach_the_slope(self):
+        a = dict(f=16e6, coarse=5e-12, plate=0.2)
+        other = dict(f=16.024e6, coarse=12e-12, plate=0.23)
+        low, high = b.slope_range(a, other)
+        error = sum(2 * r["coarse"] * r["f"] ** 2 / b.CYCLES for r in (a, other))
+        self.assertLessEqual(low, (24000 - error) / 0.03)
+        self.assertGreaterEqual(high, (24000 + error) / 0.03)
+        for step in (0.0, b.CYCLES / a["f"]):
+            with self.assertRaisesRegex(ValueError, "crossing"):
+                b.slope_range(a, dict(other, coarse=step))
+
+    def test_equal_plates_must_agree_within_crossing_uncertainty(self):
+        self.single(f=(16e6, 16e6 + 200), plate=(0.1843685, 0.1843685))
+        with self.assertRaisesRegex(ValueError, "equal plate"):
+            self.single(f=(16e6, 16e6 / 1.001), plate=(0.1843685, 0.1843685))
+
+    def test_both_starts_must_swing_before_interpolating_or_grading(self):
+        for name in (self.NAME, "tt-typ-typ-088x02-1.20-+025", "tt-typ-typ-088x01-1.20-+025"):
+            for index in (0, 1, -1):
+                for change in (dict(swing=False), dict(highs=[0.9] * b.CYCLES)):
+                    runs = unit(name, lambda c: 16e6)
+                    runs[index].update(change)
+                    with self.subTest(unit=name, index=index), self.assertRaisesRegex(ValueError, "swing"):
+                        b.results(name, runs, FLAT)
+
+    def test_grid_requires_all_twenty_extrema_pairs_and_times(self):
+        name = "tt-typ-typ-088x01-1.20-+025"
+        for key in ("lows", "highs", "low_times", "high_times", "rises"):
+            runs = unit(name, lambda c: 16e6)
+            runs[1][key].pop()
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                b.results(name, runs, FLAT)
+        runs = unit(name, lambda c: 16e6)
+        runs[1]["high_times"][3] = runs[1]["rises"][4]
+        with self.assertRaisesRegex(ValueError, "swing"):
+            b.results(name, runs, FLAT)
+        compact = [dict(b.rounded(r, False), swing=True) for r in unit(name, lambda c: 16e6)]
+        with self.assertRaisesRegex(ValueError, "swing"):
+            b.results(name, compact, FLAT)
+
+    def test_grid_collection_retains_every_cycle_by_default(self):
+        name = "tt-typ-typ-088x01-1.20-+025"
+        runs = unit(name, lambda c: 16e6)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(b, "stream", return_value=("", "d", "s")), \
+                mock.patch.object(b, "read_unit", return_value=runs):
+            path = Path(tmp) / "grid.jsonl.xz"
+            (Path(tmp) / "request.json").write_text(json.dumps(dict(decks=[dict(id=name)])))
+            b.collect(Path(tmp), path, extrema=False)
+            b.results(name, b.load_runs(path)[name]["runs"], FLAT)
+
     def test_every_measurement_must_be_finite(self):
         name = "tt-typ-typ-088x01-1.20-+025"
         for key in ("plate", "coarse", "x0", "rises", "lows", "high_times", "wave"):
@@ -130,38 +187,45 @@ class Results(unittest.TestCase):
 
 
 class Selection(unittest.TestCase):
-    def rows(self, f):
-        return {b.h.point_id(corner, c, 1.2, 25): dict(f_hz=f(c), f_low=f(c) - 2e3, f_high=f(c) + 2e3, swing=True)
-                for corner in b.core.CORNERS for c in range(b.core.CODES)}
-
     def test_clear_winner_and_near_tie(self):
-        nearest, possible = b.candidates(self.rows(lambda c: 16e6 - 3e4 * (c - 90.1)))
+        nearest, possible = b.candidates(calibration(lambda c: 16e6 - 3e4 * (c - 90.1)))
         self.assertEqual((set(nearest.values()), possible[b.core.CORNERS[0]]), ({90}, [90]))
-        nearest, possible = b.candidates(self.rows(lambda c: 16e6 - 3e4 * (c - 90.52)))
+        nearest, possible = b.candidates(calibration(lambda c: 16e6 - 3e4 * (c - 90.52)))
         self.assertEqual((set(nearest.values()), possible[b.core.CORNERS[0]]), ({91}, [90, 91]))
 
     def test_every_code_is_needed(self):
-        rows = self.rows(lambda c: 16e6 - 3e4 * (c - 90.1))
+        rows = calibration()
         rows.popitem()
         with self.assertRaises(ValueError):
             b.candidates(rows)
 
-
-    def test_a_tie_is_not_broken_by_a_weak_or_missing_repeat(self):
+    def test_tight_repeats_must_agree_and_can_only_narrow_intervals(self):
         corner = b.core.CORNERS[0]
+        a, other = [h.point_id(corner, c, 1.2, 25) for c in (90, 91)]
+        original = calibration()
+        original[other] = dict(f_hz=15.998e6, f_low=15.996e6, f_high=16e6, swing=True)
+        self.assertEqual(b.candidates(original)[1][corner], [90, 91])
         good = dict(f_hz=16e6, f_low=16e6 - 9, f_high=16e6 + 9, swing=True)
-        other = dict(f_hz=15.97e6, f_low=15.97e6 - 9, f_high=15.97e6 + 9, swing=True)
-        names = [h.point_id(corner, c, 1.2, 25) for c in (90, 91)]
-        args = {corner: 91}, {corner: [90, 91]}
-        self.assertEqual(b.break_ties(dict(zip(names, (good, other))), *args), ({corner: 90}, {corner: [90]}))
-        for repeats in ({names[0]: good}, {names[0]: good, names[1]: dict(other, swing=False)},
-                        {names[0]: good, names[1]: dict(other, f_low=math.nan)}):
+        second = dict(f_hz=15.997e6, f_low=15.995e6, f_high=15.998e6, swing=True)
+        _, possible, combined = b.selection(original, {a: good, other: second})
+        self.assertEqual(possible[corner], [90])
+        self.assertEqual(combined[other]["f_low"], original[other]["f_low"])
+        self.assertEqual(combined[a], good)
+        # This grid interval agrees with the loose run alone.
+        grid = {a: dict(f_hz=16.001e6, f_low=16.0005e6, f_high=16.0015e6, swing=True)}
+        b.check_trim(grid, possible, original)
+        with self.assertRaisesRegex(ValueError, "disjoint"):
+            b.check_trim(grid, possible, combined)
+        for repeats in ({a: good}, {a: good, other: dict(second, swing=False)},
+                        {a: good, other: dict(second, f_low=math.nan)},
+                        {a: dict(second, f_high=15.9975e6), other: good}):
             with self.assertRaises(ValueError):
-                b.break_ties(repeats, *args)
+                b.selection(original, repeats)
 
 
 class Grade(unittest.TestCase):
     CODES = {corner: [90] for corner in b.core.CORNERS}
+    CAL = calibration()
     TIE = ("tt", "typ", "typ")
 
     def rows(self, error=0.0, swing=True, codes=None, **kw):
@@ -174,10 +238,13 @@ class Grade(unittest.TestCase):
                     for t in h.TEMPS:
                         name = h.point_id(c, n, v, t)
                         rows[name] = dict(id=name, f_hz=f, f_low=f - 2e3, f_high=f + 2e3, swing=swing)
+                trim = h.point_id(c, n, 1.2, 25)
+                rows[trim] = dict(id=trim, f_hz=16e6, f_low=16e6 - 2e3, f_high=16e6 + 2e3, swing=swing)
         return rows
 
     def verdicts(self, rows, codes=None, complete=True):
-        return [x["verdict"] for x in b.grade(rows, codes or self.CODES, complete)["bounds"].values()]
+        out = b.grade(rows, codes or self.CODES, self.CAL if complete else None)
+        return [x["verdict"] for x in out["bounds"].values()]
 
     def test_verdicts(self):
         self.assertEqual(self.verdicts(self.rows(0.01)), ["PASS", "PASS"])
@@ -191,25 +258,56 @@ class Grade(unittest.TestCase):
         self.assertEqual(self.verdicts(rows), ["unresolved", "unresolved"])
         self.assertEqual(self.verdicts(self.rows(swing=False)), ["FAIL", "FAIL"])
 
+    def test_disjoint_trim_point_is_rejected_even_inside_both_limits(self):
+        rows = self.rows()
+        name = h.point_id(self.TIE, 90, 1.2, 25)
+        rows[name].update(f_hz=16.16e6, f_low=16.156e6, f_high=16.164e6)
+        with self.assertRaisesRegex(ValueError, "disjoint"):
+            self.verdicts(rows)
+        rows[name].update(f_hz=16.004e6, f_low=16.002e6, f_high=16.006e6)
+        self.assertEqual(self.verdicts(rows), ["PASS", "PASS"])
+
+    def test_both_limits_include_exact_endpoints(self):
+        rows = self.rows()
+        name = h.point_id(self.TIE, 90, 1.2, 0)
+        for bound, offset in (("0.025", 400000), ("0.012", 192000)):
+            for sign in (-1, 1):
+                edge = h.F_TARGET + sign * offset
+                for start, end, expected in ((-8000, 0, "PASS"), (0, 8000, "unresolved"), (1, 8000, "FAIL")):
+                    low, high = sorted((edge + sign * start, edge + sign * end))
+                    rows[name].update(f_hz=(low + high) / 2, f_low=low, f_high=high)
+                    with self.subTest(low=low, high=high):
+                        self.assertEqual(b.screen(rows, self.TIE, 90)["bounds"][bound]["verdict"], expected)
+
     def test_only_a_complete_resolved_selection_can_pass(self):
         tie, end = dict(self.CODES), dict(self.CODES)
         tie[self.TIE], end[self.TIE] = [90, 91], [255]
         for codes in ({self.TIE: [90]}, {self.TIE: [90, 91]}, tie, end):
             with self.subTest(codes=codes.get(self.TIE), corners=len(codes)):
-                self.assertEqual(self.verdicts(self.rows(codes=codes), codes), ["unresolved"] * 2)
+                self.assertEqual(self.verdicts(self.rows(codes=codes), codes, complete=False), ["unresolved"] * 2)
+                with self.assertRaisesRegex(ValueError, "disagree"):
+                    self.verdicts(self.rows(codes=codes), codes)
         self.assertEqual(self.verdicts(self.rows(), complete=False), ["unresolved"] * 2)
         self.assertEqual(b.screen(self.rows(), self.TIE, 90)["bounds"]["0.012"]["verdict"], "PASS")
+        for codes, extra in ((tie, 91), (end, 255)):
+            cal = self.CAL.copy()
+            c90 = h.point_id(self.TIE, 90, 1.2, 25)
+            cal[h.point_id(self.TIE, extra, 1.2, 25)] = cal[c90]
+            if extra == 255:
+                cal[c90] = cal[h.point_id(self.TIE, 89, 1.2, 25)]
+            out = b.grade(self.rows(codes=codes), codes, cal)
+            self.assertEqual([v["verdict"] for v in out["bounds"].values()], ["unresolved"] * 2)
 
     def test_a_corner_fails_only_if_every_possible_code_fails(self):
         codes = dict(self.CODES)
         codes[self.TIE] = [90, 91]
         rows = self.rows(codes=codes, c91=0.02)
-        stretch = b.grade(rows, codes, True)["bounds"]["0.012"]
+        stretch = b.grade(rows, codes)["bounds"]["0.012"]
         self.assertEqual((stretch["verdict"], stretch["corners_failed"], stretch["corners_failed_at_some_codes"]),
                          ("unresolved", [], ["tt-typ-typ"]))
         unmeasured = {k: v for k, v in rows.items() if "-090-" not in k}
-        self.assertEqual(b.grade(unmeasured, {self.TIE: [90, 91]}, True)["bounds"]["0.012"]["verdict"], "unresolved")
-        both = b.grade(self.rows(0.02, codes=codes), codes, True)["bounds"]["0.012"]
+        self.assertEqual(b.grade(unmeasured, {self.TIE: [90, 91]})["bounds"]["0.012"]["verdict"], "unresolved")
+        both = b.grade(self.rows(0.02, codes=codes), codes)["bounds"]["0.012"]
         self.assertEqual((both["verdict"], len(both["corners_failed"])), ("FAIL", 45))
 
     def test_invalid_intervals_are_refused(self):
@@ -249,22 +347,44 @@ class Identity(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not a unit"):
             check(self.collected(), planned=())
 
-    def test_codes_of_another_circuit_are_refused(self):
+    def test_reselect_from_evidence_and_refuse_another_circuit_or_edited_codes(self):
         same = b.identity(self.CORE, self.CURVES, 0.25)
+        original = calibration()
+        table, possible, _ = b.selection(original)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "codes.json"
-            path.write_text(json.dumps(dict(identity=same, codes={"tt-typ-typ": dict(nearest=83, possible=[83])})))
-            self.assertEqual(b.read_codes(path, same), {("tt", "typ", "typ"): [83]})
+            data = dict(identity=same, codes=table, calibration=b.evidence(original), repeats=None)
+            b.save(path, data)
+            self.assertEqual(b.read_codes(path, same), (possible, original))
             for other in (b.identity(self.CORE + "*\n", self.CURVES, 0.25), b.identity(self.CORE, self.CURVES, 0.17)):
                 with self.assertRaises(ValueError):
                     b.read_codes(path, other)
+            for edited in (dict(nearest=20, possible=[90]), dict(nearest=90, possible=[90, 91])):
+                b.save(path, dict(data, codes={**table, "tt-typ-typ": edited}))
+                with self.assertRaisesRegex(ValueError, "disagree"):
+                    b.read_codes(path, same)
+            data["calibration"].popitem()
+            b.save(path, data)
+            with self.assertRaisesRegex(ValueError, "no calibration"):
+                b.read_codes(path, same)
+            b.save(path, dict(identity=same, codes=table))
+            with self.assertRaisesRegex(ValueError, "missing calibration"):
+                b.read_codes(path, same)
 
 
 class Record(unittest.TestCase):
     def test_summary_replays(self):
-        replay = HELD / "records/20270102-070000-balance/replay.py"
+        replay = RECORD / "replay.py"
         done = subprocess.run([sys.executable, str(replay)], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
+        summary = json.loads((RECORD / "summary.json").read_text())
+        revised = summary["revised"]
+        # The old fixed 5 ppm on the slope incorrectly ruled out code 97.
+        self.assertEqual(revised["codes"]["ss-bcs-wcs"], dict(nearest=96, possible=[96, 97]))
+        self.assertEqual(revised["grid"]["missing"], 24)
+        self.assertNotIn("ss-bcs-wcs", revised["grid"]["bounds"]["0.012"]["corners_failed"])
+        self.assertEqual(len(summary["local_supplement"]["points"]), 24)
+        self.assertEqual(summary["local_supplement"]["bounds"]["0.012"]["verdict"], "FAIL")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,15 @@
 # Held-code error with the plate equilibrium taken from charge balance (#48)
 
-**All 1,464 held-code points are inside ±2.5 %: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C), and −2.27 % to +1.81 % with their uncertainty.**
-**The ±1.2 % stretch fails**: 25 of 45 corners miss it at every code that can be nearest. At 5 more the result depends on which of two codes is nearest.
+**All 1,464 fleet points are inside ±2.5 %.** Errors range from −2.16 %
+(ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155,
+1.08 V, 125 °C), or −2.27 % to +1.83 % with uncertainty.
+**The ±1.2 % stretch fails.** At 24 of 45 corners every possible code misses
+it. At six more, the fleet data show a miss for one of two candidates.
 
-**This is not the C5 grade.** The codes come from a window of six per corner, not from all 256, 16 corners still have two possible codes, and the baseline core was not measured with this method. The campaign verdict at ±2.5 % is therefore unresolved. #48 stays open.
+**The ±2.5 % campaign verdict remains unresolved.** The six-code windows
+leave two candidates at 17 corners. They require 1,488 fleet points, of
+which the 24 for ss/bcs/wcs code 97 have only a separate local check.
+Calibration over all 256 codes and the baseline core remain open for #48.
 
 ## Conditions
 
@@ -11,8 +17,9 @@ Schematic, nothing extracted. Core `design/rcosc_core.spice`, sha256 `d6f2a5c9�
 unchanged by this record. Bank `design/netlist/rcosc_trim.spice`, sha256
 `595f252c…`, in its reduced form with the unit counts as parameters, `ctim_l=9.5u`.
 20 fF on `out`, 50 fF on the timing bus, 0.27 fF per switched bottom plate.
-IHP-Open-PDK 0.3.0, ngspice 47, batch fleet. One code per joint corner, nearest
-16 MHz at 1.20 V / 25 °C, **held** over 1.08, 1.20 and 1.32 V and −40, −15, 0, 25,
+IHP-Open-PDK 0.3.0, ngspice 47, batch fleet except where indicated. Each
+candidate nearest 16 MHz at 1.20 V / 25 °C is **held** over 1.08, 1.20 and
+1.32 V and −40, −15, 0, 25,
 55, 85, 105 and 125 °C. Errors are against 16 MHz and include the calibration
 residual. The corners are deterministic and **exclude local mismatch**.
 
@@ -67,41 +74,47 @@ direction of the cell runs. A job with further releases, at 125 °C among others
 returned when this record was written. One of its decks run locally (fs/bcs/bcs 155, 1.08 V / 125 °C, from the
 release, not archived) ended 3 ppm from the grid's value.
 
-**Interval.** Each half-width is the sum of: two sample steps at the two end
-crossings, as they were (at most 17 ps, 14 ppm each); 5 mV of plate voltage times
-the highest slope the pair of starts allows; 20 % of the correction applied; the
-uncertainty of the slope times the distance to equilibrium; and 100 ppm for the
-solver. It is a sum of worst cases, 0.02 to 0.11 % of frequency.
+**Crossings.** For a run spanning 20 cycles in time T, let d be the largest
+measured step across a rising edge. Allowing one such step at each end
+changes the frequency by at most `20/(T − 2d) − 20/T`. This is 8 to 18 ppm
+per run in the retained fleet grid, with steps of 5.0 to 11.1 ps.
 
-**Slope.** It is the frequency difference of the two starts over the distance their
-plates really were apart, ± 5 ppm over that distance. The 39 pairs that
-ended within 0.02 mV of each other agree within 1.1 ppm. The result is limited to
-0.01 to 0.2 /V; the pairs that resolve a slope give 0.018 to 0.17 /V. Two things
-make the distance small:
+**Slope.** The difference between the two frequencies can be wrong by the
+sum of their crossing allowances. Divide both the difference and its
+uncertainty by the measured plate separation, accounting for its sign.
+Intersect the resulting slope range with 0.01 to 0.2 /V. If the plates
+coincide, the frequencies must agree within the sum and the entire slope
+range applies. The 39 pairs ending within 0.02 mV agree within 1.1 ppm,
+but those pairs alone cannot bound the error at larger separations.
+Two effects can reduce the separation.
 
 - **Hot plates settle before the window.** At ff from 105 °C and at fs at 125 °C, starts 36 to
   51 mV apart end within 0.4 mV, and both are then within about 0.5 mV of the computed
   equilibrium. The correction is negligible there, but the slope is hardly known, so the
-  5 mV allowance is charged at up to 0.2 /V. This gives the widest intervals.
+  5 mV allowance is charged at up to 0.2 /V.
 - **The first decks could cancel the kick.** They aimed the second start 30 mV above
   the target with the offset updated in between. At some points, most of them at ff or
   1.32 V, the plates ended less than 3 mV apart, in either direction, while 23 to 40 mV
   above equilibrium. `balance.py` now starts the second run 30 mV above the first.
 
-An earlier version of this record used 0.03 /V for every pair less than 3 mV apart.
-That understated the intervals and missed the sign of reversed kicks.
+**Interval.** Add the first run's crossing allowance, 100 ppm for the solver,
+and the highest allowed slope times (5 mV plus 20 % of the distance to
+equilibrium). Also add half the slope range times that distance to cover
+uncertainty in the correction. Half-widths span 246 to 1,999 ppm of 16 MHz.
+The widest is fs/bcs/wcs code 100 at 1.32 V, 55 °C, where the first plate is
+35 mV above equilibrium and the kick nearly cancels.
 
 **Retries with the corrected deck** (`retries` in `summary.json`). Six points: each
 new frequency is inside the interval of the first run.
 
 | Point | First run, error and half-width | Retry |
 |---|---|---|
-| ff/bcs/wcs 103, 1.32 V, 25 °C | +0.02 % ± 0.05 % | +0.02 % ± 0.04 % |
+| ff/bcs/wcs 103, 1.32 V, 25 °C | +0.02 % ± 0.08 % | +0.02 % ± 0.05 % |
 | fs/bcs/wcs 100, 1.32 V, 25 °C | +0.04 % ± 0.58 % | +0.32 % ± 0.04 % |
-| tt/wcs/bcs 72, 1.08 V, 125 °C | −1.24 % ± 0.05 % | −1.24 % ± 0.05 % |
+| tt/wcs/bcs 72, 1.08 V, 125 °C | −1.24 % ± 0.06 % | −1.24 % ± 0.06 % |
 | ff/wcs/wcs 35, 1.08 V, 125 °C | −2.16 % ± 0.11 % | −2.16 % ± 0.11 % |
-| ff/wcs/wcs 35, 1.32 V, −15 °C | −0.02 % ± 0.11 % | −0.02 % ± 0.05 % |
-| fs/bcs/bcs 155, 1.08 V, 125 °C | +1.71 % ± 0.08 % | +1.71 % ± 0.09 % |
+| ff/wcs/wcs 35, 1.32 V, −15 °C | −0.08 % ± 0.23 % | −0.02 % ± 0.05 % |
+| fs/bcs/bcs 155, 1.08 V, 125 °C | +1.71 % ± 0.11 % | +1.71 % ± 0.11 % |
 
 **Resistor-model `vmax` warnings.** Record 20270101-123000-qualify left their
 effect open. In `r3_cmc.va` of the pinned PDK the message is a bare `$warning`
@@ -112,16 +125,31 @@ can reach that voltage. An accepted solution cannot. **No effect on the verdict.
 ## Codes
 
 Six codes around the expected winner were measured at each of the 45 corners
-(1.20 V / 25 °C). Frequency falls with every code step and each window crosses
-16 MHz, so it holds the nearest code. At 16 corners the
-intervals leave two codes possible (tt/typ/typ 83/84, tt/typ/bcs 109/110, ff/typ/bcs 112/113, ff/bcs/typ 127/128, ff/bcs/wcs 102/103, ff/wcs/typ 52/53, ss/bcs/bcs 151/152, ss/wcs/bcs 68/69, fs/typ/typ 83/84, fs/typ/bcs 109/110, fs/bcs/typ 124/125, fs/bcs/bcs 155/156, sf/typ/bcs 109/110, sf/bcs/typ 124/125, sf/bcs/bcs 155/156, sf/wcs/wcs 32/33). The grid holds both, so the
-verdict does not depend on which is nearest. The selection itself stays unresolved there. The acceptance criterion asks for all 256 codes. **That
-calibration has not been run**; `balance.py calibrate` writes its 720 decks.
+(1.20 V / 25 °C). The measured central frequencies fall at every step and
+cross 16 MHz in each window. The intervals leave two candidates at 17 corners.
+
+| MOS | Resistor/capacitor and candidate codes |
+|---|---|
+| tt | typ/typ 83/84, typ/bcs 109/110 |
+| ff | typ/bcs 112/113, bcs/typ 127/128, bcs/wcs 102/103, wcs/typ 52/53 |
+| ss | bcs/bcs 151/152, bcs/wcs 96/97, wcs/bcs 68/69 |
+| fs | typ/typ 83/84, typ/bcs 109/110, bcs/typ 124/125, bcs/bcs 155/156 |
+| sf | typ/bcs 109/110, bcs/typ 124/125, bcs/bcs 155/156, wcs/wcs 32/33 |
+
+For ss/bcs/wcs the earlier fixed 5 ppm allowance for the frequency
+difference excluded code 97 by 264 Hz. The two starts each contribute
+about 12 ppm at the ends of this block. Code 96 can now be 21,115 Hz
+from 16 MHz and 97 can be as close as 21,074 Hz. Their distance intervals
+overlap by about 40 Hz. The grid must cover both codes.
+
+The original window and grid intervals overlap at the calibration point
+for all 61 fleet pairs. The full 256-code calibration remains pending.
+`balance.py calibrate` writes its 720 decks.
 
 ## Held-code result
 
-Every cycle of every point swings below 10 % and above 90 % of its supply. The
-widest half-interval is 1123 ppm. Each verdict below is for one code.
+Both starts at each fleet grid point have 20 verified cycles reaching
+at most 10 % and at least 90 % of supply. Each verdict below is for one code.
 
 | Corner | Code | Lowest error | Highest error | ±2.5 % | ±1.2 % |
 |---|---:|---|---|---|---|
@@ -187,16 +215,17 @@ widest half-interval is 1123 ppm. Each verdict below is for one code.
 | tt/wcs/typ | 50 | −1.28 % (1.08 V, 125 °C) | +0.32 % (1.32 V, 0 °C) | PASS | FAIL |
 | tt/wcs/wcs | 33 | −1.45 % (1.08 V, 125 °C) | +0.20 % (1.32 V, 0 °C) | PASS | FAIL |
 
-**By corner, at ±1.2 %:**
+**Fleet results by corner at ±1.2 %**
 
 | Outcome | Corners |
 |---|---|
-| Misses at every possible code | 25 |
+| Misses at every possible code | 24 |
 | Misses at one of two possible codes | 5: ff/bcs/typ, ff/bcs/wcs, ss/bcs/bcs, sf/typ/bcs, sf/bcs/typ |
+| Code 96 misses and code 97 lacks fleet data | 1: ss/bcs/wcs |
 | Inside at every possible code | 11: tt/typ/typ, tt/typ/bcs, tt/typ/wcs, tt/bcs/typ, tt/bcs/bcs, tt/bcs/wcs, fs/typ/typ, fs/typ/bcs, fs/typ/wcs, fs/wcs/typ, fs/wcs/bcs |
 | Uncertainty reaches the limit | 4: tt/wcs/bcs, ff/bcs/bcs, fs/wcs/wcs, sf/bcs/bcs |
 
-**Supply, temperature and their interaction**, over all 45 corners. The
+**Supply, temperature and their interaction**, over the 61 complete fleet grids. The
 interaction is what the sum of the other three terms leaves.
 
 | Term | Lowest | Highest |
@@ -213,13 +242,30 @@ resistor. No device attribution beyond that record was made.
 
 ## Coverage
 
-- Grid: all 1,464 points (61 corner and code pairs × 24).
+- Fleet coverage is 1,464 of 1,488 points (61 of 62 corner and code pairs × 24).
+  At 44 of 45 corners every candidate has a complete grid.
 - Four grid requests: `first` held codes predicted from earlier screens, and its points
   are used where the code can be nearest. `a` and `b` hold the codes of the window.
   `retry` holds ss/wcs/bcs code 69 and the six retries, and replaces the first run of those six.
 - Baseline core of `dcbc37c`: a first code window was lost to a reclaimed Spot
   instance. Nothing is recorded.
 - All 256 codes: not run.
+
+### Local check of ss/bcs/wcs code 97
+
+All 24 local points fall inside ±2.5 %. Errors range from −1.54 % at 1.08 V,
+105 °C to +0.59 % at 1.32 V, −15 °C. Four intervals miss ±1.2 % at 1.08 V
+(55, 85, 105 and 125 °C) and one straddles it (25 °C). The grid interval at
+1.20 V / 25 °C overlaps the window interval. These results support a stretch
+miss at both codes. The fleet count above still excludes code 97 because
+local KLT runs lack the worker PDK stamp.
+
+The local run used ngspice 47, IHP-Open-PDK 0.3.0
+(`5cccb161f7492697cfa52eb14dc03beb00bdca9e`), its Verilog-A models compiled
+with OpenVAF-Reloaded, and the corrected second start. To repeat it, unpack
+`local-ss-bcs-wcs-097.tar.xz` into an empty directory and run
+`klt sim request.json --backend local-parallel --max-workers 6 -o repeat`
+there with `PDK_ROOT` pointing to that installation.
 
 ## Replay
 
@@ -230,3 +276,6 @@ crossing, and for the grids every cycle's extrema with their times;
 unit metadata and transcripts. The decks of the window and the grids are not
 stored. `replay.py` writes them again from `core.spice`, the archived leakage curves and
 the bank in `design/`, and stops if a unit's recorded sha256 differs.
+For the local supplement it checks the actual deck copies and transcript
+titles against the regenerated decks and writes the separate
+`local_supplement` screen. Those rows never enter the campaign grade.
