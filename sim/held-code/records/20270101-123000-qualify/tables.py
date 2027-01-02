@@ -54,15 +54,21 @@ def release(summary):
 
 def hold(summary):
     """Both bracket edges held: which way each moved, and how far the runs crossed or left the interval."""
+    def reversals(hd):
+        """The clearest move of each plate away from the other edge, if any exceeds its error."""
+        found = [f"{edge} {r['moved_uv']:+.0f} ± {r['error_uv']:.0f} ({r['from_us']:g} to {r['to_us']:g} µs)"
+                 for edge, r in (("lower", hd["below_reversal"]["node"]), ("upper", hd["above_reversal"]["node"])) if r]
+        return ", ".join(found) or "none"
+
     furthest = lambda part: max((part["below_outside_raw_ppm"], part["above_outside_raw_ppm"]), key=abs)
-    lines = ["| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) | Swing verified on both runs |",
-             "|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|"]
+    lines = ["| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Clearest move the wrong way between two windows (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) | Swing verified on both runs |",
+             "|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---|---:|---:|---:|---:|---|"]
     for name, p in summary["points"].items():
         hd = p.get("hold")
         if hd:
             lines.append(f"| {point(name)} | {p['status']} | {p['bisection_runs']} | {p['raw_width_ppm']:.1f} | "
                          f"{hd['length_us']:g} | {hd['below_node_rise_uv']:+.0f} ± {hd['below_node_error_uv']:.0f} | "
-                         f"{-hd['above_node_fall_uv']:+.0f} ± {hd['above_node_error_uv']:.0f} | "
+                         f"{-hd['above_node_fall_uv']:+.0f} ± {hd['above_node_error_uv']:.0f} | {reversals(hd)} | "
                          f"{ {True: 'yes', False: '**no**', None: 'not resolved'}[hd['edges_bracket']]} | {furthest(hd):+.1f} | "
                          f"{furthest(hd['windows']):+.1f} | {hd['crossed_ppm']:.1f} | {hd['windows']['crossed_ppm']:.1f} | "
                          f"{'yes' if hd['swing'] else 'no'} |")

@@ -137,7 +137,11 @@ before its control block must be the generated bench and bank of its point
 around the campaign's core: the one given to `qualify.py report --core`
 (default: the committed core), or the hash pinned in `bank.py`. Its hash must
 also be the one in the fleet report kept beside the request, if a report names
-that unit. A deck that fails either check excludes only its own unit.
+that unit. A deck that fails either check, or cannot be read, excludes only its
+own unit.
+
+The error bounds assume a largest time step of 0.1 ns. Collection refuses a unit
+if any transient in its deck has another step, whatever its hash.
 
 **What has been checked.** The
 [qualification record](records/20270101-123000-qualify/record.md) compares the
@@ -151,8 +155,9 @@ on the present core.
   4.3 ppm. The other five runs at ss/bcs/wcs and sf/typ/typ show movement
   beyond the limit. Runs lasted 30 µs at 125 °C and 240 µs at 25 and −40 °C.
 - Holding the two bracket edges found the earlier windows (1 and 3.5 µs) wrong
-  at three of twelve points: the window at 1 µs read the node 46 to 175 µV high
-  and a run below equilibrium was read as falling. At sf/typ/typ, 1.32 V,
+  at five of twelve points: the window at 1 µs read the node 46 to 175 µV high
+  and a run below equilibrium was read as falling. At ff/wcs/typ, codes 52 and
+  53, its later rise shows only between the ends of the hold. At sf/typ/typ, 1.32 V,
   −40 °C the upper hold read 78 ppm higher at the end. **Intervals in records
   made with those windows can be low at −40 °C.**
 - With the present windows, eight of the ten points that have bracket edges
@@ -196,7 +201,8 @@ transient from the release with only `v(vc)=0` set, the bisection deck followed
 by long transients from its two final bracket edges, and the plain bisection.
 Its report compares each estimate with the runs that did not use it, replays
 the deck's start voltages and stop from what the collector read, and lists
-units the fleet did not return. A release or hold with a missing or mistimed
+units the fleet did not return. Decks of two revisions can read at different
+times, so each point is compared at the time its own bisection deck used. A release or hold with a missing or mistimed
 window fails as a unit. Plan 18.5 to 1,000 µs for each release and hold.
 The shortest run includes the 6 µs reading and five end windows 2 µs apart,
 starting at 8 µs. Beyond 1 ms the edges passed to the plate averages would
@@ -250,10 +256,13 @@ failed check is listed under `failed` and none of its data is used. A mismatch
 in the bisection starts or stop is also listed under `deck_agreement.disagreeing`
 and excludes the unit from the bank grid. A release is reported even if its
 bisection is missing. A pair of held edges is consistent
-only if both moved inward by more than the error of their averages and every
-window from the bisection reading onward
+only if both moved inward by more than the error of their averages, neither
+turned back, every window from the bisection reading onward
 stayed inside the widened interval, and one equilibrium frequency fits all of
-those windows. The lower run cannot read above the equilibrium, nor the upper
+those windows. Turning back is tested between every two of those windows: a fall
+of the lower plate or a rise of the upper one beyond its averaging error plus
+20 µV, or the same in frequency beyond the timing allowance. `below_reversal`
+and `above_reversal` give the clearest case. The lower run cannot read above the equilibrium, nor the upper
 run below it, so the largest lower bound from below (`common_low_hz`) must not
 exceed the smallest upper bound from above (`common_high_hz`). Both bounds
 include the timing allowance below. Both codes need consistent holds with

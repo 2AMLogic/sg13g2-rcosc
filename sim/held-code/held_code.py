@@ -132,8 +132,9 @@ def check_campaign(unit, deck, expected, core_sha256, reported):
     A unit reused with its own deck agrees with itself. `expected` is what the
     generator writes for this point with CORE_MARK as the core. Everything
     before the control block must be that bench around the core with the given
-    hash. The control block may be an earlier revision's. `reported` comes from
-    reported_decks; a unit no report names rests on the bench alone.
+    hash. The control block may be an earlier revision's; unit_streams checks its
+    time step. `reported` comes from reported_decks; a unit no report names rests
+    on the bench alone.
     """
     digest = collector.sha(deck)
     if unit in reported and digest not in reported[unit]:
@@ -233,7 +234,8 @@ def make_row(name, log, deck, recorded=False):
 
 
 def unit_streams(directory, unit, digest):
-    """All held-code units, including releases, must report the requested point and circuit."""
+    """All held-code units, including releases, must report the requested point and
+    circuit, and have run with the time step that the error bounds assume."""
     name = unit.removeprefix("hold-").removeprefix("rel-")
     title = point_title(*parse_id(name))
     deck = (directory / f"{unit}.spice").read_text()
@@ -246,6 +248,7 @@ def unit_streams(directory, unit, digest):
             check_circuit(deck, streams[0].decode(errors="replace"))
         except ValueError as error:
             raise ValueError(f"{unit}: {error}") from error
+    steady.check_step(deck)
     return streams
 
 

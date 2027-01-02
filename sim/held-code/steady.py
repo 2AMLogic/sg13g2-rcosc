@@ -56,6 +56,7 @@ PRINT_TOLERANCE = 5.1e-7
 # one after its end. It prints that end, but the start as asked. The decks' largest
 # time step bounds the part of the start that stays unseen.
 SAMPLE_STEP_S = 1e-10
+STEP = f"{SAMPLE_STEP_S * 1e9:g}n"
 EDGE_SLIP_S = 1e-9  # largest slip a window may have and still be the one asked for
 # A window opens at the first rise after its start, so within one cycle of it, and
 # its average spans 16 cycles. Slack for a cycle that differs from the mean of the
@@ -65,7 +66,6 @@ TIMING_SLACK = 0.25
 
 def control(vdd):
     """Nutmeg for the bisection. The deck defines .param x0 and uses it in .ic."""
-    step = f"{SAMPLE_STEP_S * 1e9:g}n"  # the collector's error bound assumes it
     half = f"{vdd / 2:g}"
     last = AVERAGED_CYCLES + 1
     averages = "\n".join(
@@ -109,7 +109,7 @@ while (k < {MAX_RUNS}) and (stop = 0)
   end
   alterparam x0 = $&x
   reset
-  tran {step} {STOP_US}u 0 {step}
+  tran {STEP} {STOP_US}u 0 {STEP}
   let last = length(time)-1
   let prev = last-1
   let tprev = time[0,$&prev]
@@ -167,6 +167,20 @@ while (k < {MAX_RUNS}) and (stop = 0)
 end
 echo STEADY_DONE
 """
+
+
+def check_step(deck):
+    """Refuse a deck unless all its transients have SAMPLE_STEP_S as their largest step.
+
+    Every bound on a crossing or an average assumes that step. A matching hash
+    shows which deck ran, not that the bounds hold for it.
+    """
+    cards = re.findall(r"^(?![ \t]*(?:\*|meas))(.*\btran\b.*)$", deck, re.MULTILINE | re.IGNORECASE)
+    for card in cards:
+        if not re.fullmatch(rf"tran {re.escape(STEP)} \S+ 0 {re.escape(STEP)}", card.strip()):
+            raise ValueError(f"the error bounds need a largest step of {STEP}, not {card.strip()!r}")
+    if not cards:
+        raise ValueError("the deck has no transient")
 
 
 def window_starts(deck):

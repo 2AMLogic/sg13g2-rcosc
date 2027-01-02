@@ -66,13 +66,13 @@ def collected(work):
     rows, missing = [], {}
     for entry in request["decks"]:
         name = entry["id"]
-        deck = (work / entry["deck"]).read_bytes()
-        digest = h.collector.sha(deck)
         unit = work / "out" / name
         if not (unit / "unit.json").exists():
             missing[name] = "not_run"
             continue
         try:
+            deck = (work / entry["deck"]).read_bytes()
+            digest = h.collector.sha(deck)
             h.check_campaign(name, deck, h.deck(h.CORE_MARK, *h.parse_id(name)), CORE_SHA256, reported)
             row = h.unit_row(unit, name, digest)
             problems = h.steady.replay_problems(json.loads(row["evidence"]), deck.decode())
@@ -172,12 +172,20 @@ def grade(name, code, rows):
 
 
 def qualified_rows(work):
-    """One row per point from the qualification request; copies of a point must agree."""
-    rows = {}
-    for row in qualify.collect(work, CORE_SHA256)[2]["rows"]:
+    """One row per point from the qualification request, and what has none or is in doubt.
+
+    Copies of a point must agree. Decks of two revisions read at different times
+    and need not, and then neither copy is used.
+    """
+    found = qualify.collect(work, CORE_SHA256)[2]
+    missing = {unit: reason for unit, reason in
+               (found["failed"] | dict.fromkeys(found["not_run"], "not_run")).items()
+               if unit.removeprefix("hold-").startswith(tuple(KNOWN))}
+    rows, conflicts = {}, {}
+    for row in found["rows"]:
         if rows.setdefault(row["id"], row)["evidence"] != row["evidence"]:
-            raise ValueError(f"{row['id']}: two units of one bisection deck disagree")
-    return list(rows.values())
+            conflicts[row["id"]] = "two units of this point disagree"
+    return [row for name, row in rows.items() if name not in conflicts], missing | conflicts
 
 
 def write_rows(path, rows):
@@ -203,7 +211,8 @@ def report(work, qualified_work, out):
     for name, entry in chosen.items():
         grades = [grade(name, code, cal + grid) for code in entry["grid_codes"]]
         corners[name] = dict(calibration=entry, conditional=len(entry["grid_codes"]) > 1, held=grades)
-    qualified = qualified_rows(qualified_work)
+    qualified, unqualified = qualified_rows(qualified_work)
+    known_missing.update(unqualified)
     for name, codes in KNOWN.items():
         corners[name] = dict(
             calibration=dict(source="record 20270101-090000-lowcmp2, window 152-170",

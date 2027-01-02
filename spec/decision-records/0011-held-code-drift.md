@@ -262,7 +262,7 @@ codes of the previous record's calibration windows). It is not a grade.
   run validates a cold point.
 - **The bisection's windows were wrong at slow and cold points.** Holding its two
   bracket edges for 20 to 80 µs showed the upper edge rising, not falling, at
-  three of twelve points. The window at 1 µs read the plate average 46 to
+  five of twelve points, at two of them only between the ends of the hold. The window at 1 µs read the plate average 46 to
   175 µV high. `steady.py` now reads at 3.5 and 6 µs. At sf/typ/typ, 1.32 V,
   −40 °C the held upper run read 78 ppm higher at the end. **The cold points of
   every earlier steady-state result in this record can be low**. None of them has

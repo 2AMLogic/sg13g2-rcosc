@@ -354,6 +354,18 @@ class LongRuns(unittest.TestCase):
         self.assertEqual(qualify.long_runs("STEADY_DONE\nLONG_DONE\n", self.STARTS), [])
 
 
+class TimeStep(unittest.TestCase):
+    def test_every_transient_of_a_deck_needs_the_assumed_step(self):
+        good = h.deck(h.BASE_CORE.read_text(), *POINT)
+        h.steady.check_step(good)
+        h.steady.check_step("* tran 1n 2u\nmeas tran a WHEN v(out)=1\n  tran 0.1n $&stop 0 0.1n\n")
+        for card in ("tran 0.1n 9.5u", "tran 0.1n 9.5u 0 0.2n", "tran 0.1n 9.5u 0 0.1n uic", "tran 1n 9.5u 0 0.1n",
+                     ".tran 0.1n 9.5u 0 0.2n", "TRAN 0.1n 9.5u 0 1n", "echo a; tran 0.1n 9.5u 0 1n"):
+            with self.subTest(card=card), self.assertRaisesRegex(ValueError, "largest step"):
+                h.steady.check_step(good + card + "\n")
+        self.assertRaisesRegex(ValueError, "no transient", h.steady.check_step, "* title\nmeas tran a\n")
+
+
 class WindowTiming(unittest.TestCase):
     """Two averages show a drift only if they were taken at their two times."""
 
@@ -513,9 +525,13 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(phase(time))
             self.assertLessEqual(low, f0)
             self.assertGreaterEqual(high, f0)
 
-    def test_held_windows_that_no_frequency_fits_order_no_codes(self):
-        # Near equilibrium the frequency is no monotonic function of the plate.
-        # The runs cross by 625 ppm at 9.5 us and part again, so the end means do not.
+    def bumped_holds(self, bump):
+        """Two codes whose frequency is no monotonic function of the plate near equilibrium.
+
+        The lower run passes f0 + `bump` at 9.5 us and ends at f0 + 20 kHz; the
+        upper one ends at f0 + 30 kHz. Checks that the holds order no codes, and
+        would name the wrong one if they were believed.
+        """
         corner, rest = "ff-wcs-typ", {52: 16010000, 53: 15980000}
         control = h.steady.control(1.2) + qualify.hold_block(1.2, 20)
         points, blind = {}, {}
@@ -524,7 +540,7 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(phase(time))
 .func z(t) {{(0.5+x0)*exp(-t/tau)}}
 .ic v(ph)=0
 Cph ph 0 1
-Bph 0 ph I=f0+pwl(z(time),-1,-55k,-0.00090,-55k,-0.00060,40k,-0.00040,40k,-0.00036,20k,-0.00002,20k,0,0,0.00002,30k,0.0006,30k,0.00090,55k,1,55k)
+Bph 0 ph I=f0+pwl(z(time),-1,-55k,-0.00090,-55k,-0.00060,{bump},-0.00040,{bump},-0.00036,20k,-0.00002,20k,0,0,0.00002,30k,0.0006,30k,0.00090,55k,1,55k)
 Bout out 0 v=0.6+0.6*sin(6.283185307179586*v(ph))
 Bplate boff 0 v=0.18+z(time)-0.27*cos(6.283185307179586*v(ph))
 """, control)
@@ -537,13 +553,11 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(6.283185307179586*v(ph))
             hold = point["hold"]
             self.assertIs(hold["consistent"], False)
             self.assertIsNone(qualify.held_interval(point))
-            # Everything but the common frequency passes.
+            # The plates move inward, the end means do not cross and no window leaves the interval.
             self.assertTrue(hold["edges_bracket"] and hold["swing"])
             self.assertEqual(hold["crossed_ppm"], 0)
-            self.assertGreater(hold["windows"]["crossed_ppm"], 600)
             for side in ("below", "above"):
                 self.assertEqual(hold["windows"][f"{side}_outside_widened_ppm"], 0)
-            self.assertAlmostEqual(hold["common_low_hz"] - f0, 37424, delta=20)
             self.assertAlmostEqual(hold["common_high_hz"] - f0, 32573, delta=20)
             blind[code] = qualify.held_interval(dict(hold=dict(hold, consistent=True)))
         # Without the check the holds would name 53, and 52 is the nearer one.
@@ -552,6 +566,49 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(6.283185307179586*v(ph))
         entry, = qualify.ordering(points, [(corner, 52, 53)])
         self.assertEqual(entry["estimate_widened"]["nearest"], [52, 53])
         self.assertIsNone(entry["hold"])
+        return [(point["hold"], f0) for point, f0 in zip(points.values(), rest.values())]
+
+    def test_held_windows_that_no_frequency_fits_order_no_codes(self):
+        # The runs cross by 625 ppm at 9.5 us and part again, so the end means do not.
+        for hold, f0 in self.bumped_holds("40k"):
+            self.assertGreater(hold["windows"]["crossed_ppm"], 600)
+            self.assertAlmostEqual(hold["common_low_hz"] - f0, 37424, delta=20)
+
+    def test_a_held_frequency_that_turns_back_orders_no_codes(self):
+        # The two runs never cross and one frequency fits all their windows, but
+        # the lower one falls by 9 kHz after 9.5 us, 240 ppm beyond the timing error.
+        for hold, f0 in self.bumped_holds("29k"):
+            self.assertEqual(hold["windows"]["crossed_ppm"], 0)
+            self.assertLess(hold["common_low_hz"], hold["common_high_hz"])
+            turned = hold["below_reversal"]["hz"]
+            self.assertEqual(turned["from_us"], 9.5)
+            self.assertAlmostEqual(turned["beyond_error_ppm"], 241, delta=2)
+            self.assertEqual((hold["below_reversal"]["node"], hold["above_reversal"]),
+                             (None, dict(node=None, hz=None)))
+
+    def test_a_coarser_time_step_breaks_the_error_bounds_and_is_refused(self):
+        # At 0.75 ns the plate of the -0.3 V start, which rises 25 uV, reads a
+        # 260 uV fall. The bound for 0.1 ns steps takes that for an upper edge.
+        rest = 16401000
+        control = h.steady.control(1.2)
+        coarse = control.replace("tran 0.1n 9.5u 0 0.1n", "tran 0.75n 9.5u 0 0.75n")
+        found = {}
+        for deck in (control, coarse):
+            log = self.ngspice(f""".param x0=-0.9 f0={rest} tau=1m g=400000 d=0.29
+.func z(t) {{ (d+x0)*exp(-t/tau) }}
+.func phase(t) {{ 6.283185307179586*(f0*t+g*tau*(z(0)-z(t))) }}
+Bout out 0 v=0.6+0.6*sin(phase(time))
+Bplate boff 0 v=0.18+z(time)-0.37*cos(phase(time))
+""", deck)
+            runs = h.steady.read_runs(log)
+            self.assertEqual(h.steady.replay_problems(runs, deck), [])
+            found[deck] = h.steady.bound(runs, 1.2)
+            self.assertTrue(found[deck]["swing"])
+        self.assertTrue(found[control]["f_low"] < rest < found[control]["f_high"])
+        self.assertLess(found[coarse]["f_high"], h.F_TARGET * 1.025)
+        self.assertGreater(rest, h.F_TARGET * 1.025)
+        h.steady.check_step(control)
+        self.assertRaisesRegex(ValueError, "largest step of 0.1n", h.steady.check_step, coarse)
 
     def test_an_unprinted_sample_can_hide_drift_even_with_a_good_fit(self):
         # The isolated sources set breakpoints. The plate falls 9 uV/us
@@ -1125,6 +1182,26 @@ class Comparison(unittest.TestCase):
         self.assertAlmostEqual(hold["below_outside_raw_ppm"], -70, delta=1)
         self.assertFalse(hold["consistent"])
 
+    def test_an_excursion_between_the_ends_of_a_hold_does_not_bracket(self):
+        # Both plates end inward of where the bisection read them.
+        def held(side, move):
+            holds = [self.long("below", h.F_TARGET * (1 - 1e-5), node_end=0.1310, node_start=0.1300),
+                     self.long("above", h.F_TARGET * (1 + 1e-5), node_end=0.1330, node_start=0.1340)]
+            windows = qualify.held_windows(holds[side], h.steady.LATE_US)
+            for w in windows[1:-1]:
+                w["node"] = windows[0]["node"] + move
+            return self.compare(holds=holds)["hold"]
+        for side, name, sign in ((0, "below", -1), (1, "above", 1)):
+            other = "above" if name == "below" else "below"
+            hold = held(side, sign * 30e-6)
+            self.assertAlmostEqual(hold[f"{name}_reversal"]["node"]["moved_uv"], sign * 30)
+            self.assertEqual(hold[f"{other}_reversal"], dict(node=None, hz=None))
+            self.assertIs(hold["edges_bracket"], False)
+            self.assertIs(hold["consistent"], False)
+            self.assertIsNone(qualify.held_interval(dict(hold=hold)))
+            # Less than the deck's floor is no direction.
+            self.assertTrue(held(side, sign * 10e-6)["consistent"])
+
     def test_hold_runs_must_not_cross_or_leave_the_widened_interval(self):
         below = dict(node_end=0.1310, node_start=0.1300)
         above = dict(node_end=0.1330, node_start=0.1340)
@@ -1385,10 +1462,27 @@ class RecordFigures(unittest.TestCase):
         self.assertEqual(self.first["bisection_reads_from_us"], 3.5)
         self.assertEqual(self.first["hold"]["run"], 12)
         self.assertEqual(self.first["hold"]["edges_do_not_bracket"],
-                         ["sf-typ-typ-083-1.32--040", "ss-bcs-wcs-096-1.08--040", "ss-bcs-wcs-096-1.20-+025"])
-        self.assertEqual(self.first["hold"]["direction_unresolved"],
                          ["ff-wcs-typ-052-1.20-+025", "ff-wcs-typ-053-1.20-+025",
-                          "fs-bcs-bcs-155-1.08-+125", "fs-bcs-bcs-155-1.32-+125"])
+                          "sf-typ-typ-083-1.32--040", "ss-bcs-wcs-096-1.08--040", "ss-bcs-wcs-096-1.20-+025"])
+        self.assertEqual(self.first["hold"]["direction_unresolved"],
+                         ["fs-bcs-bcs-155-1.08-+125", "fs-bcs-bcs-155-1.32-+125"])
+
+    def test_two_upper_edges_rose_only_between_the_ends_of_their_hold(self):
+        for code, to_us, moved, error in ((52, 69.5, 284.65, 156.81), (53, 40, 260.76, 191.50)):
+            hold = self.first["points"][f"ff-wcs-typ-{code:03}-1.20-+025"]["hold"]
+            self.assertLess(-hold["above_node_fall_uv"], hold["above_node_error_uv"])
+            node = hold["above_reversal"]["node"]
+            self.assertEqual((node["from_us"], node["to_us"], round(node["moved_uv"], 2), round(node["error_uv"], 2)),
+                             (3.5, to_us, moved, error))
+            self.assertIsNone(hold["below_reversal"]["node"])
+            self.assertIs(hold["consistent"], False)
+
+    def test_no_held_frequency_turns_back_and_no_retimed_plate_does(self):
+        holds = [[p["hold"] for p in s["points"].values() if "hold" in p] for s in (self.first, self.second)]
+        self.assertEqual([len(found) for found in holds], [12, 10])
+        reversals = [[hold[f"{side}_reversal"] for hold in found for side in ("below", "above")] for found in holds]
+        self.assertTrue(all(r["hz"] is None for found in reversals for r in found))
+        self.assertEqual([sum(r["node"] is not None for r in found) for found in reversals], [5, 0])
 
     def test_the_present_windows_close_from_both_sides_at_eight_points(self):
         self.assertEqual(self.second["bisection_reads_from_us"], h.steady.LATE_US)
@@ -1453,8 +1547,6 @@ class RecordFigures(unittest.TestCase):
                 self.assertIsNone(pair["release"])
                 self.assertIsNone(pair["hold"])
                 self.assertEqual(pair["estimate_widened"]["nearest"], pair["codes"])
-        # First request: the upper edge of ff/wcs/typ code 52 rose 161 uV, within the error.
-        self.assertIsNone(self.first["points"]["ff-wcs-typ-052-1.20-+025"]["hold"]["edges_bracket"])
         # Second: the fs/bcs/bcs runs crossed.
         self.assertGreater(self.second["points"]["fs-bcs-bcs-156-1.20-+025"]["hold"]["crossed_ppm"], 0)
 
@@ -1743,6 +1835,91 @@ class RecordReplay(unittest.TestCase):
         for unit, (*_, reason) in cases.items():
             self.assertIn(reason, found["failed"][unit])
         self.assertEqual((len(found["releases"]), len(found["rows"]), found["not_run"]), (11, 10, []))
+
+    def test_a_deck_with_a_coarser_step_fails_alone(self):
+        fine, coarse = "0 0.1n", "0 0.75n"
+        hold, release = f"hold-{self.PAIR[0]}", f"rel-{self.PAIR[1]}"
+        grid = "fs-bcs-bcs-155-1.08--015"
+        with tempfile.TemporaryDirectory() as tmp:
+            work, grids = Path(tmp) / "work", Path(tmp) / "bank"
+            shutil.copytree(self.work / "qualify-retimed", work)
+            shutil.copytree(self.work / "bank", grids)
+            # No report: the hashes agree with each other, as for a reused unit.
+            for path in (work / "report-hold.json", grids / "known/report.json"):
+                path.unlink()
+            # Any one transient counts: the bisection's own, or a long run's.
+            self.resized(work, hold, "tran 0.1n 9.5u " + fine, "tran 0.1n 9.5u " + coarse)
+            self.resized(work, release, "tran 0.1n 240u " + fine, "tran 0.1n 240u " + coarse)
+            self.resized(grids / "known", grid, "tran 0.1n 7u " + fine, "tran 0.1n 7u " + coarse)
+            _, _, found = qualify.collect(work)
+            summary = self.bank_summary(grids, Path(tmp) / "o")
+        self.assertEqual(set(found["failed"]), {hold, release})
+        self.assertEqual((len(found["releases"]), len(found["rows"])), (11, 11))
+        self.assertEqual(list(summary["known_units_without_a_row"]), [grid])
+        for reason in (*found["failed"].values(), summary["known_units_without_a_row"][grid]):
+            self.assertIn("largest step of 0.1n", reason)
+
+    def test_each_point_keeps_the_reading_time_of_its_own_deck(self):
+        # One hold of the first request, which read at 3.5 us, beside the others at 6.
+        point = self.PAIR[0]
+        unit = f"hold-{point}"
+        with tempfile.TemporaryDirectory() as tmp:
+            work, out = Path(tmp) / "work", Path(tmp) / "o"
+            shutil.copytree(self.work / "qualify-retimed", work)
+            shutil.copy(self.work / "qualify" / f"{unit}.spice", work)
+            shutil.copytree(self.work / "qualify/out" / unit, work / "out" / unit, dirs_exist_ok=True)
+            shutil.copy(self.work / "qualify/report.json", work / "report-first.json")
+            with contextlib.redirect_stdout(io.StringIO()):
+                qualify.report(work, out)
+            mixed = json.loads((out / "summary.json").read_text())
+        retimed = json.loads((RECORD / "summary-retimed.json").read_text())
+        self.assertEqual(mixed["units"], retimed["units"])
+        self.assertIsNone(mixed["bisection_reads_from_us"])
+        self.assertEqual(mixed["points"].pop(point), self.summary["points"][point])
+        self.assertEqual(self.summary["points"][point]["bisection_reads_from_us"], 3.5)
+        del retimed["points"][point]
+        self.assertEqual(mixed["points"], retimed["points"])
+
+    def test_two_units_of_one_point_that_disagree_lose_only_that_point(self):
+        # The bank takes this point from the first request, whose plain unit read at 3.5 us.
+        point = "fs-bcs-bcs-155-1.08-+025"
+        unit, other = f"hold-{point}", "hold-fs-bcs-bcs-156-1.20-+025"
+        with tempfile.TemporaryDirectory() as tmp:
+            work, out = Path(tmp) / "work", Path(tmp) / "o"
+            shutil.copytree(self.work / "qualify", work)
+            shutil.copy(self.work / "qualify-retimed" / f"{unit}.spice", work)
+            shutil.copytree(self.work / "qualify-retimed/out" / unit, work / "out" / unit, dirs_exist_ok=True)
+            shutil.copy(self.work / "qualify-retimed/report-hold.json", work)
+            shutil.rmtree(work / "out" / other)
+            with contextlib.redirect_stderr(io.StringIO()):
+                bank.report(self.work / "bank", work, out)
+            summary = json.loads((out / "bank-summary.json").read_text())
+        self.assertEqual(summary["known_units_without_a_row"],
+                         {other: "not_run", point: "two units of this point disagree"})
+        held = summary["corners"].pop("fs-bcs-bcs")["held"]
+        self.assertEqual([(g["bounded"], g["not_run"]) for g in held],
+                         [(23, [point]), (23, [other.removeprefix("hold-")])])
+        for name, entry in summary["corners"].items():
+            self.assertEqual(entry, self.bank["corners"][name], name)
+
+    def test_an_unreadable_submitted_deck_fails_alone(self):
+        unit, grid = f"hold-{self.PAIR[0]}", "fs-bcs-bcs-155-1.08--015"
+        with tempfile.TemporaryDirectory() as tmp:
+            work, grids, out = (Path(tmp) / name for name in ("work", "bank", "o"))
+            shutil.copytree(self.work / "qualify-retimed", work)
+            shutil.copytree(self.work / "bank", grids)
+            (work / f"{unit}.spice").unlink()
+            (grids / f"known/{grid}.spice").unlink()
+            with contextlib.redirect_stdout(io.StringIO()):
+                qualify.report(work, out)
+            summary = json.loads((out / "summary.json").read_text())
+            banked = self.bank_summary(grids, out)
+        self.assertEqual(list(summary["units"]["failed"]), [unit])
+        self.assertIn(f"'./{unit}.spice'", summary["units"]["failed"][unit])
+        self.assertEqual((summary["units"]["measured"], summary["release"]["run"], summary["hold"]["run"]), (23, 12, 9))
+        self.assertEqual(list(banked["known_units_without_a_row"]), [grid])
+        self.assertEqual(banked["corners"]["fs-bcs-bcs"]["held"][0]["not_run"], [grid])
+        self.assertEqual(banked["corners"]["tt-typ-typ"], self.bank["corners"]["tt-typ-typ"])
 
     def test_a_unit_no_report_names_is_kept(self):
         with tempfile.TemporaryDirectory() as tmp:

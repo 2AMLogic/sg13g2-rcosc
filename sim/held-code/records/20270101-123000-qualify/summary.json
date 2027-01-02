@@ -44,18 +44,20 @@
   "worst_window_crossed_ppm": 14.891450180964938,
   "worst_window_outside_raw_ppm": 19.400827932614106,
   "edges_do_not_bracket": [
+   "ff-wcs-typ-052-1.20-+025",
+   "ff-wcs-typ-053-1.20-+025",
    "sf-typ-typ-083-1.32--040",
    "ss-bcs-wcs-096-1.08--040",
    "ss-bcs-wcs-096-1.20-+025"
   ],
   "direction_unresolved": [
-   "ff-wcs-typ-052-1.20-+025",
-   "ff-wcs-typ-053-1.20-+025",
    "fs-bcs-bcs-155-1.08-+125",
    "fs-bcs-bcs-155-1.32-+125"
   ],
   "worst_repeat_of_edge_window_ppm": 0.3509201789153593,
   "inconsistent": [
+   "ff-wcs-typ-052-1.20-+025",
+   "ff-wcs-typ-053-1.20-+025",
    "sf-typ-typ-083-1.32--040",
    "ss-bcs-wcs-096-1.08--040",
    "ss-bcs-wcs-096-1.20-+025"
@@ -179,6 +181,7 @@
    "id": "ff-wcs-typ-052-1.20-+025",
    "status": "too_wide",
    "bisection_runs": 9,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16023920.508535141,
@@ -230,6 +233,19 @@
     "below_node_error_uv": 186.8765634418896,
     "above_node_fall_uv": -160.74199223542473,
     "above_node_error_uv": 190.87196245967812,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": {
+      "from_us": 3.5,
+      "to_us": 69.5,
+      "moved_uv": 284.64698808911004,
+      "error_uv": 156.80612030125184
+     },
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.3509201789153593,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 0.0,
@@ -244,14 +260,15 @@
      "above_outside_widened_ppm": 0.0
     },
     "swing": false,
-    "edges_bracket": null,
-    "consistent": null
+    "edges_bracket": false,
+    "consistent": false
    }
   },
   "ff-wcs-typ-053-1.20-+025": {
    "id": "ff-wcs-typ-053-1.20-+025",
    "status": "converged",
    "bisection_runs": 9,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15977146.289946862,
@@ -303,6 +320,19 @@
     "below_node_error_uv": 144.1623047732921,
     "above_node_fall_uv": -50.41928112739513,
     "above_node_error_uv": 157.96013351189845,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": {
+      "from_us": 3.5,
+      "to_us": 40,
+      "moved_uv": 260.7566469891021,
+      "error_uv": 191.50123398931163
+     },
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.28128551043948846,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 1.4415044333748739,
@@ -317,14 +347,15 @@
      "above_outside_widened_ppm": 0.0
     },
     "swing": true,
-    "edges_bracket": null,
-    "consistent": null
+    "edges_bracket": false,
+    "consistent": false
    }
   },
   "fs-bcs-bcs-155-1.08-+025": {
    "id": "fs-bcs-bcs-155-1.08-+025",
    "status": "converged",
    "bisection_runs": 9,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15863648.7661254,
@@ -376,6 +407,14 @@
     "below_node_error_uv": 147.62290110818122,
     "above_node_fall_uv": 1427.9707678154784,
     "above_node_error_uv": 157.8904448313753,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": null,
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.24669795339882228,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 0.0,
@@ -398,6 +437,7 @@
    "id": "fs-bcs-bcs-155-1.08-+125",
    "status": "converged",
    "bisection_runs": 2,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16274015.3610431,
@@ -449,6 +489,14 @@
     "below_node_error_uv": 180.1402479687977,
     "above_node_fall_uv": 9.507093258503962,
     "above_node_error_uv": 138.7419596035386,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": null,
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.14718641105915253,
     "crossed_ppm": 0.4739963539446279,
     "below_outside_raw_ppm": -0.14059907837982166,
@@ -471,6 +519,7 @@
    "id": "fs-bcs-bcs-155-1.08--040",
    "status": "too_wide",
    "bisection_runs": 9,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15908747.42477151,
@@ -485,6 +534,7 @@
    "id": "fs-bcs-bcs-155-1.20-+025",
    "status": "converged",
    "bisection_runs": 9,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16017388.476930557,
@@ -536,6 +586,14 @@
     "below_node_error_uv": 136.63955294160746,
     "above_node_fall_uv": 1561.2204550186082,
     "above_node_error_uv": 134.6703345796864,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": null,
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.3199385606444949,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 0.0,
@@ -558,6 +616,7 @@
    "id": "fs-bcs-bcs-155-1.32-+025",
    "status": "too_wide",
    "bisection_runs": 8,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16073281.304121753,
@@ -572,6 +631,7 @@
    "id": "fs-bcs-bcs-155-1.32-+125",
    "status": "converged",
    "bisection_runs": 2,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15990981.086667119,
@@ -623,6 +683,14 @@
     "below_node_error_uv": 186.3517188660966,
     "above_node_fall_uv": -13.629639266404814,
     "above_node_error_uv": 217.7493578802237,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": null,
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.31721381676952376,
     "crossed_ppm": 0.26662974805802264,
     "below_outside_raw_ppm": -0.17382644612595755,
@@ -645,6 +713,7 @@
    "id": "fs-bcs-bcs-155-1.32--040",
    "status": "too_wide",
    "bisection_runs": 12,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16053580.430043314,
@@ -659,6 +728,7 @@
    "id": "fs-bcs-bcs-156-1.08-+025",
    "status": "converged",
    "bisection_runs": 9,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15830311.722583285,
@@ -673,6 +743,7 @@
    "id": "fs-bcs-bcs-156-1.08-+125",
    "status": "converged",
    "bisection_runs": 2,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16240291.350826835,
@@ -687,6 +758,7 @@
    "id": "fs-bcs-bcs-156-1.08--040",
    "status": "too_wide",
    "bisection_runs": 10,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15875447.588400446,
@@ -701,6 +773,7 @@
    "id": "fs-bcs-bcs-156-1.20-+025",
    "status": "converged",
    "bisection_runs": 9,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15983492.249205021,
@@ -752,6 +825,14 @@
     "below_node_error_uv": 137.88532820666114,
     "above_node_fall_uv": 1673.4115876362864,
     "above_node_error_uv": 125.94187104394186,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": null,
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.2911252667825437,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 0.0,
@@ -774,6 +855,7 @@
    "id": "fs-bcs-bcs-156-1.32-+025",
    "status": "too_wide",
    "bisection_runs": 8,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16039109.76525159,
@@ -788,6 +870,7 @@
    "id": "fs-bcs-bcs-156-1.32-+125",
    "status": "converged",
    "bisection_runs": 2,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15957081.832702763,
@@ -802,6 +885,7 @@
    "id": "fs-bcs-bcs-156-1.32--040",
    "status": "too_wide",
    "bisection_runs": 12,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16019838.968578689,
@@ -816,6 +900,7 @@
    "id": "sf-typ-typ-083-1.32-+125",
    "status": "converged",
    "bisection_runs": 6,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15877716.181059947,
@@ -867,6 +952,14 @@
     "below_node_error_uv": 160.613018801977,
     "above_node_fall_uv": 609.2279527744881,
     "above_node_error_uv": 171.52808006403583,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": null,
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.301562410376377,
     "crossed_ppm": 3.5354138381293865,
     "below_outside_raw_ppm": 0.0,
@@ -889,6 +982,7 @@
    "id": "sf-typ-typ-083-1.32--040",
    "status": "too_wide",
    "bisection_runs": 15,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 16020018.615261631,
@@ -940,6 +1034,19 @@
     "below_node_error_uv": 134.97912695922258,
     "above_node_fall_uv": -2872.5194235035974,
     "above_node_error_uv": 216.31369851267894,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": {
+      "from_us": 3.5,
+      "to_us": 75.5,
+      "moved_uv": 2854.193555127504,
+      "error_uv": 181.39106214062804
+     },
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.23516814851021195,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 0.0,
@@ -962,6 +1069,7 @@
    "id": "ss-bcs-wcs-096-1.08-+125",
    "status": "converged",
    "bisection_runs": 9,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15813639.422137989,
@@ -1013,6 +1121,14 @@
     "below_node_error_uv": 126.24165146715853,
     "above_node_fall_uv": 269.4709001064832,
     "above_node_error_uv": 125.25911018808277,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": null,
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.25762939426243747,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 0.0,
@@ -1035,6 +1151,7 @@
    "id": "ss-bcs-wcs-096-1.08--040",
    "status": "too_wide",
    "bisection_runs": 15,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15832391.965694372,
@@ -1086,6 +1203,19 @@
     "below_node_error_uv": 114.64032493400713,
     "above_node_fall_uv": -773.4262886851494,
     "above_node_error_uv": 136.56489475789175,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": {
+      "from_us": 3.5,
+      "to_us": 77.5,
+      "moved_uv": 773.4262886851494,
+      "error_uv": 136.56489475789175
+     },
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.2667222567254157,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 0.0,
@@ -1108,6 +1238,7 @@
    "id": "ss-bcs-wcs-096-1.20-+025",
    "status": "too_wide",
    "bisection_runs": 12,
+   "bisection_reads_from_us": 3.5,
    "deck_agreement": [],
    "swing": true,
    "raw_low_hz": 15989728.198605215,
@@ -1159,6 +1290,19 @@
     "below_node_error_uv": 128.92822151494943,
     "above_node_fall_uv": -258.03033198651406,
     "above_node_error_uv": 135.97463768180967,
+    "below_reversal": {
+     "node": null,
+     "hz": null
+    },
+    "above_reversal": {
+     "node": {
+      "from_us": 3.5,
+      "to_us": 77.5,
+      "moved_uv": 258.03033198651406,
+      "error_uv": 135.97463768180967
+     },
+     "hz": null
+    },
     "repeat_of_edge_window_ppm": 0.12306562369168716,
     "crossed_ppm": 0.0,
     "below_outside_raw_ppm": 0.0,

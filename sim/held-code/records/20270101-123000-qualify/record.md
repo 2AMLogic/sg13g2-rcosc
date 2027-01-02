@@ -13,9 +13,10 @@ not use it, at twelve points of four corners.
   At the two hot points the starts meet without proving a bracket. All five
   ss/bcs/wcs and sf/typ/typ releases show movement beyond the limit.
 - **The measurement had two defects at slow and cold points.** First, its
-  window at 1 µs read the plate average 46 to 175 µV high. At three of twelve
+  window at 1 µs read the plate average 46 to 175 µV high. At five of twelve
   points the run taken for the upper bracket edge was below equilibrium: its
-  plate rose when held. The windows are now at 3.5 and 6 µs. Second, the two
+  plate rose when held, at two of them only between the ends of the hold.
+  The windows are now at 3.5 and 6 µs. Second, the two
   plate averages behind each drift can be wrong by more than the 20 µV floor,
   up to one 0.1 ns time step at the window's start. The collector now bounds
   that error and uses only runs whose drift exceeds it. **This widens 139 of
@@ -307,45 +308,56 @@ run; the widened one adds 100 ppm at each end and is what `steady.py` reports.
 ## Holding the two edges
 
 <!-- table first 1 -->
-| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) | Swing verified on both runs |
-|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|
-| ff/wcs/typ | 52 | 1.20 V | 25 °C | too_wide | 9 | 130.6 | 80 | +1790 ± 187 | +161 ± 191 | not resolved | +0.0 | +0.0 | 0.0 | 9.4 | no |
-| ff/wcs/typ | 53 | 1.20 V | 25 °C | converged | 9 | 57.5 | 80 | +1727 ± 144 | +50 ± 158 | not resolved | +3.2 | +19.4 | 0.0 | 14.9 | yes |
-| fs/bcs/bcs | 155 | 1.08 V | 25 °C | converged | 9 | 65.8 | 80 | +1830 ± 148 | -1428 ± 158 | yes | +0.0 | +0.2 | 0.0 | 2.6 | yes |
-| fs/bcs/bcs | 155 | 1.08 V | 125 °C | converged | 2 | 0.0 | 20 | +12 ± 180 | -10 ± 139 | not resolved | -0.6 | -0.8 | 0.5 | 1.3 | yes |
-| fs/bcs/bcs | 155 | 1.20 V | 25 °C | converged | 9 | 56.1 | 80 | +975 ± 137 | -1561 ± 135 | yes | +0.0 | -0.3 | 0.0 | 0.0 | no |
-| fs/bcs/bcs | 155 | 1.32 V | 125 °C | converged | 2 | 0.0 | 20 | -11 ± 186 | +14 ± 218 | not resolved | -0.4 | -0.8 | 0.3 | 0.7 | no |
-| fs/bcs/bcs | 156 | 1.20 V | 25 °C | converged | 9 | 53.5 | 80 | +887 ± 138 | -1673 ± 126 | yes | +0.0 | -0.3 | 0.0 | 0.1 | yes |
-| sf/typ/typ | 83 | 1.32 V | 125 °C | converged | 6 | 97.7 | 20 | +1712 ± 161 | -609 ± 172 | yes | +0.0 | +0.3 | 3.5 | 5.7 | no |
-| sf/typ/typ | 83 | 1.32 V | -40 °C | too_wide | 15 | 625.2 | 80 | +3971 ± 135 | +2873 ± 216 | **no** | +0.0 | +0.0 | 0.0 | 0.0 | no |
-| ss/bcs/wcs | 96 | 1.08 V | 125 °C | converged | 9 | 81.4 | 20 | +1789 ± 126 | -269 ± 125 | yes | +0.0 | +0.3 | 0.0 | 0.0 | yes |
-| ss/bcs/wcs | 96 | 1.08 V | -40 °C | too_wide | 15 | 801.0 | 80 | +2051 ± 115 | +773 ± 137 | **no** | +0.0 | +0.0 | 0.0 | 0.0 | yes |
-| ss/bcs/wcs | 96 | 1.20 V | 25 °C | too_wide | 12 | 1800.5 | 80 | +1786 ± 129 | +258 ± 136 | **no** | +0.0 | +0.0 | 0.0 | 0.0 | no |
+| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Clearest move the wrong way between two windows (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) | Swing verified on both runs |
+|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---|---:|---:|---:|---:|---|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | too_wide | 9 | 130.6 | 80 | +1790 ± 187 | +161 ± 191 | upper +285 ± 157 (3.5 to 69.5 µs) | **no** | +0.0 | +0.0 | 0.0 | 9.4 | no |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | converged | 9 | 57.5 | 80 | +1727 ± 144 | +50 ± 158 | upper +261 ± 192 (3.5 to 40 µs) | **no** | +3.2 | +19.4 | 0.0 | 14.9 | yes |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | converged | 9 | 65.8 | 80 | +1830 ± 148 | -1428 ± 158 | none | yes | +0.0 | +0.2 | 0.0 | 2.6 | yes |
+| fs/bcs/bcs | 155 | 1.08 V | 125 °C | converged | 2 | 0.0 | 20 | +12 ± 180 | -10 ± 139 | none | not resolved | -0.6 | -0.8 | 0.5 | 1.3 | yes |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | converged | 9 | 56.1 | 80 | +975 ± 137 | -1561 ± 135 | none | yes | +0.0 | -0.3 | 0.0 | 0.0 | no |
+| fs/bcs/bcs | 155 | 1.32 V | 125 °C | converged | 2 | 0.0 | 20 | -11 ± 186 | +14 ± 218 | none | not resolved | -0.4 | -0.8 | 0.3 | 0.7 | no |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | converged | 9 | 53.5 | 80 | +887 ± 138 | -1673 ± 126 | none | yes | +0.0 | -0.3 | 0.0 | 0.1 | yes |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | converged | 6 | 97.7 | 20 | +1712 ± 161 | -609 ± 172 | none | yes | +0.0 | +0.3 | 3.5 | 5.7 | no |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | too_wide | 15 | 625.2 | 80 | +3971 ± 135 | +2873 ± 216 | upper +2854 ± 181 (3.5 to 75.5 µs) | **no** | +0.0 | +0.0 | 0.0 | 0.0 | no |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | converged | 9 | 81.4 | 20 | +1789 ± 126 | -269 ± 125 | none | yes | +0.0 | +0.3 | 0.0 | 0.0 | yes |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | too_wide | 15 | 801.0 | 80 | +2051 ± 115 | +773 ± 137 | upper +773 ± 137 (3.5 to 77.5 µs) | **no** | +0.0 | +0.0 | 0.0 | 0.0 | yes |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | too_wide | 12 | 1800.5 | 80 | +1786 ± 129 | +258 ± 136 | upper +258 ± 136 (3.5 to 77.5 µs) | **no** | +0.0 | +0.0 | 0.0 | 0.0 | no |
 <!-- end -->
 
 The lower edge is the last run the deck classified as rising, the upper the
 last it classified as falling. Held for longer, the lower edge's plate must
-keep rising and the upper edge's keep falling. The ± figures bound the error of
+keep rising and the upper edge's keep falling, between any two windows from the
+bisection's reading onward. The column of moves the wrong way gives the pair
+that exceeds its error by most. The ± figures bound the error of
 each movement at |*e*| = VDD, one unseen time step included. A movement counts
 only beyond that error plus 20 µV. The collector accepts a pair of held runs
 only as a repeat of its own bisection: each starts at the voltage of its edge
 and reads that edge's frequency in the bisection's window within 1 ppm (the
 worst here is 0.35 ppm).
 
-- **At three of the twelve points the upper edge rose**: ss/bcs/wcs at 1.20 V /
+- **At five of the twelve points the upper edge rose.** At three it ended
+  higher than it began: ss/bcs/wcs at 1.20 V /
   25 °C and 1.08 V / −40 °C, and sf/typ/typ at 1.32 V / −40 °C. The run the deck
   had read as falling was below the equilibrium. At sf/typ/typ, −40 °C it ended
   78 ppm above its own reading in the bisection. The rising plate contradicts
   its use as an upper edge. Crossing uncertainty prevents inferring the size
   of the equilibrium frequency error from that difference.
-- **At four the direction is not resolved.** At ff/wcs/typ the upper edges rose
-  161 and 50 µV, inside the error. At the two fs/bcs/bcs points at 125 °C all
-  four plates stayed within 14 µV.
+  At ff/wcs/typ, 1.20 V / 25 °C, the net rises of 161 and 50 µV are inside the
+  error, but windows in between are not. From the 3.5 µs reading, code 52 rose
+  284.65 µV by 69.5 µs against an error of 156.81 µV, and code 53 rose
+  260.76 µV by 40 µs against 191.50 µV. Both exceed the error by more than the
+  20 µV floor. An earlier version of this record compared only the ends and
+  called these two holds unresolved.
+- **At two the direction is not resolved.** At the two fs/bcs/bcs points at
+  125 °C the net movement of all four plates stayed within 14 µV.
 - **At five both edges moved inward.**
 
 The intervals in this table are the collector's, from the runs whose drift
-exceeds its error. They are wider than the deck's at four points, among them the
-three where the upper edge rose, and hold every one of those runs. Over all twelve points the
+exceeds its error. They are wider than the deck's at four of the five points
+where the upper edge rose, and hold every one of those runs. At the fifth,
+ff/wcs/typ code 53, the upper end is still the run whose plate later rose, so
+the hold contradicts that interval's upper edge. The release mean there is
+3.2 ppm above it, inside the 100 ppm allowance. Over all twelve points the
 end-window means of the two held runs crossed by at most 3.5 ppm. Single windows
 crossed by up to 14.9 ppm (ff/wcs/typ code 53, at 14 µs), where the run from
 the lower edge read 19.4 ppm above the raw upper edge.
@@ -399,7 +411,7 @@ its hold or is below the 20 µV floor.
 
 1. **Windows at 3.5 and 6 µs, run 9.5 µs** (was 1 and 3.5 µs, 7 µs). This is the
    repair for the defect above. With the new windows no held edge moves the wrong
-   way by more than its error, and eight of the ten points that have bracket
+   way between any two windows by more than its error and the floor, and eight of the ten points that have bracket
    edges close from both sides.
 2. **Try both starts when drift is unresolved.** At ff/wcs/bcs, code 52,
    1.32 V, 125 °C the first run moved 18.6 µV between its windows, under the
@@ -455,18 +467,18 @@ contains no bisection, the two requests' release decks are byte-identical, and
 the collector checks each copied unit against its deck's sha256.
 
 <!-- table retimed 1 -->
-| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) | Swing verified on both runs |
-|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|
-| ff/wcs/typ | 52 | 1.20 V | 25 °C | converged | 8 | 67.3 | 80 | +1033 ± 183 | -1027 ± 180 | yes | +0.0 | +0.1 | 0.0 | 0.0 | no |
-| ff/wcs/typ | 53 | 1.20 V | 25 °C | converged | 8 | 72.7 | 80 | +1024 ± 152 | -1074 ± 145 | yes | +0.0 | -0.2 | 0.0 | 16.5 | no |
-| fs/bcs/bcs | 155 | 1.08 V | 25 °C | converged | 9 | 57.1 | 80 | +1498 ± 150 | -1178 ± 144 | yes | +0.0 | +0.0 | 0.0 | 2.6 | yes |
-| fs/bcs/bcs | 155 | 1.20 V | 25 °C | converged | 8 | 85.7 | 80 | +3052 ± 144 | -1256 ± 138 | yes | +0.0 | +0.3 | 3.8 | 12.1 | no |
-| fs/bcs/bcs | 156 | 1.20 V | 25 °C | converged | 8 | 85.5 | 80 | +3001 ± 125 | -1357 ± 127 | yes | +0.0 | +0.3 | 2.7 | 16.0 | yes |
-| sf/typ/typ | 83 | 1.32 V | 125 °C | converged | 5 | 30.2 | 20 | +616 ± 230 | -131 ± 176 | not resolved | +0.0 | +0.2 | 0.0 | 0.0 | no |
-| sf/typ/typ | 83 | 1.32 V | -40 °C | too_wide | 10 | 1645.5 | 80 | +95 ± 189 | -226 ± 138 | not resolved | +0.0 | +0.0 | 0.0 | 0.0 | no |
-| ss/bcs/wcs | 96 | 1.08 V | 125 °C | too_wide | 9 | 112.3 | 20 | +1111 ± 134 | -168 ± 122 | yes | +0.0 | +0.0 | 0.0 | 0.0 | yes |
-| ss/bcs/wcs | 96 | 1.08 V | -40 °C | too_wide | 13 | 1014.9 | 80 | +744 ± 139 | -690 ± 139 | yes | +0.0 | +0.0 | 0.0 | 0.0 | yes |
-| ss/bcs/wcs | 96 | 1.20 V | 25 °C | too_wide | 13 | 1782.0 | 80 | +650 ± 186 | -570 ± 151 | yes | +0.0 | +0.0 | 0.0 | 0.0 | yes |
+| Corner | Code | Supply | Temp. | Bisection | Runs | Raw width (ppm) | Hold (µs) | Lower edge's node moved (µV) | Upper edge's node moved (µV) | Clearest move the wrong way between two windows (µV) | Edges bracket | Outside raw interval, mean of five end windows (ppm) | Outside raw interval, worst window (ppm) | Crossed, mean of five end windows (ppm) | Crossed, worst window (ppm) | Swing verified on both runs |
+|---|---:|---|---:|---|---:|---:|---:|---:|---:|---|---|---:|---:|---:|---:|---|
+| ff/wcs/typ | 52 | 1.20 V | 25 °C | converged | 8 | 67.3 | 80 | +1033 ± 183 | -1027 ± 180 | none | yes | +0.0 | +0.1 | 0.0 | 0.0 | no |
+| ff/wcs/typ | 53 | 1.20 V | 25 °C | converged | 8 | 72.7 | 80 | +1024 ± 152 | -1074 ± 145 | none | yes | +0.0 | -0.2 | 0.0 | 16.5 | no |
+| fs/bcs/bcs | 155 | 1.08 V | 25 °C | converged | 9 | 57.1 | 80 | +1498 ± 150 | -1178 ± 144 | none | yes | +0.0 | +0.0 | 0.0 | 2.6 | yes |
+| fs/bcs/bcs | 155 | 1.20 V | 25 °C | converged | 8 | 85.7 | 80 | +3052 ± 144 | -1256 ± 138 | none | yes | +0.0 | +0.3 | 3.8 | 12.1 | no |
+| fs/bcs/bcs | 156 | 1.20 V | 25 °C | converged | 8 | 85.5 | 80 | +3001 ± 125 | -1357 ± 127 | none | yes | +0.0 | +0.3 | 2.7 | 16.0 | yes |
+| sf/typ/typ | 83 | 1.32 V | 125 °C | converged | 5 | 30.2 | 20 | +616 ± 230 | -131 ± 176 | none | not resolved | +0.0 | +0.2 | 0.0 | 0.0 | no |
+| sf/typ/typ | 83 | 1.32 V | -40 °C | too_wide | 10 | 1645.5 | 80 | +95 ± 189 | -226 ± 138 | none | not resolved | +0.0 | +0.0 | 0.0 | 0.0 | no |
+| ss/bcs/wcs | 96 | 1.08 V | 125 °C | too_wide | 9 | 112.3 | 20 | +1111 ± 134 | -168 ± 122 | none | yes | +0.0 | +0.0 | 0.0 | 0.0 | yes |
+| ss/bcs/wcs | 96 | 1.08 V | -40 °C | too_wide | 13 | 1014.9 | 80 | +744 ± 139 | -690 ± 139 | none | yes | +0.0 | +0.0 | 0.0 | 0.0 | yes |
+| ss/bcs/wcs | 96 | 1.20 V | 25 °C | too_wide | 13 | 1782.0 | 80 | +650 ± 186 | -570 ± 151 | none | yes | +0.0 | +0.0 | 0.0 | 0.0 | yes |
 <!-- end -->
 
 - **At eight of the ten points that have edges the lower edge rose and the upper
@@ -640,10 +652,11 @@ leaves both codes of each pair in `select`.
 
 “Not available” means the measurement cannot order this pair. The release
 means have no bound on the remaining frequency change. A hold requires
-inward movement, every window from the bisection's reading onward inside
-the widened interval, one equilibrium frequency that fits all those windows,
-uncrossed end means and verified swing on both runs of both codes. At ff/wcs/typ the upper edge of code 52 rose 161 µV in the
-first request, within its error. Even where the edges
+inward movement with no resolved reversal of plate or frequency between any two
+windows from the bisection's reading onward, all those windows inside
+the widened interval, one equilibrium frequency that fits them,
+uncrossed end means and verified swing on both runs of both codes. At ff/wcs/typ
+the upper edges of both codes rose in the first request. Even where the edges
 bracket without crossing, swing remains unverified for at least one code
 in each pair.
 
@@ -675,8 +688,20 @@ by 10 kHz. A hold is now consistent only if the largest lower bound from below
 does not exceed the smallest upper bound from above, each with the timing
 allowance, over all windows from the bisection's reading onward. All 22 holds
 of the two requests pass. The closest, sf/typ/typ at 1.32 V and −40 °C in the
-first request, has 290 ppm between the two bounds. Passing does not prove that
-the frequency is monotonic.
+first request, has 290 ppm between the two bounds.
+
+**A run that turns back.** That test compares the two sides, not a run with
+itself. Lowering the bump in the second case from 40 to 29 kHz removes every
+crossing and leaves a common frequency. The lower run of code 52 reads
+16.039 MHz at 9.5 µs and 16.030 MHz from 11.5 µs on, and the holds again
+selected 53 although 52 is nearer by 10 kHz. A rising plate cannot lower the
+frequency under the model, so a later window of the lower run must be able to
+read at least as high as every earlier one, and the reverse from above, each with the
+timing allowance. A fall in the lower plate or a rise in the upper one between
+any two windows, beyond its averaging error plus 20 µV, likewise makes the hold
+inconsistent. No frequency turns back in the 22 archived holds. The plates do
+in the five first-request holds named above and in none of the retimed ones.
+Passing these checks does not prove that the frequency is monotonic.
 
 ## Real bank, held code
 
@@ -834,11 +859,23 @@ checks their bench only; their deck hashes are those in the first request's
 report. If the committed core or bank changes, replay from a checkout of this
 revision.
 
+The bounds on crossings and averages assume a largest time step of 0.1 ns. The
+collectors refuse a unit if any transient of its deck has another one. In a
+synthetic ngspice 47 case a 0.75 ns step read a 25 µV rise as a 260 µV fall, and
+the bounds for 0.1 ns gave an interval inside +2.5 % for an equilibrium outside
+it. All archived decks use 0.1 ns. A missing or unreadable submitted deck fails
+only its own unit. Each point is compared at the reading time of its own
+bisection deck, given as `bisection_reads_from_us`. The value at the top of a
+summary is `null` if the points differ. In both summaries here they agree.
+The bank report excludes a point whose two qualification units disagree and
+gives the reason.
+
 Replaying the original archive with the swing and sensitivity checks
 withdraws the earlier release and hold orders. Requiring both signs of
 drift withdraws the two retimed hot intervals. Bounding the averaging error
 widens 139 intervals, makes code 47 a second candidate at ss/wcs/typ and leaves
-six hold points without a direction across the two requests. Accounting for
+four hold points without a direction across the two requests. Checking every pair
+of held windows contradicts two more upper edges, both at ff/wcs/typ. Accounting for
 the unseen starts withdraws the seven settlement claims. The five other
 releases rule out settlement, including the hot sf/typ/typ point by its
 net movement. The transcripts and every measured frequency are unchanged.
