@@ -8,7 +8,12 @@ code 156), both at 1.08 V and 125 °C, or −2.27 % to +1.62 % with uncertainty.
 **The ±1.2 % stretch fails.** 67 points at 28 corners miss it and 18 more
 straddle it.
 
-**The baseline core fails both** on the same bank with the same method: -7.53 % (ff/wcs/typ code 86, 1.08 V, -40 °C) to +33.88 % (ff/wcs/bcs code 112, 1.32 V, 125 °C), with 771 of 1,104 points outside ±2.5 % and a miss at all 45 corners whichever code is held.
+**The baseline fails both bounds at every corner.** Eight corners retain two
+possible codes, so the grade includes 53 candidates. Of their 1,272 points,
+894 miss ±2.5 % and 16 straddle it. Both extremes occur at ff/wcs/bcs for
+different candidates. Code 113 gives −7.71 % at 1.08 V and −40 °C. Code 112
+gives +33.88 % at 1.32 V and 125 °C. Including uncertainty, the range is
+−7.76 % to +34.03 %.
 
 This is the schematic result #48 asks for. The formal C5 grade is the extracted
 one and belongs to #50.
@@ -30,7 +35,7 @@ Both use the bank of record 0010 (`design/netlist/rcosc_trim.spice`,
 `595f252c40165934f069b6272403f5494f83e4e1890fba7704bac557fcf1b7a0`) in its
 reduced form, `ctim_l=9.5u`, 20 fF on `out`, 50 fF on the timing bus and 0.27 fF
 per switched bottom plate. IHP-Open-PDK 0.3.0, ngspice 47, batch fleet except
-for three local decks named below.
+for seven local checks named below.
 
 ## What was added to the previous record
 
@@ -46,66 +51,123 @@ The [previous record](../20270102-093500-campaign/record.md) left the verdict
 
 ## Which code is nearest
 
-Two codes stay possible when the lead of the nearer one is less than the sum of
-their half-widths. The calibration charged each point 100 ppm for the solver and
-5 mV of plate voltage, 100 to 175 ppm more. `order.py` measures both codes again:
+For each pair left open by calibration, `order.py` measures both codes again.
+The first run estimates the offset between the initial plate voltage and its
+mean over 20 cycles. The second uses that offset to aim for the target. On
+the present core its mean is **2.27 to 18.36 mV above equilibrium** on the
+first pass. Moving the frequency to equilibrium takes 81 to 450 ppm. A
+second pass uses the equilibrium found on the first pass as its target. At
+ff/typ/bcs it still misses by about 10 mV, or 262 ppm.
 
-- Tolerances ten times tighter and half the step, then a third level tighter still.
-  The third changes the result by −1.0 to +1.1 ppm at the 34 points of the present
-  core and by −3.3 to −2.0 ppm at the baseline's 22. **The solver allowance is 5 ppm.**
-- The second start begins at the plate equilibrium, so little is left to
-  correct. Where the two starts settle too close together to give a slope, a second
-  pass starts from the equilibrium the first one found.
-- **The plate allowance is 1 mV**, supported below.
+For a measured slope range `[L, H]` in Hz/V and signed distance `d` from the
+measured plate to equilibrium, the correction is `(L + H) d / 2`. The fine
+half-width in Hz uses the same five terms as `balance.py`.
 
-Each finer interval overlaps the calibration interval and narrows it.
+```text
+crossing error + 5e-6 × corrected frequency + H × 0.001 V
+               + H × share × |d| + (H − L) × |d| / 2
+```
 
-revised
+The solver allowance falls from 100 to 5 ppm. The change from tight to ultra
+on the first pass is −1.03 to +1.07 ppm at 34 present-core points and −3.32
+to −2.03 ppm at 22 baseline points. The two-sided and single-unit checks
+below support reducing the plate allowance from 5 to 1 mV at calibration.
 
-| Corner | Codes | Lead of the nearer code (ppm) | Sum of half-widths (ppm) | Nearest |
-|---|---|---:|---:|---|
-| tt/typ/typ | 83, 84 | 306 | 85 | 84 |
-| tt/typ/bcs | 109, 110 | 465 | 111 | 110 |
-| ff/typ/bcs | 112, 113 | 70 | 16 | 112 |
-| ff/bcs/typ | 127, 128 | 153 | 83 | 128 |
-| ff/bcs/wcs | 102, 103 | 259 | 81 | 103 |
-| ff/wcs/typ | 52, 53 | 456 | 99 | 53 |
-| ss/bcs/bcs | 151, 152 | 485 | 294 | 152 |
-| ss/bcs/wcs | 96, 97 | 465 | 73 | 96 |
-| ss/wcs/bcs | 68, 69 | 470 | 207 | 68 |
-| fs/typ/typ | 83, 84 | 343 | 89 | 84 |
-| fs/typ/bcs | 109, 110 | 278 | 103 | 110 |
-| fs/bcs/typ | 124, 125 | 184 | 81 | 125 |
-| fs/bcs/bcs | 155, 156 | 192 | 96 | 156 |
-| sf/typ/bcs | 109, 110 | 310 | 178 | 109 |
-| sf/bcs/typ | 124, 125 | 281 | 77 | 124 |
-| sf/bcs/bcs | 155, 156 | 145 | 67 | 156 |
-| sf/wcs/wcs | 32, 33 | 143 | 91 | 32 |
+**Correction share.** The default is 20 %. For the present core's fine
+measurements at ff and fs, compare the corrected frequency with the final
+**uncorrected** 20-cycle window of each independent two-sided run. Use the
+larger absolute difference as a fraction of the absolute correction, taking
+the worse of tight and ultra. Both runs must begin on opposite sides and
+end within 1 mV of equilibrium. The comparisons precede any intersection.
 
-baseline
+| Check at 1.20 V, 25 °C | First pass | Second pass |
+|---|---:|---:|
+| ff/typ/bcs 112 | 5.30 % | 5.52 % |
+| ff/typ/bcs 113 | 5.32 % | 5.57 % |
+| fs/bcs/bcs 155 | 3.58 % | — |
 
-| Corner | Codes | Lead of the nearer code (ppm) | Sum of half-widths (ppm) | Nearest |
-|---|---|---:|---:|---|
-| tt/typ/bcs | 117, 118 | 309 | 103 | 118 |
-| tt/bcs/bcs | 160, 161 | 8 | 82 | 160, 161 |
-| tt/wcs/bcs | 82, 83 | 865 | 110 | 82 |
-| ff/typ/bcs | 149, 150 | 89 | 75 | 149 |
-| ff/bcs/typ | 159, 160 | 457 | 67 | 159 |
-| ff/bcs/bcs | 194, 195 | 488 | 66 | 195 |
-| ff/wcs/bcs | 112, 113 | 487 | 85 | 112 |
-| ss/bcs/wcs | 86, 87 | 258 | 97 | 86 |
-| fs/typ/wcs | 78, 79 | 138 | 94 | 78 |
-| fs/wcs/bcs | 93, 94 | 195 | 124 | 94 |
-| sf/typ/typ | 88, 89 | 155 | 108 | 88 |
+The largest observed fraction times 1.25, rounded up to a whole percent,
+gives **7 %**. Replay requires that margin on every comparison. This is an
+empirical allowance for these two MOS corners at calibration on this core.
+The slope spread, plate, crossing and solver terms remain additional. The
+baseline, every grid point and the other MOS corners retain 20 %.
 
-ff/typ/bcs is the closest call and does not rest on the plate allowance. Each of
-its two codes ran for 40 µs from both sides of equilibrium. The two runs of a code
-end within 0.4 ppm of each other, at 16.018341 MHz (code 112) and 15.980538 MHz
-(code 113), so code 112 is nearer by 70 ppm.
+Each repeat must overlap the preceding interval. The tables compare the
+centres of the final absolute-error intervals against their summed
+half-widths. A lead larger than the sum proves which code is nearer.
+Offsets are the measured plate minus equilibrium. Corrections are signed
+and expressed in ppm of 16 MHz. Values follow code order at tight tolerance,
+with the second pass after the slash.
 
-One baseline corner stays open: at tt/bcs/bcs codes 160 and 161 are 8 ppm apart in
-distance, below anything measured here. The grid holds both and both fail, so the
-baseline verdict does not depend on it.
+### Present core
+
+| Corner | Codes | Offset (mV) | Correction (ppm) | Share | Lead (ppm) | Half-width sum (ppm) | Possible |
+|---|---|---:|---:|---:|---:|---:|---|
+| tt/typ/typ | 83, 84 | +8.44, +8.51 | -235.3, -235.3 | 20% | 306.5 | 181.6 | 84 |
+| tt/typ/bcs | 109, 110 | +11.02, +11.08 | -279.8, -279.2 | 20% | 464.7 | 231.3 | 110 |
+| ff/typ/bcs | 112, 113 | +16.95, +17.02 / +10.06, +10.14 | -434.1, -432.8 / -261.7, -261.8 | 7% | 70.0 | 16.5 | 112 |
+| ff/bcs/typ | 127, 128 | +18.28, +18.36 | -416.7, -415.4 | 7% | 153.0 | 142.9 | 128 |
+| ff/bcs/wcs | 102, 103 | +17.04, +17.13 | -423.8, -422.7 | 7% | 259.4 | 140.8 | 103 |
+| ff/wcs/typ | 52, 53 | +13.48, +13.57 | -449.7, -449.3 | 7% | 456.3 | 163.2 | 53 |
+| ss/bcs/bcs | 151, 152 | +11.37, +11.41 | -235.4, -234.7 | 20% | 485.3 | 430.9 | 152 |
+| ss/bcs/wcs | 96, 97 | +3.73, +3.79 | -94.4, -95.1 | 20% | 464.5 | 111.7 | 96 |
+| ss/wcs/bcs | 68, 69 | +8.07, +8.13 | -252.2, -252.3 | 20% | 470.0 | 331.0 | 68 |
+| fs/typ/typ | 83, 84 | +10.97, +11.05 | -305.0, -304.8 | 7% | 343.3 | 132.3 | 84 |
+| fs/typ/bcs | 109, 110 | +12.71, +12.78 | -321.8, -321.2 | 7% | 278.4 | 150.1 | 110 |
+| fs/bcs/typ | 124, 125 | +13.08, +13.15 | -295.3, -294.6 | 7% | 184.1 | 123.1 | 125 |
+| fs/bcs/bcs | 155, 156 | +14.69, +14.74 | -295.8, -294.8 | 7% | 183.2 | 80.2 | 156 |
+| sf/typ/bcs | 109, 110 | +10.64, +10.68 | -270.8, -270.0 | 20% | 310.1 | 306.6 | 109 |
+| sf/bcs/typ | 124, 125 | +8.72, +8.77 | -198.2, -197.8 | 20% | 280.8 | 159.0 | 124 |
+| sf/bcs/bcs | 155, 156 | +12.29, +12.33 / +0.31, +0.36 | -248.8, -247.9 / -6.4, -7.2 | 20% | 145.1 | 69.7 | 156 |
+| sf/wcs/wcs | 32, 33 | +2.27, +2.35 | -80.8, -82.8 | 20% | 143.4 | 124.2 | 32 |
+
+### Baseline
+
+| Corner | Codes | Offset (mV) | Correction (ppm) | Share | Lead (ppm) | Half-width sum (ppm) | Possible |
+|---|---|---:|---:|---:|---:|---:|---|
+| tt/typ/bcs | 117, 118 | +30.21, +30.33 | -766.3, -763.7 | 20% | 308.7 | 415.0 | 117, 118 |
+| tt/bcs/bcs | 160, 161 | +33.13, +33.25 / +23.33, +23.47 | -673.3, -671.0 / -478.3, -477.7 | 20% | 8.3 | 277.9 | 160, 161 |
+| tt/wcs/bcs | 82, 83 | +27.97, +28.08 | -849.1, -846.1 | 20% | 864.6 | 455.0 | 82 |
+| ff/typ/bcs | 149, 150 | +52.24, +52.40 | -1106.1, -1101.5 | 20% | 89.1 | 519.9 | 149, 150 |
+| ff/bcs/typ | 159, 160 | +54.55, +54.72 | -1044.2, -1039.5 | 20% | 457.4 | 486.3 | 159, 160 |
+| ff/bcs/bcs | 194, 195 | +57.87, +58.04 | -964.5, -960.3 | 20% | 487.9 | 454.3 | 195 |
+| ff/wcs/bcs | 112, 113 | +47.99, +48.14 | -1232.9, -1227.5 | 20% | 487.1 | 580.9 | 112, 113 |
+| ss/bcs/wcs | 86, 87 | +9.56, +9.63 | -269.2, -269.1 | 20% | 258.3 | 207.5 | 86 |
+| fs/typ/wcs | 78, 79 | +34.92, +35.07 / +24.25, +24.41 | -986.7, -983.0 / -691.5, -690.5 | 20% | 138.5 | 381.8 | 78, 79 |
+| fs/wcs/bcs | 93, 94 | +35.76, +35.89 | -1008.9, -1005.1 | 20% | 195.4 | 535.3 | 93, 94 |
+| sf/typ/typ | 88, 89 | +22.14, +22.23 | -638.0, -635.7 | 20% | 154.7 | 368.0 | 88, 89 |
+
+The baseline's archived second pass covered only tt/bcs/bcs and fs/typ/wcs.
+With the correction term restored, eight corners remain open. The grid
+includes both candidates at each. Neither can pass, so the baseline verdict
+holds without choosing between them.
+
+### Checks on the present core
+
+The smallest final gap is 3.55 ppm at sf/typ/bcs. At ff/typ/bcs the two
+40 µs runs of each code end within 0.4 ppm of each other, centred at
+16.018341 MHz (112) and 15.980538 MHz (113). The two-sided intervals put
+112 nearer by 70 ppm. At fs/bcs/bcs the two-sided interval for 155 puts
+it over 1,137 ppm from 16 MHz. Even with a 20 % share, 156 is at most
+1,076 ppm away. This selection sets the high extreme.
+
+Using 20 % everywhere would leave **ff/bcs/typ and fs/bcs/typ** open on the
+fleet data. To check the transfer of the 7 % allowance to those two pairs,
+four local tight decks use lower targets to compensate for the short run's
+offset. Their second starts land within 0.037 mV of equilibrium. The table
+compares the first-pass corrected fleet estimate with the **raw** local
+frequency. The final column gives the local absolute-error interval with
+the small remaining correction and the full **20 %** allowance.
+
+| Point | Offset (mV) | Correction (ppm) | Raw (Hz) | Fleet minus raw (ppm) | Fraction of fleet correction | Local distance (ppm) |
+|---|---:|---:|---:|---:|---:|---:|
+| ff/bcs/typ 127 | -0.036 | +0.87 | 16,019,912 | +21.42 | 5.14 % | 1212.8 to 1277.9 |
+| ff/bcs/typ 128 | -0.035 | +0.83 | 15,981,852 | +21.42 | 5.16 % | 1101.1 to 1165.8 |
+| fs/bcs/typ 124 | +0.008 | -0.19 | 16,020,406 | +7.64 | 2.59 % | 1242.9 to 1307.5 |
+| fs/bcs/typ 125 | +0.015 | -0.35 | 15,982,298 | +7.46 | 2.53 % | 1074.6 to 1138.9 |
+
+The local intervals independently select 128 and 125. They serve only as a
+cross-check. The selection table and grade use the fleet data alone.
 
 ## Checks of the steady state
 
@@ -181,8 +243,8 @@ equilibrium from the release there; at ss it would take about 0.6 s.
 
 | Term | Baseline | Present core |
 |---|---|---|
-| Held-code error | -7.53 % to +33.88 % | -2.16 % to +1.50 % |
-| Calibration residual | -0.11 % (fs/wcs/bcs 94, 1.20 V, 25 °C) to +0.14 % (fs/typ/wcs 78, 1.20 V, 25 °C) | -0.13 % (ff/wcs/typ 53, 1.20 V, 25 °C) to +0.15 % (sf/wcs/wcs 32, 1.20 V, 25 °C) |
+| Held-code error | -7.71 % to +33.88 % | -2.16 % to +1.50 % |
+| Calibration residual | -0.14 % (fs/typ/wcs 79, 1.20 V, 25 °C) to +0.14 % (fs/typ/wcs 78, 1.20 V, 25 °C) | -0.13 % (ff/wcs/typ 53, 1.20 V, 25 °C) to +0.15 % (sf/wcs/wcs 32, 1.20 V, 25 °C) |
 | Supply alone, at 25 °C | -6.05 % (fs/bcs/bcs 172, 1.08 V, 25 °C) to +6.38 % (ff/wcs/bcs 112, 1.32 V, 25 °C) | -1.02 % (ss/bcs/wcs 96, 1.08 V, 25 °C) to +0.55 % (ss/bcs/wcs 96, 1.32 V, 25 °C) |
 | Temperature alone, at 1.20 V | -4.29 % (ff/wcs/bcs 112, 1.20 V, -40 °C) to +22.73 % (ff/wcs/bcs 112, 1.20 V, 125 °C) | -2.10 % (ff/wcs/wcs 35, 1.20 V, 125 °C) to +0.33 % (fs/bcs/bcs 156, 1.20 V, 125 °C) |
 | Interaction | -4.78 % (ff/wcs/wcs 65, 1.08 V, 125 °C) to +4.68 % (ff/wcs/wcs 65, 1.32 V, 125 °C) | -0.85 % (fs/bcs/bcs 156, 1.32 V, 125 °C) to +2.23 % (fs/bcs/bcs 156, 1.08 V, 125 °C) |
@@ -201,7 +263,7 @@ ff/wcs/wcs is not attributed to a device.
 | Corner | Code | Trim error | Lowest | Highest | ±2.5 % | ±1.2 % | Baseline code | Baseline lowest | Baseline highest |
 |---|---:|---:|---|---|---|---|---:|---|---|
 | tt/typ/typ | 84 | -0.12 % | -1.11 % (1.08 V, 125 °C) | +0.24 % (1.32 V, 0 °C) | PASS | PASS | 91 | -4.56 % (1.08 V, -40 °C) | +18.90 % (1.32 V, 125 °C) |
-| tt/typ/bcs | 110 | -0.09 % | -1.03 % (1.08 V, 125 °C) | +0.25 % (1.32 V, 0 °C) | PASS | PASS | 118 | -4.59 % (1.08 V, -40 °C) | +18.94 % (1.32 V, 125 °C) |
+| tt/typ/bcs | 110 | -0.09 % | -1.03 % (1.08 V, 125 °C) | +0.25 % (1.32 V, 0 °C) | PASS | PASS | 117, 118 | -4.59 % (1.08 V, -40 °C) | +19.22 % (1.32 V, 125 °C) |
 | tt/typ/wcs | 63 | -0.05 % | -1.09 % (1.08 V, 125 °C) | +0.33 % (1.32 V, 0 °C) | PASS | PASS | 69 | -4.40 % (1.08 V, -40 °C) | +19.03 % (1.32 V, 125 °C) |
 | tt/bcs/typ | 125 | -0.09 % | -0.84 % (1.08 V, 85 °C) | +0.34 % (1.32 V, -15 °C) | PASS | PASS | 129 | -4.35 % (1.08 V, -40 °C) | +18.22 % (1.32 V, 125 °C) |
 | tt/bcs/bcs | 156 | -0.06 % | -0.79 % (1.08 V, 85 °C) | +0.35 % (1.32 V, -15 °C) | PASS | PASS | 160, 161 | -4.45 % (1.08 V, -40 °C) | +18.43 % (1.32 V, 125 °C) |
@@ -210,13 +272,13 @@ ff/wcs/wcs is not attributed to a device.
 | tt/wcs/bcs | 72 | -0.00 % | -1.24 % (1.08 V, 125 °C) | +0.28 % (1.32 V, 0 °C) | PASS | unresolved | 82 | -4.54 % (1.08 V, -40 °C) | +19.87 % (1.32 V, 125 °C) |
 | tt/wcs/wcs | 33 | -0.11 % | -1.45 % (1.08 V, 125 °C) | +0.20 % (1.32 V, 0 °C) | PASS | FAIL | 41 | -4.61 % (1.08 V, -40 °C) | +19.63 % (1.32 V, 125 °C) |
 | ff/typ/typ | 86 | +0.06 % | -1.58 % (1.32 V, 125 °C) | +0.20 % (1.32 V, 0 °C) | PASS | FAIL | 119 | -7.25 % (1.08 V, -40 °C) | +32.72 % (1.32 V, 125 °C) |
-| ff/typ/bcs | 112 | +0.11 % | -1.41 % (1.32 V, 125 °C) | +0.25 % (1.32 V, 0 °C) | PASS | FAIL | 149 | -7.21 % (1.08 V, -40 °C) | +32.90 % (1.32 V, 125 °C) |
+| ff/typ/bcs | 112 | +0.11 % | -1.41 % (1.32 V, 125 °C) | +0.25 % (1.32 V, 0 °C) | PASS | FAIL | 149, 150 | -7.41 % (1.08 V, -40 °C) | +32.90 % (1.32 V, 125 °C) |
 | ff/typ/wcs | 65 | +0.09 % | -1.65 % (1.32 V, 125 °C) | +0.25 % (1.32 V, 0 °C) | PASS | FAIL | 95 | -7.27 % (1.08 V, -40 °C) | +32.59 % (1.32 V, 125 °C) |
-| ff/bcs/typ | 128 | -0.11 % | -1.42 % (1.32 V, 125 °C) | +0.08 % (1.32 V, 0 °C) | PASS | FAIL | 159 | -6.91 % (1.08 V, -40 °C) | +31.70 % (1.32 V, 125 °C) |
+| ff/bcs/typ | 128 | -0.11 % | -1.42 % (1.32 V, 125 °C) | +0.08 % (1.32 V, 0 °C) | PASS | FAIL | 159, 160 | -7.12 % (1.08 V, -40 °C) | +31.70 % (1.32 V, 125 °C) |
 | ff/bcs/bcs | 159 | -0.04 % | -1.22 % (1.32 V, 125 °C) | +0.14 % (1.32 V, 0 °C) | PASS | unresolved | 195 | -7.08 % (1.08 V, -40 °C) | +31.58 % (1.32 V, 125 °C) |
 | ff/bcs/wcs | 103 | -0.12 % | -1.52 % (1.32 V, 125 °C) | +0.08 % (1.32 V, 0 °C) | PASS | FAIL | 131 | -6.92 % (1.08 V, -40 °C) | +31.58 % (1.32 V, 125 °C) |
 | ff/wcs/typ | 53 | -0.12 % | -2.15 % (1.08 V, 125 °C) | -0.02 % (1.32 V, 25 °C) | PASS | FAIL | 86 | -7.53 % (1.08 V, -40 °C) | +33.70 % (1.32 V, 125 °C) |
-| ff/wcs/bcs | 75 | -0.08 % | -1.95 % (1.08 V, 125 °C) | +0.03 % (1.32 V, 25 °C) | PASS | FAIL | 112 | -7.49 % (1.08 V, -40 °C) | +33.88 % (1.32 V, 125 °C) |
+| ff/wcs/bcs | 75 | -0.08 % | -1.95 % (1.08 V, 125 °C) | +0.03 % (1.32 V, 25 °C) | PASS | FAIL | 112, 113 | -7.71 % (1.08 V, -40 °C) | +33.88 % (1.32 V, 125 °C) |
 | ff/wcs/wcs | 35 | -0.01 % | -2.16 % (1.08 V, 125 °C) | +0.11 % (1.32 V, 25 °C) | PASS | FAIL | 65 | -7.49 % (1.08 V, -40 °C) | +33.66 % (1.32 V, 125 °C) |
 | ss/typ/typ | 80 | +0.01 % | -1.56 % (1.08 V, 125 °C) | +0.66 % (1.32 V, -15 °C) | PASS | FAIL | 73 | -4.44 % (1.08 V, 25 °C) | +9.10 % (1.32 V, 125 °C) |
 | ss/typ/bcs | 106 | -0.06 % | -1.59 % (1.08 V, 125 °C) | +0.57 % (1.32 V, -15 °C) | PASS | FAIL | 98 | -4.47 % (1.08 V, 25 °C) | +9.10 % (1.32 V, 125 °C) |
@@ -229,14 +291,14 @@ ff/wcs/wcs is not attributed to a device.
 | ss/wcs/wcs | 30 | -0.13 % | -1.93 % (1.08 V, 125 °C) | +0.46 % (1.32 V, 0 °C) | PASS | FAIL | 26 | -4.46 % (1.08 V, 25 °C) | +9.44 % (1.32 V, 125 °C) |
 | fs/typ/typ | 84 | -0.12 % | -1.14 % (1.08 V, 55 °C) | +0.23 % (1.32 V, 0 °C) | PASS | PASS | 101 | -6.95 % (1.08 V, -40 °C) | +29.35 % (1.32 V, 125 °C) |
 | fs/typ/bcs | 110 | -0.10 % | -1.12 % (1.08 V, 55 °C) | +0.23 % (1.32 V, 0 °C) | PASS | PASS | 129 | -6.94 % (1.08 V, -40 °C) | +29.46 % (1.32 V, 125 °C) |
-| fs/typ/wcs | 63 | -0.04 % | -1.08 % (1.08 V, 55 °C) | +0.33 % (1.32 V, 0 °C) | PASS | PASS | 78 | -6.79 % (1.08 V, -40 °C) | +29.51 % (1.32 V, 125 °C) |
+| fs/typ/wcs | 63 | -0.04 % | -1.08 % (1.08 V, 55 °C) | +0.33 % (1.32 V, 0 °C) | PASS | PASS | 78, 79 | -7.05 % (1.08 V, -40 °C) | +29.51 % (1.32 V, 125 °C) |
 | fs/bcs/typ | 125 | -0.11 % | -1.07 % (1.08 V, 25 °C) | +1.41 % (1.08 V, 125 °C) | PASS | FAIL | 139 | -6.61 % (1.08 V, -15 °C) | +28.56 % (1.32 V, 125 °C) |
 | fs/bcs/bcs | 156 | -0.10 % | -1.05 % (1.08 V, 25 °C) | +1.50 % (1.08 V, 125 °C) | PASS | FAIL | 172 | -6.67 % (1.08 V, -40 °C) | +28.57 % (1.32 V, 125 °C) |
 | fs/bcs/wcs | 100 | -0.05 % | -1.02 % (1.08 V, 25 °C) | +1.40 % (1.08 V, 125 °C) | PASS | FAIL | 113 | -6.64 % (1.08 V, -15 °C) | +28.45 % (1.32 V, 125 °C) |
 | fs/wcs/typ | 50 | +0.04 % | -1.06 % (1.08 V, 85 °C) | +0.33 % (1.32 V, 25 °C) | PASS | PASS | 69 | -7.10 % (1.08 V, -40 °C) | +30.33 % (1.32 V, 125 °C) |
-| fs/wcs/bcs | 72 | +0.01 % | -1.06 % (1.08 V, 85 °C) | +0.29 % (1.32 V, 25 °C) | PASS | PASS | 94 | -7.29 % (1.08 V, -40 °C) | +30.15 % (1.32 V, 125 °C) |
+| fs/wcs/bcs | 72 | +0.01 % | -1.06 % (1.08 V, 85 °C) | +0.29 % (1.32 V, 25 °C) | PASS | PASS | 93, 94 | -7.29 % (1.08 V, -40 °C) | +30.47 % (1.32 V, 125 °C) |
 | fs/wcs/wcs | 33 | -0.08 % | -1.20 % (1.08 V, 85 °C) | +0.22 % (1.32 V, 25 °C) | PASS | unresolved | 50 | -7.16 % (1.08 V, -40 °C) | +30.17 % (1.32 V, 125 °C) |
-| sf/typ/typ | 83 | +0.09 % | -1.27 % (1.08 V, 125 °C) | +0.54 % (1.32 V, -15 °C) | PASS | FAIL | 88 | -3.72 % (1.08 V, -40 °C) | +11.29 % (1.32 V, 125 °C) |
+| sf/typ/typ | 83 | +0.09 % | -1.27 % (1.08 V, 125 °C) | +0.54 % (1.32 V, -15 °C) | PASS | FAIL | 88, 89 | -3.97 % (1.08 V, -40 °C) | +11.29 % (1.32 V, 125 °C) |
 | sf/typ/bcs | 109 | +0.10 % | -1.22 % (1.08 V, 125 °C) | +0.53 % (1.32 V, -15 °C) | PASS | unresolved | 115 | -3.82 % (1.08 V, -40 °C) | +11.24 % (1.32 V, 125 °C) |
 | sf/typ/wcs | 63 | -0.11 % | -1.51 % (1.08 V, 125 °C) | +0.35 % (1.32 V, -15 °C) | PASS | FAIL | 67 | -3.76 % (1.08 V, -40 °C) | +11.18 % (1.32 V, 125 °C) |
 | sf/bcs/typ | 124 | +0.10 % | -1.04 % (1.08 V, 125 °C) | +0.62 % (1.32 V, -15 °C) | PASS | PASS | 127 | -3.78 % (1.08 V, -40 °C) | +10.60 % (1.32 V, 125 °C) |
@@ -246,7 +308,7 @@ ff/wcs/wcs is not attributed to a device.
 | sf/wcs/bcs | 72 | -0.04 % | -1.50 % (1.08 V, 125 °C) | +0.31 % (1.32 V, 0 °C) | PASS | FAIL | 80 | -3.98 % (1.08 V, -40 °C) | +11.62 % (1.32 V, 125 °C) |
 | sf/wcs/wcs | 32 | +0.15 % | -1.40 % (1.08 V, 125 °C) | +0.53 % (1.32 V, 0 °C) | PASS | FAIL | 39 | -3.95 % (1.08 V, -40 °C) | +11.53 % (1.32 V, 125 °C) |
 
-## Fleet
+## Requests
 
 | Request | Decks | Returned | Not returned |
 |---|---:|---:|---|
@@ -257,14 +319,16 @@ ff/wcs/wcs is not attributed to a device.
 | revised longer | 4 | 3 | rel-ff-wcs-wcs-035-1.08-+000 (timeout) |
 | revised nominal | 1 | 1 | — |
 | revised cold-ss | 2 | 2 | — |
+| revised offset | 4 | 4 | — |
 | baseline calibration | 720 | 720 | — |
 | baseline fine | 44 | 44 | — |
 | baseline fine2 | 8 | 8 | — |
 | baseline grid | 1344 | 1344 | — |
 
-Three decks ran locally, one at a time or as a pair: the nominal release and the
-two cold ss units. They used the same PDK release but carry no worker stamp, and
-no verdict depends on them.
+The nominal release, two cold ss units and four offset checks ran locally
+without a worker stamp. Only fleet measurements enter selection and grading.
+The offset checks used ngspice 47 and IHP-Open-PDK `v0.3.0` (`5cccb161`),
+with OSDI models built using OpenVAF-Reloaded and `--compile-model-generic`.
 
 ## Not covered
 
@@ -280,7 +344,21 @@ no verdict depends on them.
 
 `python3 replay.py` recomputes `summary.json`. It reads the 42-corner calibration,
 the tight repeats, the grid and the leakage curves from the previous record's
-archives and the rest from this directory, regenerates every deck and compares
-digests, matches each unit to a successful fleet result on the pinned PDK, and
-recomputes the codes over all 256, both verdicts and the terms. `tables.py` prints
-the code, corner and term tables. `pack.py` made the archives.
+archives and the rest from this directory. It regenerates the decks, checks
+their digests and matches the inherited calibration, repeats and grid against
+the previous record's fleet reports. Added fleet results use this record's
+reports. The leakage and local checks include transcripts and unit metadata.
+Replay recomputes selection over all 256 codes, both verdicts and the terms.
+`tables.py` prints the code, corner and term tables. `pack.py` made the original
+archives. To repeat the separate offset check from this directory with
+`PDK_ROOT` set, use a fresh work directory.
+
+```sh
+python3 -c 'import replay as r; r.b.h.write_request(r.Path("../../_build/offset"), r.offset_entries((r.HERE / "core-revised.spice").read_text()))'
+cd ../../_build/offset
+klt sim request.json --backend local-parallel --max-workers 2 -o out --report-out report.json
+```
+
+`offset-revised.tar.xz` holds each unit's deck, `unit.json`, `stdout.bin` and
+`stderr.bin` under `out/`. Replay checks the deck and circuit title against
+`offset_entries` and records the deck and transcript digests in the summary.

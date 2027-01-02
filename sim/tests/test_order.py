@@ -19,20 +19,31 @@ def long_run(f, plate, coarse=2e-12):
 
 
 class Fine(unittest.TestCase):
-    def measured(self, plate=0.25):
-        """The start nearest equilibrium (0.2 V) is the second one, 30 mV below the first."""
+    def measured(self, plate=0.25, **kwargs):
+        """Equilibrium is 0.2 V. The second start lies 30 mV below the first."""
         far, near = unit(NAME, lambda c: 16e6, plate=plate)
         near.update(plate=plate - b.KICK, rises=[b.START_US * 1e-6 + 1e-9 + k / (16e6 - 3e5 * b.KICK) for k in range(b.CYCLES + 1)])
-        return o.fine_row(NAME, [far, near], FLAT)
+        return o.fine_row(NAME, [far, near], FLAT, **kwargs)
 
     def test_frequency_is_moved_along_the_slope_to_equilibrium(self):
         for plate in (0.23, 0.25):
             self.assertAlmostEqual(self.measured(plate)["f_hz"], 16e6 + 3e5 * (0.2 - plate), delta=150)
 
-    def test_interval_holds_the_plate_allowance_and_grows_with_the_distance_left(self):
-        half = [r["f_high"] - r["f_hz"] for r in (self.measured(0.23), self.measured(0.25))]
-        self.assertGreater(half[0], o.SOLVER * 16e6 + 3e5 * o.PLATE_V)
-        self.assertGreater(half[1], half[0] + 100)
+    def test_correction_share_is_additional_to_slope_spread_on_both_sides(self):
+        # Moving both starts leaves the measured slope and crossing errors fixed.
+        # Remove the solver and slope-spread changes before testing the growth.
+        for kwargs, share in (({}, 0.20), ({"slope_share": 0.07}, 0.07)):
+            zero = self.measured(0.23, **kwargs)
+            half = zero["f_high"] - zero["f_hz"]
+            self.assertGreater(half, o.SOLVER * 16e6 + 3e5 * o.PLATE_V)
+            for plate in (0.21, 0.25):
+                with self.subTest(plate=plate, share=share):
+                    r = self.measured(plate, **kwargs)
+                    high = r["hz_per_v"] + r["hz_per_v_half"]
+                    growth = o.SOLVER * (r["f_hz"] - zero["f_hz"]) + 0.02 * r["hz_per_v_half"]
+                    for edge in ("f_low", "f_high"):
+                        extra = abs(r[edge] - r["f_hz"]) - half - growth
+                        self.assertAlmostEqual(extra, share * high * 0.02, places=4)
 
     def test_second_start_aims_at_equilibrium_with_the_named_settings(self):
         for name, (options, step) in o.LEVELS.items():

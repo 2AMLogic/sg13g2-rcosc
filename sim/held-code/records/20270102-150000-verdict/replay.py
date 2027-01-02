@@ -4,10 +4,10 @@
     python3 replay.py --write    # rewrite it
 
 The present core's calibration at 42 corners, its tight repeats, its grid and the
-leakage curves are in the previous record's archives and are read from there. This
-record adds the sf/typ calibration, the finer measurements that order the last
-codes, the checks behind their allowances, and the whole baseline campaign. Every
-unit must have run the deck regenerated here and match a successful fleet result.
+leakage curves come from the previous record. Check the regenerated decks
+and use that record's reports for the inherited calibration, repeats and grid.
+The leakage transcripts carry their own worker stamps. Check the added fleet
+units against this record's reports. Local checks have no worker stamp.
 """
 
 import importlib.util
@@ -29,7 +29,14 @@ campaign = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(campaign)
 SF_TYP = [unit for unit in b.calibration_units() if unit[0][:2] == ("sf", "typ")]
 STAMP = b.h.collector.WORKER_PDK["stamp_sha256"]
-NEAR_IDS = ["ff-typ-bcs-112-1.20-+025", "ff-typ-bcs-113-1.20-+025"]
+NEAR_IDS = ("ff-typ-bcs-112-1.20-+025", "ff-typ-bcs-113-1.20-+025", "fs-bcs-bcs-155-1.20-+025")
+# Only the present core has independent, converging pairs at these MOS corners.
+REVISED_SHARES = {"ff": 0.07, "fs": 0.07}
+# The baseline request predates the correction allowance in fine_row.
+BASELINE_REPEATS = (("tt", "bcs", "bcs"), ("fs", "typ", "wcs"))
+# Local validation only. Adjust the target to compensate for the short run's offset.
+OFFSET_TARGETS = {("ff", "bcs", "typ"): {127: 0.15830, 128: 0.15812},
+                  ("fs", "bcs", "typ"): {124: 0.17170, 125: 0.17160}}
 
 
 def name_of(corner):
@@ -135,11 +142,13 @@ def check_results(text, curves, swing, grid, reports):
     return out, intervals, fleet
 
 
-def fine_results(path, text, codes, curves, swing, report, targets=None):
+def fine_results(path, text, codes, curves, swing, report, targets=None, *, shares=None):
     units = o.load_fine(path)
     wanted = [name for name, _ in o.fine_entries(text, codes, curves, swing, targets)]
     fleet = matched("fine", report, units, wanted)
-    rows = o.fine_rows(units, text, codes, curves, swing, targets)
+    if fleet["missing"]:
+        raise ValueError(f"{path.name}: missing fine measurements")
+    rows = o.fine_rows(units, text, codes, curves, swing, targets, shares=shares)
     shared = sorted(set(rows["tight"]) & set(rows["ultra"]))
     change = [(rows["ultra"][n]["f_hz"] / rows["tight"][n]["f_hz"] - 1) * 1e6 for n in shared]
     if max(map(abs, change)) * 1e-6 > o.SOLVER:
@@ -147,25 +156,94 @@ def fine_results(path, text, codes, curves, swing, report, targets=None):
     return rows, fleet, dict(points=len(shared), ultra_minus_tight_ppm=dict(min=min(change), max=max(change)))
 
 
-def verdict(grid_runs, curves, possible, calibration):
+def check_corrections(near, first, second):
+    """Test the empirical share against both uncorrected ends before refinement.
+
+    Use the worst end and tolerance, even if the other is closer. Require 25%
+    headroom on that residual, apart from the other four interval terms.
+    """
+    out = {}
+    for point in NEAR_IDS:
+        pair = near.get(point, {})
+        if (set(pair) != {"below", "above"} or not pair["below"]["first_mv"] < 0 < pair["above"]["first_mv"]
+                or not all(abs(r["last_mv"]) <= o.PLATE_V * 1e3 for r in pair.values())):
+            raise ValueError(f"{point}: missing or unconverged two-sided check")
+        ends = [r["last_hz"] for r in pair.values()]
+        out[point] = {}
+        for stage, rows in (("first", first), ("second", second)):
+            if stage == "second" and point not in rows["tight"]:
+                continue
+            ratios = []
+            for level in o.LEVELS:
+                row = rows[level][point]
+                correction = abs(row["f_hz"] - row["f_raw"])
+                residual = max(abs(row["f_hz"] - f) for f in ends)
+                if not correction or not 1.25 * residual <= row["slope_share"] * correction:
+                    raise ValueError(f"{point}: {stage} {level} correction allowance too small")
+                ratios.append(residual / correction)
+            out[point][stage] = max(ratios)
+    return out
+
+
+def offset_entries(text):
+    for corner, targets in OFFSET_TARGETS.items():
+        for code, target in targets.items():
+            yield "tight-" + b.unit_id(corner, [code], 1.2, 25), o.fine_deck(text, corner, code, 1.2, 25, target)
+
+
+def check_offsets(text, curves, first, possible):
+    """Independently order the two sensitive pairs locally with the full 20% share.
+
+    These checks never enter the fleet intervals or selection.
+    """
+    units = raw_units(HERE / "offset-revised.tar.xz", dict(offset_entries(text)), local=True)
+    out = {}
+    for corner, targets in OFFSET_TARGETS.items():
+        intervals = {}
+        for code in targets:
+            unit = b.unit_id(corner, [code], 1.2, 25)
+            log, digests = units["tight-" + unit]
+            row = o.fine_row(unit, b.read_unit(log), curves[corner[0], 25])
+            point = row["id"]
+            b.overlap(point, first[point], row)
+            intervals[code] = row["f_low"], row["f_high"]
+            out[point] = dict(**digests, offset_mv=(row["plate"] - row["plate_eq"]) * 1e3,
+                              correction_ppm=(row["f_hz"] - row["f_raw"]) / b.h.F_TARGET * 1e6,
+                              raw_hz=row["f_raw"], f_low=row["f_low"], f_high=row["f_high"],
+                              fleet_minus_raw_ppm=(first[point]["f_hz"] - row["f_raw"]) / b.h.F_TARGET * 1e6)
+        if b.h.nearest_candidates(intervals) != possible[corner]:
+            raise ValueError(f"{corner}: local check disagrees with the fleet order")
+    return out
+
+
+def verdict(grid, possible, calibration):
     """Grade the grid points of the codes that are still possible."""
-    grid = b.points(grid_runs, curves)
     wanted = {b.h.point_id(c, k, v, t) for c, codes in possible.items() for k in codes for v in b.h.VDDS for t in b.h.TEMPS}
     grid = {name: row for name, row in grid.items() if name in wanted}
     out = dict(campaign.compact(b.grade(grid, possible, calibration)), held=campaign.held_table(grid, possible))
     return dict(out, effects=b.effects(grid, possible)) if not out["missing"] else out
 
 
-def selection_table(refined, before, possible, final):
+def selection_table(refined, before, possible, first, second):
     """Each corner's codes before and after refinement, and how far the nearer one leads."""
     table = {}
     for corner, codes in possible.items():
         rows = {code: refined[b.h.point_id(corner, code, 1.2, 25)] for code in before[corner]}
-        row = table[name_of(corner)] = dict(codes=codes, before=before[corner], nearest_hz=rows[final[corner]]["f_hz"])
+        row = table[name_of(corner)] = dict(codes=codes, before=before[corner],
+                                            nearest_hz=rows[codes[0]]["f_hz"] if len(codes) == 1 else None)
         if len(rows) > 1:
-            away = sorted(abs(r["f_hz"] - b.h.F_TARGET) for r in rows.values())
-            row["lead_ppm"] = (away[1] - away[0]) / b.h.F_TARGET * 1e6
-            row["half_sum_ppm"] = sum(r["f_high"] - r["f_low"] for r in rows.values()) / 2 / b.h.F_TARGET * 1e6
+            # Intersection can clip one side. Compare centres of the actual distance intervals.
+            distances = [b.h.target_distance((r["f_low"], r["f_high"])) for r in rows.values()]
+            row["lead_ppm"] = abs(sum(distances[0]) - sum(distances[1])) / 2 / b.h.F_TARGET * 1e6
+            row["half_sum_ppm"] = sum(high - low for low, high in distances) / 2 / b.h.F_TARGET * 1e6
+            points = [b.h.point_id(corner, code, 1.2, 25) for code in rows]
+            row["fine"] = {}
+            for stage, measurements in (("first", first), ("second", second)):
+                if points[0] in measurements:
+                    pair = [measurements[p] for p in points]
+                    row["fine"][stage] = dict(slope_share=pair[0]["slope_share"],
+                                              offset_mv=[(r["plate"] - r["plate_eq"]) * 1e3 for r in pair],
+                                              correction_ppm=[(r["f_hz"] - r["f_raw"]) / b.h.F_TARGET * 1e6 for r in pair])
     return table
 
 
@@ -175,7 +253,9 @@ def revised(curves, reports):
     same = b.identity(text, curves, swing)
     if same != old["identity"]:
         raise ValueError("not the circuit, curves and solver settings of the previous record")
+    prior = json.loads(lzma.decompress((PREVIOUS / "reports.json.xz").read_bytes()))
     runs = blocks(PREVIOUS / "calibration-revised.jsonl.xz", b.calibration_units(), text, curves, swing)
+    campaign.check_fleet("previous calibration", prior["revised/cal"], runs, b.calibration_units())
     added = blocks(HERE / "calibration-revised-sf-typ.jsonl.xz", SF_TYP, text, curves, swing)
     fleet = dict(calibration=campaign.check_fleet("calibration", reports["revised/cal-sf-typ"], added, SF_TYP))
     if set(runs) & set(added):
@@ -184,21 +264,28 @@ def revised(curves, reports):
     nearest, before = b.candidates(calibration)
     grid_units = b.grid_units({tuple(c.split("-")): r["possible"] for c, r in old["codes"].items()})
     grid_runs = blocks(PREVIOUS / "grid-revised.jsonl.xz", grid_units, text, curves, swing)
+    campaign.check_fleet("previous grid", prior["revised/grid-all"], grid_runs, grid_units)
     grid = b.points(grid_runs, curves)
-    ties = b.points(blocks(PREVIOUS / "ties-revised.jsonl.xz", b.tie_units(before), text, curves, swing, tight=True), curves)
+    repeats = blocks(PREVIOUS / "ties-revised.jsonl.xz", b.tie_units(before), text, curves, swing, tight=True)
+    campaign.check_fleet("previous repeats", prior["revised/ties"], repeats, b.tie_units(before))
+    ties = b.points(repeats, curves)
     open_codes = {corner: codes for corner, codes in before.items() if len(codes) > 1}
-    fine, fleet["fine"], solver = fine_results(HERE / "fine-revised.jsonl.xz", text, open_codes, curves, swing, reports["revised/fine"])
+    fine, fleet["fine"], solver = fine_results(
+        HERE / "fine-revised.jsonl.xz", text, open_codes, curves, swing, reports["revised/fine"], shares=REVISED_SHARES)
     left, targets = o.second_pass(fine["tight"], open_codes)
     again, fleet["fine2"], solver2 = fine_results(
-        HERE / "fine2-revised.jsonl.xz", text, left, curves, swing, reports["revised/fine2"], targets)
+        HERE / "fine2-revised.jsonl.xz", text, left, curves, swing, reports["revised/fine2"], targets, shares=REVISED_SHARES)
     checks, near, more = check_results(text, curves, swing, grid, reports)
+    checks["correction_ratios"] = check_corrections(checks["near"], fine, again)
     fleet |= more
     refined = o.refine(calibration, ties, fine["tight"], again["tight"], near)
-    final, possible = b.candidates(refined)
+    _, possible = b.candidates(refined)
+    checks["offset"] = check_offsets(text, curves, fine["tight"], possible)
     return dict(identity=same, fleet=fleet, calibration=campaign.calibration_summary(calibration, nearest, before),
-                codes=selection_table(refined, before, possible, final), nearest={name_of(c): k for c, k in final.items()},
+                codes=selection_table(refined, before, possible, fine["tight"], again["tight"]),
+                nearest={name_of(c): k[0] if len(k) == 1 else None for c, k in possible.items()},
                 solver=dict(first=solver, second=solver2), second_pass=[name_of(c) for c in left],
-                two_sided=near, checks=checks, grid=verdict(grid_runs, curves, possible, refined))
+                two_sided=near, checks=checks, grid=verdict(grid, possible, refined))
 
 
 def baseline(curves, reports):
@@ -209,17 +296,19 @@ def baseline(curves, reports):
     nearest, before = b.candidates(calibration)
     open_codes = {corner: codes for corner, codes in before.items() if len(codes) > 1}
     fine, fleet["fine"], solver = fine_results(HERE / "fine-baseline.jsonl.xz", text, open_codes, curves, swing, reports["baseline/fine"])
-    left, targets = o.second_pass(fine["tight"], open_codes)
+    left, targets = o.second_pass(fine["tight"], {c: open_codes[c] for c in BASELINE_REPEATS})
     again, fleet["fine2"], solver2 = fine_results(
         HERE / "fine2-baseline.jsonl.xz", text, left, curves, swing, reports["baseline/fine2"], targets)
     refined = o.refine(calibration, fine["tight"], again["tight"])
-    final, possible = b.candidates(refined)
+    _, possible = b.candidates(refined)
     grid_runs = blocks(HERE / "grid-baseline.jsonl.xz", b.grid_units(before), text, curves, swing)
     fleet["grid"] = campaign.check_fleet("grid", reports["baseline/grid"], grid_runs, b.grid_units(before))
     return dict(identity=b.identity(text, curves, swing), fleet=fleet,
                 calibration=campaign.calibration_summary(calibration, nearest, before),
-                codes=selection_table(refined, before, possible, final), nearest={name_of(c): k for c, k in final.items()},
-                solver=dict(first=solver, second=solver2), second_pass=[name_of(c) for c in left], grid=verdict(grid_runs, curves, possible, refined))
+                codes=selection_table(refined, before, possible, fine["tight"], again["tight"]),
+                nearest={name_of(c): k[0] if len(k) == 1 else None for c, k in possible.items()},
+                solver=dict(first=solver, second=solver2), second_pass=[name_of(c) for c in left],
+                grid=verdict(b.points(grid_runs, curves), possible, refined))
 
 
 def summary():

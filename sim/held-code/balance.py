@@ -303,6 +303,21 @@ def swings(run, vdd, *, compact=False):
                and run["lows"][i] <= 0.1 * vdd and run["highs"][i] >= 0.9 * vdd for i in range(CYCLES))
 
 
+def corrected(run, plate_eq, low, high, *, solver=SOLVER, plate_v=PLATE_V, slope_share=SLOPE_SHARE):
+    """Move one measured frequency to equilibrium with all five interval terms.
+
+    Use the largest allowed slope for both the plate error and the uncertain
+    fraction of the correction. The measured slope spread is a separate cost.
+    """
+    slope, away = (low + high) / 2, plate_eq - run["plate"]
+    f = run["f"] + slope * away
+    u = (crossing_hz(run) + solver * f + high * (plate_v + slope_share * abs(away))
+         + (high - low) / 2 * abs(away))
+    return dict(f_hz=f, f_low=f - u, f_high=f + u, swing=True, f_raw=run["f"],
+                plate=run["plate"], plate_eq=plate_eq, hz_per_v=slope,
+                hz_per_v_half=(high - low) / 2, coarse_s=run["coarse"])
+
+
 def results(name, runs, curve):
     """One row per code: the frequency moved to the plate's equilibrium, and its interval."""
     corner, codes, vdd, temp = parse_unit(name)
@@ -344,13 +359,7 @@ def results(name, runs, curve):
         r = plain[c]
         plate_eq = between(levels[0], levels[-1], c)
         low, high = (between((slopes[0][0], slopes[0][k]), (slopes[-1][0], slopes[-1][k]), c) for k in (1, 2))
-        slope, away = (low + high) / 2, plate_eq - r["plate"]
-        f = r["f"] + slope * away
-        u = (crossing_hz(r) + SOLVER * f + high * (PLATE_V + SLOPE_SHARE * abs(away))
-             + (high - low) / 2 * abs(away))
-        rows.append(dict(id=h.point_id(corner, c, vdd, temp), f_hz=f, f_low=f - u, f_high=f + u,
-                         swing=True, f_raw=r["f"], plate=r["plate"], plate_eq=plate_eq,
-                         hz_per_v=slope, hz_per_v_half=(high - low) / 2, coarse_s=r["coarse"], unit=name))
+        rows.append(dict(id=h.point_id(corner, c, vdd, temp), **corrected(r, plate_eq, low, high), unit=name))
     return rows
 
 

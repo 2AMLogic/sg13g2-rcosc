@@ -38,22 +38,36 @@ def corner_table(s):
 
 
 def order_table(s):
-    for core in ("revised", "baseline"):
-        print(f"\n{core}\n\n| Corner | Codes | Lead of the nearer code (ppm) | Sum of half-widths (ppm) | Nearest |\n|---|---|---:|---:|---|")
+    for core, title in (("revised", "Present core"), ("baseline", "Baseline")):
+        print(f"\n### {title}\n")
+        print("| Corner | Codes | Offset (mV) | Correction (ppm) | Share | Lead (ppm) | Half-width sum (ppm) | Possible |")
+        print("|---|---|---:|---:|---:|---:|---:|---|")
         for corner, row in s[core]["codes"].items():
             if len(row["before"]) > 1:
-                print(f"| {corner.replace('-', '/')} | {', '.join(map(str, row['before']))} | {row['lead_ppm']:.0f} | "
-                      f"{row['half_sum_ppm']:.0f} | {', '.join(map(str, row['codes']))} |")
+                passes = row["fine"].values()
+                offsets = " / ".join(", ".join(f"{v:+.2f}" for v in p["offset_mv"]) for p in passes)
+                corrections = " / ".join(", ".join(f"{v:+.1f}" for v in p["correction_ppm"]) for p in passes)
+                print(f"| {corner.replace('-', '/')} | {', '.join(map(str, row['before']))} | {offsets} | {corrections} | "
+                      f"{row['fine']['first']['slope_share']:.0%} | {row['lead_ppm']:.1f} | "
+                      f"{row['half_sum_ppm']:.1f} | {', '.join(map(str, row['codes']))} |")
 
 
 def terms_table(s):
+    def term_point(value, point, volts, temp):
+        corner, code = point.rsplit("-", 1)
+        return f"{pct(value)} ({corner.replace('-', '/')} {int(code)}, {volts:.2f} V, {temp} °C)"
+
     print("\n| Term | Baseline | Present core |\n|---|---|---|")
-    for term in ("calibration", "supply", "temperature", "interaction"):
+    cores = [s[c]["grid"] for c in ("baseline", "revised")]
+    spans = [f"{pct(grid['min']['error'])} to {pct(grid['max']['error'])}" for grid in cores]
+    print(f"| Held-code error | {spans[0]} | {spans[1]} |")
+    for term, title in (("calibration", "Calibration residual"), ("supply", "Supply alone, at 25 °C"),
+                        ("temperature", "Temperature alone, at 1.20 V"), ("interaction", "Interaction")):
         cells = []
-        for core in ("baseline", "revised"):
-            e = s[core]["grid"]["effects"][term]
-            cells.append("; ".join(f"{pct(v)} ({where_, v_, t_})".replace("'", "") for v, where_, v_, t_ in (e["min"], e["max"])))
-        print(f"| {term} | {cells[0]} | {cells[1]} |")
+        for grid in cores:
+            e = grid["effects"][term]
+            cells.append(" to ".join(term_point(*e[key]) for key in ("min", "max")))
+        print(f"| {title} | {cells[0]} | {cells[1]} |")
 
 
 if __name__ == "__main__":

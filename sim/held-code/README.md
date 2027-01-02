@@ -12,8 +12,10 @@ code per corner, all 1,080 points of the present core lie between −2.16 %
 125 °C, or −2.27 % to +1.62 % with uncertainty. Schematic, code held from
 1.20 V / 25 °C, 1.08 to 1.32 V, −40 to 125 °C, 45 joint corners, no mismatch,
 error against 16 MHz. The [latest record](records/20270102-150000-verdict/record.md)
-gives the baseline core's campaign beside it. The formal C5 grade is the
-extracted one, issue #50.
+also covers the baseline core. Eight baseline corners retain two possible
+codes. Across all 53 candidates the error ranges from −7.71 % to +33.88 %,
+and every candidate fails both bounds. The formal C5 grade is the extracted
+one, issue #50.
 
 The [record before it](records/20270102-093500-campaign/record.md) holds the
 calibration at 42 corners and the grid that this verdict uses.
@@ -115,14 +117,23 @@ measurement at 1.20 V / 25 °C must overlap the resulting calibration
 interval. A disjoint repeat stops selection or grading.
 
 **Ordering the last codes (`order.py`).** Where two codes stay possible, `fine`
-measures each again with tolerances ten times tighter, its second start at the
-plate equilibrium, and once more at a third tolerance level. The solver allowance
-falls from 100 to 5 ppm (the change to the third level is at most 3.3 ppm) and the
-plate allowance from 5 to 1 mV. `fine --after` repeats corners still open from the
-equilibrium the first pass found. `checks` writes the runs behind the 1 mV: the
-oscillator and single trim units started on both sides of the computed
-equilibrium, and runs from the physical release. A finer interval can narrow a
-calibration interval and never replace it: the two must overlap.
+measures each with tighter tolerances and again at a third tolerance level.
+The second start uses an offset from the first transient. Its measured plate
+still lies 2.27 to 18.36 mV above equilibrium on the present core's first pass.
+`fine --after` retargets open corners using the first pass's equilibrium.
+Every repeat must overlap the earlier interval. Selection uses their intersection.
+
+Both methods use `balance.corrected`. The fine measurement charges the crossing
+error, a 5 ppm solver allowance (the third level changes frequency by at most
+3.32 ppm), 1 mV of plate error, a share of the remaining correction at the
+highest allowed slope, and half the slope range times the remaining distance.
+The share defaults to **20 %**. Only the verdict record's fine calibration of
+the present core at ff and fs uses **7 %**. There, uncorrected final windows
+from both sides differ from the corrected estimates by at most 5.57 % and
+3.58 % of the correction respectively. Replay checks both ends at both
+tolerances before accepting that allowance. The grid and baseline retain 20 %.
+`checks` generates the two-sided runs of the oscillator and single trim units,
+and the physical releases that check the plate allowance.
 
 ```sh
 O=sim/held-code/order.py
@@ -133,7 +144,9 @@ python3 $O checks design/rcosc_core.spice grid.jsonl.xz $W/leak $W/checks --swin
 
 The fleet stops a job after one hour, so a release is limited to about 250 µs.
 `checks/nominal` takes 90 minutes and runs locally as one deck, as do the two in
-`checks/cold-ss`. Selection with these intervals is in the record's `replay.py`.
+`checks/cold-ss`. Four additional local runs at ff/bcs/typ and fs/bcs/typ
+check the selected codes with the full 20 % allowance. Only fleet measurements
+enter selection and grading in the record's `replay.py`.
 
 **Range.** The method is checked against runs that settle at 25 °C and, for
 ff, fs, sf and ss, at one or more temperatures from 85 to 125 °C. At −40 °C it is

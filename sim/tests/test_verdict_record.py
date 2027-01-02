@@ -1,5 +1,7 @@
 """Regression cases for the schematic held-code verdict and the baseline campaign (#48)."""
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -35,6 +37,32 @@ class Matched(unittest.TestCase):
             replay.matched("x", self.report(), self.UNITS, ["a", "b"], local=True)
 
 
+class CorrectionChecks(unittest.TestCase):
+    def setUp(self):
+        self.pairs = {p: dict(below=dict(first_mv=-4, last_mv=-0.4, last_hz=16e6 - 55),
+                              above=dict(first_mv=8, last_mv=-0.2, last_hz=16e6 + 20)) for p in replay.NEAR_IDS}
+        self.rows = {level: {p: dict(f_raw=16e6 + 1000, f_hz=16e6, slope_share=0.07)
+                             for p in replay.NEAR_IDS} for level in o.LEVELS}
+
+    def test_worst_raw_end_must_fit_with_headroom_at_both_tolerances(self):
+        point = replay.NEAR_IDS[-1]
+        got = replay.check_corrections(self.pairs, self.rows, self.rows)
+        self.assertEqual(got[point], {"first": 0.055, "second": 0.055})
+        self.rows["ultra"][point]["f_hz"] += 2
+        with self.assertRaisesRegex(ValueError, "correction allowance"):
+            replay.check_corrections(self.pairs, self.rows, self.rows)
+
+    def test_no_reduction_without_converging_runs_from_both_sides(self):
+        pair = self.pairs[replay.NEAR_IDS[0]]
+        for change in ({"last_mv": 1.1}, {"first_mv": -2}):
+            with self.subTest(change), self.assertRaisesRegex(ValueError, "two-sided"):
+                pair["above"] = dict(last_hz=16e6, last_mv=0, first_mv=2) | change
+                replay.check_corrections(self.pairs, self.rows, self.rows)
+        del pair["above"]
+        with self.assertRaisesRegex(ValueError, "two-sided"):
+            replay.check_corrections(self.pairs, self.rows, self.rows)
+
+
 class Record(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -44,6 +72,14 @@ class Record(unittest.TestCase):
     def test_summary_replays(self):
         done = subprocess.run([sys.executable, str(RECORD / "replay.py")], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_published_tables_match_the_replayed_intervals(self):
+        tables = load_held_script(RECORD / "tables.py")
+        record = (RECORD / "record.md").read_text()
+        for render in (tables.corner_table, tables.order_table, tables.terms_table):
+            with self.subTest(table=render.__name__), contextlib.redirect_stdout(io.StringIO()) as output:
+                render(self.summary)
+                self.assertIn(output.getvalue().strip(), record)
 
     def test_the_graded_core_is_the_committed_one(self):
         self.assertEqual((RECORD / "core-revised.spice").read_text(), (HELD.parents[1] / "design/rcosc_core.spice").read_text())
@@ -68,9 +104,40 @@ class Record(unittest.TestCase):
 
     def test_baseline_fails_the_target_at_every_corner(self):
         grid = self.old["grid"]
-        self.assertEqual(grid["missing"], 0)
+        self.assertEqual((grid["points"], grid["missing"]), (1272, 0))
+        self.assertEqual(grid["min"]["id"], "ff-wcs-bcs-113-1.08--040")
         self.assertEqual(grid["bounds"]["0.025"]["verdict"], "FAIL")
         self.assertEqual(len(grid["bounds"]["0.025"]["corners_failed"]), 45)
+        open_corners = {c for c, row in self.old["codes"].items() if len(row["codes"]) > 1}
+        self.assertEqual(open_corners, {"tt-typ-bcs", "tt-bcs-bcs", "ff-typ-bcs", "ff-bcs-typ",
+                                        "ff-wcs-bcs", "fs-typ-wcs", "fs-wcs-bcs", "sf-typ-typ"})
+        self.assertEqual({c for c, code in self.old["nearest"].items() if code is None}, open_corners)
+
+    def test_only_the_validated_mos_corners_use_the_measured_share(self):
+        self.assertEqual(set(self.new["two_sided"]), {"ff-typ-bcs-112-1.20-+025", "ff-typ-bcs-113-1.20-+025",
+                                                     "fs-bcs-bcs-155-1.20-+025"})
+        for core in (self.new, self.old):
+            for corner, row in core["codes"].items():
+                if len(row["before"]) == 1:
+                    continue
+                expected = 0.07 if core is self.new and corner.startswith(("ff-", "fs-")) else 0.20
+                for run in row["fine"].values():
+                    self.assertEqual(run["slope_share"], expected, corner)
+                    self.assertEqual(len(run["offset_mv"]), 2)
+                    self.assertEqual(len(run["correction_ppm"]), 2)
+
+    def test_local_starts_check_the_sensitive_pairs_with_negligible_correction(self):
+        checks = self.new["checks"]["offset"]
+        for mos, codes, winner in (("ff", [127, 128], 128), ("fs", [124, 125], 125)):
+            intervals = {}
+            pair = self.new["codes"][f"{mos}-bcs-typ"]["fine"]["first"]
+            for code, correction in zip(codes, pair["correction_ppm"]):
+                r = checks[f"{mos}-bcs-typ-{code}-1.20-+025"]
+                self.assertLess(abs(r["offset_mv"]), 0.04)
+                self.assertLess(abs(r["correction_ppm"]), 1)
+                self.assertLess(abs(r["fleet_minus_raw_ppm"] / correction), 0.07)
+                intervals[code] = r["f_low"], r["f_high"]
+            self.assertEqual(h.nearest_candidates(intervals), [winner])
 
     def test_releases_agree_with_the_grid_within_the_solver_allowance(self):
         found = self.new["checks"]["releases"]

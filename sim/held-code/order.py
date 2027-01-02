@@ -2,10 +2,11 @@
 """Order two codes whose calibration intervals cannot say which is nearest 16 MHz.
 
 `balance.py` charges each point 5 mV of plate voltage and 100 ppm for the solver.
-That is wider than the lead of one code over the next at some corners. Here the
-second start of a tight deck begins at the plate equilibrium itself and the solver's
-error is measured at a third tolerance level, so both allowances can shrink. The
-runs that support the smaller plate allowance are written by `checks`:
+That is wider than the lead of one code over the next at some corners. The
+second start uses an offset estimated from the first run. Its mean plate can
+still miss equilibrium by tens of mV. Charge for the measured distance as in
+`balance.py`. A third tolerance level checks the solver allowance. The runs
+that check the plate and correction allowances are written by `checks`:
 
     near   the oscillator started on either side of the computed equilibrium
     rel    the oscillator from its physical release, where the plate settles in time
@@ -41,8 +42,8 @@ def start_target(corner, vdd, temp, curves, swing):
 
 
 def fine_deck(core_text, corner, code, vdd, temp, target, name="tight"):
-    """Two starts of one code. The first is about 20 mV above `target` and gives the
-    slope, the second averages `target`. Its label keeps the name of the usual kick."""
+    """Two starts of one code. The second aims for `target` using the first
+    run's offset. Its label keeps the name of the usual kick."""
     text, kicked = b.deck(core_text, corner, [code], vdd, temp, target), f"let x = x + {b.KICK:g}\n"
     if text.count(kicked) != 1:
         raise ValueError("unexpected second start")
@@ -91,16 +92,12 @@ tran {step:g}n {stop:g}u 0 {step:g}n uic
 
 # ---- results ----
 
-def fine_row(name, runs, curve):
-    """Frequency at the plate's equilibrium from the start nearest to it, and its interval."""
+def fine_row(name, runs, curve, *, slope_share=b.SLOPE_SHARE):
+    """Correct the second start. Use the full share unless independently qualified."""
     row = b.results(name, runs, curve)[0]  # also checks cycles, swing and slope
-    far, near = runs
-    low, high = b.slope_range(far, near)
-    away = row["plate_eq"] - near["plate"]
-    f = near["f"] + (low + high) / 2 * away
-    u = b.crossing_hz(near) + SOLVER * f + high * PLATE_V + (high - low) / 2 * abs(away)
-    return dict(id=row["id"], f_hz=f, f_low=f - u, f_high=f + u, swing=True, f_raw=near["f"],
-                plate=near["plate"], plate_eq=row["plate_eq"], hz_per_v=(low + high) / 2)
+    near = b.corrected(runs[1], row["plate_eq"], *b.slope_range(*runs),
+                       solver=SOLVER, plate_v=PLATE_V, slope_share=slope_share)
+    return dict(id=row["id"], slope_share=slope_share, **near)
 
 
 def near_row(below, above):
@@ -156,7 +153,7 @@ def load_fine(path):
         return {row["unit"]: row for row in map(json.loads, source)}
 
 
-def fine_rows(units, core_text, codes, curves, swing, targets=None):
+def fine_rows(units, core_text, codes, curves, swing, targets=None, *, shares=None):
     """{level: {point id: row}} of an archive, after checking each deck by digest."""
     found = {name: {} for name in LEVELS}
     for name, text in fine_entries(core_text, codes, curves, swing, targets):
@@ -165,7 +162,8 @@ def fine_rows(units, core_text, codes, curves, swing, targets=None):
         if h.collector.sha(text.encode()) != units[name]["deck_sha256"]:
             raise ValueError(f"{name}: ran another deck")
         tag, unit = name.split("-", 1)
-        row = fine_row(unit, units[name]["runs"], curves[unit.split("-")[0], 25])
+        mos = unit.split("-")[0]
+        row = fine_row(unit, units[name]["runs"], curves[mos, 25], slope_share=(shares or {}).get(mos, b.SLOPE_SHARE))
         found[tag][row["id"]] = row
     return found
 
@@ -221,8 +219,8 @@ def fine_entries(core_text, codes, curves, swing, targets=None):
 def second_pass(rows, codes):
     """Corners the first pass left open, and the equilibrium it found there.
 
-    The slope between the two starts is uncertain in proportion to the distance left to
-    equilibrium. Starting from the measured equilibrium removes that distance.
+    A better target can reduce the correction. The second pass measures its
+    own distance to equilibrium and includes the remaining uncertainty.
     """
     left, targets = {}, {}
     for corner, possible in codes.items():

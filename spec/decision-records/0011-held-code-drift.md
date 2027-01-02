@@ -427,13 +427,17 @@ no mismatch, error against 16 MHz including the calibration residual.
   125 °C, or −2.27 % to +1.62 % with uncertainty. Nothing blocks the verdict: one
   proven interior code at each corner and no missing point.
 - **It misses the ±1.2 % stretch** at 28 of 45 corners.
-- **The core this record started from fails at every corner** on the same bank:
-  −7.53 % (ff/wcs/typ code 86, 1.08 V, −40 °C) to +33.88 % (ff/wcs/bcs code 112,
-  1.32 V, 125 °C). At tt/bcs/bcs its codes 160 and 161 cannot be ordered; both fail.
-- **Every term shrinks.** In units of frequency, lowest to highest:
+- **The baseline fails at every corner** on the same bank. Eight corners retain
+  two possible codes each, so the comparison covers 53 candidates and 1,272
+  points. Both extremes occur at ff/wcs/bcs, with −7.71 % for code 113 at
+  1.08 V and −40 °C and +33.88 % for code 112 at 1.32 V and 125 °C. They are
+  alternatives at one corner. Each code fails both bounds.
+- **Supply and temperature effects shrink**, including their interaction.
+  The table gives each term's frequency error from lowest to highest.
 
   | Term | Before (`dcbc37c`) | Now |
   |---|---|---|
+  | Calibration residual | −0.14 to +0.14 % | −0.13 to +0.15 % |
   | Supply alone, at 25 °C | −6.05 to +6.38 % | −1.02 to +0.55 % |
   | Temperature alone, at 1.20 V | −4.29 to +22.73 % | −2.10 to +0.33 % |
   | Interaction of the two | −4.78 to +4.68 % | −0.85 to +2.23 % |
@@ -450,6 +454,14 @@ no mismatch, error against 16 MHz including the calibration residual.
 - **Measurement.** The steady state is checked against seven runs from the physical
   release and against runs started on both sides of equilibrium. At −40 °C only the
   two-sided runs apply.
+- **Calibration uncertainty.** Retargeting the plate still leaves corrections
+  up to 450 ppm on the revised core's first fine pass. The interval charges
+  20 % of the correction at the upper slope in addition to the slope spread,
+  except for fine calibration at ff and fs on this core. There it charges 7 %
+  based on comparisons with uncorrected two-sided runs (at most 5.57 % at ff
+  and 3.58 % at fs). Independent local starts near equilibrium confirm codes
+  128 at ff/bcs/typ and 125 at fs/bcs/typ with 20 %. The baseline and all
+  grid points keep the full 20 %.
 
 Tradeoffs stay as listed in the sections above: 86 to 116 µA at 1.2 V / 25 °C,
 dependence on the bias operating point, one more internal node and bias branch in
