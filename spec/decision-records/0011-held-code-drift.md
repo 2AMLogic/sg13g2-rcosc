@@ -354,9 +354,9 @@ error against 16 MHz including the calibration residual, no mismatch).
   release confirm it where the plate settles within a practical run.
 - **The `vmax` warnings are resolved.** The model only prints them, at 9.9e9 V,
   during the operating-point search. They cannot affect a frequency.
-- **Result: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)** over 1,331 points, all inside ±2.5 %
-  with their uncertainty. ±1.2 % fails at 29 corners. 38 of 45 corners are complete at
-  every code that can be nearest. 133 points are missing.
+- **Result: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)** over 1,440 points, all inside ±2.5 %
+  with their uncertainty. ±1.2 % fails at 31 corners. 44 of 45 corners are complete at
+  every code that can be nearest. At the nearest codes all 1,080 points are in; the 24 at ss/wcs/bcs code 69, which can also be nearest, were not run.
 - **Terms.** Supply alone −1.02 % (ss/bcs/wcs code 96, 1.08 V, 25 °C) to +0.55 % (ss/bcs/wcs code 96, 1.32 V, 25 °C);
   temperature alone −2.11 % (ff/wcs/wcs code 35, 1.20 V, 125 °C) to +0.33 % (fs/bcs/bcs code 156, 1.20 V, 125 °C);
   interaction −0.86 % (fs/bcs/bcs code 155, 1.32 V, 125 °C) to +2.23 % (fs/bcs/bcs code 155, 1.08 V, 125 °C).

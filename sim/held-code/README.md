@@ -6,7 +6,7 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**C5 grade pending: 1,331 points, all inside ±2.5 %.** The
+**C5 grade pending: 1,440 points, all inside ±2.5 %.** The
 [latest record](records/20270102-070000-balance/record.md) gives
 −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)
 on the present core (schematic, code held from 1.20 V / 25 °C, no mismatch). ±1.2 %

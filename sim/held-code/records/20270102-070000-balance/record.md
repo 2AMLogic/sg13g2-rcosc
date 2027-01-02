@@ -1,9 +1,9 @@
 # Held-code error with the plate equilibrium taken from charge balance (#48)
 
-**All 1,331 held-code points measured are inside ±2.5 %, uncertainty included: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C).**
-**The ±1.2 % stretch fails**, at 29 of 45 corners. 38 corners have all 24 points at every code that can be nearest.
+**All 1,440 held-code points measured are inside ±2.5 %, uncertainty included: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C).**
+**The ±1.2 % stretch fails**, at 31 of 45 corners. 44 corners have all 24 points at every code that can be nearest.
 
-**This is not the C5 grade.** The codes come from a window of six per corner, not from all 256, and the baseline core was not measured with this method. 133 of 1,464 points have not been returned. #48 stays open.
+**This is not the C5 grade.** The codes come from a window of six per corner, not from all 256, and the baseline core was not measured with this method. 24 of 1,464 points were never requested: code 69 at ss/wcs/bcs became possible only when the allowances were widened after the grid was written. At the nearest code of every corner all 1,080 points are in. #48 stays open.
 
 ## Conditions
 
@@ -111,6 +111,8 @@ widest half-interval is 575 ppm. A corner and code is listed once all its
 | fs/bcs/bcs | 155 | −0.85 % (1.08 V, 25 °C) | +1.71 % (1.08 V, 125 °C) | PASS | FAIL |
 | fs/bcs/bcs | 156 | −1.05 % (1.08 V, 25 °C) | +1.50 % (1.08 V, 125 °C) | PASS | FAIL |
 | fs/bcs/typ | 124 | −0.84 % (1.08 V, 25 °C) | +1.65 % (1.08 V, 125 °C) | PASS | FAIL |
+| fs/bcs/typ | 125 | −1.07 % (1.08 V, 25 °C) | +1.41 % (1.08 V, 125 °C) | PASS | FAIL |
+| fs/bcs/wcs | 100 | −1.02 % (1.08 V, 25 °C) | +1.40 % (1.08 V, 125 °C) | PASS | FAIL |
 | fs/typ/bcs | 109 | −0.88 % (1.08 V, 55 °C) | +0.47 % (1.32 V, 0 °C) | PASS | PASS |
 | fs/typ/bcs | 110 | −1.12 % (1.08 V, 55 °C) | +0.23 % (1.32 V, 0 °C) | PASS | PASS |
 | fs/typ/typ | 83 | −0.88 % (1.08 V, 55 °C) | +0.50 % (1.32 V, 0 °C) | PASS | PASS |
@@ -127,7 +129,11 @@ widest half-interval is 575 ppm. A corner and code is listed once all its
 | sf/typ/bcs | 109 | −1.22 % (1.08 V, 125 °C) | +0.53 % (1.32 V, −15 °C) | PASS | unresolved |
 | sf/typ/bcs | 110 | −1.45 % (1.08 V, 125 °C) | +0.29 % (1.32 V, −15 °C) | PASS | FAIL |
 | sf/typ/typ | 83 | −1.27 % (1.08 V, 125 °C) | +0.54 % (1.32 V, −15 °C) | PASS | FAIL |
+| sf/typ/wcs | 63 | −1.51 % (1.08 V, 125 °C) | +0.35 % (1.32 V, −15 °C) | PASS | FAIL |
+| sf/wcs/bcs | 72 | −1.50 % (1.08 V, 125 °C) | +0.31 % (1.32 V, 0 °C) | PASS | FAIL |
 | sf/wcs/typ | 50 | −1.54 % (1.08 V, 125 °C) | +0.33 % (1.32 V, 0 °C) | PASS | FAIL |
+| sf/wcs/wcs | 32 | −1.40 % (1.08 V, 125 °C) | +0.53 % (1.32 V, 0 °C) | PASS | FAIL |
+| sf/wcs/wcs | 33 | −1.71 % (1.08 V, 125 °C) | +0.21 % (1.32 V, 0 °C) | PASS | FAIL |
 | ss/bcs/bcs | 151 | −1.20 % (1.08 V, 85 °C) | +0.84 % (1.32 V, −15 °C) | PASS | unresolved |
 | ss/bcs/bcs | 152 | −1.41 % (1.08 V, 85 °C) | +0.63 % (1.32 V, −15 °C) | PASS | FAIL |
 | ss/bcs/typ | 121 | −1.38 % (1.08 V, 85 °C) | +0.70 % (1.32 V, −15 °C) | PASS | FAIL |
@@ -140,6 +146,7 @@ widest half-interval is 575 ppm. A corner and code is listed once all its
 | ss/wcs/wcs | 30 | −1.93 % (1.08 V, 125 °C) | +0.46 % (1.32 V, 0 °C) | PASS | FAIL |
 | tt/bcs/bcs | 156 | −0.79 % (1.08 V, 85 °C) | +0.35 % (1.32 V, −15 °C) | PASS | PASS |
 | tt/bcs/typ | 125 | −0.84 % (1.08 V, 85 °C) | +0.34 % (1.32 V, −15 °C) | PASS | PASS |
+| tt/bcs/wcs | 100 | −0.81 % (1.08 V, 85 °C) | +0.40 % (1.32 V, −15 °C) | PASS | PASS |
 | tt/typ/bcs | 109 | −0.80 % (1.08 V, 125 °C) | +0.49 % (1.32 V, 0 °C) | PASS | PASS |
 | tt/typ/bcs | 110 | −1.03 % (1.08 V, 125 °C) | +0.25 % (1.32 V, 0 °C) | PASS | PASS |
 | tt/typ/typ | 83 | −0.85 % (1.08 V, 125 °C) | +0.51 % (1.32 V, 0 °C) | PASS | PASS |
@@ -149,12 +156,12 @@ widest half-interval is 575 ppm. A corner and code is listed once all its
 | tt/wcs/typ | 50 | −1.28 % (1.08 V, 125 °C) | +0.32 % (1.32 V, 0 °C) | PASS | FAIL |
 | tt/wcs/wcs | 33 | −1.45 % (1.08 V, 125 °C) | +0.20 % (1.32 V, 0 °C) | PASS | FAIL |
 
-**Supply, temperature and their interaction**, over the 38 complete corners. The
+**Supply, temperature and their interaction**, over the 44 complete corners. The
 interaction is what the sum of the other three terms leaves.
 
 | Term | Lowest | Highest |
 |---|---|---|
-| Calibration residual | −0.14 % (ff/bcs/wcs code 103, 1.20 V, 25 °C) | +0.16 % (ff/wcs/typ code 52, 1.20 V, 25 °C) |
+| Calibration residual | −0.17 % (sf/wcs/wcs code 33, 1.20 V, 25 °C) | +0.16 % (ff/wcs/typ code 52, 1.20 V, 25 °C) |
 | Supply alone, at 25 °C | −1.02 % (ss/bcs/wcs code 96, 1.08 V, 25 °C) | +0.55 % (ss/bcs/wcs code 96, 1.32 V, 25 °C) |
 | Temperature alone, at 1.20 V | −2.11 % (ff/wcs/wcs code 35, 1.20 V, 125 °C) | +0.33 % (fs/bcs/bcs code 156, 1.20 V, 125 °C) |
 | Interaction | −0.86 % (fs/bcs/bcs code 155, 1.32 V, 125 °C) | +2.23 % (fs/bcs/bcs code 155, 1.08 V, 125 °C) |
@@ -166,7 +173,7 @@ resistor. No device attribution beyond that record was made.
 
 ## Coverage
 
-- Grid: 1,331 of 1,464 points (61 corner and code pairs × 24). Not returned in time, or added when the allowances were widened after the grid was written: tt/bcs/wcs (100); ss/wcs/bcs (69); fs/bcs/typ (125); fs/bcs/wcs (100); sf/typ/wcs (63); sf/wcs/bcs (72); sf/wcs/wcs (32, 33).
+- Grid: 1,440 of 1,464 points (61 corner and code pairs × 24). Never requested, because the allowances were widened after the grid was written: ss/wcs/bcs (69).
 - Three grid requests: `first` held codes predicted from earlier screens, and its points
   are used where the code can be nearest. `a` and `b` hold the codes of the window.
 - Baseline core of `dcbc37c`: a first code window was lost to a reclaimed Spot
