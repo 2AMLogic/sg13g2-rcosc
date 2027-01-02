@@ -45,6 +45,7 @@ def run(hz=h.F_TARGET, x=-0.3, drift=0.0, count=24):
     """One bisection run whose node average ends at x + 0.45 and moves by drift."""
     first = h.steady.LATE_US * 1e-6 + 0.5 / hz
     return dict(x=x, count=count, early=x + 0.45 - drift, late=x + 0.45, period=20 / hz,
+                slip=h.steady.SAMPLE_STEP_S * hz / 16,
                 rises=[first + i / hz for i in range(21)],
                 lows=[0.0] * 20, highs=[1.32] * 20,
                 low_times=[first + (i + 0.75) / hz for i in range(20)],
@@ -71,7 +72,9 @@ def transcript(runs):
             cycle = values["period"] / 20
             for name, start in (("early", h.steady.EARLY_US), ("late", h.steady.LATE_US)):
                 first = start * 1e-6 + cycle / 2
-                text += f"{name}a  =  {first!r}\n{name}b  =  {first + 16 * cycle!r}\n"
+                last = first + 16 * cycle
+                text += (f"{name}a  =  {first!r}\n{name}b  =  {last!r}\n"
+                         f"{name}  =  {values[name]!r} from=  {first!r} to=  {last!r}\n")
             text += f"period  =  {values['period']!r} targ=  {first + 20 * cycle!r} trig=  {first!r}\n"
             for i in range(21):
                 text += f"r{i}  =  {first + i * cycle!r}\n"
@@ -86,8 +89,8 @@ def transcript(runs):
 
 # A unit's deck as far as the collectors read it.
 TITLE = "* Held-code point tt/typ/typ, code 61, 1.2 V, 25 C"
-DECK = TITLE + "\n" + h.steady.control(1.2)
-CIRCUIT = "Circuit: " + TITLE.lower() + "\n"
+DECK = h.signed(TITLE + "\n" + h.steady.control(1.2))
+CIRCUIT = "Circuit: " + DECK.partition("\n")[0].lower() + "\n"
 
 
 class HistoricalAttribution(unittest.TestCase):
@@ -334,7 +337,9 @@ class HeldCodeCollector(unittest.TestCase):
         log = self.unit / "stdout.bin"
         log.write_text(CIRCUIT * 2 + transcript(self.runs))
         h.collect(self.w, self.csv)
-        for title in ("", CIRCUIT.replace("1.2 v", "1.32 v"), CIRCUIT + CIRCUIT.replace("tt/", "ff/")):
+        # The first is the same point simulated from a deck that differs below its title.
+        other = h.signed(DECK.replace("TD=6u", "TD=7u")).partition("\n")[0].lower()
+        for title in (f"Circuit: {other}\n", "", CIRCUIT.replace("1.2 v", "1.32 v"), CIRCUIT + CIRCUIT.replace("tt/", "ff/")):
             with self.subTest(title=title), self.assertRaisesRegex(ValueError, "circuit title"):
                 log.write_text(title + transcript(self.runs))
                 h.collect(self.w, self.csv)
@@ -348,9 +353,10 @@ class HeldCodeCollector(unittest.TestCase):
         log = transcript(self.runs)
         first = h.steady.EARLY_US * 1e-6 + cycle / 2
         for late in (cycle, 40 * cycle):
-            shifted = log.replace(f"earlya  =  {first!r}", f"earlya  =  {first + late!r}", 1)
+            # The crossing and the edge of its average, in the first run.
+            shifted = log.replace(f"=  {first!r}", f"=  {first + late!r}", 2)
             self.assertNotEqual(shifted, log)
-            shifted = shifted.replace(f"earlyb  =  {first + 16 * cycle!r}", f"earlyb  =  {first + late + 16 * cycle!r}", 1)
+            shifted = shifted.replace(f"=  {first + 16 * cycle!r}", f"=  {first + late + 16 * cycle!r}", 2)
             (self.unit / "stdout.bin").write_text(CIRCUIT + shifted)
             h.collect(self.w, self.csv)
             self.assertEqual(h.assess(h.read(self.csv)[0]), ("mistimed_windows", None))
@@ -441,13 +447,13 @@ class NgspiceBisection(unittest.TestCase):
 
     REST, START, F0 = -0.34, -0.6, 16e6
 
-    def simulate(self, tau, phase_current, step="1n"):
+    def simulate(self, tau, phase_current):
         deck = ("slow node\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
                 f".param x0={self.START}\n.ic v(boff)={{x0}} v(phase)=0\n"
                 f"Vrest rest 0 {self.REST}\nCb boff 0 1p\nRb boff rest {tau / 1e-12:g}\n"
                 f"Bph 0 phase I={phase_current}\nCph phase 0 1\n"
                 "Bsig out 0 V=min(max(0.6+3*sin(6.283185307179586*v(phase)),0),1.2)\n"
-                "Rout out 0 1k\n.control\n" + h.steady.control(1.2, step) + "quit\n.endc\n.end\n")
+                "Rout out 0 1k\n.control\n" + h.steady.control(1.2) + "quit\n.endc\n.end\n")
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "slow.spice").write_text(deck)
             p = subprocess.run(["ngspice", "-b", "slow.spice"], cwd=tmp, text=True,
@@ -464,14 +470,14 @@ class NgspiceBisection(unittest.TestCase):
         current = ("pwl(v(boff), -0.90,16005600, -0.50,16004200, -0.40,16002700,"
                    " -0.35,16001200, -0.34,16008000, -0.325,16001500,"
                    " -0.30,16015000, -0.10,16017000)")
-        runs = self.simulate(500e-6, current, "0.5n")
+        runs = self.simulate(500e-6, current)
         with self.assertRaisesRegex(ValueError, "not monotone"):
             h.steady.bound(runs, 1.2)
 
     def test_two_agreeing_early_windows_are_not_the_steady_state(self):
-        # tau = 10 ms: windows a few us apart agree far inside 20 ppm while the
+        # tau = 1.5 ms: windows a few us apart agree far inside 20 ppm while the
         # node is still 0.25 V, or 2500 ppm, from its rest voltage.
-        runs, result = self.bisect(10e-3, 0.01)
+        runs, result = self.bisect(1.5e-3, 0.01)
         steady = self.F0 * (1 + 0.01 * self.REST)
         release = 20 / runs[0]["period"]
         self.assertGreater(steady / release - 1, 2e-3)
@@ -480,7 +486,7 @@ class NgspiceBisection(unittest.TestCase):
         self.assertEqual(result["status"], "too_wide")
 
     def test_converges_and_refuses_a_drift_too_slow_to_resolve(self):
-        _, result = self.bisect(100e-6, 0.02)
+        _, result = self.bisect(20e-6, 0.02)
         self.assertEqual(result["status"], "converged")
         steady = self.F0 * (1 + 0.02 * self.REST)
         self.assertLessEqual(result["f_low"], steady * (1 + 2e-6))

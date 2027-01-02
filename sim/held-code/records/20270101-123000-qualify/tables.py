@@ -61,8 +61,9 @@ def hold(summary):
         hd = p.get("hold")
         if hd:
             lines.append(f"| {point(name)} | {p['status']} | {p['bisection_runs']} | {p['raw_width_ppm']:.1f} | "
-                         f"{hd['length_us']:g} | {hd['below_node_rise_uv']:+.0f} | {-hd['above_node_fall_uv']:+.0f} | "
-                         f"{'yes' if hd['edges_bracket'] else '**no**'} | {furthest(hd):+.1f} | "
+                         f"{hd['length_us']:g} | {hd['below_node_rise_uv']:+.0f} ± {hd['below_node_error_uv']:.0f} | "
+                         f"{-hd['above_node_fall_uv']:+.0f} ± {hd['above_node_error_uv']:.0f} | "
+                         f"{ {True: 'yes', False: '**no**', None: 'not resolved'}[hd['edges_bracket']]} | {furthest(hd):+.1f} | "
                          f"{furthest(hd['windows']):+.1f} | {hd['crossed_ppm']:.1f} | {hd['windows']['crossed_ppm']:.1f} | "
                          f"{'yes' if hd['swing'] else 'no'} |")
     return "\n".join(lines)

@@ -15,6 +15,11 @@ widens it by MARGIN. It assumes the floating node is the only slow state.
 When drift is below DRIFT_FLOOR, the interval remains unchanged and the
 search continues on both sides of that initial voltage.
 
+The deck compares two AVG readings, whose error can exceed that floor (see
+edge_slip). The collector replays the deck's decisions, then uses only the runs
+whose drift also exceeds that error. A wrong decision in the deck therefore
+costs width, never the side of an edge.
+
 The allowance is provisional pending independent validation at limiting points.
 See the records for the independent transients run so far.
 """
@@ -47,14 +52,20 @@ VALUES = ("early", "late", "period", *LEVELS)
 # Vectors printed with seven significant digits can differ from the original
 # measurements by half a unit in the last place, at most 0.5 ppm.
 PRINT_TOLERANCE = 5.1e-7
+# ngspice's AVG takes whole samples: from the last one before its start to the first
+# one after its end. It prints that end, but the start as asked. The decks' largest
+# time step bounds the part of the start that stays unseen.
+SAMPLE_STEP_S = 1e-10
+EDGE_SLIP_S = 1e-9  # largest slip a window may have and still be the one asked for
 # A window opens at the first rise after its start, so within one cycle of it, and
 # its average spans 16 cycles. Slack for a cycle that differs from the mean of the
 # late window; the 1,959 archived runs need none for the start and 0.08 for the span.
 TIMING_SLACK = 0.25
 
 
-def control(vdd, step="0.1n"):
+def control(vdd):
     """Nutmeg for the bisection. The deck defines .param x0 and uses it in .ic."""
+    step = f"{SAMPLE_STEP_S * 1e9:g}n"  # the collector's error bound assumes it
     half = f"{vdd / 2:g}"
     last = AVERAGED_CYCLES + 1
     averages = "\n".join(
@@ -180,6 +191,45 @@ def on_time(start_us, first, last, cycle):
             and abs((last - first) / cycle - AVERAGED_CYCLES) <= TIMING_SLACK)
 
 
+def edge_slip(text, name, first, end):
+    """Printed excess duration of an average as a fraction of its averaging time.
+
+    Both edges have the same phase. With edge voltage e above the true mean,
+    the bias in the average is e times the excess duration divided by the
+    duration averaged. Up to SAMPLE_STEP_S more at the start is not printed.
+    """
+    hits = re.findall(rf"^{name}\s*=\s*\S+\s+from=\s*(\S+)\s+to=\s*(\S+)", text, re.MULTILINE)
+    if len(hits) != 1:
+        raise ValueError(f"expected the edges of average {name}")
+    used = [float(value) for value in hits[0]]
+    slips = [value - asked for value, asked in zip(used, (first, end))]
+    if not used[0] < used[1] or not all(abs(slip) <= EDGE_SLIP_S for slip in slips):
+        raise ValueError(f"average {name} was taken over another window")
+    return (slips[1] - slips[0]) / (used[1] - used[0])
+
+
+def slip_between(slips, durations):
+    """Largest difference in slip between two averages, unseen starts included.
+
+    Multiplied by the largest edge voltage it bounds the error of their
+    difference. The plate is driven through its trim capacitor from a node
+    inside the supply, so that voltage is at most VDD.
+    """
+    return abs(slips[1] - slips[0]) + SAMPLE_STEP_S / min(durations)
+
+
+def direction(change, error):
+    """1 or -1 if the node average rose or fell by more than numerical error, else 0."""
+    if abs(change) <= DRIFT_FLOOR + error:
+        return 0
+    return 1 if change > 0 else -1
+
+
+def drift_direction(run, vdd):
+    # Rows retained before the slip was read cannot establish a direction.
+    return direction(run["late"] - run["early"], vdd * run.get("slip", math.inf))
+
+
 def read_cycles(text, prefix, first, end, last, side):
     """Read the full-precision crossings and timed extrema of a 20-cycle window.
 
@@ -262,6 +312,8 @@ def read_runs(log, starts=(EARLY_US, LATE_US)):
             if not all(on_time(start, *edges[2 * i:2 * i + 2], run["period"] / WINDOW)
                        for i, start in enumerate(starts)):
                 run["mistimed"] = True
+            run["slip"] = slip_between([edge_slip(text, "early", *edges[:2]), edge_slip(text, "late", *edges[2:])],
+                                       [edges[1] - edges[0], edges[3] - edges[2]])
             period = re.findall(r"^period\s+=\s+(\S+)\s+targ=\s*(\S+)\s+trig=\s*(\S+)$", text, re.MULTILINE)
             if len(period) != 1:
                 raise ValueError("expected one measured period")
@@ -302,6 +354,8 @@ def bound(runs, vdd):
 
     Returns status, the interval (Hz) when both sides were reached, and whether
     every cycle of the two bounding runs crossed 10 % and 90 % of the supply.
+    A run whose averaging error could reverse its drift bounds neither side. The
+    interval is then that of the last runs on each side that are not in doubt.
     """
     rising, falling = [], []
     for run in runs:
@@ -313,11 +367,9 @@ def bound(runs, vdd):
             raise ValueError("invalid period")
         if run.get("mistimed"):
             return dict(status="mistimed_windows")
-        drift = run["late"] - run["early"]
-        if drift > DRIFT_FLOOR:
-            rising.append(run)
-        elif drift < -DRIFT_FLOOR:
-            falling.append(run)
+        side = drift_direction(run, vdd)
+        if side:
+            (rising if side > 0 else falling).append(run)
     if not rising or not falling:
         if not starts_met(runs):
             return dict(status="unbracketed")

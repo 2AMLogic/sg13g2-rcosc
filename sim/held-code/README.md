@@ -56,8 +56,18 @@ endpoint of 9.20 MHz in the [same-bank screen](../trim-bank/records/20261231-143
 A falling average means the node started above equilibrium, a rising one below.
 Frequency rises with the node voltage, so the steady-state frequency lies
 between the two under that model. Both ends are widened by 100 ppm.
-A change below 20 µV leaves the interval unchanged and the search continues
-on both sides of that initial voltage.
+The deck treats a change below 20 µV as unresolved and continues on both sides
+of that initial voltage.
+
+**When a drift counts.** ngspice's AVG integrates whole time steps, from the last
+sample before its start to the first after its end. The plate is far from its
+mean at those edges, so the difference of two averages can be wrong by more
+than 20 µV and even have the wrong sign. The collector bounds that error by
+VDD × (difference of the printed slips + one 0.1 ns step / window duration),
+107 to 160 µV in the archived runs. A run gives an edge only if its drift exceeds
+20 µV plus the bound. Otherwise the interval falls back to the last runs that do,
+so it can be wider than the one the deck stopped at. Tables of records before
+20270101-123000-qualify replay with `recorded=True`, without this bound.
 
 **Two starts that meet.** The deck tries the upper start even if the lower
 start's drift is too small to classify. If the lower start falls, the deck
@@ -114,6 +124,10 @@ worker's stamp of the PDK release pinned in [`toolchain.json`](../toolchain.json
 A unit without a stamp (a local run) is refused as well. The submitted deck
 title and every ngspice `Circuit:` line must identify the requested corner,
 code, supply and temperature. A missing or conflicting title fails that unit.
+The title also carries a digest of everything below it, so a transcript of
+another core at the same point is refused. Decks written before the digest are
+checked by the node names in each operating point instead, which does not tell
+apart circuits that differ only in device sizes.
 
 **What has been checked.** The
 [qualification record](records/20270101-123000-qualify/record.md) compares the
@@ -127,20 +141,20 @@ on the present core.
   None of the ss or sf releases demonstrated settlement. They ran for 30 µs
   at 125 °C and 240 µs at 25 and −40 °C.
 - Holding the two bracket edges found the earlier windows (1 and 3.5 µs) wrong
-  at four of twelve points: the window at 1 µs read the node 46 to 175 µV high
-  and a run just below equilibrium was read as falling. At sf/typ/typ, 1.32 V,
-  −40 °C that estimate was 189 to 236 ppm low, outside the allowance.
-  **Intervals in records made with those windows can be about 0.02 % low at
-  −40 °C.**
-- With the present windows, the ten of those points that have bracket edges
-  all close from both sides when the edges are held for 20 to 80 µs, from −40
-  to 125 °C. The held runs cross by at most 3.8 ppm in the mean of their end
-  windows, and by up to 16.5 ppm in a single window; why is not known. The
-  five settled releases with a bracket have all five end windows inside
-  their raw intervals. The two settled releases at fs/bcs/bcs code 155,
-  125 °C, 1.08 and 1.32 V have `starts_met` bisections. At −40 °C and at the ss
-  and sf corners this hold is the only check, and it tests the one-slow-state
-  model for consistency; it is not an independent frequency.
+  at three of twelve points: the window at 1 µs read the node 46 to 175 µV high
+  and a run below equilibrium was read as falling. At sf/typ/typ, 1.32 V,
+  −40 °C the deck's interval was at least 78 ppm low. **Intervals in records
+  made with those windows can be low at −40 °C.**
+- With the present windows, eight of the ten points that have bracket edges
+  close from both sides when the edges are held for 20 to 80 µs. At sf/typ/typ,
+  125 and −40 °C the plates move too little to show a direction. The held runs
+  cross by at most 3.8 ppm in the mean of their end windows, and by up to
+  16.5 ppm in a single window; why is not known. The five settled releases with
+  a bracket have all five end windows inside their raw intervals. The two
+  settled releases at fs/bcs/bcs code 155, 125 °C, 1.08 and 1.32 V have
+  `starts_met` bisections. At −40 °C and at the ss corner this hold is the only
+  check, and it tests the one-slow-state model for consistency; it is not an
+  independent frequency. Nothing confirms the brackets at sf/typ/typ.
 - At fs/bcs/bcs, 1.20 V and 25 °C, the release frequencies of codes 155 and
   156 differ by 33.924 kHz (2,120 ppm of 16 MHz). Their **absolute distances
   to 16 MHz** differ by only 1.472 kHz (92 ppm). With a 100 ppm allowance on
@@ -191,7 +205,9 @@ python3 sim/held-code/qualify.py report $W /tmp/qualified
 A release run counts as settled only if the plate moves less than 64 µV over
 the last five windows (8 µV/µs over 8 µs). ngspice rounds window edges to six
 digits, in 1 ns steps beyond 100 µs. That can move an average by 300 µV.
-The report fits drift and the effect of this rounding together. It rejects a
+The report fits drift and the effect of this rounding together. One further
+time step at each window's start is not printed (`node_unseen_start_uv`). It
+enters only as scatter of the fit. It rejects a
 fit that needs a plate excursion from the mean larger than the supply. Both
 the 95 % drift interval and the net change allowing for **every** constant
 edge offset up to one supply in magnitude must fit inside ±64 µV. The
@@ -220,8 +236,10 @@ present when it has two edges, and each must start at its edge's voltage and
 repeat its frequency within 1 ppm. A unit with invalid result metadata or a
 failed check is listed under `failed` and none of its data is used. A mismatch
 in the bisection starts or stop is also listed under `deck_agreement.disagreeing`
-and excludes the unit from the bank grid. A pair of held edges is consistent
-only if both moved inward and every window from the bisection reading onward
+and excludes the unit from the bank grid. A release is reported even if its
+bisection is missing. A pair of held edges is consistent
+only if both moved inward by more than the error of their averages and every
+window from the bisection reading onward
 stayed inside the widened interval. Both codes need consistent holds with
 verified swing and end-window means that did not cross to establish an order.
 

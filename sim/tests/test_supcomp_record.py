@@ -51,8 +51,9 @@ class RecordImports(unittest.TestCase):
 
 def stand_in_deck(name):
     """A deck as far as the collectors read it: title, windows and stop rule."""
-    title = f"* {name}" if name in screen.UNITS else h.point_title(*h.parse_id(name))
-    return f"{title}\n".encode() + h.steady.control(1.2).encode()
+    if name in screen.UNITS:
+        return f"* {name}\n{h.steady.control(1.2)}".encode()
+    return h.signed(f"{h.point_title(*h.parse_id(name))}\n{h.steady.control(1.2)}").encode()
 
 
 def install(directory, name, stdout, deck=None, result=None):

@@ -44,7 +44,6 @@ FLOOR_RATE = steady.DRIFT_FLOOR / (steady.LATE_US - steady.EARLY_US)  # V per us
 # 10 us, 0.1 ns up to 100 us and 1 ns beyond. The plate carries the oscillation, so
 # a slipped window edge moves the average, by up to about 300 uV beyond 100 us
 # and 30 uV before (see node_drift).
-EDGE_SLIP_S = 1e-9  # largest slip a window may have and still be the one asked for
 # From 1 ms the steps are 10 ns. Edges off by up to 5 ns in a 1 us average allow a
 # correction of millivolts (release_motion) against a limit of 64 uV, so no longer
 # run is generated until the deck averages without passing times through `$&`.
@@ -53,9 +52,6 @@ NODE_SCATTER = 1e-6  # V; the least scatter assumed of an average once slip is r
 STUDENT_95 = {2: 4.303, 3: 3.182}  # two-sided 95 % factor by degrees of freedom
 # Only use windows with plate movement (V) far above what slip moves an average.
 RELAXING = 5e-3
-# Node movement over a hold run that counts as the wrong direction: above what the
-# slip does in a run of at most 80 us.
-WRONG_WAY_UV = 100
 # A held run repeats its bracket edge's transient. The seven digits kept of the
 # bisection's period are worth 0.4 ppm.
 REPEAT_PPM = 1
@@ -129,7 +125,7 @@ def release_deck(core_text, corner, code, vdd, temp, stop_us):
     if text.count(saved) != 1 or "boff" in text.split(".ic ")[1].split("\n")[0]:
         raise ValueError("unexpected bench")
     text = text.replace(saved, ".save v(out) v(boff)")
-    return (text + f"set numdgt=15\nset measureprec=15\ntran {STEP} {stop_us:g}u 0 {STEP}\n"
+    return h.signed(text + f"set numdgt=15\nset measureprec=15\ntran {STEP} {stop_us:g}u 0 {STEP}\n"
             + "echo LONG_RUN release 0\n" + window_cards(window_starts(stop_us), vdd)
             + "echo LONG_DONE\nquit\n.endc\n.end\n")
 
@@ -150,11 +146,11 @@ def hold_block(vdd, hold_us):
 
 
 def hold_deck(core_text, corner, code, vdd, temp, hold_us):
-    """The bisection deck, byte for byte, then long runs from its two bracket edges."""
+    """The bisection deck, byte for byte below its title, then long runs from its two bracket edges."""
     base = h.deck(core_text, corner, code, vdd, temp)
     if not base.endswith(END):
         raise ValueError("unexpected bisection deck")
-    return base[:-len(END)] + hold_block(vdd, hold_us) + END
+    return h.signed(base[:-len(END)] + hold_block(vdd, hold_us) + END)
 
 
 def bisection_part(deck, vdd, hold_us):
@@ -162,7 +158,8 @@ def bisection_part(deck, vdd, hold_us):
     block = hold_block(vdd, hold_us) + END
     if not deck.endswith(block):
         raise ValueError("not a hold deck of this length")
-    return deck[:-len(block)] + END
+    plain = deck[:-len(block)] + END
+    return h.signed(plain) if h.DIGEST.search(deck.partition("\n")[0]) else plain
 
 
 def entries(core_text, plan, names_only=False):
@@ -205,27 +202,16 @@ def long_runs(log, starts):
                 raise ValueError(f"window {k} of the {side} run was not taken at {start:g} us")
             windows.append(dict(start_us=start, first_rise=first, last_rise=last,
                                 hz=WINDOW / (last - first), node=values[f"qn{k}"],
-                                slip=edge_slip(text, k, first, end)))
+                                slip=steady.edge_slip(text, f"qn{k}", first, end)))
         cycles = steady.read_cycles(text, "q", first, end, last, side)
         runs.append(dict(side=side, x=float(x), windows=windows, **cycles))
     return runs
 
 
-def edge_slip(text, k, first, end):
-    """Excess duration of window k as a fraction of the actual averaging time.
-
-    Both edges have the same phase. With edge voltage e above the true mean,
-    the bias in the average is e times the excess duration divided by the
-    duration ngspice actually averaged.
-    """
-    hits = re.findall(rf"^qn{k}\s*=\s*\S+\s+from=\s*(\S+)\s+to=\s*(\S+)", text, re.MULTILINE)
-    if len(hits) != 1:
-        raise ValueError(f"expected the edges of average {k}")
-    used = [float(value) for value in hits[0]]
-    slips = [value - asked for value, asked in zip(used, (first, end))]
-    if not used[0] < used[1] or not all(abs(slip) <= EDGE_SLIP_S for slip in slips):
-        raise ValueError(f"average {k} was taken over another window")
-    return (slips[1] - slips[0]) / (used[1] - used[0])
+def node_change(a, b, vdd):
+    """Change of the node average from window a to window b, and the averages' largest error in it (V)."""
+    return b["node"] - a["node"], vdd * steady.slip_between(
+        [w["slip"] for w in (a, b)], [AVERAGED / w["hz"] for w in (a, b)])
 
 
 def measured_runs(log):
@@ -480,9 +466,13 @@ def late_window(run, late_us):
 
 def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.LATE_US, *,
             max_hz_per_v=None):
-    """One validation point: the estimate against the runs that did not use it."""
-    result, raw = raw_interval(bisection, vdd)
-    out = dict(id=name, status=result["status"], bisection_runs=len(bisection),
+    """One validation point: the estimate against the runs that did not use it.
+
+    A release is reported whatever became of its bisection (None if that unit is
+    missing); only the comparisons with an interval need one.
+    """
+    result, raw = raw_interval(bisection, vdd) if bisection else (dict(status="no_bisection"), None)
+    out = dict(id=name, status=result["status"], bisection_runs=len(bisection or ()),
                deck_agreement=list(agreement))
     if raw is not None:
         widened = (result["f_low"], result["f_high"])
@@ -495,8 +485,6 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         # start supplies an edge for an interval or a code comparison.
         out.update(swing=result["swing"], start_readings=[
             dict(x=r["x"], node=r["late"], hz=WINDOW / r["period"]) for r in bisection])
-    else:
-        return out
     if release:
         end = tail(release, vdd)
         first = late_window(release, late_us)
@@ -510,6 +498,8 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             hz=end["hz"], tail_spread_ppm=end["spread_ppm"], node=end["node"],
             node_moved_uv=end["node_moved_uv"], node_range_uv=end["node_range_uv"],
             node_slip_bound_uv=end["node_slip_bound_uv"],
+            # Not in that bound: what one unseen time step at a window's start can do.
+            node_unseen_start_uv=vdd * steady.SAMPLE_STEP_S * max(readings) / AVERAGED * 1e6,
             node_drift_uv=end["node_drift_uv"],
             node_drift_uncertainty_uv=end["node_drift_uncertainty_uv"],
             settled=end["settled"], swing=swings(release, vdd),
@@ -530,6 +520,8 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
     if holds and raw is not None:
         below, above = holds
         b, a = tail(below, vdd), tail(above, vdd)
+        rise, rise_error = node_change(late_window(below, late_us), below["windows"][-1], vdd)
+        fall, fall_error = node_change(late_window(above, late_us), above["windows"][-1], vdd)
         # The copy of each edge run must reproduce the bisection's own window.
         repeat = max(abs(repeat_ppm(run, edge, late_us)) for run, edge in zip(holds, edge_runs(bisection)))
         held_below, held_above = held_windows(below, late_us), held_windows(above, late_us)
@@ -539,8 +531,8 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             below_x=below["x"], above_x=above["x"], below_hz=b["hz"], above_hz=a["hz"],
             below_spread_ppm=b["spread_ppm"], above_spread_ppm=a["spread_ppm"],
             below_node=b["node"], above_node=a["node"],
-            below_node_rise_uv=(b["node"] - late_window(below, late_us)["node"]) * 1e6,
-            above_node_fall_uv=(late_window(above, late_us)["node"] - a["node"]) * 1e6,
+            below_node_rise_uv=rise * 1e6, below_node_error_uv=rise_error * 1e6,
+            above_node_fall_uv=-fall * 1e6, above_node_error_uv=fall_error * 1e6,
             repeat_of_edge_window_ppm=repeat,
             # Under the one-slow-state model the two runs close on the steady
             # state from either side and never cross. These three compare the
@@ -561,14 +553,14 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         # A run from the upper edge whose node keeps rising started below the
         # equilibrium: the steady state is then at least as high as that run's end,
         # and unbounded above. Likewise for a run from the lower edge that falls.
-        above_rose = hold["above_node_fall_uv"] < -WRONG_WAY_UV
-        below_fell = hold["below_node_rise_uv"] < -WRONG_WAY_UV
-        hold["edges_bracket"] = not above_rose and not below_fell
+        # A move the averages could have made up shows neither (None).
+        moves = steady.direction(rise, rise_error), -steady.direction(fall, fall_error)
+        hold["edges_bracket"] = False if -1 in moves else None if 0 in moves else True
         # Consistent: both edges moved towards each other, and every window of
         # both runs stayed inside the widened interval, at either end of it.
-        hold["consistent"] = (hold["edges_bracket"]
-                              and hold["windows"]["below_outside_widened_ppm"] == 0
-                              and hold["windows"]["above_outside_widened_ppm"] == 0)
+        inside = (hold["windows"]["below_outside_widened_ppm"] == 0
+                  and hold["windows"]["above_outside_widened_ppm"] == 0)
+        hold["consistent"] = hold["edges_bracket"] if inside else False
     return out
 
 
@@ -747,15 +739,15 @@ def report(work, out):
                                  steady.cycle_swings(run, i, vdd)))
 
     points, repeats = {}, []
-    for name in sorted(bisections):
+    for name in sorted(set(bisections) | set(releases)):
         _, _, vdd, _ = h.parse_id(name)
-        copies = bisections[name]
+        copies = bisections.get(name, [])
         # A hold unit and a plain unit of one point run the same bisection text.
         if len(copies) > 1:
             evidence = {c["evidence"] for c in copies}
             repeats.append(dict(id=name, units=[c["unit"] for c in copies],
                                 identical_runs=len(evidence) == 1))
-        runs = json.loads(copies[0]["evidence"])
+        runs = json.loads(copies[0]["evidence"]) if copies else None
         points[name] = compare(name, vdd, runs, releases.get(name), holds.get(name),
                                [p for c in copies for p in agreements[c["unit"]]], late_us)
     validated = {name: p for name, p in points.items() if "release" in p or "hold" in p}
@@ -791,10 +783,11 @@ def report(work, out):
             worst_window_crossed_ppm=max((p["hold"]["windows"]["crossed_ppm"] for p in held), default=None),
             worst_window_outside_raw_ppm=max((abs(p["hold"]["windows"][f"{side}_outside_raw_ppm"])
                                               for p in held for side in ("below", "above")), default=None),
-            edges_do_not_bracket=sorted(p["id"] for p in held if not p["hold"]["edges_bracket"]),
+            edges_do_not_bracket=sorted(p["id"] for p in held if p["hold"]["edges_bracket"] is False),
+            direction_unresolved=sorted(p["id"] for p in held if p["hold"]["edges_bracket"] is None),
             worst_repeat_of_edge_window_ppm=max((p["hold"]["repeat_of_edge_window_ppm"] for p in held),
                                                 default=None),
-            inconsistent=sorted(p["id"] for p in held if not p["hold"]["consistent"])),
+            inconsistent=sorted(p["id"] for p in held if p["hold"]["consistent"] is False)),
         deck_agreement=dict(units_checked=len(agreements),
                             disagreeing={unit: p for unit, p in sorted(agreements.items()) if p},
                             worst_print_rounding_ppm=max(rounding.values(), default=None)),

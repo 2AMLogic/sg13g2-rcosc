@@ -29,8 +29,8 @@
     ],
     "distance_khz": {
      "29": [
-      1.4973,
-      6.3085
+      0.0,
+      11.0399
      ]
     }
    },
@@ -43,8 +43,8 @@
      "invalid": [],
      "not_run": [],
      "calibration": [
-      -0.0003942839228132655,
-      -9.35818825475998e-05
+      -0.0006899926283521207,
+      0.00032887524665636825
      ],
      "min": {
       "id": "ss-wcs-wcs-029-1.08-+125",
@@ -58,11 +58,11 @@
       "id": "ss-wcs-wcs-029-1.32-+025",
       "vdd": 1.32,
       "temp": 25,
-      "status": "converged",
-      "error_low": 0.004788093115387859,
-      "error_high": 0.005077950071112225
+      "status": "too_wide",
+      "error_low": 0.002423701911933529,
+      "error_high": 0.005682746059927801
      },
-     "too_wide": 9,
+     "too_wide": 21,
      "0.025": {
       "outside": [],
       "straddling": [],
@@ -75,7 +75,9 @@
        "ss-wcs-wcs-029-1.08-+105",
        "ss-wcs-wcs-029-1.08-+125"
       ],
-      "straddling": [],
+      "straddling": [
+       "ss-wcs-wcs-029-1.08--015"
+      ],
       "all_24_inside": false
      }
     }
@@ -92,20 +94,26 @@
     "not_run": [],
     "target_bracketed": true,
     "nearest_candidates": [
-     46
+     46,
+     47
     ],
-    "held_code": 46,
+    "held_code": null,
     "grid_codes": [
-     46
+     46,
+     47
     ],
     "distance_khz": {
      "46": [
-      0.4737,
-      5.262
+      0.0,
+      34.7727
+     ],
+     "47": [
+      11.9962,
+      53.4073
      ]
     }
    },
-   "conditional": false,
+   "conditional": true,
    "held": [
     {
      "code": 46,
@@ -114,8 +122,8 @@
      "invalid": [],
      "not_run": [],
      "calibration": [
-      2.960383665717714e-05,
-      0.00032887524665636825
+      -0.00043265601207920223,
+      0.002173296115002721
      ],
      "min": {
       "id": "ss-wcs-typ-046-1.08-+125",
@@ -130,10 +138,10 @@
       "vdd": 1.32,
       "temp": 25,
       "status": "too_wide",
-      "error_low": 0.0051153424891074994,
-      "error_high": 0.005441710720716975
+      "error_low": 0.004913311528553788,
+      "error_high": 0.005788741119773455
      },
-     "too_wide": 10,
+     "too_wide": 19,
      "0.025": {
       "outside": [],
       "straddling": [],
@@ -146,6 +154,70 @@
        "ss-wcs-typ-046-1.08-+105",
        "ss-wcs-typ-046-1.08-+125"
       ],
+      "straddling": [
+       "ss-wcs-typ-046-1.08-+055"
+      ],
+      "all_24_inside": false
+     }
+    },
+    {
+     "code": 47,
+     "attempted": 24,
+     "bounded": 1,
+     "invalid": [],
+     "not_run": [
+      "ss-wcs-typ-047-1.08--040",
+      "ss-wcs-typ-047-1.08--015",
+      "ss-wcs-typ-047-1.08-+000",
+      "ss-wcs-typ-047-1.08-+025",
+      "ss-wcs-typ-047-1.08-+055",
+      "ss-wcs-typ-047-1.08-+085",
+      "ss-wcs-typ-047-1.08-+105",
+      "ss-wcs-typ-047-1.08-+125",
+      "ss-wcs-typ-047-1.20--040",
+      "ss-wcs-typ-047-1.20--015",
+      "ss-wcs-typ-047-1.20-+000",
+      "ss-wcs-typ-047-1.20-+055",
+      "ss-wcs-typ-047-1.20-+085",
+      "ss-wcs-typ-047-1.20-+105",
+      "ss-wcs-typ-047-1.20-+125",
+      "ss-wcs-typ-047-1.32--040",
+      "ss-wcs-typ-047-1.32--015",
+      "ss-wcs-typ-047-1.32-+000",
+      "ss-wcs-typ-047-1.32-+025",
+      "ss-wcs-typ-047-1.32-+055",
+      "ss-wcs-typ-047-1.32-+085",
+      "ss-wcs-typ-047-1.32-+105",
+      "ss-wcs-typ-047-1.32-+125"
+     ],
+     "calibration": [
+      -0.003337955649685309,
+      -0.0007497624020533777
+     ],
+     "min": {
+      "id": "ss-wcs-typ-047-1.20-+025",
+      "vdd": 1.2,
+      "temp": 25,
+      "status": "too_wide",
+      "error_low": -0.003337955649685309,
+      "error_high": -0.0007497624020533777
+     },
+     "max": {
+      "id": "ss-wcs-typ-047-1.20-+025",
+      "vdd": 1.2,
+      "temp": 25,
+      "status": "too_wide",
+      "error_low": -0.003337955649685309,
+      "error_high": -0.0007497624020533777
+     },
+     "too_wide": 1,
+     "0.025": {
+      "outside": [],
+      "straddling": [],
+      "all_24_inside": false
+     },
+     "0.012": {
+      "outside": [],
       "straddling": [],
       "all_24_inside": false
      }
@@ -173,12 +245,12 @@
     ],
     "distance_khz": {
      "83": [
-      17.6596,
-      21.7875
+      10.8244,
+      22.75
      ],
      "84": [
-      20.5667,
-      24.7194
+      19.6347,
+      31.4675
      ]
     }
    },
@@ -191,8 +263,8 @@
      "invalid": [],
      "not_run": [],
      "calibration": [
-      0.0011037271214908717,
-      0.0013617157618599496
+      0.0006765249833871056,
+      0.0014218768774783008
      ],
      "min": {
       "id": "tt-typ-typ-083-1.08-+125",
@@ -206,11 +278,11 @@
       "id": "tt-typ-typ-083-1.32-+000",
       "vdd": 1.32,
       "temp": 0,
-      "status": "converged",
-      "error_low": 0.004377111411829393,
-      "error_high": 0.004660354280148438
+      "status": "too_wide",
+      "error_low": 0.004217331150080383,
+      "error_high": 0.0047459452508398225
      },
-     "too_wide": 0,
+     "too_wide": 13,
      "0.025": {
       "outside": [],
       "straddling": [],
@@ -229,8 +301,8 @@
      "invalid": [],
      "not_run": [],
      "calibration": [
-      -0.0015449641279140502,
-      -0.001285416869718281
+      -0.0019667214442107284,
+      -0.0012271693373845372
      ],
      "min": {
       "id": "tt-typ-typ-084-1.08-+125",
@@ -244,11 +316,11 @@
       "id": "tt-typ-typ-084-1.32-+000",
       "vdd": 1.32,
       "temp": 0,
-      "status": "converged",
-      "error_low": 0.00172233326868243,
-      "error_high": 0.002005413494300834
+      "status": "too_wide",
+      "error_low": 0.001563396488888813,
+      "error_high": 0.002090552673831292
      },
-     "too_wide": 0,
+     "too_wide": 13,
      "0.025": {
       "outside": [],
       "straddling": [],
@@ -303,7 +375,7 @@
       "error_low": 0.017024247469187292,
       "error_high": 0.017227672661200177
      },
-     "too_wide": 0,
+     "too_wide": 11,
      "0.025": {
       "outside": [],
       "straddling": [],
@@ -343,7 +415,7 @@
       "error_low": 0.014916707605734603,
       "error_high": 0.015119711247619794
      },
-     "too_wide": 0,
+     "too_wide": 11,
      "0.025": {
       "outside": [],
       "straddling": [],

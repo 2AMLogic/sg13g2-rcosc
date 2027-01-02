@@ -16,7 +16,7 @@ def collect(directory):
     rows = []
     for entry in json.loads((directory / "request.json").read_text())["decks"]:
         digest = h.collector.sha((directory / entry["deck"]).read_bytes())
-        rows.append(h.unit_row(directory / "out" / entry["id"], entry["id"], digest))
+        rows.append(h.unit_row(directory / "out" / entry["id"], entry["id"], digest, recorded=True))
     h.write_rows(directory / "rows.csv", rows)
 
 
