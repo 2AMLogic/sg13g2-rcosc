@@ -50,7 +50,7 @@ def fine_deck(core_text, corner, code, vdd, temp, target, name="tight"):
     return level(text.replace(kicked, f"let x = {target:.5f} - offset\n"), name)
 
 
-def near_deck(core_text, corner, code, vdd, temp, target, side, stop):
+def near_deck(core_text, corner, code, vdd, temp, target, side, stop, *, recorded=False):
     """A short run to learn the offset, then a long one whose plate starts `side` from `target`."""
     text = b.deck(core_text, corner, [code], vdd, temp, target)
     half, head = f"{vdd / 2:g}", text.partition(f"let x = x + {b.KICK:g}\n")[0]
@@ -59,6 +59,8 @@ alterparam x0 = $&x
 reset
 tran 0.1n {stop:g}u 0 0.1n
 """
+    if not recorded:  # original checks-revised decks only measured the setup step
+        text += b.crossing_step(half, "long_coarse") + "\n"
     for k, start in enumerate(b.release_windows(stop)):
         text += f"""meas tran a{k} WHEN v(out)={half} RISE=1 TD={start:g}u
 meas tran b{k} WHEN v(out)={half} RISE={b.CYCLES + 1} TD={start:g}u
@@ -92,10 +94,10 @@ tran {step:g}n {stop:g}u 0 {step:g}n uic
 
 # ---- results ----
 
-def fine_row(name, runs, curve, *, slope_share=b.SLOPE_SHARE):
-    """Correct the second start. Use the full share unless independently qualified."""
+def fine_row(name, runs, curve, *, slope_share=b.SLOPE_SHARE, start=1):
+    """Correct the targeted start. Use the full share unless independently qualified."""
     row = b.results(name, runs, curve)[0]  # also checks cycles, swing and slope
-    near = b.corrected(runs[1], row["plate_eq"], *b.slope_range(*runs),
+    near = b.corrected(runs[start], row["plate_eq"], *b.slope_range(*runs),
                        solver=SOLVER, plate_v=PLATE_V, slope_share=slope_share)
     return dict(id=row["id"], slope_share=slope_share, **near)
 
@@ -109,7 +111,7 @@ def near_row(below, above):
     ends = [run["windows"][-1] for run in (below, above)]
     if ends[0]["plate"] > ends[1]["plate"] + 2e-5:
         raise ValueError("the run from below ended above the other")
-    u = max(b.crossing_hz(dict(f=e["f"], coarse=run["coarse"])) + SOLVER * e["f"]
+    u = max(b.crossing_hz(dict(f=e["f"], coarse=run["long_coarse"])) + SOLVER * e["f"]
             for e, run in zip(ends, (below, above)))
     low, high = sorted(e["f"] for e in ends)
     return dict(f_hz=(low + high) / 2, f_low=low - u, f_high=high + u, swing=True)
@@ -146,11 +148,6 @@ def collect_fine(work, out):
         for row in kept:
             stream.write(json.dumps(row, separators=(",", ":")) + "\n")
     print(f"{out}: {len(kept)} units", *missing, sep="\n  missing ")
-
-
-def load_fine(path):
-    with lzma.open(path, "rt") as source:
-        return {row["unit"]: row for row in map(json.loads, source)}
 
 
 def fine_rows(units, core_text, codes, curves, swing, targets=None, *, shares=None):
@@ -192,8 +189,13 @@ def read_check(name, log, stop, curve=None):
     if name.startswith("cell-"):
         return read_cell(log, curve)
     out = dict(windows=b.read_release(log, stop))
-    steps = re.findall(r"^coarse\s+=\s+(\S+)", log, re.M)
-    return dict(out, coarse=float(steps[-1])) if steps else out
+    if name.startswith("near-"):
+        # The setup run's 'coarse' belongs to a different transient.
+        steps = re.findall(r"^long_coarse[ \t]*=[ \t]*(\S+)", log, re.M)
+        if len(steps) != 1 or not 0 < float(steps[0]) <= 50e-12:
+            raise ValueError(f"{name}: expected one valid long_coarse measurement")
+        out["long_coarse"] = float(steps[0])
+    return out
 
 
 # ---- requests ----
@@ -269,13 +271,17 @@ def release_entries(core_text, points):
         yield f"rel-{h.point_id(corner, code, vdd, temp)}", b.release_deck(core_text, corner, code, vdd, temp, stop)
 
 
-def check_entries(core_text, curves, swing, grid):
-    yield from release_entries(core_text, RELEASES)
-    for corner, code, vdd, temp, stop, sides in NEAR:
+def near_entries(core_text, grid, points, *, recorded=False):
+    for corner, code, vdd, temp, stop, sides in points:
         target = near_target(corner, code, vdd, temp, grid)
         for tag, side in zip(("below", "above"), sides):
             yield (f"near-{tag}-{h.point_id(corner, code, vdd, temp)}",
-                   near_deck(core_text, corner, code, vdd, temp, target, side * 1e-3, stop))
+                   near_deck(core_text, corner, code, vdd, temp, target, side * 1e-3, stop, recorded=recorded))
+
+
+def check_entries(core_text, curves, swing, grid, *, recorded=False):
+    yield from release_entries(core_text, RELEASES)
+    yield from near_entries(core_text, grid, NEAR, recorded=recorded)
     ripple = [(t, v * CELL_COUPLING) for t, v in b.nominal_ripple(1.2, swing)]
     for mos, temp, stop, side in CELLS:
         target = b.equilibrium(curves[mos, temp], ripple)
@@ -314,7 +320,7 @@ def main():
     if a.stage == "fine":
         codes, targets = possible_codes(a.codes), None
         if a.after:
-            rows = fine_rows(load_fine(a.after), text, codes, curves, a.swing)
+            rows = fine_rows(b.load_runs(a.after), text, codes, curves, a.swing)
             codes, targets = second_pass(rows["tight"], codes)
         h.write_request(a.work, fine_entries(text, codes, curves, a.swing, targets))
     else:

@@ -15,7 +15,7 @@ def row(f, half=5e3, **kw):
 
 
 def long_run(f, plate, coarse=2e-12):
-    return dict(windows=[dict(t=0, f=f + 99, plate=plate + 0.1), dict(t=1, f=f, plate=plate)], coarse=coarse)
+    return dict(windows=[dict(t=0, f=f + 99, plate=plate + 0.1), dict(t=1, f=f, plate=plate)], long_coarse=coarse)
 
 
 class Fine(unittest.TestCase):
@@ -61,6 +61,31 @@ class Fine(unittest.TestCase):
 
 
 class TwoSided(unittest.TestCase):
+    def test_step_is_measured_again_after_the_long_transient(self):
+        deck = o.near_deck(CORE, CORNER, 84, 1.2, 25, 0.19, -0.01, 40)
+        setup, long = deck.split("tran 0.05n 40u 0 0.05n\n")
+        self.assertIn("print coarse\n", setup)
+        self.assertNotIn("long_coarse", setup)
+        self.assertIn(b.crossing_step("0.6", "long_coarse"), long)
+        self.assertEqual(deck, h.signed(deck))
+
+    def test_setup_step_cannot_bound_the_last_window(self):
+        windows = "".join(f"a{k} = 1e-6\nb{k} = 2.25e-6\np{k} = 2.5e-7\n"
+                          for k in range(len(b.release_windows(40)))) + "BALANCE_DONE\n"
+
+        def read(step):
+            return o.read_check("near-below-test", "coarse = 1e-12\n" + step + windows, 40)
+
+        for step in ("", "long_coarse = 0\n", "long_coarse = nan\n", "long_coarse = 6e-11\n",
+                     "long_coarse = 2e-12\nlong_coarse = 3e-12\n"):
+            with self.subTest(step=step), self.assertRaisesRegex(ValueError, "long_coarse"):
+                read(step)
+        got = o.near_row(read("long_coarse = 2e-12\n"), read("long_coarse = 9e-12\n"))
+        half = b.crossing_hz(dict(f=16e6, coarse=9e-12)) + o.SOLVER * 16e6
+        self.assertAlmostEqual(got["f_low"], 16e6 - half)
+        self.assertAlmostEqual(got["f_high"], 16e6 + half)
+        self.assertNotIn("long_coarse", o.read_check("rel-test", windows, 40))
+
     def test_interval_spans_both_ends_and_their_allowances(self):
         got = o.near_row(long_run(16e6, 0.1776), long_run(16.001e6, 0.1778))
         self.assertLess(got["f_low"], 16e6 - o.SOLVER * 16e6)

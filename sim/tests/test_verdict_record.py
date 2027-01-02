@@ -3,9 +3,13 @@
 import contextlib
 import io
 import json
+import lzma
 import subprocess
 import sys
+import tarfile
+import tempfile
 import unittest
+from pathlib import Path
 
 from tests.test_held_code import HELD, h, load_held_script
 from tests.test_order import b, o
@@ -24,6 +28,21 @@ class Matched(unittest.TestCase):
 
     def test_missing_decks_are_named(self):
         self.assertEqual(replay.matched("x", self.report(), self.UNITS, ["a", "b"]), dict(decks=2, returned=1, missing=["b"], failed={}))
+
+    def test_repeated_id_cannot_hide_a_failed_result_or_another_deck(self):
+        report = self.report()
+        report["units"].insert(0, dict(report["units"][0], status="fail"))
+        with self.assertRaisesRegex(ValueError, "repeats"):
+            replay.matched("x", report, self.UNITS, ["a", "b"])
+        with self.assertRaisesRegex(ValueError, "repeats"):
+            replay.matched("x", dict(self.report(), failed={"a": "fail"}), self.UNITS, ["a", "b"])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "fine.jsonl.xz"
+            with lzma.open(path, "wt") as stream:
+                for digest in ("other", "d"):
+                    stream.write(json.dumps(dict(unit="a", deck_sha256=digest, runs=[])) + "\n")
+            with self.assertRaisesRegex(ValueError, "twice"):
+                replay.fine_results(path, "", {}, {}, 0.25, self.report())
 
     def test_a_unit_needs_its_own_successful_result(self):
         for change in (dict(status="fail"), dict(exit_code=1), dict(timed_out=True), dict(diagnostics=["x"]), dict(id="b"),
@@ -54,13 +73,22 @@ class CorrectionChecks(unittest.TestCase):
 
     def test_no_reduction_without_converging_runs_from_both_sides(self):
         pair = self.pairs[replay.NEAR_IDS[0]]
-        for change in ({"last_mv": 1.1}, {"first_mv": -2}):
+        for change in ({"last_mv": 1.1}, {"first_mv": -2}, {"first_mv": 0.25, "last_mv": 0.5}):
             with self.subTest(change), self.assertRaisesRegex(ValueError, "two-sided"):
                 pair["above"] = dict(last_hz=16e6, last_mv=0, first_mv=2) | change
                 replay.check_corrections(self.pairs, self.rows, self.rows)
         del pair["above"]
         with self.assertRaisesRegex(ValueError, "two-sided"):
             replay.check_corrections(self.pairs, self.rows, self.rows)
+
+    def test_original_fleet_transcript_has_windows_but_no_long_step(self):
+        name = "near-below-ff-typ-bcs-113-1.20-+025"
+        with tarfile.open(RECORD / "checks-revised.tar.xz") as archive:
+            log = archive.extractfile(f"out/{name}/stdout.bin").read().decode()
+        self.assertEqual(len(b.read_release(log, 40)), 11)
+        self.assertIn("coarse =", log)
+        with self.assertRaisesRegex(ValueError, "long_coarse"):
+            o.read_check(name, log, 40)
 
 
 class Record(unittest.TestCase):
@@ -76,7 +104,7 @@ class Record(unittest.TestCase):
     def test_published_tables_match_the_replayed_intervals(self):
         tables = load_held_script(RECORD / "tables.py")
         record = (RECORD / "record.md").read_text()
-        for render in (tables.corner_table, tables.order_table, tables.terms_table):
+        for render in (tables.corner_table, tables.order_table, tables.timing_table, tables.terms_table):
             with self.subTest(table=render.__name__), contextlib.redirect_stdout(io.StringIO()) as output:
                 render(self.summary)
                 self.assertIn(output.getvalue().strip(), record)
@@ -94,28 +122,49 @@ class Record(unittest.TestCase):
         self.assertLess(grid["highest_edge"]["error_high"], 0.025)
 
     def test_one_interior_code_at_every_corner(self):
-        self.assertEqual(len(self.new["codes"]), 45)
-        for corner, row in self.new["codes"].items():
-            self.assertEqual(len(row["codes"]), 1, corner)
-            self.assertTrue(1 <= row["codes"][0] <= 254)
-            self.assertLessEqual(set(row["codes"]), set(row["before"]))
-            if "lead_ppm" in row:
-                self.assertGreater(row["lead_ppm"], row["half_sum_ppm"], corner)
+        for core in (self.new, self.old):
+            self.assertEqual(len(core["codes"]), 45)
+            self.assertEqual(len(core["grid"]["held"]), 45)
+            for corner, row in core["codes"].items():
+                self.assertEqual(row["codes"], [core["nearest"][corner]], corner)
+                code = core["nearest"][corner]
+                self.assertTrue(1 <= code <= 254)
+                self.assertIn(code, row["before"])
+                self.assertIn(f"{corner}-{code:03}", core["grid"]["held"])
+                if "lead_ppm" in row:
+                    self.assertGreater(row["lead_ppm"], row["half_sum_ppm"], corner)
 
     def test_baseline_fails_the_target_at_every_corner(self):
         grid = self.old["grid"]
-        self.assertEqual((grid["points"], grid["missing"]), (1272, 0))
-        self.assertEqual(grid["min"]["id"], "ff-wcs-bcs-113-1.08--040")
-        self.assertEqual(grid["bounds"]["0.025"]["verdict"], "FAIL")
-        self.assertEqual(len(grid["bounds"]["0.025"]["corners_failed"]), 45)
-        open_corners = {c for c, row in self.old["codes"].items() if len(row["codes"]) > 1}
-        self.assertEqual(open_corners, {"tt-typ-bcs", "tt-bcs-bcs", "ff-typ-bcs", "ff-bcs-typ",
-                                        "ff-wcs-bcs", "fs-typ-wcs", "fs-wcs-bcs", "sf-typ-typ"})
-        self.assertEqual({c for c, code in self.old["nearest"].items() if code is None}, open_corners)
+        self.assertEqual((grid["points"], grid["missing"], grid["swing_not_verified"], grid["pass_blocked_by"]), (1080, 0, 0, []))
+        self.assertEqual((grid["min"]["id"], grid["max"]["id"]), ("ff-wcs-typ-086-1.08--040", "ff-wcs-bcs-112-1.32-+125"))
+        for grade in grid["bounds"].values():
+            self.assertEqual(grade["verdict"], "FAIL")
+            self.assertEqual(len(grade["corners_failed"]), 45)
+        repeats = {c for c, row in self.old["codes"].items() if "retarget" in row.get("fine", {})}
+        self.assertEqual(repeats, {"tt-typ-bcs", "tt-bcs-bcs", "ff-typ-bcs", "ff-bcs-typ",
+                                   "ff-wcs-bcs", "fs-typ-wcs", "fs-wcs-bcs", "sf-typ-typ"})
+        self.assertEqual(self.old["solver"]["retarget"]["points"], 16)
+
+    def test_long_run_steps_set_the_two_sided_intervals(self):
+        for core, corner, codes in ((self.new, "ff-typ-bcs", [112, 113]), (self.old, "tt-bcs-bcs", [160, 161])):
+            distances = {}
+            for code in codes:
+                point = f"{corner}-{code:03}-1.20-+025"
+                pair = core["checks"]["timing"][point]
+                row = core["two_sided"][point]
+                allowance = max(b.crossing_hz(dict(f=r["last_hz"], coarse=r["long_step_ps"] * 1e-12))
+                                + o.SOLVER * r["last_hz"] for r in pair.values())
+                low, high = sorted(r["last_hz"] for r in pair.values())
+                self.assertAlmostEqual(row["f_low"], low - allowance)
+                self.assertAlmostEqual(row["f_high"], high + allowance)
+                distances[code] = h.target_distance((row["f_low"], row["f_high"]))
+            self.assertLess(distances[codes[0]][1], distances[codes[1]][0])
+            self.assertEqual(core["nearest"][corner], codes[0])
 
     def test_only_the_validated_mos_corners_use_the_measured_share(self):
-        self.assertEqual(set(self.new["two_sided"]), {"ff-typ-bcs-112-1.20-+025", "ff-typ-bcs-113-1.20-+025",
-                                                     "fs-bcs-bcs-155-1.20-+025"})
+        self.assertEqual(set(self.new["two_sided"]), {"ff-typ-bcs-112-1.20-+025", "ff-typ-bcs-113-1.20-+025"})
+        self.assertEqual(set(self.new["checks"]["correction_ratios"]), set(replay.NEAR_IDS))
         for core in (self.new, self.old):
             for corner, row in core["codes"].items():
                 if len(row["before"]) == 1:

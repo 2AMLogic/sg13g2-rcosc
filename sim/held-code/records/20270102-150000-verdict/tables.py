@@ -17,23 +17,19 @@ def where(p):
     return f"{p['vdd']:.2f} V, {p['temp']} °C"
 
 
-def extent(held, corner, codes):
-    """Lowest and highest error of a corner over its possible codes."""
-    rows = [held[f"{corner}-{code:03}"] for code in codes]
-    return min((r["min"] for r in rows), key=lambda p: p["error"]), max((r["max"] for r in rows), key=lambda p: p["error"])
-
-
 def corner_table(s):
     new, old = s["revised"], s["baseline"]
     print("| Corner | Code | Trim error | Lowest | Highest | ±2.5 % | ±1.2 % | Baseline code | Baseline lowest | Baseline highest |")
     print("|---|---:|---:|---|---|---|---|---:|---|---|")
     for corner, row in new["codes"].items():
-        code = row["codes"][0]
+        code, = row["codes"]
+        baseline, = old["codes"][corner]["codes"]
         held = new["grid"]["held"][f"{corner}-{code:03}"]
-        low, high = extent(old["grid"]["held"], corner, old["codes"][corner]["codes"])
+        previous = old["grid"]["held"][f"{corner}-{baseline:03}"]
+        low, high = previous["min"], previous["max"]
         print(f"| {corner.replace('-', '/')} | {code} | {pct(row['nearest_hz'] / 16e6 - 1)} | "
               f"{pct(held['min']['error'])} ({where(held['min'])}) | {pct(held['max']['error'])} ({where(held['max'])}) | "
-              f"{held['verdicts']['0.025']} | {held['verdicts']['0.012']} | {', '.join(map(str, old['codes'][corner]['codes']))} | "
+              f"{held['verdicts']['0.025']} | {held['verdicts']['0.012']} | {baseline} | "
               f"{pct(low['error'])} ({where(low)}) | {pct(high['error'])} ({where(high)}) |")
 
 
@@ -50,6 +46,21 @@ def order_table(s):
                 print(f"| {corner.replace('-', '/')} | {', '.join(map(str, row['before']))} | {offsets} | {corrections} | "
                       f"{row['fine']['first']['slope_share']:.0%} | {row['lead_ppm']:.1f} | "
                       f"{row['half_sum_ppm']:.1f} | {', '.join(map(str, row['codes']))} |")
+
+
+def timing_table(s):
+    print("| Core | Corner, code | Below (mV) | Above (mV) | Long steps (ps) | Last windows (Hz) | Distance (ppm) |")
+    print("|---|---|---:|---:|---:|---:|---:|")
+    for core in ("revised", "baseline"):
+        for point, pair in s[core]["checks"]["timing"].items():
+            corner, code, _, _ = point.rsplit("-", 3)
+            runs = [pair["below"], pair["above"]]
+            plates = " | ".join(f"{r['first_mv']:+.3f} to {r['last_mv']:+.3f}" for r in runs)
+            steps = ", ".join(f"{r['long_step_ps']:.4f}" for r in runs)
+            ends = ", ".join(f"{r['last_hz']:,.1f}" for r in runs)
+            row = s[core]["two_sided"][point]
+            low, high = sorted(abs(row[k] - 16e6) / 16 for k in ("f_low", "f_high"))
+            print(f"| {core} | {corner.replace('-', '/')} {int(code)} | {plates} | {steps} | {ends} | {low:.2f} to {high:.2f} |")
 
 
 def terms_table(s):
@@ -74,6 +85,7 @@ if __name__ == "__main__":
     s = json.loads((HERE / "summary.json").read_text())
     corner_table(s)
     order_table(s)
+    timing_table(s)
     terms_table(s)
     for point, r in s["revised"]["checks"]["releases"].items():
         print(point, {k: round(v, 5) if isinstance(v, float) else v for k, v in r.items()})

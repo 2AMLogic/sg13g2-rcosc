@@ -427,17 +427,16 @@ no mismatch, error against 16 MHz including the calibration residual.
   125 °C, or −2.27 % to +1.62 % with uncertainty. Nothing blocks the verdict: one
   proven interior code at each corner and no missing point.
 - **It misses the ±1.2 % stretch** at 28 of 45 corners.
-- **The baseline fails at every corner** on the same bank. Eight corners retain
-  two possible codes each, so the comparison covers 53 candidates and 1,272
-  points. Both extremes occur at ff/wcs/bcs, with −7.71 % for code 113 at
-  1.08 V and −40 °C and +33.88 % for code 112 at 1.32 V and 125 °C. They are
-  alternatives at one corner. Each code fails both bounds.
+- **The baseline fails both bounds at every corner** on the same bank. With
+  one code held per corner, the 1,080 points span −7.53 % at ff/wcs/typ
+  code 86, 1.08 V and −40 °C to +33.88 % at ff/wcs/bcs code 112, 1.32 V
+  and 125 °C. Code 113 at ff/wcs/bcs is excluded by calibration.
 - **Supply and temperature effects shrink**, including their interaction.
   The table gives each term's frequency error from lowest to highest.
 
   | Term | Before (`dcbc37c`) | Now |
   |---|---|---|
-  | Calibration residual | −0.14 to +0.14 % | −0.13 to +0.15 % |
+  | Calibration residual | −0.11 to +0.14 % | −0.13 to +0.15 % |
   | Supply alone, at 25 °C | −6.05 to +6.38 % | −1.02 to +0.55 % |
   | Temperature alone, at 1.20 V | −4.29 to +22.73 % | −2.10 to +0.33 % |
   | Interaction of the two | −4.78 to +4.68 % | −0.85 to +2.23 % |
@@ -454,6 +453,11 @@ no mismatch, error against 16 MHz including the calibration residual.
 - **Measurement.** The steady state is checked against seven runs from the physical
   release and against runs started on both sides of equilibrium. At −40 °C only the
   two-sided runs apply.
+- **Selection.** Each two-sided interval uses the maximum rising-edge step
+  measured in the long transient itself. Local repeats with that measurement
+  resolve ff/typ/bcs on the present core and tt/bcs/bcs on the baseline.
+  Targeting the initial plate voltage independently for each code resolves the
+  other seven baseline pairs. Both grids use fleet results throughout.
 - **Calibration uncertainty.** Retargeting the plate still leaves corrections
   up to 450 ppm on the revised core's first fine pass. The interval charges
   20 % of the correction at the upper slope in addition to the slope spread,

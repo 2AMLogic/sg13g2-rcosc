@@ -12,9 +12,9 @@ code per corner, all 1,080 points of the present core lie between −2.16 %
 125 °C, or −2.27 % to +1.62 % with uncertainty. Schematic, code held from
 1.20 V / 25 °C, 1.08 to 1.32 V, −40 to 125 °C, 45 joint corners, no mismatch,
 error against 16 MHz. The [latest record](records/20270102-150000-verdict/record.md)
-also covers the baseline core. Eight baseline corners retain two possible
-codes. Across all 53 candidates the error ranges from −7.71 % to +33.88 %,
-and every candidate fails both bounds. The formal C5 grade is the extracted
+also covers the baseline core. Its 1,080 points span −7.53 % (ff/wcs/typ
+code 86, 1.08 V, −40 °C) to +33.88 % (ff/wcs/bcs code 112, 1.32 V, 125 °C).
+It fails both bounds at all 45 corners. The formal C5 grade is the extracted
 one, issue #50.
 
 The [record before it](records/20270102-093500-campaign/record.md) holds the
@@ -135,6 +135,15 @@ tolerances before accepting that allowance. The grid and baseline retain 20 %.
 `checks` generates the two-sided runs of the oscillator and single trim units,
 and the physical releases that check the plate allowance.
 
+The short setup and long transient each measure the largest time step across
+a rising half-supply crossing. A two-sided interval uses only `long_coarse`
+from the run that produced the final 20 cycles. The collector rejects a
+setup-only log. The original fleet windows still check the correction share.
+The [verdict record](records/20270102-150000-verdict/record.md#replay) gives
+the command to regenerate its two eight-deck second passes, the local baseline
+repeats and the two-sided timing measurements. Running `fine --after` with the
+default 20 % on both cores generates a larger set.
+
 ```sh
 O=sim/held-code/order.py
 python3 $O fine design/rcosc_core.spice codes.json $W/leak $W/fine --swing 0.25; simulate $W/fine 34
@@ -145,8 +154,9 @@ python3 $O checks design/rcosc_core.spice grid.jsonl.xz $W/leak $W/checks --swin
 The fleet stops a job after one hour, so a release is limited to about 250 µs.
 `checks/nominal` takes 90 minutes and runs locally as one deck, as do the two in
 `checks/cold-ss`. Four additional local runs at ff/bcs/typ and fs/bcs/typ
-check the selected codes with the full 20 % allowance. Only fleet measurements
-enter selection and grading in the record's `replay.py`.
+check the selected codes with the full 20 % allowance. Local measurements also
+refine calibration at ff/typ/bcs and the eight open baseline pairs. Both
+1,080-point grades use the original fleet grids.
 
 **Range.** The method is checked against runs that settle at 25 °C and, for
 ff, fs, sf and ss, at one or more temperatures from 85 to 125 °C. At −40 °C it is

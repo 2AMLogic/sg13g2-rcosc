@@ -140,6 +140,16 @@ def bank():
     return "\n".join(cards)
 
 
+def crossing_step(half, name):
+    """Print the largest time step across a rising edge in the current transient."""
+    return f"""let last = length(time)-1
+let prev = last-1
+let above = v(out) >= {half}
+let edge = above[1,last] gt above[0,prev]
+let {name} = vecmax(edge * (time[1,last]-time[0,prev]))
+print {name}"""
+
+
 def one_run(vdd, label, dump):
     half = f"{vdd / 2:g}"
     meas = [f"meas tran r{i} WHEN v(out)={half} RISE={i + 1} TD={START_US}u" for i in range(CYCLES + 1)]
@@ -164,12 +174,7 @@ setplot $tranplot
     return f"""reset
 tran 0.1n $&const.stop 0 0.1n
 echo RUN {label} $&const.x
-let last = length(time)-1
-let prev = last-1
-let above = v(out) >= {half}
-let edge = above[1,last] gt above[0,prev]
-let coarse = vecmax(edge * (time[1,last]-time[0,prev]))
-print coarse
+{crossing_step(half, "coarse")}
 {chr(10).join(meas)}
 let const.seen = plate / (r{CYCLES} - r0)
 let const.stop = {START_US}u + {CYCLES + 2.5} * (r{CYCLES} - r0) / {CYCLES}

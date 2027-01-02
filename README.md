@@ -103,8 +103,8 @@ from 25 °C and 1.20 V at each of 45 corners gives −2.16 % to +1.50 % of 16 MH
 over 1,080 points at 1.08 to 1.32 V and −40 to 125 °C. It misses the ± 1.2 %
 stretch at 28 corners. The fine calibration includes uncertainty in the plate
 correction, using 7 % at ff and fs on the revised core and 20 % elsewhere.
-The baseline fails at all 45 corners, including both choices at eight corners
-where selection remains open (−7.71 % to +33.88 % across all candidates). See the
+The baseline fails at all 45 corners. With one code held per corner its
+1,080 points span −7.53 % to +33.88 %. See the
 [held-code record](sim/held-code/records/20270102-150000-verdict/record.md). The
 extracted grade is [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50).
 
