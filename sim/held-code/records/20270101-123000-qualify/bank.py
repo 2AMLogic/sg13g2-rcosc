@@ -8,8 +8,8 @@
 A subset, not the C5 campaign: the calibration is a window of codes, not all
 256, and the corners are the ones named in WINDOWS and KNOWN. A code is held
 only when the window brackets 16 MHz and the winner is not at its edge. Where
-the intervals leave two codes able to win, the grid runs at both and the report
-gives each result as conditional on that code.
+the intervals leave two codes able to win, the report grades each separately
+and lists missing points even if only one code's grid was requested.
 
 QUALIFY is the finished request of `qualify.py decks`: it holds the fs/bcs/bcs
 points that were units of the qualification.
@@ -94,11 +94,11 @@ def selection(rows):
                 else:
                     invalid.append({"id": row["id"], "reason": status})
         missing = sorted(set(wanted.values()) - set(intervals) - {h.parse_id(i["id"])[1] for i in invalid})
-        candidates = h.nearest_candidates(intervals) if intervals else []
+        candidates = h.nearest_candidates(intervals) if not invalid and not missing else []
         bracketed = bool(intervals) and (min(high for _, high in intervals.values()) < h.F_TARGET
                                          < max(low for low, _ in intervals.values()))
         interior = bool(candidates) and codes[0] < candidates[0] and candidates[-1] < codes[-1]
-        usable = bracketed and interior and not invalid and not missing
+        usable = bracketed and interior
         table[name] = dict(
             window=[codes[0], codes[-1]], bounded=len(intervals), invalid=invalid, not_run=missing,
             target_bracketed=bracketed, nearest_candidates=candidates,
@@ -136,7 +136,8 @@ def grade(name, code, rows):
     """All 24 points of one corner at one code against both bounds."""
     table = {row["id"]: row for row in rows}
     points, invalid, not_run = [], [], []
-    for point in grid_ids(name, code):
+    expected = grid_ids(name, code)
+    for point in expected:
         if point not in table:
             not_run.append(point)
             continue
@@ -148,7 +149,7 @@ def grade(name, code, rows):
                                error_high=interval[1] / h.F_TARGET - 1))
         else:
             invalid.append({"id": point, "reason": status})
-    result = dict(code=code, attempted=24, bounded=len(points), invalid=invalid, not_run=not_run)
+    result = dict(code=code, expected=len(expected), bounded=len(points), invalid=invalid, not_run=not_run)
     centre = [p for p in points if (p["vdd"], p["temp"]) == CAL]
     if centre:
         result["calibration"] = [centre[0]["error_low"], centre[0]["error_high"]]
@@ -161,7 +162,7 @@ def grade(name, code, rows):
         straddling = [p["id"] for p in points if p["id"] not in outside
                       and (p["error_high"] > bound or p["error_low"] < -bound)]
         result[f"{bound:g}"] = dict(outside=outside, straddling=straddling,
-                                    all_24_inside=len(points) == 24 and not outside and not straddling)
+                                    all_24_inside=len(points) == len(expected) and not outside and not straddling)
     return result
 
 

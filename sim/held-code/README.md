@@ -63,7 +63,8 @@ of that initial voltage.
 sample before its start to the first after its end. The plate is far from its
 mean at those edges, so the difference of two averages can be wrong by more
 than 20 µV and even have the wrong sign. The collector bounds that error by
-VDD × (difference of the printed slips + one 0.1 ns step / window duration),
+VDD times the absolute difference of the printed slips plus the effect of
+one unseen step at the start of the average (at most 0.1 ns),
 107 to 160 µV in the archived runs. A run gives an edge only if its drift exceeds
 20 µV plus the bound. Otherwise the interval falls back to the last runs that do,
 so it can be wider than the one the deck stopped at. Tables of records before
@@ -112,9 +113,10 @@ both settled differ by microvolts either way.
 All codes use the floating-node measurement. At code 255 the 511-unit bank
 still has 256 switched-off units.
 
-ngspice keeps seven digits of a `meas` result in the vector it creates. The
-deck's decisions and the collector both use those seven digits, so they agree;
-the rounding moves a 20-cycle period by at most 0.4 ppm.
+ngspice keeps seven digits of a `meas` result in the vector it creates.
+Collection requires one finite measurement for each plate average, period
+and extremum. Each vector must agree with its measurement within 0.51 ppm.
+Replay uses the same seven digits as the deck.
 
 Collection also repeats the deck's decisions from the retained runs and refuses
 a unit whose start voltages or stop differ, or whose start voltage is not a
@@ -134,24 +136,24 @@ apart circuits that differ only in device sizes.
 estimate with transients that do not use it, at twelve points of four corners
 on the present core.
 
-- Seven transients from the release, with no initial condition on the plates,
-  settled within 30 to 240 µs (fs/bcs/bcs at 25 and 125 °C over the supply
-  range, ff/wcs/typ at 1.20 V / 25 °C). The mean of each run's five end windows
-  is within 3.2 ppm of the original raw interval, the worst single one within 4.3 ppm.
-  None of the ss or sf releases demonstrated settlement. They ran for 30 µs
-  at 125 °C and 240 µs at 25 and −40 °C.
+- **None of the twelve releases demonstrates settlement.** In seven runs
+  at fs/bcs/bcs and ff/wcs/typ the unseen start of the plate average alone
+  allows more error than the 64 µV limit. Their five-window means are within
+  3.2 ppm of the original raw intervals and every single end window is within
+  4.3 ppm. The other five runs at ss/bcs/wcs and sf/typ/typ show movement
+  beyond the limit. Runs lasted 30 µs at 125 °C and 240 µs at 25 and −40 °C.
 - Holding the two bracket edges found the earlier windows (1 and 3.5 µs) wrong
   at three of twelve points: the window at 1 µs read the node 46 to 175 µV high
   and a run below equilibrium was read as falling. At sf/typ/typ, 1.32 V,
-  −40 °C the deck's interval was at least 78 ppm low. **Intervals in records
+  −40 °C the upper hold read 78 ppm higher at the end. **Intervals in records
   made with those windows can be low at −40 °C.**
 - With the present windows, eight of the ten points that have bracket edges
   close from both sides when the edges are held for 20 to 80 µs. At sf/typ/typ,
   125 and −40 °C the plates move too little to show a direction. The held runs
   cross by at most 3.8 ppm in the mean of their end windows, and by up to
-  16.5 ppm in a single window; why is not known. The five settled releases with
-  a bracket have all five end windows inside their raw intervals. The two
-  settled releases at fs/bcs/bcs code 155, 125 °C, 1.08 and 1.32 V have
+  16.5 ppm in a single window. Five of the seven inconclusive releases have
+  a bracket and all their end windows lie inside the raw intervals. The two
+  releases at fs/bcs/bcs code 155, 125 °C, 1.08 and 1.32 V have
   `starts_met` bisections. At −40 °C and at the ss corner this hold is the only
   check, and it tests the one-slow-state model for consistency; it is not an
   independent frequency. Nothing confirms the brackets at sf/typ/typ.
@@ -205,15 +207,17 @@ python3 sim/held-code/qualify.py report $W /tmp/qualified
 A release run counts as settled only if the plate moves less than 64 µV over
 the last five windows (8 µV/µs over 8 µs). ngspice rounds window edges to six
 digits, in 1 ns steps beyond 100 µs. That can move an average by 300 µV.
-The report fits drift and the effect of this rounding together. One further
-time step at each window's start is not printed (`node_unseen_start_uv`). It
-enters only as scatter of the fit. It rejects a
-fit that needs a plate excursion from the mean larger than the supply. Both
-the 95 % drift interval and the net change allowing for **every** constant
-edge offset up to one supply in magnitude must fit inside ±64 µV. The
+The report fits drift and the effect of rounding together. It rejects a fit
+that needs an edge offset larger than the supply. AVG can start up to one
+step before its printed start. The resulting error can mimic a straight
+drift. The report bounds that bias in addition to the 95 % fit uncertainty.
+It also includes the unseen step in the independent bound on net movement.
+Both intervals must fit inside ±64 µV. The
 [record](records/20270101-123000-qualify/record.md#what-ran) gives the model,
-its limits and a direct plate measurement. Unresolved runs (`settled` is
-`null`) and moving runs give only upper bounds.
+its limits and a direct plate measurement. The summary counts every measured
+release, including one without a bisection. `with_interval` counts the
+available frequency comparisons. Unresolved (`settled: null`) and moving runs
+contribute no settlement statistics or calibration order.
 
 A plate can move little over 8 µs and still have further to go. Release
 ordering requires settlement with no resolved drift, a bound on the remaining
@@ -242,6 +246,13 @@ only if both moved inward by more than the error of their averages and every
 window from the bisection reading onward
 stayed inside the widened interval. Both codes need consistent holds with
 verified swing and end-window means that did not cross to establish an order.
+For ordering, each crossing can lie anywhere within its sample step. A
+20-cycle duration *T* therefore gives a frequency range from 20 / (*T* + 0.2 ns)
+to 20 / (*T* − 0.2 ns). The report uses the lowest such endpoint from the
+lower hold and the highest from the upper hold across the five end windows.
+It applies the same timing allowance to releases before adding residual
+motion. This allows a common timing error even when every repeat agrees.
+The bisection's separate 100 ppm allowance remains provisional.
 
 ## Run both cores
 

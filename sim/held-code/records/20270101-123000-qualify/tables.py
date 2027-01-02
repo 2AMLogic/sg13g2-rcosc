@@ -37,7 +37,7 @@ def release(summary):
     def comparison(value, digits=1):
         return "—" if value is None else f"{value:+.{digits}f}"
 
-    lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate net move / range as read (µV) | Max. correction to net move (µV) | Fitted drift ± 95 % (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) | Swing verified |",
+    lines = ["| Corner | Code | Supply | Temp. | Run (µs) | Settled | Plate net move / range as read (µV) | Max. correction to net move (µV) | Fitted drift ± (95 % uncertainty + start error) (µV) | Reading at the bisection's window, above raw upper edge (ppm) | Mean of the five end windows (MHz) | Their spread (ppm) | Mean outside raw interval (ppm) | Worst end window outside raw interval (ppm) | Mean outside widened interval (ppm) | Swing verified |",
              "|---|---:|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     state = {True: "yes", False: "no", None: "not resolved"}
     for name, p in summary["points"].items():
@@ -99,12 +99,13 @@ def bank(summary):
                 if corner["conditional"] else "unique in its window"
             centre = grade.get("calibration")
             residual = "{:+.3f} to {:+.3f}".format(*(100 * e for e in centre)) if centre else "—"
+            coverage = f"{grade['bounded']} of {grade['expected']}"
             if grade["bounded"] < 2:
                 lines.append(f"| {name.replace('-', '/')} | {grade['code']} | {chosen} | {residual} | "
-                             f"{grade['bounded']} of 24 | grid not run | grid not run | — | — | not shown |")
+                             f"{coverage} | grid not run | grid not run | — | — | not shown |")
                 continue
             counts = lambda b: f"{len(grade[b]['outside'])} / {len(grade[b]['straddling'])}"
-            lines.append(f"| {name.replace('-', '/')} | {grade['code']} | {chosen} | {residual} | {grade['bounded']} of 24 | "
+            lines.append(f"| {name.replace('-', '/')} | {grade['code']} | {chosen} | {residual} | {coverage} | "
                          f"{where(grade['min'], 'error_low')} | {where(grade['max'], 'error_high')} | "
                          f"{counts('0.025')} | {counts('0.012')} | "
                          f"{'yes' if grade['0.025']['all_24_inside'] else 'no'} |")

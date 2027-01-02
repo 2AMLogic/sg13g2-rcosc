@@ -32,7 +32,7 @@ sys.path.insert(0, str(HERE))
 import held_code as h
 
 steady = h.steady
-STEP = "0.1n"
+STEP = f"{steady.SAMPLE_STEP_S * 1e9:g}n"
 AVERAGED = steady.AVERAGED_CYCLES
 WINDOW = steady.WINDOW
 # 21 rises fit in 2.5 us down to 8.4 MHz; tail windows are 2 us apart.
@@ -200,7 +200,10 @@ def long_runs(log, starts):
                 raise ValueError(f"window {k} of the {side} run is out of order")
             if not steady.on_time(start, first, end, (last - first) / WINDOW):
                 raise ValueError(f"window {k} of the {side} run was not taken at {start:g} us")
+            if last - first <= 2 * steady.SAMPLE_STEP_S:
+                raise ValueError(f"window {k} of the {side} run cannot resolve the crossing times")
             windows.append(dict(start_us=start, first_rise=first, last_rise=last,
+                                step_s=steady.SAMPLE_STEP_S, avg_duration_s=end - first,
                                 hz=WINDOW / (last - first), node=values[f"qn{k}"],
                                 slip=steady.edge_slip(text, f"qn{k}", first, end)))
         cycles = steady.read_cycles(text, "q", first, end, last, side)
@@ -208,37 +211,14 @@ def long_runs(log, starts):
     return runs
 
 
+def unseen_start(window):
+    return steady.unseen_start(window["slip"], window["avg_duration_s"], window["step_s"])
+
+
 def node_change(a, b, vdd):
     """Change of the node average from window a to window b, and the averages' largest error in it (V)."""
     return b["node"] - a["node"], vdd * steady.slip_between(
-        [w["slip"] for w in (a, b)], [AVERAGED / w["hz"] for w in (a, b)])
-
-
-def measured_runs(log):
-    """The bisection's runs as `meas` reported them, to 16 digits.
-
-    ngspice keeps seven digits of a `meas` result in the vector it creates, so
-    the deck's own decisions and the collector (which reads `print`) both use the
-    seven-digit values. These are only for sizing that rounding.
-    """
-    body, done, _ = log.partition("STEADY_DONE")
-    if not done:
-        raise ValueError("unfinished bisection")
-    runs = []
-    for block in re.split(r"^STEADY_RUN ", body, flags=re.MULTILINE)[1:]:
-        header, text = block.split("\n", 1)
-        _, x, count = header.split()
-        run = dict(x=float(x), count=int(count))
-        if run["count"] >= WINDOW + 1:
-            for name, tag in (("early", "from"), ("late", "from"), ("period", "targ")):
-                hits = re.findall(rf"^{name}\s+=\s+(\S+)\s+{tag}=", text, re.MULTILINE)
-                if len(hits) != 1 or not math.isfinite(float(hits[0])):
-                    raise ValueError(f"expected one measured {name}")
-                run[name] = float(hits[0])
-            if not run["period"] > 0:
-                raise ValueError("invalid measured period")
-        runs.append(run)
-    return runs
+        [a["slip"], b["slip"]], [a["avg_duration_s"], b["avg_duration_s"]], [a["step_s"], b["step_s"]])
 
 
 def deck_agreement(log, deck):
@@ -250,12 +230,9 @@ def deck_agreement(log, deck):
     return steady.replay_problems(runs, deck)
 
 
-def print_rounding_ppm(log, runs=None):
+def print_rounding_ppm(runs):
     """Largest change the seven printed digits make to a 20-cycle period."""
-    if runs is None:
-        runs = steady.read_runs(log)
-    pairs = zip(measured_runs(log), runs)
-    return max((abs(ppm(b["period"] / a["period"])) for a, b in pairs if "period" in a), default=0.0)
+    return max((abs(ppm(r["period"] / r["measured_period"])) for r in runs if "period" in r), default=0.0)
 
 
 def ppm(ratio):
@@ -297,7 +274,7 @@ def repeat_ppm(run, edge, late_us):
 
 
 def node_drift(windows, vdd=max(h.VDDS)):
-    """Movement of the node average over these windows, and its 95 % uncertainty (V).
+    """Fitted movement and its 95 % uncertainty plus the unseen-start allowance (V).
 
     A window whose excess length is a fraction s of its duration reads s * e too high,
     where e is how far the plate at the window's edge is above its mean. The edges
@@ -337,7 +314,13 @@ def node_drift(windows, vdd=max(h.VDDS)):
         return None, math.inf
     rest = without(nodes, times, rate)
     scatter = max(NODE_SCATTER, math.sqrt(dot(rest, rest) / freedom))
-    return rate * span, STUDENT_95[freedom] * scatter / math.sqrt(left) * span
+    # AVG's unseen start can track time with no residual. The slope is a
+    # weighted sum of the averages, with weights times / left. Each start
+    # adds between zero and one step, all with the same edge voltage. The
+    # worst bias takes a full step on just the weights of one sign.
+    bias = max(sum(max(0, sign * t) * unseen_start(w) for t, w in zip(times, windows))
+               for sign in (-1, 1)) * vdd / left
+    return rate * span, (STUDENT_95[freedom] * scatter / math.sqrt(left) + bias) * span
 
 
 def release_motion(windows, vdd):
@@ -348,19 +331,16 @@ def release_motion(windows, vdd):
     either direction. The same edge offset multiplies both endpoint slips.
     """
     limit = FLOOR_RATE * (windows[-1]["start_us"] - windows[0]["start_us"])
-    net = windows[-1]["node"] - windows[0]["node"]
-    correction = vdd * abs(windows[-1]["slip"] - windows[0]["slip"])
+    net, correction = node_change(windows[0], windows[-1], vdd)
     moved, uncertainty = node_drift(windows, vdd)
     decision = None
-    if moved is None:
-        # Even without a usable fit the endpoints can rule out settlement.
-        if abs(net) - correction >= limit:
-            decision = False
-    elif abs(moved) - uncertainty >= limit:
+    # Either check can rule out settlement. Both must support it.
+    if abs(net) - correction >= limit or (moved is not None and abs(moved) - uncertainty >= limit):
         decision = False
-    elif abs(moved) + uncertainty < limit and abs(net) + correction < limit:
+    elif moved is not None and abs(moved) + uncertainty < limit and abs(net) + correction < limit:
         decision = True
     return dict(node_moved_uv=net * 1e6, node_slip_bound_uv=correction * 1e6,
+                node_unseen_start_uv=vdd * max(map(unseen_start, windows)) * 1e6,
                 node_drift_uv=moved * 1e6 if moved is not None else None,
                 node_drift_uncertainty_uv=uncertainty * 1e6 if math.isfinite(uncertainty) else None,
                 settled=decision)
@@ -375,11 +355,16 @@ def tail(run, vdd=max(h.VDDS)):
     """The five end windows: mean and spread of frequency, and the node's movement.
 
     node_moved_uv and node_range_uv are of the averages as read. node_slip_bound_uv
-    bounds the effect of slip on the net movement independently of the drift fit.
+    includes the unseen start in the net movement bound. Each rise can be
+    anywhere in the sample step that brackets it. Expand both ends of each
+    20-cycle duration before taking the frequency envelope. The same error
+    can recur in every window, including a repeat of the edge run.
     """
     last = run["windows"][-TAIL_WINDOWS:]
     hz, nodes = [w["hz"] for w in last], [w["node"] for w in last]
     return dict(hz=sum(hz) / len(hz), spread_ppm=ppm(max(hz) / min(hz)), node=last[-1]["node"],
+                low_hz=min(WINDOW / (WINDOW / w["hz"] + 2 * w["step_s"]) for w in last),
+                high_hz=max(WINDOW / (WINDOW / w["hz"] - 2 * w["step_s"]) for w in last),
                 node_range_uv=(max(nodes) - min(nodes)) * 1e6, **release_motion(last, vdd))
 
 
@@ -423,8 +408,8 @@ def residual_hz(windows, vdd, max_hz_per_v=None):
         return None
     left = []
     for w in windows[:-TAIL_WINDOWS]:
-        change = abs(w["node"] - end["node"])
-        moved = change - vdd * abs(w["slip"] - end["slip"])
+        change, error = node_change(w, end, vdd)
+        moved = abs(change) - error
         if w["start_us"] >= steady.LATE_US and moved >= RELAXING:
             left.append(distance_left(moved, end["start_us"] - w["start_us"],
                                       abs(drift) + uncertainty, span))
@@ -488,7 +473,6 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
     if release:
         end = tail(release, vdd)
         first = late_window(release, late_us)
-        readings = [w["hz"] for w in release["windows"][-TAIL_WINDOWS:]]
         residual = residual_hz(release["windows"], vdd, max_hz_per_v) if end["settled"] else None
         out["release"] = dict(
             length_us=release["windows"][-1]["start_us"] + LAST_START_US,
@@ -498,14 +482,13 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             hz=end["hz"], tail_spread_ppm=end["spread_ppm"], node=end["node"],
             node_moved_uv=end["node_moved_uv"], node_range_uv=end["node_range_uv"],
             node_slip_bound_uv=end["node_slip_bound_uv"],
-            # Not in that bound: what one unseen time step at a window's start can do.
-            node_unseen_start_uv=vdd * steady.SAMPLE_STEP_S * max(readings) / AVERAGED * 1e6,
+            node_unseen_start_uv=end["node_unseen_start_uv"],
             node_drift_uv=end["node_drift_uv"],
             node_drift_uncertainty_uv=end["node_drift_uncertainty_uv"],
             settled=end["settled"], swing=swings(release, vdd),
             # Where the equilibrium can be: the end readings and the change still to come.
             max_hz_per_v=max_hz_per_v, residual_hz=residual,
-            equilibrium_hz=None if residual is None else [min(readings) - residual, max(readings) + residual],
+            equilibrium_hz=None if residual is None else [end["low_hz"] - residual, end["high_hz"] + residual],
             outside_raw_ppm=None, worst_end_window_outside_raw_ppm=None, outside_widened_ppm=None,
             consistent=None)
         if raw is not None:
@@ -529,6 +512,7 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         out["hold"] = hold = dict(
             length_us=below["windows"][-1]["start_us"] + LAST_START_US,
             below_x=below["x"], above_x=above["x"], below_hz=b["hz"], above_hz=a["hz"],
+            below_low_hz=b["low_hz"], above_high_hz=a["high_hz"],
             below_spread_ppm=b["spread_ppm"], above_spread_ppm=a["spread_ppm"],
             below_node=b["node"], above_node=a["node"],
             below_node_rise_uv=rise * 1e6, below_node_error_uv=rise_error * 1e6,
@@ -578,11 +562,12 @@ def released_interval(point):
 
 
 def held_interval(point):
-    """The span between the two held ends, if the hold shows that it is a bracket."""
+    """Span of the held ends including crossing uncertainty, if they bracket."""
     hold = point.get("hold")
-    if not hold or not hold["consistent"] or hold["crossed_ppm"] or not hold["swing"]:
+    if (not hold or not hold["consistent"] or hold["crossed_ppm"] or not hold["swing"]
+            or "below_low_hz" not in hold or "above_high_hz" not in hold):
         return None
-    return hold["below_hz"], hold["above_hz"]
+    return hold["below_low_hz"], hold["above_high_hz"]
 
 
 def ordering(points, pairs):
@@ -675,7 +660,7 @@ def collect(work):
                     bisection_part(text, vdd, lengths[name][1]).encode())
                 long = long_runs(log, window_starts(lengths[name][1]))
                 check_hold(runs, long, late_us)
-            rounding = print_rounding_ppm(log, runs)
+            rounding = print_rounding_ppm(runs)
         except ValueError as error:
             found["failed"][unit] = str(error)
             continue
@@ -750,10 +735,10 @@ def report(work, out):
         runs = json.loads(copies[0]["evidence"]) if copies else None
         points[name] = compare(name, vdd, runs, releases.get(name), holds.get(name),
                                [p for c in copies for p in agreements[c["unit"]]], late_us)
-    validated = {name: p for name, p in points.items() if "release" in p or "hold" in p}
-    settled = [p for p in validated.values() if p.get("release", {}).get("settled")]
+    released = [p for p in points.values() if "release" in p]
+    settled = [p for p in released if p["release"]["settled"]]
     compared = [p["release"] for p in settled if "raw_low_hz" in p]
-    held = [p for p in validated.values() if "hold" in p]
+    held = [p for p in points.values() if "hold" in p]
     summary = dict(
         units=dict(requested=len(request["decks"]),
                    measured=len(rows) + len(releases), not_run=sorted(found["not_run"]),
@@ -761,20 +746,19 @@ def report(work, out):
         allowance_ppm=steady.MARGIN * 1e6, bisection_reads_from_us=late_us,
         settled_rule=dict(node_rate_uv_per_us=FLOOR_RATE * 1e6, tail_windows=TAIL_WINDOWS,
                           tail_spacing_us=TAIL_SPACING_US, confidence=0.95,
-                          max_edge_excursion="VDD", require_bounded_net_move=True),
+                          max_edge_excursion="VDD", require_bounded_net_move=True,
+                          max_sample_step_s=steady.SAMPLE_STEP_S),
         release=dict(
-            run=sum("release" in p for p in validated.values()), settled=len(settled),
+            run=len(released), with_interval=sum("raw_low_hz" in p for p in released), settled=len(settled),
             settled_with_interval=len(compared),
-            inconclusive=sorted(p["id"] for p in validated.values()
-                                if "release" in p and p["release"]["settled"] is None),
+            inconclusive=sorted(p["id"] for p in released if p["release"]["settled"] is None),
             worst_outside_raw_ppm=max((abs(r["outside_raw_ppm"]) for r in compared), default=None),
             worst_end_window_outside_raw_ppm=max(
                 (abs(r["worst_end_window_outside_raw_ppm"]) for r in compared), default=None),
             worst_outside_widened_ppm=max((abs(r["outside_widened_ppm"]) for r in compared), default=None),
             worst_tail_spread_ppm=max((p["release"]["tail_spread_ppm"] for p in settled), default=None),
             worst_node_range_uv=max((p["release"]["node_range_uv"] for p in settled), default=None),
-            inconsistent=sorted(p["id"] for p in validated.values()
-                                if "release" in p and p["release"]["consistent"] is False)),
+            inconsistent=sorted(p["id"] for p in released if p["release"]["consistent"] is False)),
         hold=dict(
             run=len(held),
             worst_crossed_ppm=max((p["hold"]["crossed_ppm"] for p in held), default=None),

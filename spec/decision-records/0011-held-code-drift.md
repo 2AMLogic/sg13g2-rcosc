@@ -249,23 +249,22 @@ checks the steady-state measurement on the committed core against transients
 that do not use it, at twelve points of four corners (schematic, real bank,
 codes of the previous record's calibration windows). It is not a grade.
 
-- **From the release, with no initial condition on the floating plates**, seven
-  of twelve runs settled within 30 to 240 µs: fs/bcs/bcs at 1.08, 1.20 and
-  1.32 V, 25 and 125 °C, and ff/wcs/typ at 1.20 V / 25 °C. All seven end within
-  3.2 ppm of the original raw interval in the mean of their last five
-  windows, and within 4.3 ppm in any one of them. Both the fitted 95 % drift
-  interval and the net movement allowing for window rounding must lie inside
-  ±64 µV over the last 8 µs. The latter check allows any constant plate offset
-  at the crossing up to one supply in magnitude. The largest resulting bound
-  among the seven is 46.2 µV. The five at ss/bcs/wcs and sf/typ/typ did not
-  demonstrate settlement in 30 µs at 125 °C or 240 µs at 25 and −40 °C.
+- **No release demonstrates settlement within 30 to 240 µs.** Seven runs at
+  fs/bcs/bcs and ff/wcs/typ are inconclusive. Their five-window means end
+  within 3.2 ppm of the original raw intervals and each end window is within
+  4.3 ppm. AVG can start up to one sample before its printed start. At the
+  assumed maximum plate excursion of VDD this allows 107 to 132 µV of error
+  in those runs, already above the 64 µV limit over 8 µs. This error can mimic
+  drift, so the report includes it in both the fitted drift interval and the
+  independent net movement bound. The five runs at ss/bcs/wcs and sf/typ/typ
+  show movement beyond the limit in 30 µs at 125 °C or 240 µs at 25 and −40 °C.
   At −40 °C they were still 0.9 % above the estimate after 240 µs. No release
   run validates a cold point.
 - **The bisection's windows were wrong at slow and cold points.** Holding its two
   bracket edges for 20 to 80 µs showed the upper edge rising, not falling, at
   three of twelve points. The window at 1 µs read the plate average 46 to
   175 µV high. `steady.py` now reads at 3.5 and 6 µs. At sf/typ/typ, 1.32 V,
-  −40 °C the deck's interval was at least 78 ppm low, so **the cold points of
+  −40 °C the held upper run read 78 ppm higher at the end. **The cold points of
   every earlier steady-state result in this record can be low**. None of them has
   been run again.
 - **The sign of a small drift was not reliable either.** ngspice averages whole
@@ -277,12 +276,12 @@ codes of the previous record's calibration windows). It is not a grade.
   from both sides when held.** At sf/typ/typ, 125 and −40 °C the plates move too
   little to show a direction, and nothing confirms those brackets. The held runs
   cross by at most 3.8 ppm in the mean of their last five windows and by up to
-  16.5 ppm in a single window, which is unexplained. Five settled releases have a
+  16.5 ppm in a single window, which is unexplained. Five inconclusive releases have a
   retimed bracket, all at 25 °C. All 25 end windows lie inside their respective
   raw intervals.
-- **The two hot releases support the measured frequencies.** At fs/bcs/bcs
-  code 155, 125 °C and 1.08 or 1.32 V, both retimed readings are within 12 Hz
-  of the settled release mean. The deck tries both starts even when the
+- **The two hot fs/bcs/bcs releases have no retimed bracket.** At code
+  155, 125 °C and 1.08 or 1.32 V, both retimed readings are within 12 Hz
+  of the measured release mean. The deck tries both starts even when the
   first drift is unresolved. They can meet on the same side of equilibrium,
   so the collector reports `starts_met` without an interval at both points.
   A bracket requires a resolved rise and fall. The rising run's final
@@ -292,8 +291,10 @@ codes of the previous record's calibration windows). It is not a grade.
   92 ppm of the target. Codes 52 and 53 at ff/wcs/typ differ by 190 ppm.
   Neither pair has complete in-cycle swing evidence from releases or holds.
   The releases also lack an independent bound on frequency sensitivity near
-  equilibrium. All bisection cycles have verified swing, and the 100 ppm
-  allowance each way leaves both codes of each pair in `select`.
+  equilibrium. Held intervals now allow one 0.1 ns step at each crossing,
+  about 160 ppm each way at 16 MHz over 20 cycles. This error can repeat
+  across windows. All bisection cycles have verified swing, and the provisional
+  100 ppm allowance each way leaves both codes of each pair in `select`.
 - **Real bank at fs/bcs/bcs**, the corner of the screen's +2.23 % point, with
   the code held over all 24 points (1.08 / 1.20 / 1.32 V, −40 to 125 °C, error
   against 16 MHz including the calibration residual, provisional intervals
@@ -305,8 +306,9 @@ codes of the previous record's calibration windows). It is not a grade.
   window, and −1.57 % (1.08 V, 125 °C) to +0.58 % (1.32 V, 25 °C) at ss/wcs/typ
   code 46. Both are inside ±2.5 % at all 24 points and outside ±1.2 % at four,
   all at 1.08 V, with one more straddling it. **Code 47 can also win at ss/wcs/typ
-  and was not run.** The ideal-capacitor screen gave −1.24 % at the 125 °C point
-  of ss/wcs/wcs, so the real bank is about 0.4 points lower there.
+  and has only a calibration reading.** The ideal-capacitor screen gave
+  −1.24 % at the 125 °C point of ss/wcs/wcs, so the real bank is about
+  0.4 points lower there.
 - **Real bank at tt/typ/typ**, same conditions, where codes 83 and 84 can both
   win: −0.86 % to +0.47 % at code 83 and −1.12 % to +0.21 % at code 84 (low at
   1.08 V / 125 °C, high at 1.32 V / 0 °C), inside ±1.2 % at all 24 points.
@@ -322,9 +324,8 @@ codes at each; the ±2.5 % bound is not shown to be met.
 
 Open:
 
-- No transient independent of the bisected initial condition reaches a cold or
-  slow steady state. −40 °C and the ss corner rest on the hold check, and the
-  sf/typ/typ brackets on no check at all.
+- No release establishes a steady-state frequency. The ss corner relies on
+  the hold check. Both sf/typ/typ brackets remain unconfirmed.
 - The deck's plate averages need interpolated ends before a campaign. With the
   present ones most slow points stop at a bracket the collector cannot use.
 - The grid at ss/wcs/typ code 47.

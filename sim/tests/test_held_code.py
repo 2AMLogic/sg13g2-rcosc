@@ -372,6 +372,21 @@ class HeldCodeCollector(unittest.TestCase):
             with self.assertRaises(ValueError):
                 h.make_row(self.name, log, DECK)
 
+    def test_both_averages_need_one_finite_measurement_agreeing_with_the_vector(self):
+        log = transcript(self.runs)
+        for name in ("early", "late"):
+            line = next(s for s in log.splitlines() if s.startswith(f"{name}  ="))
+            value = self.runs[0][name]
+            replace = lambda v: line.replace(f"{value!r} from=", f"{v!r} from=")
+            # The measured result may have more digits than its vector. It
+            # must never replace the value actually used by the deck.
+            rounded = log.replace(line, replace(value * (1 + 4e-7)))
+            self.assertEqual(h.steady.read_runs(rounded)[0][name], value)
+            for bad in ("", line + "\n" + line, replace(float("nan")), replace(float("inf")),
+                        replace(value * (1 + 6e-7))):
+                with self.subTest(name=name, bad=bad), self.assertRaisesRegex(ValueError, name):
+                    h.steady.read_runs(log.replace(line, bad))
+
     def test_swing_needs_both_extrema_strictly_inside_each_bounding_cycle(self):
         good = h.make_row(self.name, transcript(self.runs), DECK)
         self.assertTrue(good["swing"])
