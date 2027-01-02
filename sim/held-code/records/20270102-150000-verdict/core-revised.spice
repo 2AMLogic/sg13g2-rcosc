@@ -1,0 +1,114 @@
+** klt-netlist-inputs: {"pdk_variant": "ihp-sg13g2", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: design/rcosc_core.sch
+.subckt rcosc_core vdd vss out cap
+*.ipin vdd
+*.iopin vss
+*.opin out
+*.iopin cap
+XB vdd vss nb nbp rcosc_core_bias
+XR vdd vss vh vl rcosc_refdiv
+XCH vdd vss cap vh nb oh rcosc_cmp_n
+XCL vdd vss cap vl nbp ol rcosc_cmp_p
+XXMq1 q ol vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMq2 q qb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMq3 q ol n1 vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMq4 n1 qb vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMq5 qb oh vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMq6 qb q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMq7 qb oh n2 vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMq8 n2 q vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMd1p d1 q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMd1n d1 q vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMd2p drv d1 vdd vdd sg13_lv_pmos w=16u l=0.13u ng=1 m=1
+XXMd2n drv d1 vss vss sg13_lv_nmos w=8u l=0.13u ng=1 m=1
+XXRt drv rtm 0 rppd w=0.5u l=46.5u m=1 b=0
+XXRtc rtm cap 0 rsil w=0.5u l=37u m=1 b=0
+XXCt cap vss cap_cmim w=25.8u l=ctim_l m=1
+XXMo1p o1 q vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XXMo1n o1 q vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XXMo2p out o1 vdd vdd sg13_lv_pmos w=8u l=0.13u ng=1 m=1
+XXMo2n out o1 vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+**** begin user architecture code
+
+.param ctim_l=25.8u
+
+**** end user architecture code
+.ends
+
+* expanding   symbol:  rcosc_core_bias.sym # of pins=4
+** sym_path: design/cells/rcosc_core_bias.sym
+** sch_path: design/cells/rcosc_core_bias.sch
+.subckt rcosc_core_bias vdd vss nb nbp
+*.ipin vdd
+*.opin nb
+*.opin nbp
+*.iopin vss
+XXRb vdd nbx 0 rppd w=0.5u l=80u m=1 b=0
+XXRp nbx nb 0 rppd w=0.5u l=7u m=1 b=0
+XXMnb nb nbx vss vss sg13_lv_nmos w=5u l=0.5u ng=1 m=1
+XXMnp nbp nb vss vss sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XXMpb nbp nbp vdd vdd sg13_lv_pmos w=10u l=0.5u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  rcosc_refdiv.sym # of pins=4
+** sym_path: design/cells/rcosc_refdiv.sym
+** sch_path: design/cells/rcosc_refdiv.sch
+.subckt rcosc_refdiv vdd vss vh vl
+*.ipin vdd
+*.opin vh
+*.opin vl
+*.iopin vss
+XXR1 vdd vh 0 rhigh w=0.5u l=66u m=1 b=0
+XXR2 vh vl 0 rhigh w=0.5u l=132u m=1 b=0
+XXR3 vl vss 0 rhigh w=0.5u l=66u m=1 b=0
+XXCdh vh vss cap_cmim w=40u l=40u m=1
+XXCdl vl vss cap_cmim w=40u l=40u m=1
+.ends
+
+
+* expanding   symbol:  rcosc_cmp_n.sym # of pins=6
+** sym_path: design/cells/rcosc_cmp_n.sym
+** sch_path: design/cells/rcosc_cmp_n.sch
+.subckt rcosc_cmp_n vdd vss in ref nb out
+*.ipin vdd
+*.ipin in
+*.ipin ref
+*.ipin nb
+*.opin out
+*.iopin vss
+XXMh1 oa ref tn vss sg13_lv_nmos w=4u l=0.25u ng=1 m=1
+XXMh2 ob in tn vss sg13_lv_nmos w=4u l=0.25u ng=1 m=1
+XXMh3 tn nb vss vss sg13_lv_nmos w=10u l=1u ng=1 m=1
+XXMh4 ob ob vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1
+XXMh5 oa ob vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1
+XXMh6 s2 oa vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1
+XXMh7 s2 nb vss vss sg13_lv_nmos w=5u l=0.5u ng=1 m=1
+XXMh8 s3 s2 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMh9 s3 s2 vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XXMh10 out s3 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMh11 out s3 vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  rcosc_cmp_p.sym # of pins=6
+** sym_path: design/cells/rcosc_cmp_p.sym
+** sch_path: design/cells/rcosc_cmp_p.sch
+.subckt rcosc_cmp_p vdd vss in ref nbp out
+*.ipin vdd
+*.ipin in
+*.ipin ref
+*.ipin nbp
+*.opin out
+*.iopin vss
+XXMl1 oa ref tp vdd sg13_lv_pmos w=4u l=0.25u ng=1 m=1
+XXMl2 ob in tp vdd sg13_lv_pmos w=4u l=0.25u ng=1 m=1
+XXMl3 tp nbp vdd vdd sg13_lv_pmos w=10u l=1u ng=1 m=1
+XXMl4 ob ob vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XXMl5 oa ob vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XXMl6 s2 oa vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XXMl7 s2 nbp vdd vdd sg13_lv_pmos w=5u l=0.5u ng=1 m=1
+XXMl8 out s2 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XXMl9 out s2 vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends
+

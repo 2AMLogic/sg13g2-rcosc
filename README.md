@@ -96,7 +96,12 @@ The original schematic trim-bank study calibrated once at 25 °C and 1.20 V for 
 45 joint MOS, resistor and capacitor corners, then held each code while
 sweeping 1.08, 1.20 and 1.32 V at 25 °C. Every corner exceeded the proposed
 ± 2.5 % limit against 16 MHz at one or more supplies. The worst absolute error
-was 6.513 %. Repair is tracked in [#48](https://github.com/2AMLogic/sg13g2-rcosc/issues/48).
+was 6.513 %. The revised core now meets ± 2.5 % in schematic simulation: with one
+code per corner held from 25 °C and 1.20 V, all 1,080 points over 1.08 to 1.32 V,
+−40 to 125 °C and the 45 joint corners lie between −2.16 % and +1.50 % of 16 MHz,
+without mismatch. It misses the ± 1.2 % stretch at 28 corners. See the
+[held-code record](sim/held-code/records/20270102-150000-verdict/record.md). The
+extracted grade is [#50](https://github.com/2AMLogic/sg13g2-rcosc/issues/50).
 At the same calibration point, 43 of 45 corners fell short of the separate
 1.73 trim-bank sizing ratio. Resizing the bank brought all 45 above 1.73
 under the assumed schematic loads. Extracted span and interior-code margin

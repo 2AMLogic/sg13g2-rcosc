@@ -6,20 +6,19 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**C5 grade pending. All 1,488 fleet points are inside ±2.5 %.** The
-[latest record](records/20270102-093500-campaign/record.md) calibrates every
-code 0–255 at 42 of 45 corners on the present core (10,752 points, 1.20 V /
-25 °C) and holds every code that can be nearest 16 MHz, 62 codes at 45
-corners, over 24 points each: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 %
-(fs/bcs/bcs code 155, 1.08 V, 125 °C), or −2.27 % to +1.83 % with uncertainty
-(schematic, code held from 1.20 V / 25 °C, no mismatch). The ±1.2 % stretch
-fails. The ±2.5 % verdict is `unresolved`: 17 corners keep two possible codes,
-and three sf/typ corners lack the full calibration. The two codes' frequencies
-are disjoint, one on each side of 16 MHz, but their absolute errors overlap.
-Tight repeats narrow 24 of the 32 calibrated intervals and resolve no pair.
-The baseline core and a release check at a cold or slow corner remain open.
+**The schematic passes ±2.5 % and fails the ±1.2 % stretch.** With one proven
+code per corner, all 1,080 points of the present core lie between −2.16 %
+(ff/wcs/wcs code 35) and +1.50 % (fs/bcs/bcs code 156), both at 1.08 V and
+125 °C, or −2.27 % to +1.62 % with uncertainty. Schematic, code held from
+1.20 V / 25 °C, 1.08 to 1.32 V, −40 to 125 °C, 45 joint corners, no mismatch,
+error against 16 MHz. The [latest record](records/20270102-150000-verdict/record.md)
+gives the baseline core's campaign beside it. The formal C5 grade is the
+extracted one, issue #50.
 
-The [previous record](records/20270102-070000-balance/record.md) introduced
+The [record before it](records/20270102-093500-campaign/record.md) holds the
+calibration at 42 corners and the grid that this verdict uses.
+
+The [balance record](records/20270102-070000-balance/record.md) introduced
 the charge-balance measurement, with six-code windows at 1.20 V / 25 °C
 (−2.16 % to +1.71 % over 1,464 fleet points) and a local check of the 24
 points the fleet had not returned.
@@ -114,6 +113,33 @@ calibration points and any tight repeats. Regenerate older files with
 Tight repeats narrow the original intervals by intersection. The grid
 measurement at 1.20 V / 25 °C must overlap the resulting calibration
 interval. A disjoint repeat stops selection or grading.
+
+**Ordering the last codes (`order.py`).** Where two codes stay possible, `fine`
+measures each again with tolerances ten times tighter, its second start at the
+plate equilibrium, and once more at a third tolerance level. The solver allowance
+falls from 100 to 5 ppm (the change to the third level is at most 3.3 ppm) and the
+plate allowance from 5 to 1 mV. `fine --after` repeats corners still open from the
+equilibrium the first pass found. `checks` writes the runs behind the 1 mV: the
+oscillator and single trim units started on both sides of the computed
+equilibrium, and runs from the physical release. A finer interval can narrow a
+calibration interval and never replace it: the two must overlap.
+
+```sh
+O=sim/held-code/order.py
+python3 $O fine design/rcosc_core.spice codes.json $W/leak $W/fine --swing 0.25; simulate $W/fine 34
+python3 $O collect $W/fine fine.jsonl.xz
+python3 $O checks design/rcosc_core.spice grid.jsonl.xz $W/leak $W/checks --swing 0.25; simulate $W/checks 12
+```
+
+The fleet stops a job after one hour, so a release is limited to about 250 µs.
+`checks/nominal` takes 90 minutes and runs locally as one deck, as do the two in
+`checks/cold-ss`. Selection with these intervals is in the record's `replay.py`.
+
+**Range.** The method is checked against runs that settle at 25 °C and, for
+ff, fs, sf and ss, at one or more temperatures from 85 to 125 °C. At −40 °C it is
+checked from both sides of equilibrium: single units settle at ff, close in at tt,
+fs and sf, and at ss only move in the right direction. No run reaches equilibrium
+from the release at −40 °C.
 
 A corner fails only if all its possible codes fail. A campaign pass requires
 one interior code at each of the 45 corners with all 24 intervals inside the
