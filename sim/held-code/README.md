@@ -6,14 +6,13 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**C5 grade pending.** A
-[five-corner steady-state pilot](records/20261231-210000-52577ec/record.md)
-estimates revised-core extrema of −3.10 / +2.98 %, outside ±2.5 %. The cold
-extremum is conditional on holding code 48 at `ss/wcs/typ`, where the pilot
-cannot distinguish codes 48 and 49. The full 45-corner, 256-code campaign
-and independent validation at limiting points remain open.
+**C5 grade pending: 1,331 points, all inside ±2.5 %.** The
+[latest record](records/20270102-070000-balance/record.md) gives
+−2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)
+on the present core (schematic, code held from 1.20 V / 25 °C, no mismatch). ±1.2 %
+fails. The calibration over all 256 codes and the baseline core are not done.
 
-**The pilot above predates the present core.** The core has changed twice
+**An older five-corner pilot ([record](records/20261231-210000-52577ec/record.md), −3.10 / +2.98 %) predates the present core.** The core has changed twice
 since (decision record 0011). It first gained supply compensation, with a
 [screen and partial real-bank check](records/20270101-035000-supcomp/record.md).
 It now has a two-stage low comparator and a peaking bias instead, with a

@@ -335,3 +335,35 @@ Open:
   100 ppm allowance. The allowance is unchanged.
 - The hot, low-supply, fast-NMOS excursion, the floating off-state nodes and
   the full campaign on both cores, as before.
+
+## Plate equilibrium from charge balance (2027-01-02, later than everything above)
+
+The core and the bank do not change in this section. The
+[record](../../sim/held-code/records/20270102-070000-balance/record.md)
+replaces the bisection as the steady-state measurement and repeats the
+held-code grid (schematic, real bank, code nearest 16 MHz at 1.20 V / 25 °C held,
+error against 16 MHz including the calibration residual, no mismatch).
+
+- **The bisection was wrong where the plate's leakage is small.** It read the
+  plate's drift in a transient whose current tolerance, 1e-12 A, exceeds that
+  leakage at −40 °C. Every −40 °C steady-state frequency earlier in this record
+  is low by about 0.2 to 0.4 %. The figures at 25 °C stand, and so do the
+  quoted extremes at 125 °C.
+- **The equilibrium now comes from the off switch's static curve**, averaged over
+  the simulated plate waveform. Tight-tolerance transients from the physical
+  release confirm it where the plate settles within a practical run.
+- **The `vmax` warnings are resolved.** The model only prints them, at 9.9e9 V,
+  during the operating-point search. They cannot affect a frequency.
+- **Result: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)** over 1,331 points, all inside ±2.5 %
+  with their uncertainty. ±1.2 % fails at 29 corners. 38 of 45 corners are complete at
+  every code that can be nearest. 133 points are missing.
+- **Terms.** Supply alone −1.02 % (ss/bcs/wcs code 96, 1.08 V, 25 °C) to +0.55 % (ss/bcs/wcs code 96, 1.32 V, 25 °C);
+  temperature alone −2.11 % (ff/wcs/wcs code 35, 1.20 V, 125 °C) to +0.33 % (fs/bcs/bcs code 156, 1.20 V, 125 °C);
+  interaction −0.86 % (fs/bcs/bcs code 155, 1.32 V, 125 °C) to +2.23 % (fs/bcs/bcs code 155, 1.08 V, 125 °C).
+- **No circuit repair follows from this.** The measured points leave at least
+  0.32 points to the target. The C5 grade stays pending on the items below.
+
+Still open: the calibration over all 256 codes, the baseline core on the same
+method, mismatch, and the floating off-state nodes themselves. They settle over
+tens of milliseconds at ss, −40 °C, so a part started cold runs up to about
+1.5 % fast until then.

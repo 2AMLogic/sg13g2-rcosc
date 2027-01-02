@@ -453,16 +453,15 @@ def rounded(run, extrema):
 
 
 def collect(work, out, extrema):
-    """Parse every unit the fleet returned into one archive; report the missing ones."""
+    """Parse every unit the fleet returned into one archive; report the missing ones.
+
+    Each unit's own unit.json must show a pass of this deck on the pinned PDK.
+    """
     request = json.loads((work / "request.json").read_text())
-    report = json.loads((work / "report.json").read_text())
-    passed = {u["id"] for u in report["units"] if u["status"] == "pass"}
     kept, missing = [], []
     for entry in request["decks"]:
         name = entry["id"]
         try:
-            if name not in passed:
-                raise ValueError("no passing unit in the fleet report")
             log, deck_sha, out_sha = stream(work, name)
             runs = read_unit(log)
             vdd = parse_unit(name)[2]
