@@ -131,6 +131,14 @@ another core at the same point is refused. Decks written before the digest are
 checked by the node names in each operating point instead, which does not tell
 apart circuits that differ only in device sizes.
 
+A unit reused with its own deck passes all of that, so `qualify.py` and the
+qualification record's `bank.py` also check the submitted deck. Everything
+before its control block must be the generated bench and bank of its point
+around the campaign's core: the one given to `qualify.py report --core`
+(default: the committed core), or the hash pinned in `bank.py`. Its hash must
+also be the one in the fleet report kept beside the request, if a report names
+that unit. A deck that fails either check excludes only its own unit.
+
 **What has been checked.** The
 [qualification record](records/20270101-123000-qualify/record.md) compares the
 estimate with transients that do not use it, at twelve points of four corners
@@ -244,7 +252,11 @@ and excludes the unit from the bank grid. A release is reported even if its
 bisection is missing. A pair of held edges is consistent
 only if both moved inward by more than the error of their averages and every
 window from the bisection reading onward
-stayed inside the widened interval. Both codes need consistent holds with
+stayed inside the widened interval, and one equilibrium frequency fits all of
+those windows. The lower run cannot read above the equilibrium, nor the upper
+run below it, so the largest lower bound from below (`common_low_hz`) must not
+exceed the smallest upper bound from above (`common_high_hz`). Both bounds
+include the timing allowance below. Both codes need consistent holds with
 verified swing and end-window means that did not cross to establish an order.
 For ordering, each crossing can lie anywhere within its sample step. A
 20-cycle duration *T* therefore gives a frequency range from 20 / (*T* + 0.2 ns)

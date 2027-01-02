@@ -33,6 +33,8 @@ WINDOWS = {"ss-wcs-wcs": range(24, 41), "ss-wcs-typ": range(42, 57), "tt-typ-typ
 # here adds the other 17.
 KNOWN = {"fs-bcs-bcs": (155, 156)}
 BOUNDS = (0.025, 0.012)
+# design/rcosc_core.spice as named in record.md. Every submitted deck must hold it.
+CORE_SHA256 = "d6f2a5c9850a79bd7b43b2865a2260bb22df6442381f5ae0803aadb30fade023"
 CAL = (1.2, 25)
 
 
@@ -55,10 +57,12 @@ def cal_entries(core_text):
 
 def collected(work):
     """Rows of one request, or None if it was never made. A unit the fleet did not
-    return, or returned without a usable transcript, is listed with the reason."""
+    return, or returned without a usable transcript, or whose deck is not this
+    campaign's, is listed with the reason."""
     if not (work / "request.json").exists():
         return None, {}
     request = json.loads((work / "request.json").read_text())
+    reported = h.reported_decks(work)
     rows, missing = [], {}
     for entry in request["decks"]:
         name = entry["id"]
@@ -69,6 +73,7 @@ def collected(work):
             missing[name] = "not_run"
             continue
         try:
+            h.check_campaign(name, deck, h.deck(h.CORE_MARK, *h.parse_id(name)), CORE_SHA256, reported)
             row = h.unit_row(unit, name, digest)
             problems = h.steady.replay_problems(json.loads(row["evidence"]), deck.decode())
             if problems:
@@ -169,7 +174,7 @@ def grade(name, code, rows):
 def qualified_rows(work):
     """One row per point from the qualification request; copies of a point must agree."""
     rows = {}
-    for row in qualify.collect(work)[2]["rows"]:
+    for row in qualify.collect(work, CORE_SHA256)[2]["rows"]:
         if rows.setdefault(row["id"], row)["evidence"] != row["evidence"]:
             raise ValueError(f"{row['id']}: two units of one bisection deck disagree")
     return list(rows.values())

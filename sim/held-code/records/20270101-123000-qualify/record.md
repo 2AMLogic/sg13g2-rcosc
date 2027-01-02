@@ -641,8 +641,8 @@ leaves both codes of each pair in `select`.
 “Not available” means the measurement cannot order this pair. The release
 means have no bound on the remaining frequency change. A hold requires
 inward movement, every window from the bisection's reading onward inside
-the widened interval, uncrossed end means and verified swing on both runs
-of both codes. At ff/wcs/typ the upper edge of code 52 rose 161 µV in the
+the widened interval, one equilibrium frequency that fits all those windows,
+uncrossed end means and verified swing on both runs of both codes. At ff/wcs/typ the upper edge of code 52 rose 161 µV in the
 first request, within its error. Even where the edges
 bracket without crossing, swing remains unverified for at least one code
 in each pair.
@@ -665,6 +665,18 @@ and never crossed. Their measured mean distances to 16 MHz were 19.767 to
 select 52. The exact distances at equilibrium are 20.000 and 19.950 kHz,
 so 53 is closer. Including the crossing uncertainty contains both equilibrium
 frequencies and leaves both codes possible.
+
+**Windows that contradict each other.** The lower run cannot read above the
+equilibrium and the upper run cannot read below it, at any window. In a second
+synthetic case the frequency near equilibrium is not monotonic in the plate
+voltage. The two runs crossed by 623 and 625 ppm at 9.5 µs and then separated,
+so their end means did not cross. The holds selected 53 although 52 is nearer
+by 10 kHz. A hold is now consistent only if the largest lower bound from below
+does not exceed the smallest upper bound from above, each with the timing
+allowance, over all windows from the bisection's reading onward. All 22 holds
+of the two requests pass. The closest, sf/typ/typ at 1.32 V and −40 °C in the
+first request, has 290 ppm between the two bounds. Passing does not prove that
+the frequency is monotonic.
 
 ## Real bank, held code
 
@@ -807,6 +819,20 @@ point in the transcript must be exactly the nodes of the deck's own subcircuits.
 All 233 units pass. This tells two netlists apart by their nodes, not by device
 sizes alone; for the units in `bisections*.csv`, `bank-cal.csv` and
 `bank-grid.csv` the committed `stdout_sha256` covers that.
+
+These checks compare a unit with its own deck. They cannot tell that both were
+taken from another campaign: code 83 of the previous core at tt/typ/typ, copied
+with its deck, once left 84 as the only candidate. The collectors now also
+require each submitted deck, up to its control block, to be the generated bench
+and bank of its point around the core named under Conditions. `bank.py` pins
+that core's hash, and `qualify.py report` takes the committed core unless
+`--core` names another. Where a KLT report in the archive names the unit, the
+deck hash must match it too. All 233 units pass the bench check. The report
+beside each request names 221 of them, all with matching hashes. The other 12
+are the releases `qualify-retimed` took from the first request. The collector
+checks their bench only; their deck hashes are those in the first request's
+report. If the committed core or bank changes, replay from a checkout of this
+revision.
 
 Replaying the original archive with the swing and sensitivity checks
 withdraws the earlier release and hold orders. Requiring both signs of

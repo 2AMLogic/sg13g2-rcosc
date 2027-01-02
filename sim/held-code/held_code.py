@@ -112,6 +112,41 @@ def check_circuit(deck, log):
                              f"{sorted(nodes - listed)} missing, {sorted(listed - nodes)} unexpected")
 
 
+CORE_MARK = "* core netlist goes here"
+
+
+def reported_decks(work):
+    """Deck hashes that the fleet reports kept beside a request name for each unit."""
+    found = {}
+    for path in sorted(work.glob("report*.json")):
+        for row in json.loads(path.read_text())["units"]:
+            # A unit that never launched has no hash.
+            if row.get("deck_sha256"):
+                found.setdefault(row["id"], set()).add(row["deck_sha256"])
+    return found
+
+
+def check_campaign(unit, deck, expected, core_sha256, reported):
+    """Refuse a submitted deck that is not this campaign's, whatever its unit says.
+
+    A unit reused with its own deck agrees with itself. `expected` is what the
+    generator writes for this point with CORE_MARK as the core. Everything
+    before the control block must be that bench around the core with the given
+    hash. The control block may be an earlier revision's. `reported` comes from
+    reported_decks; a unit no report names rests on the bench alone.
+    """
+    digest = collector.sha(deck)
+    if unit in reported and digest not in reported[unit]:
+        raise ValueError(f"{unit}: deck {digest[:16]} is not the one in the fleet report")
+    text, made = (unsigned(t).partition("\n.control\n")[0] for t in (deck.decode(), expected))
+    head, _, tail = made.partition(CORE_MARK)
+    if len(text) < len(head) + len(tail) or not text.startswith(head) or not text.endswith(tail):
+        raise ValueError(f"{unit}: deck is not the bench and bank of its point")
+    found = collector.sha(text[len(head):len(text) - len(tail)].encode())
+    if found != core_sha256:
+        raise ValueError(f"{unit}: deck holds core {found[:16]}, not this campaign's {core_sha256[:16]}")
+
+
 def bench(core_text, corner, code, vdd, temp, ctim):
     return f"""{point_title(corner, code, vdd, temp)}
 .temp {temp}

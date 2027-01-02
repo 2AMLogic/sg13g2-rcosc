@@ -513,6 +513,46 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(phase(time))
             self.assertLessEqual(low, f0)
             self.assertGreaterEqual(high, f0)
 
+    def test_held_windows_that_no_frequency_fits_order_no_codes(self):
+        # Near equilibrium the frequency is no monotonic function of the plate.
+        # The runs cross by 625 ppm at 9.5 us and part again, so the end means do not.
+        corner, rest = "ff-wcs-typ", {52: 16010000, 53: 15980000}
+        control = h.steady.control(1.2) + qualify.hold_block(1.2, 20)
+        points, blind = {}, {}
+        for code, f0 in rest.items():
+            log = self.ngspice(f""".param x0=-0.9 f0={f0} tau=4u
+.func z(t) {{(0.5+x0)*exp(-t/tau)}}
+.ic v(ph)=0
+Cph ph 0 1
+Bph 0 ph I=f0+pwl(z(time),-1,-55k,-0.00090,-55k,-0.00060,40k,-0.00040,40k,-0.00036,20k,-0.00002,20k,0,0,0.00002,30k,0.0006,30k,0.00090,55k,1,55k)
+Bout out 0 v=0.6+0.6*sin(6.283185307179586*v(ph))
+Bplate boff 0 v=0.18+z(time)-0.27*cos(6.283185307179586*v(ph))
+""", control)
+            runs = h.steady.read_runs(log)
+            self.assertEqual(h.steady.replay_problems(runs, control), [])
+            holds = qualify.long_runs(log, qualify.window_starts(20))
+            qualify.check_hold(runs, holds, h.steady.LATE_US)
+            name = qualify.name_of(corner, code, 1.2, 25)
+            points[name] = point = qualify.compare(name, 1.2, runs, None, holds)
+            hold = point["hold"]
+            self.assertIs(hold["consistent"], False)
+            self.assertIsNone(qualify.held_interval(point))
+            # Everything but the common frequency passes.
+            self.assertTrue(hold["edges_bracket"] and hold["swing"])
+            self.assertEqual(hold["crossed_ppm"], 0)
+            self.assertGreater(hold["windows"]["crossed_ppm"], 600)
+            for side in ("below", "above"):
+                self.assertEqual(hold["windows"][f"{side}_outside_widened_ppm"], 0)
+            self.assertAlmostEqual(hold["common_low_hz"] - f0, 37424, delta=20)
+            self.assertAlmostEqual(hold["common_high_hz"] - f0, 32573, delta=20)
+            blind[code] = qualify.held_interval(dict(hold=dict(hold, consistent=True)))
+        # Without the check the holds would name 53, and 52 is the nearer one.
+        self.assertEqual(h.nearest_candidates(blind), [53])
+        self.assertEqual(h.nearest_candidates({c: (f, f) for c, f in rest.items()}), [52])
+        entry, = qualify.ordering(points, [(corner, 52, 53)])
+        self.assertEqual(entry["estimate_widened"]["nearest"], [52, 53])
+        self.assertIsNone(entry["hold"])
+
     def test_an_unprinted_sample_can_hide_drift_even_with_a_good_fit(self):
         # The isolated sources set breakpoints. The plate falls 9 uV/us
         # (72 uV over the tail) but AVG's unseen start mimics a linear trend.
@@ -1092,8 +1132,13 @@ class Comparison(unittest.TestCase):
                                      self.long("above", h.F_TARGET * (1 + 1e-5), **above)])
         self.assertTrue(inside["hold"]["consistent"])
         self.assertEqual(inside["hold"]["crossed_ppm"], 0)
-        crossed = self.compare(holds=[self.long("below", h.F_TARGET * (1 + 5e-5), **below),
-                                      self.long("above", h.F_TARGET * (1 - 1e-5), **above)])
+        crossing = [self.long("below", h.F_TARGET * (1 + 5e-5), **below),
+                    self.long("above", h.F_TARGET * (1 - 1e-5), **above)]
+        # With exact edges no one frequency is above the first and below the second.
+        self.assertIs(self.compare(holds=crossing)["hold"]["consistent"], False)
+        for w in (w for side in crossing for w in side["windows"]):
+            w["step_s"] = h.steady.SAMPLE_STEP_S
+        crossed = self.compare(holds=crossing)
         self.assertAlmostEqual(crossed["hold"]["crossed_ppm"], 60, delta=1)
         self.assertAlmostEqual(crossed["hold"]["below_outside_raw_ppm"], 30, delta=1)
         self.assertTrue(crossed["hold"]["edges_bracket"] and crossed["hold"]["consistent"])
@@ -1128,8 +1173,9 @@ class Comparison(unittest.TestCase):
 
     def test_one_window_outside_or_crossed_is_reported_apart_from_the_means(self):
         def held(k, factor):
-            runs = [self.long("below", h.F_TARGET * (1 - 1e-5), node_end=0.1310, node_start=0.1300),
-                    self.long("above", h.F_TARGET * (1 + 1e-5), node_end=0.1330, node_start=0.1340)]
+            step = h.steady.SAMPLE_STEP_S
+            runs = [self.long("below", h.F_TARGET * (1 - 1e-5), node_end=0.1310, node_start=0.1300, step_s=step),
+                    self.long("above", h.F_TARGET * (1 + 1e-5), node_end=0.1330, node_start=0.1340, step_s=step)]
             runs[0]["windows"][k]["hz"] *= factor
             return self.compare(holds=runs)["hold"]
         late = [w["start_us"] for w in self.long("below", h.F_TARGET)["windows"]].index(h.steady.LATE_US)
@@ -1631,6 +1677,88 @@ class RecordReplay(unittest.TestCase):
         for other, entry in summary["corners"].items():
             self.assertEqual(entry, self.bank["corners"][other], other)
 
+    def bank_summary(self, work, out):
+        with contextlib.redirect_stderr(io.StringIO()):
+            bank.report(work, self.work / "qualify", out)
+        return json.loads((out / "bank-summary.json").read_text())
+
+    def test_a_complete_unit_of_another_core_cannot_choose_the_code(self):
+        # Deck, deck copy, unit.json and streams of the previous core agree with each other.
+        name = "tt-typ-typ-083-1.20-+025"
+        for reported, reason in ((True, "not the one in the fleet report"), (False, "deck holds core")):
+            with self.subTest(reported=reported), tempfile.TemporaryDirectory() as tmp:
+                work, other = Path(tmp) / "bank", Path(tmp) / "other"
+                shutil.copytree(self.work / "bank", work)
+                extract(HELD / "records/20270101-035000-supcomp/evidence.tar.xz", other)
+                source, = other.glob(f"**/priority/out/{name}")
+                shutil.copy(source.parents[1] / f"{name}.spice", work / "cal")
+                shutil.copytree(source, work / "cal/out" / name, dirs_exist_ok=True)
+                if not reported:
+                    (work / "cal/report.json").unlink()
+                digest = h.collector.sha((work / "cal" / f"{name}.spice").read_bytes())
+                # The unit passes every check that looks only at the unit.
+                self.assertEqual(h.unit_row(work / "cal/out" / name, name, digest)["id"], name)
+                summary = self.bank_summary(work, Path(tmp) / "o")
+                failed = summary["calibration_units_without_a_row"]
+                self.assertEqual(list(failed), [name])
+                self.assertIn(reason, failed[name])
+                corner = summary["corners"].pop("tt-typ-typ")
+                cal = corner["calibration"]
+                self.assertEqual((cal["bounded"], cal["not_run"], cal["held_code"], cal["grid_codes"], corner["held"]),
+                                 (14, [83], None, [], []))
+                for key, entry in summary["corners"].items():
+                    self.assertEqual(entry, self.bank["corners"][key], key)
+
+    def resized(self, work, unit, old, new):
+        """Edit a unit's submitted deck, its copy and its recorded hash alike."""
+        text = (work / f"{unit}.spice").read_text()
+        self.assertEqual(text.count(old), 1)
+        data = text.replace(old, new).encode()
+        for path in (work / f"{unit}.spice", work / "out" / unit / f"{unit}.spice"):
+            path.write_bytes(data)
+        metadata = json.loads((work / "out" / unit / "unit.json").read_text())
+        metadata["result"]["deck_sha256"] = h.collector.sha(data)
+        (work / "out" / unit / "unit.json").write_text(json.dumps(metadata))
+
+    def test_a_deck_of_another_core_or_bank_fails_alone_in_the_qualification(self):
+        # Only sizes differ, so the nodes in the transcripts cannot show it.
+        size = "XXMd2p drv d1 vdd vdd sg13_lv_pmos w=", "16u", "12u"
+        point = self.PAIR[1]
+        cases = {f"hold-{point}": (size[0] + size[1], size[0] + size[2], "deck holds core"),
+                 f"rel-{point}": (size[0] + size[1], size[0] + size[2], "deck holds core"),
+                 f"hold-{self.PAIR[0]}": ("\nCpar vc 0 5e-14", "\nCpar vc 0 6e-14", "not the bench and bank")}
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "work"
+            shutil.copytree(self.work / "qualify-retimed", work)
+            for unit, (old, new, _) in cases.items():
+                self.resized(work, unit, old, new)
+            # The reports kept with this request name its hold units only.
+            failed = qualify.collect(work)[2]["failed"]
+            self.assertEqual(set(failed), set(cases))
+            self.assertIn("deck holds core", failed[f"rel-{point}"])
+            self.assertIn("fleet report", failed[f"hold-{point}"])
+            (work / "report-hold.json").unlink()
+            _, _, found = qualify.collect(work)
+        self.assertEqual(set(found["failed"]), set(cases))
+        for unit, (*_, reason) in cases.items():
+            self.assertIn(reason, found["failed"][unit])
+        self.assertEqual((len(found["releases"]), len(found["rows"]), found["not_run"]), (11, 10, []))
+
+    def test_a_unit_no_report_names_is_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "bank"
+            shutil.copytree(self.work / "bank", work)
+            path = work / "cal/report.json"
+            whole = json.loads(path.read_text())
+            # As the failed first submission left it: units without a deck hash.
+            units = [u if i % 2 else dict(u, status="error", deck_sha256=None) for i, u in enumerate(whole["units"])]
+            path.write_text(json.dumps(dict(whole, units=units[:30])))
+            summary = self.bank_summary(work, Path(tmp) / "o")
+        self.assertEqual(summary, self.bank)
+
+    def test_the_bank_report_pins_the_core_the_record_names(self):
+        self.assertIn(f"`design/rcosc_core.spice`, sha256 `{bank.CORE_SHA256}`", (RECORD / "record.md").read_text())
+
     def test_malformed_unit_metadata_fails_only_that_unit(self):
         good, bad = (f"hold-{point}" for point in self.PAIR)
         for metadata in ([], {"result": None}, {"result": []}):
@@ -1888,7 +2016,11 @@ class RecordReplay(unittest.TestCase):
             self.assertEqual(h.signed(text), text)
             self.assertEqual((self.work / "qualify-retimed" / f"{name}.spice").read_text(), h.unsigned(text), name)
         # A release deck holds no bisection, so the first request's are the same files.
+        # Their units were copied, and the first request's report names them.
+        reported = h.reported_decks(self.work / "qualify")
         for name in (n for n in made if n.startswith("rel-")):
+            digest = h.collector.sha((self.work / "qualify-retimed" / f"{name}.spice").read_bytes())
+            self.assertEqual(reported[name], {digest}, name)
             self.assertEqual((self.work / "qualify" / f"{name}.spice").read_text(), h.unsigned(made[name]), name)
 
     def test_every_deck_holds_the_committed_core_and_bank_revision(self):

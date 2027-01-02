@@ -2,7 +2,7 @@
 """Check the steady-state estimate of steady.py against transients that simply run.
 
     python3 qualify.py decks PLAN WORK [--core NETLIST]   # request.json, decks and the plan
-    python3 qualify.py report WORK OUT                    # csv and summary.json from a finished run
+    python3 qualify.py report WORK OUT [--core NETLIST]   # csv and summary.json from a finished run
 
 PLAN is a record's points.json: the validation points with the length of their
 long runs, plain bisection points, and pairs of codes to order.
@@ -16,7 +16,8 @@ Three kinds of unit, all on the bench of held_code.bench:
 * ``<point>``: the unchanged bisection alone.
 
 The report compares each estimate with the transients that did not use it, and
-replays the deck's bisection decisions from the collected runs.
+replays the deck's bisection decisions from the collected runs. Every submitted
+deck must hold the core given by --core (default: the committed one).
 """
 
 import argparse
@@ -118,13 +119,18 @@ def window_names(count):
     return [f"q{kind}{k}" for k in range(count) for kind in "abcn"]
 
 
-def release_deck(core_text, corner, code, vdd, temp, stop_us):
-    """Run from the release with nothing set but v(vc)=0."""
+def release_bench(core_text, corner, code, vdd, temp):
+    """The bench with nothing set but v(vc)=0."""
     text = h.bench(core_text, corner, code, vdd, temp, h.core.CTIM_LENGTH)
     saved = ".save v(out) v(vc) i(vdd)"
     if text.count(saved) != 1 or "boff" in text.split(".ic ")[1].split("\n")[0]:
         raise ValueError("unexpected bench")
-    text = text.replace(saved, ".save v(out) v(boff)")
+    return text.replace(saved, ".save v(out) v(boff)")
+
+
+def release_deck(core_text, corner, code, vdd, temp, stop_us):
+    """One long run from the release."""
+    text = release_bench(core_text, corner, code, vdd, temp)
     return h.signed(text + f"set numdgt=15\nset measureprec=15\ntran {STEP} {stop_us:g}u 0 {STEP}\n"
             + "echo LONG_RUN release 0\n" + window_cards(window_starts(stop_us), vdd)
             + "echo LONG_DONE\nquit\n.endc\n.end\n")
@@ -351,6 +357,12 @@ def settled(windows, vdd=max(h.VDDS)):
     return release_motion(windows, vdd)["settled"]
 
 
+def hz_range(window):
+    """Frequencies a window allows: each of its two rises can lie anywhere in one sample step."""
+    duration, error = WINDOW / window["hz"], 2 * window["step_s"]
+    return WINDOW / (duration + error), WINDOW / (duration - error)
+
+
 def tail(run, vdd=max(h.VDDS)):
     """The five end windows: mean and spread of frequency, and the node's movement.
 
@@ -363,8 +375,7 @@ def tail(run, vdd=max(h.VDDS)):
     last = run["windows"][-TAIL_WINDOWS:]
     hz, nodes = [w["hz"] for w in last], [w["node"] for w in last]
     return dict(hz=sum(hz) / len(hz), spread_ppm=ppm(max(hz) / min(hz)), node=last[-1]["node"],
-                low_hz=min(WINDOW / (WINDOW / w["hz"] + 2 * w["step_s"]) for w in last),
-                high_hz=max(WINDOW / (WINDOW / w["hz"] - 2 * w["step_s"]) for w in last),
+                low_hz=min(hz_range(w)[0] for w in last), high_hz=max(hz_range(w)[1] for w in last),
                 node_range_uv=(max(nodes) - min(nodes)) * 1e6, **release_motion(last, vdd))
 
 
@@ -513,6 +524,12 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             length_us=below["windows"][-1]["start_us"] + LAST_START_US,
             below_x=below["x"], above_x=above["x"], below_hz=b["hz"], above_hz=a["hz"],
             below_low_hz=b["low_hz"], above_high_hz=a["high_hz"],
+            # A run that closes from below reads at most the equilibrium frequency
+            # in every window, and one from above at least that. These two are
+            # the least and the most it can then be. No frequency fits all
+            # the windows if the least exceeds the most.
+            common_low_hz=max(hz_range(w)[0] for w in held_below),
+            common_high_hz=min(hz_range(w)[1] for w in held_above),
             below_spread_ppm=b["spread_ppm"], above_spread_ppm=a["spread_ppm"],
             below_node=b["node"], above_node=a["node"],
             below_node_rise_uv=rise * 1e6, below_node_error_uv=rise_error * 1e6,
@@ -540,11 +557,13 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         # A move the averages could have made up shows neither (None).
         moves = steady.direction(rise, rise_error), -steady.direction(fall, fall_error)
         hold["edges_bracket"] = False if -1 in moves else None if 0 in moves else True
-        # Consistent: both edges moved towards each other, and every window of
-        # both runs stayed inside the widened interval, at either end of it.
+        # Consistent: both edges moved towards each other, every window of both
+        # runs stayed inside the widened interval, at either end of it, and one
+        # equilibrium frequency fits them all.
         inside = (hold["windows"]["below_outside_widened_ppm"] == 0
                   and hold["windows"]["above_outside_widened_ppm"] == 0)
-        hold["consistent"] = hold["edges_bracket"] if inside else False
+        common = hold["common_low_hz"] <= hold["common_high_hz"]
+        hold["consistent"] = hold["edges_bracket"] if inside and common else False
     return out
 
 
@@ -610,8 +629,13 @@ def read_unit(work, unit, digest):
         return None, str(error).replace(str(work), ".")[:200]
 
 
-def collect(work):
-    """Every unit the request names: its measurements, or why it has none."""
+def collect(work, core_sha256=None):
+    """Every unit the request names: its measurements, or why it has none.
+
+    The decks must hold the core with this hash, by default the committed one.
+    """
+    core_sha256 = core_sha256 or h.collector.sha(h.BASE_CORE.read_bytes())
+    reported = h.reported_decks(work)
     request = json.loads((work / "request.json").read_text())
     plan = load_plan(work / PLAN)
     if [entry["id"] for entry in request["decks"]] != [name for name, _ in entries("", plan, names_only=True)]:
@@ -631,6 +655,11 @@ def collect(work):
         if reason == "not_run":
             found["not_run"].append(unit)
             continue
+        made = release_bench if kind == "rel" else h.deck
+        try:
+            h.check_campaign(unit, deck, made(h.CORE_MARK, *h.parse_id(name)), core_sha256, reported)
+        except ValueError as error:
+            reason = str(error)
         if reason:
             found["failed"][unit] = reason
             continue
@@ -681,8 +710,8 @@ def returned_runs(releases, holds):
         yield from holds.get(name, [])
 
 
-def report(work, out):
-    request, plan, found = collect(work)
+def report(work, out, core_sha256=None):
+    request, plan, found = collect(work, core_sha256)
     rows, bisections, releases, holds = (found[k] for k in ("rows", "bisections", "releases", "holds"))
     agreements, rounding = found["agreements"], found["rounding"]
     # Releases may precede their bisections in the request. Check each one
@@ -794,9 +823,10 @@ if __name__ == "__main__":
     r = sub.add_parser("report")
     r.add_argument("work", type=Path)
     r.add_argument("out", type=Path)
+    r.add_argument("--core", type=Path, default=h.BASE_CORE)
     args = parser.parse_args()
     if args.command == "decks":
         h.write_request(args.work, entries(args.core.read_text(), load_plan(args.plan)))
         (args.work / PLAN).write_bytes(args.plan.read_bytes())
     else:
-        report(args.work, args.out)
+        report(args.work, args.out, h.collector.sha(args.core.read_bytes()))
