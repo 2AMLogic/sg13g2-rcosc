@@ -36,8 +36,156 @@ def parse_id(name):
     return (m[1], m[2], m[3]), int(m[4]), float(m[5]), int(m[6])
 
 
+def point_title(corner, code, vdd, temp):
+    return f"* Held-code point {'/'.join(corner)}, code {code}, {vdd:g} V, {temp} C"
+
+
+DIGEST = re.compile(r", deck [0-9a-f]{16}$")
+
+
+def signed(text):
+    """Add a digest of everything below the title to the title, which ngspice repeats.
+
+    Two cores give one point the same title. The digest ties a transcript to
+    the circuit, options and measurements that produced it.
+    """
+    title, _, body = text.partition("\n")
+    return f"{DIGEST.sub('', title)}, deck {collector.sha(body.encode())[:16]}\n{body}"
+
+
+def unsigned(text):
+    """The deck as written before titles carried a digest."""
+    title, _, body = text.partition("\n")
+    return f"{DIGEST.sub('', title)}\n{body}"
+
+
+def circuit_nodes(deck):
+    """Nodes of the subcircuits a deck defines, and the instances it leaves to the PDK."""
+    lines, cells = re.sub(r"\n\+", " ", deck.lower()).split("\n")[1:], {}
+    top = inside = []
+    for line in lines:
+        words = re.sub(r"\s*=\s*", "=", line).split()
+        if not words or words[0][0] in "*.":
+            if words and words[0] == ".subckt":
+                inside = []
+                cells[words[1]] = [w for w in words[2:] if "=" not in w], inside
+            elif words and words[0] == ".ends":
+                inside = top
+            elif words and words[0] == ".control":
+                break
+            continue
+        inside.append(words)
+    nodes, foreign = set(), set()
+
+    def expand(elements, prefix, ports):
+        for name, *rest in elements:
+            plain = [w for w in rest if "=" not in w]
+            used = plain[:-1] if name[0] == "x" else plain[:2]
+            named = [ports.get(n, n if n == "0" else prefix + n) for n in used]
+            nodes.update(named)
+            if name[0] == "x" and plain[-1] in cells:
+                formal, body = cells[plain[-1]]
+                expand(body, f"{prefix}{name}.", dict(zip(formal, named)))
+            elif name[0] == "x":
+                foreign.add(f"{prefix}{name}.")
+            elif name[0] not in "cvrif":
+                raise ValueError(f"unexpected element {name} in the bench")
+    expand(top, "", {})
+    return nodes - {"0"}, foreign
+
+
+def check_circuit(deck, log):
+    """Refuse a transcript whose operating points list another circuit's nodes.
+
+    For decks written before the title carried a digest. It tells circuits apart
+    by their nodes only, not by device sizes.
+    """
+    nodes, foreign = circuit_nodes(deck)
+    tables = re.findall(r"^Node +Voltage\n-+ +-+\n((?:\S+ +\S+\n)+)", log, re.MULTILINE)
+    if not tables:
+        raise ValueError("no operating point to identify the circuit of this transcript")
+    for table in tables:
+        listed = {line.split()[0].lower() for line in table.splitlines()}
+        listed = {n for n in listed if "#" not in n and not any(n.startswith(f) for f in foreign)}
+        if listed != nodes:
+            raise ValueError("transcript of another circuit: nodes "
+                             f"{sorted(nodes - listed)} missing, {sorted(listed - nodes)} unexpected")
+
+
+def check_conditions(log, vdd, temp):
+    """Refuse a transcript unless every analysis ran at this supply and temperature.
+
+    ngspice prints both for each transient, after any change made once the deck was read.
+    """
+    temps = re.findall(r"^Doing analysis at TEMP = (\S+)", log, re.MULTILINE)
+    supplies = re.findall(r"^vdd +(\S+)$", log, re.MULTILINE)
+    if len(temps) != len(supplies) or not temps:
+        raise ValueError("expected a temperature and an operating point for every analysis")
+    for quantity, found, wanted in (("C", temps, temp), ("V", supplies, vdd)):
+        others = sorted({float(value) for value in found} - {float(wanted)})
+        if others:
+            raise ValueError(f"the transcript ran at {others} {quantity}, not {wanted:g} {quantity}")
+
+
+END = "quit\n.endc\n.end\n"
+
+
+def preamble():
+    """How the control block of every bench begins."""
+    return f"{core.PRELOADS}\nset num_threads=1\n"
+
+
+def check_control(deck, vdd, appended="", bisection=True):
+    """Refuse a control block other than one generated for this supply, to the byte.
+
+    A control block can change the supply, a device or the crossing level after
+    the bench is read. `appended` are qualify.py's long runs: after the
+    bisection, or alone in a release.
+    """
+    ran = deck.partition("\n.control\n")[2]
+    measured = [steady.control(vdd, revision) for revision in steady.REVISIONS] if bisection else [""]
+    if ran not in [preamble() + text + appended + END for text in measured]:
+        raise ValueError(f"the control block is not one generated for {vdd:g} V")
+
+
+CORE_MARK = "* core netlist goes here"
+
+
+def reported_decks(work):
+    """Deck hashes that the fleet reports kept beside a request name for each unit."""
+    found = {}
+    for path in sorted(work.glob("report*.json")):
+        for row in json.loads(path.read_text())["units"]:
+            # A unit that never launched has no hash.
+            if row.get("deck_sha256"):
+                found.setdefault(row["id"], set()).add(row["deck_sha256"])
+    return found
+
+
+def check_campaign(unit, deck, expected, core_sha256, reported):
+    """Refuse a submitted deck that is not this campaign's, whatever its unit says.
+
+    A unit reused with its own deck agrees with itself. `expected` is what the
+    generator writes for this point with CORE_MARK as the core. Everything
+    before the control block must be that bench around the core with the given
+    hash. The control block may be an earlier revision's; unit_streams checks it.
+    `reported` comes from reported_decks; a unit no report names rests on the
+    bench and the control block alone.
+    """
+    digest = collector.sha(deck)
+    if unit in reported and digest not in reported[unit]:
+        raise ValueError(f"{unit}: deck {digest[:16]} is not the one in the fleet report")
+    text, made = (unsigned(t).partition("\n.control\n")[0] for t in (deck.decode(), expected))
+    head, _, tail = made.partition(CORE_MARK)
+    if len(text) < len(head) + len(tail) or not text.startswith(head) or not text.endswith(tail):
+        raise ValueError(f"{unit}: deck is not the bench and bank of its point")
+    found = collector.sha(text[len(head):len(text) - len(tail)].encode())
+    if found != core_sha256:
+        raise ValueError(f"{unit}: deck holds core {found[:16]}, not this campaign's {core_sha256[:16]}")
+
+
 def bench(core_text, corner, code, vdd, temp, ctim):
-    return f"""* Held-code point {"/".join(corner)}, code {code}, {vdd:g} V, {temp} C
+    return f"""{point_title(corner, code, vdd, temp)}
 .temp {temp}
 .option reltol=1e-4 abstol=1e-12 vntol=1e-8 chgtol=1e-15
 {core.model_cards(corner, False)}
@@ -50,9 +198,7 @@ Cpar vc 0 {core.CPAR_VC:.6g}
 {core.nominal_bank(code, False)}
 .save v(out) v(vc) i(vdd)
 .control
-{core.PRELOADS}
-set num_threads=1
-"""
+{preamble()}"""
 
 
 def screen_deck(core_text, corner, code, vdd, temp, stop):
@@ -75,7 +221,7 @@ def deck(core_text, corner, code, vdd=1.2, temp=25, ctim=core.CTIM_LENGTH):
     text = bench(core_text, corner, code, vdd, temp, ctim)
     text = text.replace(".ic v(vc)=0", f".param x0={steady.X_LOW:g}\n.ic v(vc)=0 v(boff)={{x0}}")
     text = text.replace(".save v(out) v(vc) i(vdd)", ".save v(out) v(boff)")
-    return text + steady.control(vdd) + "quit\n.endc\n.end\n"
+    return signed(text + steady.control(vdd) + END)
 
 
 def write_request(work, entries, timeout=3000):
@@ -109,17 +255,44 @@ def assess(row):
     return result["status"], (result["f_low"], result["f_high"])
 
 
-def make_row(name, log):
+def make_row(name, log, deck, recorded=False):
+    """One collected point. `recorded` replays tables made before the averaging error
+    was bounded, in which every drift beyond DRIFT_FLOOR gave an edge."""
     _, _, vdd, _ = parse_id(name)
-    runs = steady.read_runs(log)
+    runs = steady.read_runs(log, steady.window_starts(deck))
+    if recorded:
+        runs = [dict(run, slip=0.0) if "slip" in run else run for run in runs]
     result = steady.bound(runs, vdd)
     return dict(id=name, evidence=json.dumps(runs, separators=(",", ":")),
                 **{key: result.get(key, "") for key in FIELDS if key != "evidence"})
 
 
-def unit_row(directory, name, digest):
-    stdout, stderr = collector.checked_streams(directory, name, digest)
-    row = make_row(name, stdout.decode(errors="replace"))
+def unit_streams(directory, unit, digest, appended=""):
+    """All held-code units, including releases, must report the requested point and
+    circuit, and have run a generated control block at the requested conditions.
+    `appended` are the long runs of a release or a hold (check_control)."""
+    point = parse_id(unit.removeprefix("hold-").removeprefix("rel-"))
+    title, (_, _, vdd, temp) = point_title(*point), point
+    deck = (directory / f"{unit}.spice").read_text()
+    carries_digest = DIGEST.search(deck.partition("\n")[0])
+    if carries_digest:
+        title = signed(f"{title}\n{deck.partition(chr(10))[2]}").partition("\n")[0]
+    streams = collector.checked_streams(directory, unit, digest, stamped=True, expected_title=title)
+    log = streams[0].decode(errors="replace")
+    try:
+        if not carries_digest:
+            check_circuit(deck, log)
+        steady.check_step(deck)
+        check_control(deck, vdd, appended, bisection=not unit.startswith("rel-"))
+        check_conditions(log, vdd, temp)
+    except ValueError as error:
+        raise ValueError(f"{unit}: {error}") from error
+    return streams
+
+
+def unit_row(directory, name, digest, recorded=False):
+    stdout, stderr = unit_streams(directory, name, digest)
+    row = make_row(name, stdout.decode(errors="replace"), (directory / f"{name}.spice").read_text(), recorded)
     return dict(row, deck_sha256=digest, stdout_sha256=collector.sha(stdout),
                 stderr_sha256=collector.sha(stderr))
 
@@ -132,7 +305,7 @@ def write_rows(out, rows):
         writer.writerows(rows)
 
 
-def collect(work, out):
+def collect(work, out, recorded=False):
     request = json.loads((work / "request.json").read_text())
     units = collector.successful_units(work)
     rows = []
@@ -140,9 +313,14 @@ def collect(work, out):
         name = entry["id"]
         if name not in units:
             raise ValueError(f"{name}: duplicate request or missing unit")
-        digest = collector.sha((work / entry["deck"]).read_bytes())
+        deck = (work / entry["deck"]).read_bytes()
+        digest = collector.sha(deck)
         collector.check_result(units.pop(name), name, digest)
-        rows.append(unit_row(work / "out" / name, name, digest))
+        row = unit_row(work / "out" / name, name, digest, recorded)
+        problems = steady.replay_problems(json.loads(row["evidence"]), deck.decode())
+        if problems:
+            raise ValueError(f"{name}: {'; '.join(problems)}")
+        rows.append(row)
     if units or not rows:
         raise ValueError("unexpected or empty unit coverage")
     write_rows(out, rows)
@@ -164,13 +342,15 @@ def require_points(rows, expected):
                          f"and {len(actual - expected)} unexpected IDs")
 
 
+def target_distance(interval):
+    """Smallest and largest distance to the target of a frequency in the interval (Hz)."""
+    low, high = (f - F_TARGET for f in interval)
+    return 0 if low <= 0 <= high else min(abs(low), abs(high)), max(abs(low), abs(high))
+
+
 def nearest_candidates(intervals):
     """Codes that can win for some set of frequencies allowed by the intervals."""
-    distances = {}
-    for code, (f_low, f_high) in intervals.items():
-        low, high = f_low - F_TARGET, f_high - F_TARGET
-        nearest = 0 if low <= 0 <= high else min(abs(low), abs(high))
-        distances[code] = (nearest, max(abs(low), abs(high)))
+    distances = {code: target_distance(interval) for code, interval in intervals.items()}
     # A code can win if its best case beats every rival's worst case.
     # Comparing (distance, code) applies the lower-code rule at equality.
     cutoff = min((far, code) for code, (_, far) in distances.items())

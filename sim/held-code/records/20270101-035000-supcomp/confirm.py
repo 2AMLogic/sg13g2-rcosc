@@ -63,7 +63,7 @@ def collect(work):
                 continue
             try:
                 row = h.unit_row(d / "out" / name, name,
-                                 h.collector.sha((d / entry["deck"]).read_bytes()))
+                                 h.collector.sha((d / entry["deck"]).read_bytes()), recorded=True)
                 status, interval = h.assess(row)
             except (OSError, ValueError, KeyError) as error:
                 state[name] = (None, f"unreadable: {str(error)[:200]}")

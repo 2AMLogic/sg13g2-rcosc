@@ -112,7 +112,7 @@ def read_unit(work, name, digest):
     if not unit.is_dir():
         return None, None, "not_run"
     try:
-        row = h.unit_row(unit, name, digest)
+        row = h.unit_row(unit, name, digest, recorded=True)
         status, interval = h.assess(row)
     except (OSError, ValueError, KeyError) as error:
         # The reason must not depend on where the archive was unpacked.

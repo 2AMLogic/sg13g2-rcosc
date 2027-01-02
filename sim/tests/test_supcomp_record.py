@@ -18,7 +18,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tests.test_held_code import HELD, bracket, h, load_held_script, run, transcript
+from tests.test_held_code import HELD, bracket, h, load_held_script, run, stand_in, started, transcript
 
 RECORD = HELD / "records/20270101-035000-supcomp"
 
@@ -49,9 +49,19 @@ class RecordImports(unittest.TestCase):
                 self.assertIs(sys.modules[name], other[name])
 
 
+def stand_in_deck(name):
+    if name in screen.UNITS:
+        return stand_in(f"* {name}", 1.2).encode()
+    point = h.parse_id(name)
+    return h.signed(stand_in(h.point_title(*point), point[2])).encode()
+
+
 def install(directory, name, stdout, deck=None, result=None):
     """One completed klt unit, deck copy included, as the collectors expect it."""
-    deck = deck if deck is not None else f"* {name}\n".encode()
+    if deck is None:
+        deck = stand_in_deck(name)
+        _, _, vdd, temp = (None, None, 1.2, 25) if name in screen.UNITS else h.parse_id(name)
+        stdout = started(deck.decode(), vdd, temp) + stdout
     (directory / f"{name}.spice").write_bytes(deck)
     unit = directory / "out" / name
     unit.mkdir(parents=True, exist_ok=True)
@@ -60,7 +70,8 @@ def install(directory, name, stdout, deck=None, result=None):
     (unit / "stderr.bin").write_bytes(b"")
     passing = dict(id=name, status="pass", deck_sha256=h.collector.sha(deck),
                    timed_out=False, exit_code=0, missing_outputs=[])
-    (unit / "unit.json").write_text(json.dumps({"result": {**passing, **(result or {})}}))
+    (unit / "unit.json").write_text(json.dumps(
+        {"result": {**passing, **(result or {})}, "worker_pdk": h.collector.WORKER_PDK}))
 
 
 class ConfirmReport(unittest.TestCase):
@@ -92,7 +103,7 @@ class ConfirmReport(unittest.TestCase):
                 if label == "priority":  # rest/ was generated and never submitted
                     install(directory, name, transcript(runs), result=(results or {}).get(name))
                 else:
-                    (directory / f"{name}.spice").write_text(f"* {name}\n")
+                    (directory / f"{name}.spice").write_bytes(stand_in_deck(name))
             (directory / "request.json").write_text(json.dumps({"decks": decks}))
 
     def summary(self):

@@ -258,7 +258,7 @@ def main():
             write_csv(out / "long.csv", collect_long(work / "long"))
         if (work / "archive" / "report.json").exists():
             write_csv(out / "archive.csv", collect_long(work / "archive"))
-            h.collect(work / "archive-bisect", out / "archive-bisect.csv")
+            h.collect(work / "archive-bisect", out / "archive-bisect.csv", recorded=True)
         (out / "summary.json").write_text(json.dumps(result, indent=1) + "\n")
     else:
         raise SystemExit(__doc__)

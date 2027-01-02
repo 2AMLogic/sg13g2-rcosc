@@ -240,3 +240,98 @@ Open:
 - The ss corners keep about −0.9 to −1.2 % at 1.08 V in the screen.
 - The floating off-state nodes, the measurement validation and the full
   campaign, as before.
+
+## Measurement qualification (2027-01-01, later than everything above)
+
+The core does not change in this section. The
+[qualification record](../../sim/held-code/records/20270101-123000-qualify/record.md)
+checks the steady-state measurement on the committed core against transients
+that do not use it, at twelve points of four corners (schematic, real bank,
+codes of the previous record's calibration windows). It is not a grade.
+
+- **No release demonstrates settlement within 30 to 240 µs.** Seven runs at
+  fs/bcs/bcs and ff/wcs/typ are inconclusive. Their five-window means end
+  within 3.2 ppm of the original raw intervals and each end window is within
+  4.3 ppm. AVG can start up to one sample before its printed start. At the
+  assumed maximum plate excursion of VDD this allows 107 to 132 µV of error
+  in those runs, already above the 64 µV limit over 8 µs. This error can mimic
+  drift, so the report includes it in both the fitted drift interval and the
+  independent net movement bound. The five runs at ss/bcs/wcs and sf/typ/typ
+  show movement beyond the limit in 30 µs at 125 °C or 240 µs at 25 and −40 °C.
+  At −40 °C they were still 0.9 % above the estimate after 240 µs. No release
+  run validates a cold point.
+- **The bisection's windows were wrong at slow and cold points.** Holding its two
+  bracket edges for 20 to 80 µs showed the upper edge rising, not falling, at
+  five of twelve points, at two of them only between the ends of the hold. The window at 1 µs read the plate average 46 to
+  175 µV high. `steady.py` now reads at 3.5 and 6 µs. At sf/typ/typ, 1.32 V,
+  −40 °C the held upper run read 78 ppm higher at the end. **The cold points of
+  every earlier steady-state result in this record can be low**. None of them has
+  been run again.
+- **The sign of a small drift was not reliable either.** ngspice averages whole
+  time steps, and the error of the two averages can exceed the 20 µV floor. The
+  collector now bounds it and uses only runs whose drift exceeds it. That
+  widens 139 of 207 intervals, by up to 0.76 %. Earlier results in this record
+  were collected without the bound, so their intervals can be too narrow.
+- **With both repairs, eight of the ten points that have bracket edges close
+  from both sides when held.** At sf/typ/typ, 125 and −40 °C the plates move too
+  little to show a direction, and nothing confirms those brackets. The held runs
+  cross by at most 3.8 ppm in the mean of their last five windows and by up to
+  16.5 ppm in a single window, which is unexplained. Five inconclusive releases have a
+  retimed bracket, all at 25 °C. All 25 end windows lie inside their respective
+  raw intervals.
+- **The two hot fs/bcs/bcs releases have no retimed bracket.** At code
+  155, 125 °C and 1.08 or 1.32 V, both retimed readings are within 12 Hz
+  of the measured release mean. The deck tries both starts even when the
+  first drift is unresolved. They can meet on the same side of equilibrium,
+  so the collector reports `starts_met` without an interval at both points.
+  A bracket requires a resolved rise and fall. The rising run's final
+  plate average may exceed the falling run's by up to 20 µV.
+- **Nearest code remains unresolved.** At 1.20 V and 25 °C, the release
+  means of codes 155 and 156 at fs/bcs/bcs differ in distance to 16 MHz by
+  92 ppm of the target. Codes 52 and 53 at ff/wcs/typ differ by 190 ppm.
+  Neither pair has complete in-cycle swing evidence from releases or holds.
+  The releases also lack an independent bound on frequency sensitivity near
+  equilibrium. Held intervals now allow one 0.1 ns step at each crossing,
+  about 160 ppm each way at 16 MHz over 20 cycles. This error can repeat
+  across windows. All bisection cycles have verified swing, and the provisional
+  100 ppm allowance each way leaves both codes of each pair in `select`.
+- **Real bank at fs/bcs/bcs**, the corner of the screen's +2.23 % point, with
+  the code held over all 24 points (1.08 / 1.20 / 1.32 V, −40 to 125 °C, error
+  against 16 MHz including the calibration residual, provisional intervals
+  from the 1 and 3.5 µs windows): −0.86 % (1.08 V, 25 °C) to +1.72 % (1.08 V,
+  125 °C) at code 155 and −1.07 % to +1.51 % at code 156. Either code is
+  inside ±2.5 % at all 24 points and outside ±1.2 % at one.
+- **Real bank at the ss/wcs limit**, same conditions: −1.63 % (1.08 V, 125 °C) to
+  +0.57 % (1.32 V, 25 °C) at ss/wcs/wcs code 29, unique in its calibration
+  window, and −1.57 % (1.08 V, 125 °C) to +0.58 % (1.32 V, 25 °C) at ss/wcs/typ
+  code 46. Both are inside ±2.5 % at all 24 points and outside ±1.2 % at four,
+  all at 1.08 V, with one more straddling it. **Code 47 can also win at ss/wcs/typ
+  and has only a calibration reading.** The ideal-capacitor screen gave
+  −1.24 % at the 125 °C point of ss/wcs/wcs, so the real bank is about
+  0.4 points lower there.
+- **Real bank at tt/typ/typ**, same conditions, where codes 83 and 84 can both
+  win: −0.86 % to +0.47 % at code 83 and −1.12 % to +0.21 % at code 84 (low at
+  1.08 V / 125 °C, high at 1.32 V / 0 °C), inside ±1.2 % at all 24 points.
+- All six grids run at these four corners are inside ±2.5 % at all 24 points,
+  from −1.63 % to +1.72 %, both at 1.08 V / 125 °C. At ss/wcs/typ that covers one
+  of the two codes that can win.
+- The corners are deterministic and exclude local mismatch. Six of these grid
+  points logged resistor-model `vmax` warnings whose effect is not established;
+  none is a quoted extreme.
+
+**The C5 grade is still pending.** This is four corners of 45 and a window of
+codes at each; the ±2.5 % bound is not shown to be met.
+
+Open:
+
+- No release establishes a steady-state frequency. The ss corner relies on
+  the hold check. Both sf/typ/typ brackets remain unconfirmed.
+- The deck's plate averages need interpolated ends before a campaign. With the
+  present ones most slow points stop at a bracket the collector cannot use.
+- The grid at ss/wcs/typ code 47.
+- The largest error at every corner measured is at 1.08 V and 125 °C: +1.7 %
+  at fs/bcs/bcs (the high comparator, as above) and −1.6 % at ss/wcs.
+- `select` cannot name one code where adjacent codes are closer than the
+  100 ppm allowance. The allowance is unchanged.
+- The hot, low-supply, fast-NMOS excursion, the floating off-state nodes and
+  the full campaign on both cores, as before.

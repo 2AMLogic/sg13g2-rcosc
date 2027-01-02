@@ -43,10 +43,13 @@ VDD = {"1.08": 1.08, "1.20": 1.2, "1.32": 1.32}
 
 def run(hz=h.F_TARGET, x=-0.3, drift=0.0, count=24):
     """One bisection run whose node average ends at x + 0.45 and moves by drift."""
-    values = dict(x=x, count=count, early=x + 0.45 - drift, late=x + 0.45, period=20 / hz)
-    for i in range(20):
-        values.update({f"lo{i}": 0.0, f"hi{i}": 1.32})
-    return values
+    first = h.steady.LATE_US * 1e-6 + 0.5 / hz
+    return dict(x=x, count=count, early=x + 0.45 - drift, late=x + 0.45, period=20 / hz,
+                slip=h.steady.SAMPLE_STEP_S * hz / 16,
+                rises=[first + i / hz for i in range(21)],
+                lows=[0.0] * 20, highs=[1.32] * 20,
+                low_times=[first + (i + 0.75) / hz for i in range(20)],
+                high_times=[first + (i + 0.25) / hz for i in range(20)])
 
 
 def bracket(hz=h.F_TARGET, half=2e-5):
@@ -61,12 +64,45 @@ def row(name, runs):
 
 
 def transcript(runs):
+    """What a deck of the present steady.py prints for these runs, half a cycle into each window."""
     text = ""
     for k, values in enumerate(runs):
         text += f"STEADY_RUN {k} {values['x']} {values['count']}\n"
         if values["count"] >= 21:
-            text += "".join(f"{n} = {values[n]!r}\n" for n in h.steady.VALUES)
+            cycle = values["period"] / 20
+            for name, start in (("early", h.steady.EARLY_US), ("late", h.steady.LATE_US)):
+                first = start * 1e-6 + cycle / 2
+                last = first + 16 * cycle
+                text += (f"{name}a  =  {first!r}\n{name}b  =  {last!r}\n"
+                         f"{name}  =  {values[name]!r} from=  {first!r} to=  {last!r}\n")
+            text += f"period  =  {values['period']!r} targ=  {first + 20 * cycle!r} trig=  {first!r}\n"
+            for i in range(21):
+                text += f"r{i}  =  {first + i * cycle!r}\n"
+            printed = dict(values)
+            for i in range(20):
+                for level, key in (("lo", "low"), ("hi", "high")):
+                    value = printed[f"{level}{i}"] = values[key + "s"][i]
+                    text += f"{level}{i}  =  {value!r} at=  {values[key + '_times'][i]!r}\n"
+            text += "".join(f"{n} = {printed[n]!r}\n" for n in h.steady.VALUES)
     return text + "STEADY_DONE\n"
+
+
+def stand_in(title, vdd):
+    """A unit's deck as far as the collectors read it: its title and control block."""
+    return f"{title}\n.control\n{h.preamble()}{h.steady.control(vdd)}{h.END}"
+
+
+def started(deck, vdd, temp):
+    """What ngspice prints for the circuit and the conditions of an analysis."""
+    return (f"Circuit: {deck.partition(chr(10))[0].lower()}\n"
+            f"Doing analysis at TEMP = {temp:.6f} and TNOM = 27.000000\n"
+            f"Node                                  Voltage\n----                                  -------\n"
+            f"vdd                                       {vdd:g}\n")
+
+
+TITLE = "* Held-code point tt/typ/typ, code 61, 1.2 V, 25 C"
+DECK = h.signed(stand_in(TITLE, 1.2))
+CIRCUIT = started(DECK, 1.2, 25)
 
 
 class HistoricalAttribution(unittest.TestCase):
@@ -116,7 +152,7 @@ class HeldCodeGrading(unittest.TestCase):
 
     def test_unqualified_straddling_and_missed_points_all_prevent_a_pass(self):
         weak = bracket(15e6)
-        weak[0]["hi17"] = 0.80
+        weak[0]["highs"][17] = 0.80
         self.change(0, weak)
         self.change(24, [run(count=0)])
         self.change(25, [run(drift=0.0), run(drift=-1e-3)])
@@ -245,12 +281,14 @@ class HeldCodeCollector(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.w = Path(tmp.name)
-        self.install_unit("tt-typ-typ-061-1.20-+025", b"example\n", transcript(bracket()).encode())
+        # Both outer starts, and a span the deck stops at.
+        self.runs = [dict(r, x=x) for x, r in zip((h.steady.X_LOW, h.steady.X_HIGH), bracket())]
+        self.install_unit("tt-typ-typ-061-1.20-+025", DECK.encode(), (CIRCUIT + transcript(self.runs)).encode())
 
     def install_unit(self, name, deck, stdout, stderr=b""):
         self.name = name
         self.unit = self.w / "out" / name
-        self.unit.mkdir(parents=True)
+        self.unit.mkdir(parents=True, exist_ok=True)
         filename = name + ".spice"
         for parent in (self.w, self.unit):
             (parent / filename).write_bytes(deck)
@@ -264,14 +302,16 @@ class HeldCodeCollector(unittest.TestCase):
         (self.unit / "stderr.bin").write_bytes(stderr)
         self.csv = self.w / "rows.csv"
 
-    def write_unit(self, result):
-        (self.unit / "unit.json").write_text(json.dumps({"result": result}))
+    def write_unit(self, result, **stamp):
+        (self.unit / "unit.json").write_text(json.dumps(
+            {"result": result, "worker_pdk": dict(h.collector.WORKER_PDK, **stamp)}))
 
     def test_worker_status_diagnostics_and_executed_deck_are_mandatory(self):
         h.collect(self.w, self.csv)
         self.assertEqual(h.assess(h.read(self.csv)[0])[0], "converged")
         for edits in (dict(status="error"), dict(exit_code=1), dict(timed_out=True),
-                      dict(missing_outputs=["out"]), dict(deck_sha256="stale")):
+                      dict(missing_outputs=["out"]), dict(deck_sha256="stale"),
+                      dict(exit_code=False), dict(timed_out=None), dict(missing_outputs=None)):
             self.write_unit(dict(self.result, **edits))
             with self.subTest(edits=edits), self.assertRaises(ValueError):
                 h.collect(self.w, self.csv)
@@ -288,13 +328,130 @@ class HeldCodeCollector(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             h.collect(self.w, self.csv)
 
+    def test_a_unit_of_another_pdk_or_of_none_is_refused(self):
+        h.collect(self.w, self.csv)
+        for stamp in (dict(stamp_sha256="0" * 64), dict(variant="ihp-sg13cmos5l"), dict(stamp_scheme="other")):
+            self.write_unit(self.result, **stamp)
+            with self.subTest(stamp=stamp), self.assertRaisesRegex(ValueError, "worker PDK"):
+                h.collect(self.w, self.csv)
+        (self.unit / "unit.json").write_text(json.dumps({"result": self.result}))
+        with self.assertRaisesRegex(ValueError, "no worker PDK stamp"):
+            h.collect(self.w, self.csv)
+        # The shared reader still takes a local run, which has no worker.
+        h.collector.checked_streams(self.unit, self.name, self.result["deck_sha256"])
+
+    def test_the_campaign_collector_replays_the_decks_decisions(self):
+        (self.unit / "stdout.bin").write_text(CIRCUIT + transcript(self.runs[:1]))
+        with self.assertRaisesRegex(ValueError, "its rules continue at -0.1 V"):
+            h.collect(self.w, self.csv)
+
+    def test_the_campaign_refuses_missing_or_conflicting_circuit_titles(self):
+        log = self.unit / "stdout.bin"
+        log.write_text(CIRCUIT * 2 + transcript(self.runs))
+        h.collect(self.w, self.csv)
+        # The first is the same point simulated from a deck that differs below its title.
+        other = h.signed(DECK.replace("TD=6u", "TD=7u")).partition("\n")[0].lower()
+        for title in (f"Circuit: {other}\n", "", CIRCUIT.replace("1.2 v", "1.32 v"), CIRCUIT + CIRCUIT.replace("tt/", "ff/")):
+            with self.subTest(title=title), self.assertRaisesRegex(ValueError, "circuit title"):
+                log.write_text(title + transcript(self.runs))
+                h.collect(self.w, self.csv)
+        # Matching deck and transcript titles must still agree with the request.
+        self.install_unit("ff-typ-typ-061-1.20-+025", DECK.encode(), (CIRCUIT + transcript(self.runs)).encode())
+        with self.assertRaisesRegex(ValueError, "circuit title"):
+            h.collect(self.w, self.csv)
+
+    def test_the_campaign_refuses_a_transcript_at_other_conditions(self):
+        # The title and hash are those of the point. Only the analyses differ.
+        for name, log in (("supply", CIRCUIT.replace("  1.2\n", "  1.32\n")),
+                          ("temperature", CIRCUIT.replace("TEMP = 25.0", "TEMP = 125.0")),
+                          ("one analysis of two", CIRCUIT + CIRCUIT.replace("  1.2\n", "  1.32\n"))):
+            self.assertNotIn(log, (CIRCUIT, CIRCUIT * 2))
+            (self.unit / "stdout.bin").write_text(log + transcript(self.runs))
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "the transcript ran at"):
+                h.collect(self.w, self.csv)
+        (self.unit / "stdout.bin").write_text(CIRCUIT.partition("\n")[0] + "\n" + transcript(self.runs))
+        with self.assertRaisesRegex(ValueError, "an operating point for every analysis"):
+            h.collect(self.w, self.csv)
+
+    def test_the_campaign_refuses_a_control_block_it_did_not_generate(self):
+        edits = {"supply": ("\n  reset\n", "\n  reset\n  alter vdd dc = 1.32\n"),
+                 "device": ("\n  reset\n", "\n  reset\n  alter cpar = 60f\n"),
+                 "level": ("=0.6 ", "=0.54 "),
+                 "before": ("set num_threads=1\n", "set num_threads=1\noption temp=125\n"),
+                 "after": ("echo STEADY_DONE\n", "echo STEADY_DONE\nalter vdd dc = 1.32\n"),
+                 "second block": (".endc\n.end\n", ".endc\n.control\nrun\n.endc\n.end\n")}
+        for name, edit in edits.items():
+            deck = h.signed(DECK.replace(*edit))
+            self.assertNotEqual(deck, DECK)
+            self.install_unit(self.name, deck.encode(),
+                              (started(deck, 1.2, 25) + transcript(self.runs)).encode())
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "control block is not one generated"):
+                h.collect(self.w, self.csv)
+
+    def test_a_late_window_leaves_a_row_without_a_frequency(self):
+        cycle = self.runs[0]["period"] / 20
+        log = transcript(self.runs)
+        first = h.steady.EARLY_US * 1e-6 + cycle / 2
+        for late in (cycle, 40 * cycle):
+            # The crossing and the edge of its average, in the first run.
+            shifted = log.replace(f"=  {first!r}", f"=  {first + late!r}", 2)
+            self.assertNotEqual(shifted, log)
+            shifted = shifted.replace(f"=  {first + 16 * cycle!r}", f"=  {first + late + 16 * cycle!r}", 2)
+            (self.unit / "stdout.bin").write_text(CIRCUIT + shifted)
+            h.collect(self.w, self.csv)
+            self.assertEqual(h.assess(h.read(self.csv)[0]), ("mistimed_windows", None))
+        h.make_row(self.name, log, DECK)
+        with self.assertRaisesRegex(ValueError, "one finite earlyb"):
+            h.make_row(self.name, log.replace("earlyb", "gone"), DECK)
+
     def test_rejects_truncated_nonfinite_and_out_of_sequence_transcripts(self):
         good = transcript(bracket())
         for log in (good.replace("STEADY_DONE", ""), good.replace("lo11 = 0.0", "lo11 = nan", 1),
                     good.replace("late =", "gone =", 1), good.replace("STEADY_RUN 1", "STEADY_RUN 3"),
                     "STEADY_DONE\n"):
             with self.assertRaises(ValueError):
-                h.make_row(self.name, log)
+                h.make_row(self.name, log, DECK)
+
+    def test_both_averages_need_one_finite_measurement_agreeing_with_the_vector(self):
+        log = transcript(self.runs)
+        for name in ("early", "late"):
+            line = next(s for s in log.splitlines() if s.startswith(f"{name}  ="))
+            value = self.runs[0][name]
+            replace = lambda v: line.replace(f"{value!r} from=", f"{v!r} from=")
+            # The measured result may have more digits than its vector. It
+            # must never replace the value actually used by the deck.
+            rounded = log.replace(line, replace(value * (1 + 4e-7)))
+            self.assertEqual(h.steady.read_runs(rounded)[0][name], value)
+            for bad in ("", line + "\n" + line, replace(float("nan")), replace(float("inf")),
+                        replace(value * (1 + 6e-7))):
+                with self.subTest(name=name, bad=bad), self.assertRaisesRegex(ValueError, name):
+                    h.steady.read_runs(log.replace(line, bad))
+
+    def test_swing_needs_both_extrema_strictly_inside_each_bounding_cycle(self):
+        good = h.make_row(self.name, transcript(self.runs), DECK)
+        self.assertTrue(good["swing"])
+        for side, key in ((0, "low_times"), (1, "high_times")):
+            for offset in (-1e-12, 0, 1e-12):
+                runs = bracket()
+                edge = runs[side]["rises"][3 + side]
+                runs[side][key][3] = edge + offset
+                row_ = h.make_row(self.name, transcript(runs), DECK)
+                self.assertEqual((row_["f_low"], row_["f_high"]), (good["f_low"], good["f_high"]))
+                inside = offset > 0 if side == 0 else offset < 0
+                self.assertEqual(row_["swing"], inside)
+                if not inside:
+                    self.assertEqual(h.assess(row_), ("swing_below_10_90", None))
+
+    def test_bisection_crossings_must_match_its_measured_window(self):
+        text = transcript(self.runs)
+        for field in ("r0", "r16", "r20"):
+            line = next(s for s in text.splitlines() if s.startswith(field + " "))
+            other = text.replace(line, f"{field}  =  {float(line.split()[-1]) + 1e-12!r}")
+            with self.assertRaisesRegex(ValueError, "not those of its frequency"):
+                h.make_row(self.name, other, DECK)
+        self.runs[0]["low_times"][2] = float("nan")
+        with self.assertRaisesRegex(ValueError, "finite timed"):
+            h.make_row(self.name, transcript(self.runs), DECK)
 
     def test_all_drift_bounds_must_admit_a_common_equilibrium(self):
         # The nodes are within 1 mV, where the monotonicity check allows noise.
@@ -302,7 +459,7 @@ class HeldCodeCollector(unittest.TestCase):
         last = [run(16e6, -0.3001, 1e-3), run(16e6, -0.3000, -1e-3)]
         for earlier in (run(16.008e6, -0.3002, 1e-3), run(16e6, -0.3002, -1e-3)):
             with self.subTest(earlier=earlier["period"]), self.assertRaisesRegex(ValueError, "inverted"):
-                h.make_row(self.name, transcript([earlier, *last]))
+                h.make_row(self.name, transcript([earlier, *last]), DECK)
 
     @unittest.skipUnless(shutil.which("ngspice"), "ngspice not on PATH")
     def test_collects_generated_slow_endpoint_with_its_off_group(self):
@@ -331,7 +488,8 @@ Bleak d s I={v(g,s)>0.6 ? v(d,s)/100 : (v(d,s)+0.35)/1e8}
         sim = subprocess.run(["ngspice", "-b", path.name], cwd=self.w,
                              capture_output=True, check=True, timeout=60)
         self.install_unit(h.point_id(corner, code, 1.2, 25), path.read_bytes(), sim.stdout, sim.stderr)
-        h.collect(self.w, self.csv)
+        with mock.patch.object(h.core, "PRELOADS", ""):
+            h.collect(self.w, self.csv)
         collected, = h.read(self.csv)
         status, interval = h.assess(collected)
         self.assertEqual(status, "converged")
@@ -345,13 +503,13 @@ class NgspiceBisection(unittest.TestCase):
 
     REST, START, F0 = -0.34, -0.6, 16e6
 
-    def simulate(self, tau, phase_current, step="1n"):
+    def simulate(self, tau, phase_current):
         deck = ("slow node\nVdd vdd 0 1.2\nRdd vdd 0 1k\n"
                 f".param x0={self.START}\n.ic v(boff)={{x0}} v(phase)=0\n"
                 f"Vrest rest 0 {self.REST}\nCb boff 0 1p\nRb boff rest {tau / 1e-12:g}\n"
                 f"Bph 0 phase I={phase_current}\nCph phase 0 1\n"
                 "Bsig out 0 V=min(max(0.6+3*sin(6.283185307179586*v(phase)),0),1.2)\n"
-                "Rout out 0 1k\n.control\n" + h.steady.control(1.2, step) + "quit\n.endc\n.end\n")
+                "Rout out 0 1k\n.control\n" + h.steady.control(1.2) + "quit\n.endc\n.end\n")
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "slow.spice").write_text(deck)
             p = subprocess.run(["ngspice", "-b", "slow.spice"], cwd=tmp, text=True,
@@ -368,14 +526,14 @@ class NgspiceBisection(unittest.TestCase):
         current = ("pwl(v(boff), -0.90,16005600, -0.50,16004200, -0.40,16002700,"
                    " -0.35,16001200, -0.34,16008000, -0.325,16001500,"
                    " -0.30,16015000, -0.10,16017000)")
-        runs = self.simulate(500e-6, current, "0.5n")
+        runs = self.simulate(500e-6, current)
         with self.assertRaisesRegex(ValueError, "not monotone"):
             h.steady.bound(runs, 1.2)
 
     def test_two_agreeing_early_windows_are_not_the_steady_state(self):
-        # tau = 10 ms: windows a few us apart agree far inside 20 ppm while the
+        # tau = 1.5 ms: windows a few us apart agree far inside 20 ppm while the
         # node is still 0.25 V, or 2500 ppm, from its rest voltage.
-        runs, result = self.bisect(10e-3, 0.01)
+        runs, result = self.bisect(1.5e-3, 0.01)
         steady = self.F0 * (1 + 0.01 * self.REST)
         release = 20 / runs[0]["period"]
         self.assertGreater(steady / release - 1, 2e-3)
@@ -384,7 +542,7 @@ class NgspiceBisection(unittest.TestCase):
         self.assertEqual(result["status"], "too_wide")
 
     def test_converges_and_refuses_a_drift_too_slow_to_resolve(self):
-        _, result = self.bisect(100e-6, 0.02)
+        _, result = self.bisect(20e-6, 0.02)
         self.assertEqual(result["status"], "converged")
         steady = self.F0 * (1 + 0.02 * self.REST)
         self.assertLessEqual(result["f_low"], steady * (1 + 2e-6))

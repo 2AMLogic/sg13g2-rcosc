@@ -19,7 +19,7 @@ from pathlib import Path
 from unittest import mock
 
 from tests.test_held_code import HELD, bracket, h, load_held_script, run, transcript
-from tests.test_supcomp_record import install
+from tests.test_supcomp_record import install, stand_in_deck
 
 RECORD = HELD / "records/20270101-090000-lowcmp2"
 confirm = load_held_script(RECORD / "confirm.py", held_code=h)
@@ -217,7 +217,7 @@ class BankCheck(Workspace):
                 if request in submitted:
                     install(work, name, transcript(self.runs[name]), result=(results or {}).get(name))
                 else:
-                    (work / f"{name}.spice").write_text(f"* {name}\n")
+                    (work / f"{name}.spice").write_bytes(stand_in_deck(name))
             (work / "request.json").write_text(json.dumps(
                 {"decks": [{"id": name, "deck": f"{name}.spice"} for name in points if name in self.runs]}))
 

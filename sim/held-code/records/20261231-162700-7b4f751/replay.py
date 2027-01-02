@@ -57,7 +57,7 @@ def replay(work):
                 references.append(dict(stop_us=stop, id=name, deck_sha256=digest, stdout_sha256=h.collector.sha(stdout),
                                        stderr_sha256=h.collector.sha(stderr), **data))
             else:
-                rows[design].append(h.unit_row(unit, name, digest))
+                rows[design].append(h.unit_row(unit, name, digest, recorded=True))
             captured += 1
         if report:
             raise ValueError(f"{stage}: unexpected units in report")
