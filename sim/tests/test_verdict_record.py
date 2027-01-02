@@ -5,10 +5,11 @@ import subprocess
 import sys
 import unittest
 
-from tests.test_held_code import HELD, load_held_script
+from tests.test_held_code import HELD, h, load_held_script
+from tests.test_order import b, o
 
 RECORD = HELD / "records/20270102-150000-verdict"
-replay = load_held_script(RECORD / "replay.py")
+replay = load_held_script(RECORD / "replay.py", balance=b, held_code=h, order=o)
 
 
 class Matched(unittest.TestCase):
