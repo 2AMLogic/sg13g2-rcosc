@@ -13,4 +13,4 @@ ratification status.
 | [0007](decision-records/0007-timing-resistor-series-pair.md) | Timing resistor: a series pair of rppd and rhigh | proposed |
 | [0009](decision-records/0009-period-jitter.md) | Period jitter on the schematic oscillator | proposed |
 | [0010](decision-records/0010-trim-span-repair.md) | Trim span repair: 1.50 µm trim units and a 9.5 µm fixed MIM, measured at schematic stage | proposed |
-| [0011](decision-records/0011-held-code-drift.md) | Core revision to reduce held-code drift: balanced high comparator, wider threshold window; ±2.5 % not met | proposed |
+| [0011](decision-records/0011-held-code-drift.md) | Core revision to reduce held-code drift: two-stage comparators, wider threshold window, peaking bias; the schematic meets ±2.5 % at every joint corner without mismatch, and misses the ±1.2 % stretch | proposed |

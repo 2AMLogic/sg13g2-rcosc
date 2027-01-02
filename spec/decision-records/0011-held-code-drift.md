@@ -411,3 +411,64 @@ mismatch, error against 16 MHz including the calibration residual).
 Still open for #48: the baseline core on this method, all 256 codes at the
 three sf/typ corners, the 17 selections, a release check at −40 °C or a slow
 corner, and mismatch.
+
+## Schematic verdict and baseline comparison (2027-01-02, later than everything above)
+
+The core and the bank do not change. The
+[record](../../sim/held-code/records/20270102-150000-verdict/record.md) completes
+the calibration over all 256 codes at all 45 corners of both cores, proves the
+nearest code at the 17 corners left open, and measures the core this record
+started from (`dcbc37c`) on the same bank with the same method. Schematic, code
+held from 1.20 V / 25 °C over 1.08 to 1.32 V and −40 to 125 °C, 45 joint corners,
+no mismatch, error against 16 MHz including the calibration residual.
+
+- **The schematic meets ±2.5 %.** All 1,080 points lie between −2.16 %
+  (ff/wcs/wcs code 35) and +1.50 % (fs/bcs/bcs code 156), both at 1.08 V and
+  125 °C, or −2.27 % to +1.62 % with uncertainty. Nothing blocks the verdict: one
+  proven interior code at each corner and no missing point.
+- **It misses the ±1.2 % stretch** at 28 of 45 corners.
+- **The baseline fails both bounds at every corner** on the same bank. With
+  one code held per corner, the 1,080 points span −7.53 % at ff/wcs/typ
+  code 86, 1.08 V and −40 °C to +33.88 % at ff/wcs/bcs code 112, 1.32 V
+  and 125 °C. Code 113 at ff/wcs/bcs is excluded by calibration.
+- **Supply and temperature effects shrink**, including their interaction.
+  The table gives each term's frequency error from lowest to highest.
+
+  | Term | Before (`dcbc37c`) | Now |
+  |---|---|---|
+  | Calibration residual | −0.11 to +0.14 % | −0.13 to +0.15 % |
+  | Supply alone, at 25 °C | −6.05 to +6.38 % | −1.02 to +0.55 % |
+  | Temperature alone, at 1.20 V | −4.29 to +22.73 % | −2.10 to +0.33 % |
+  | Interaction of the two | −4.78 to +4.68 % | −0.85 to +2.23 % |
+- **Identified contributions.** The high comparator's early trip when hot was the
+  baseline's largest term and is repaired (first section). The delay after the low
+  tap moved with supply and no longer does (two-stage section). What is left at
+  fs/bcs is the high comparator switching 2.4 ns sooner at 1.08 V / 125 °C.
+  **Unexplained:** the slowdown at 125 °C that sets the low extreme at ff/wcs/wcs is
+  not attributed to a device.
+- **No further repair is made.** The target is met with 0.23 points to spare on the
+  low side, uncertainty included. That margin has to cover extraction (#50) and the
+  mismatch this record does not simulate. The wider PMOS mirror of the two-stage
+  section remains the lead if more is needed on the high side.
+- **Measurement.** The steady state is checked against seven runs from the physical
+  release and against runs started on both sides of equilibrium. At −40 °C only the
+  two-sided runs apply.
+- **Selection.** Each two-sided interval uses the maximum rising-edge step
+  measured in the long transient itself. Local repeats with that measurement
+  resolve ff/typ/bcs on the present core and tt/bcs/bcs on the baseline.
+  Targeting the initial plate voltage independently for each code resolves the
+  other seven baseline pairs. Both grids use fleet results throughout.
+- **Calibration uncertainty.** Retargeting the plate still leaves corrections
+  up to 450 ppm on the revised core's first fine pass. The interval charges
+  20 % of the correction at the upper slope in addition to the slope spread,
+  except for fine calibration at ff and fs on this core. There it charges 7 %
+  based on comparisons with uncorrected two-sided runs (at most 5.57 % at ff
+  and 3.58 % at fs). Independent local starts near equilibrium confirm codes
+  128 at ff/bcs/typ and 125 at fs/bcs/typ with 20 %. The baseline and all
+  grid points keep the full 20 %.
+
+Tradeoffs stay as listed in the sections above: 86 to 116 µA at 1.2 V / 25 °C,
+dependence on the bias operating point, one more internal node and bias branch in
+the low comparator, and a silicided piece in `R_tim`. `rcosc_enabled` still has the
+earlier comparators, so a layout that integrates enable needs the schematic grade
+repeated on that revision (#49).
