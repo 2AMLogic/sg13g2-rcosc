@@ -374,3 +374,40 @@ Further work includes calibration over all 256 codes, the baseline core on the
 same method, mismatch, and the floating off-state nodes themselves. They settle over
 tens of milliseconds at ss, −40 °C, so a part started cold runs up to about
 1.5 % fast until then.
+
+## All 256 codes calibrated and every candidate held (2027-01-02, later than everything above)
+
+The core and the bank do not change. The
+[record](../../sim/held-code/records/20270102-093500-campaign/record.md)
+calibrates all 256 codes at 1.20 V / 25 °C on the present core and holds every
+code that can be nearest 16 MHz over the 24 points (schematic, real bank, no
+mismatch, error against 16 MHz including the calibration residual).
+
+- **The calibration confirms the six-code windows.** At 42 of 45 corners
+  (10,752 of 11,520 points) the nearest code and the set of possible codes are
+  the window's. The frequency falls with the code at every step (17.2 to
+  80.4 kHz) and every nearest code is interior (30 to 159). A reclaimed Spot
+  instance took the sf/typ row; those three corners keep the window's codes.
+- **All 1,488 fleet points are inside ±2.5 %**, uncertainty included: −2.27 %
+  to +1.83 %. The ±1.2 % stretch fails at every candidate in 25 corners and at
+  one of two in five more. ss/bcs/wcs code 97 now has fleet points and misses
+  at both codes.
+- **The verdict stays unresolved** because 17 corners keep two possible codes
+  and three corners lack the full calibration. The intervals (half-widths 112
+  to 727 ppm over the calibration) rest on the 100 ppm solver allowance and the
+  5 mV plate allowance; at the open corners the candidates' residuals differ by
+  81 to 614 ppm and the half-widths sum to 544 to 781 ppm. Tight repeats agree
+  with the calibration (+16 to +90 ppm) and do not separate them. Any
+  admissible selection would meet ±2.5 %; the record does not claim the pass.
+- **Terms** as above: supply −1.02 % to +0.55 %, temperature −2.10 % to
+  +0.33 %, interaction −0.86 % to +2.23 %, both extremes at 1.08 V and 125 °C.
+- **The baseline core did not run**, so the before/after comparison this
+  record owes stays open with it.
+- **No circuit repair follows.** Every candidate meets the target. What is
+  left is to establish which code is nearest at 17 corners, a measurement
+  question (a plate allowance per MOS corner, or an independent settled
+  release at 25 °C), not a circuit one.
+
+Still open for #48: the baseline core on this method, all 256 codes at the
+three sf/typ corners, the 17 selections, a release check at −40 °C or a slow
+corner, and mismatch.

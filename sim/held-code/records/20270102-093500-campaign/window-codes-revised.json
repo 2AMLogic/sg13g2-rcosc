@@ -1,0 +1,154 @@
+{
+ "tt-typ-typ": [
+  83,
+  84
+ ],
+ "tt-typ-bcs": [
+  109,
+  110
+ ],
+ "tt-typ-wcs": [
+  63
+ ],
+ "tt-bcs-typ": [
+  125
+ ],
+ "tt-bcs-bcs": [
+  156
+ ],
+ "tt-bcs-wcs": [
+  100
+ ],
+ "tt-wcs-typ": [
+  50
+ ],
+ "tt-wcs-bcs": [
+  72
+ ],
+ "tt-wcs-wcs": [
+  33
+ ],
+ "ff-typ-typ": [
+  86
+ ],
+ "ff-typ-bcs": [
+  112,
+  113
+ ],
+ "ff-typ-wcs": [
+  65
+ ],
+ "ff-bcs-typ": [
+  127,
+  128
+ ],
+ "ff-bcs-bcs": [
+  159
+ ],
+ "ff-bcs-wcs": [
+  102,
+  103
+ ],
+ "ff-wcs-typ": [
+  52,
+  53
+ ],
+ "ff-wcs-bcs": [
+  75
+ ],
+ "ff-wcs-wcs": [
+  35
+ ],
+ "ss-typ-typ": [
+  80
+ ],
+ "ss-typ-bcs": [
+  106
+ ],
+ "ss-typ-wcs": [
+  60
+ ],
+ "ss-bcs-typ": [
+  121
+ ],
+ "ss-bcs-bcs": [
+  151,
+  152
+ ],
+ "ss-bcs-wcs": [
+  96,
+  97
+ ],
+ "ss-wcs-typ": [
+  47
+ ],
+ "ss-wcs-bcs": [
+  68,
+  69
+ ],
+ "ss-wcs-wcs": [
+  30
+ ],
+ "fs-typ-typ": [
+  83,
+  84
+ ],
+ "fs-typ-bcs": [
+  109,
+  110
+ ],
+ "fs-typ-wcs": [
+  63
+ ],
+ "fs-bcs-typ": [
+  124,
+  125
+ ],
+ "fs-bcs-bcs": [
+  155,
+  156
+ ],
+ "fs-bcs-wcs": [
+  100
+ ],
+ "fs-wcs-typ": [
+  50
+ ],
+ "fs-wcs-bcs": [
+  72
+ ],
+ "fs-wcs-wcs": [
+  33
+ ],
+ "sf-typ-typ": [
+  83
+ ],
+ "sf-typ-bcs": [
+  109,
+  110
+ ],
+ "sf-typ-wcs": [
+  63
+ ],
+ "sf-bcs-typ": [
+  124,
+  125
+ ],
+ "sf-bcs-bcs": [
+  155,
+  156
+ ],
+ "sf-bcs-wcs": [
+  100
+ ],
+ "sf-wcs-typ": [
+  50
+ ],
+ "sf-wcs-bcs": [
+  72
+ ],
+ "sf-wcs-wcs": [
+  32,
+  33
+ ]
+}
