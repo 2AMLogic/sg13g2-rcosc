@@ -654,7 +654,7 @@ leaves both codes of each pair in `select`.
 means have no bound on the remaining frequency change. A hold requires
 inward movement with no resolved reversal of plate or frequency between any two
 windows from the bisection's reading onward, all those windows inside
-the widened interval, one equilibrium frequency that fits them,
+the widened interval, one equilibrium frequency and one plate voltage that fit them,
 uncrossed end means and verified swing on both runs of both codes. At ff/wcs/typ
 the upper edges of both codes rose in the first request. Even where the edges
 bracket without crossing, swing remains unverified for at least one code
@@ -702,6 +702,21 @@ any two windows, beyond its averaging error plus 20 µV, likewise makes the hold
 inconsistent. No frequency turns back in the 22 archived holds. The plates do
 in the five first-request holds named above and in none of the retimed ones.
 Passing these checks does not prove that the frequency is monotonic.
+
+**Plates that pass each other.** Both plates can also move inward throughout and
+keep going after they meet. In the same synthetic oscillator with a 20 kHz bump,
+a term added to the plate voltage alone put the lower plate of code 52 887 µV
+below the upper one at 6 µs and 1,494 µV above it at 17.5 µs. Every check above
+passed, and the holds again selected 53 although 52 is nearer by 10 kHz. No
+equilibrium voltage lies above the first plate and below the second. A hold is
+now consistent only if the highest plate reading from below, less its averaging
+error, exceeds the lowest from above, plus its own, by no more than 20 µV. The
+errors of the two runs are taken as independent, each at |*e*| = VDD with one
+unseen step. Code 52 misses this by 1,156 µV before the 20 µV and code 53 by
+1,132 µV. Of the 22 archived holds only sf/typ/typ at 1.32 V and −40 °C in the
+first request fails it, by 918 µV on the same count, and its upper edge was already contradicted.
+fs/bcs/bcs code 156 at 1.20 V and 25 °C in the second request passes with
+6.6 µV of the 20 µV used. No classification changes.
 
 ## Real bank, held code
 
@@ -859,6 +874,20 @@ checks their bench only; their deck hashes are those in the first request's
 report. If the committed core or bank changes, replay from a checkout of this
 revision.
 
+The bench check stops at the control block, which can still change what is
+simulated. One archived deck (fs/bcs/bcs, code 156, 1.08 V, 125 °C) was run
+locally in ngspice 47 with `alter vdd dc = 1.32` added after the loop's `reset`.
+Its title and crossing level still said 1.08 V, and the collectors accepted it at
+15.955486 to 15.958677 MHz in place of the archived 16.238667 to 16.241915 MHz.
+That removed the only point of code 156 outside ±1.2 %. This run is a test of the
+collectors and not a result. The collectors now
+require the whole control block to be one that `steady.py` or `qualify.py`
+generates for the supply of the point. This archive holds three versions of the bisection, and
+the earlier records two more. `steady.REVISIONS` reproduces all five byte for
+byte. Every analysis in a transcript must also report the temperature of its
+point, and every operating point its supply. All 233 units pass both checks. The
+altered deck fails alone and leaves code 156 with 23 bounded points.
+
 The bounds on crossings and averages assume a largest time step of 0.1 ns. The
 collectors refuse a unit if any transient of its deck has another one. In a
 synthetic ngspice 47 case a 0.75 ns step read a 25 µV rise as a 260 µV fall, and
@@ -944,8 +973,9 @@ of −0.276470 and −0.276632 V.
   longer release needs averages that do not pass times through `$&`. Until one is run,
   or the steady state is found some other way, −40 °C and the ss and sf
   corners rest on the hold check.
-- What the faster transient in the 1 µs window is was not probed, and that
-  3.5 µs is late enough is shown at four corners, not 45.
+- What the faster transient in the 1 µs window is was not probed. The window at
+  3.5 µs was tested at four corners of 45, and at one of them, sf/typ/typ, the
+  holds did not resolve whether it is late enough.
 - Every steady-state frequency recorded with the 1 and 3.5 µs windows (the
   pilot, the two earlier real-bank checks and the grids of this record) can be
   low at −40 °C. None was run again. The

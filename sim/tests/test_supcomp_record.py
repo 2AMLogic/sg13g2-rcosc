@@ -18,7 +18,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tests.test_held_code import HELD, bracket, h, load_held_script, run, transcript
+from tests.test_held_code import HELD, bracket, h, load_held_script, run, stand_in, started, transcript
 
 RECORD = HELD / "records/20270101-035000-supcomp"
 
@@ -50,17 +50,18 @@ class RecordImports(unittest.TestCase):
 
 
 def stand_in_deck(name):
-    """A deck as far as the collectors read it: title, windows and stop rule."""
     if name in screen.UNITS:
-        return f"* {name}\n{h.steady.control(1.2)}".encode()
-    return h.signed(f"{h.point_title(*h.parse_id(name))}\n{h.steady.control(1.2)}").encode()
+        return stand_in(f"* {name}", 1.2).encode()
+    point = h.parse_id(name)
+    return h.signed(stand_in(h.point_title(*point), point[2])).encode()
 
 
 def install(directory, name, stdout, deck=None, result=None):
     """One completed klt unit, deck copy included, as the collectors expect it."""
     if deck is None:
         deck = stand_in_deck(name)
-        stdout = "Circuit: " + deck.splitlines()[0].decode().lower() + "\n" + stdout
+        _, _, vdd, temp = (None, None, 1.2, 25) if name in screen.UNITS else h.parse_id(name)
+        stdout = started(deck.decode(), vdd, temp) + stdout
     (directory / f"{name}.spice").write_bytes(deck)
     unit = directory / "out" / name
     unit.mkdir(parents=True, exist_ok=True)

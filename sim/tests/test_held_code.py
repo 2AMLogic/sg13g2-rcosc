@@ -87,10 +87,22 @@ def transcript(runs):
     return text + "STEADY_DONE\n"
 
 
-# A unit's deck as far as the collectors read it.
+def stand_in(title, vdd):
+    """A unit's deck as far as the collectors read it: its title and control block."""
+    return f"{title}\n.control\n{h.preamble()}{h.steady.control(vdd)}{h.END}"
+
+
+def started(deck, vdd, temp):
+    """What ngspice prints for the circuit and the conditions of an analysis."""
+    return (f"Circuit: {deck.partition(chr(10))[0].lower()}\n"
+            f"Doing analysis at TEMP = {temp:.6f} and TNOM = 27.000000\n"
+            f"Node                                  Voltage\n----                                  -------\n"
+            f"vdd                                       {vdd:g}\n")
+
+
 TITLE = "* Held-code point tt/typ/typ, code 61, 1.2 V, 25 C"
-DECK = h.signed(TITLE + "\n" + h.steady.control(1.2))
-CIRCUIT = "Circuit: " + DECK.partition("\n")[0].lower() + "\n"
+DECK = h.signed(stand_in(TITLE, 1.2))
+CIRCUIT = started(DECK, 1.2, 25)
 
 
 class HistoricalAttribution(unittest.TestCase):
@@ -276,7 +288,7 @@ class HeldCodeCollector(unittest.TestCase):
     def install_unit(self, name, deck, stdout, stderr=b""):
         self.name = name
         self.unit = self.w / "out" / name
-        self.unit.mkdir(parents=True)
+        self.unit.mkdir(parents=True, exist_ok=True)
         filename = name + ".spice"
         for parent in (self.w, self.unit):
             (parent / filename).write_bytes(deck)
@@ -347,6 +359,34 @@ class HeldCodeCollector(unittest.TestCase):
         self.install_unit("ff-typ-typ-061-1.20-+025", DECK.encode(), (CIRCUIT + transcript(self.runs)).encode())
         with self.assertRaisesRegex(ValueError, "circuit title"):
             h.collect(self.w, self.csv)
+
+    def test_the_campaign_refuses_a_transcript_at_other_conditions(self):
+        # The title and hash are those of the point. Only the analyses differ.
+        for name, log in (("supply", CIRCUIT.replace("  1.2\n", "  1.32\n")),
+                          ("temperature", CIRCUIT.replace("TEMP = 25.0", "TEMP = 125.0")),
+                          ("one analysis of two", CIRCUIT + CIRCUIT.replace("  1.2\n", "  1.32\n"))):
+            self.assertNotIn(log, (CIRCUIT, CIRCUIT * 2))
+            (self.unit / "stdout.bin").write_text(log + transcript(self.runs))
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "the transcript ran at"):
+                h.collect(self.w, self.csv)
+        (self.unit / "stdout.bin").write_text(CIRCUIT.partition("\n")[0] + "\n" + transcript(self.runs))
+        with self.assertRaisesRegex(ValueError, "an operating point for every analysis"):
+            h.collect(self.w, self.csv)
+
+    def test_the_campaign_refuses_a_control_block_it_did_not_generate(self):
+        edits = {"supply": ("\n  reset\n", "\n  reset\n  alter vdd dc = 1.32\n"),
+                 "device": ("\n  reset\n", "\n  reset\n  alter cpar = 60f\n"),
+                 "level": ("=0.6 ", "=0.54 "),
+                 "before": ("set num_threads=1\n", "set num_threads=1\noption temp=125\n"),
+                 "after": ("echo STEADY_DONE\n", "echo STEADY_DONE\nalter vdd dc = 1.32\n"),
+                 "second block": (".endc\n.end\n", ".endc\n.control\nrun\n.endc\n.end\n")}
+        for name, edit in edits.items():
+            deck = h.signed(DECK.replace(*edit))
+            self.assertNotEqual(deck, DECK)
+            self.install_unit(self.name, deck.encode(),
+                              (started(deck, 1.2, 25) + transcript(self.runs)).encode())
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "control block is not one generated"):
+                h.collect(self.w, self.csv)
 
     def test_a_late_window_leaves_a_row_without_a_frequency(self):
         cycle = self.runs[0]["period"] / 20
@@ -448,7 +488,8 @@ Bleak d s I={v(g,s)>0.6 ? v(d,s)/100 : (v(d,s)+0.35)/1e8}
         sim = subprocess.run(["ngspice", "-b", path.name], cwd=self.w,
                              capture_output=True, check=True, timeout=60)
         self.install_unit(h.point_id(corner, code, 1.2, 25), path.read_bytes(), sim.stdout, sim.stderr)
-        h.collect(self.w, self.csv)
+        with mock.patch.object(h.core, "PRELOADS", ""):
+            h.collect(self.w, self.csv)
         collected, = h.read(self.csv)
         status, interval = h.assess(collected)
         self.assertEqual(status, "converged")

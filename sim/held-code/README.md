@@ -140,6 +140,14 @@ also be the one in the fleet report kept beside the request, if a report names
 that unit. A deck that fails either check, or cannot be read, excludes only its
 own unit.
 
+The control block can change the supply, a device or the crossing level after
+the bench is read. Every collector therefore requires it to match, to the byte,
+one that `steady.py` or `qualify.py` generates for the supply of the point. `steady.REVISIONS`
+lists the five versions whose units have been collected. When `control()` or its
+constants change, add the version they replace, or its units are refused. Each
+analysis in the transcript must also report the temperature of the point, and
+its operating point the supply.
+
 The error bounds assume a largest time step of 0.1 ns. Collection refuses a unit
 if any transient in its deck has another step, whatever its hash.
 
@@ -258,14 +266,18 @@ and excludes the unit from the bank grid. A release is reported even if its
 bisection is missing. A pair of held edges is consistent
 only if both moved inward by more than the error of their averages, neither
 turned back, every window from the bisection reading onward
-stayed inside the widened interval, and one equilibrium frequency fits all of
-those windows. Turning back is tested between every two of those windows: a fall
+stayed inside the widened interval, and one equilibrium frequency and one plate
+voltage fit all of those windows. Turning back is tested between every two of those windows: a fall
 of the lower plate or a rise of the upper one beyond its averaging error plus
 20 µV, or the same in frequency beyond the timing allowance. `below_reversal`
 and `above_reversal` give the clearest case. The lower run cannot read above the equilibrium, nor the upper
 run below it, so the largest lower bound from below (`common_low_hz`) must not
 exceed the smallest upper bound from above (`common_high_hz`). Both bounds
-include the timing allowance below. Both codes need consistent holds with
+include the timing allowance below. Likewise for the plate: each run can move the
+right way and still pass the other. Every average is allowed its largest error at
+VDD, separately for the two runs, and the highest lower bound from below
+(`common_low_node`) may exceed the lowest upper bound from above
+(`common_high_node`) by at most 20 µV. Both codes need consistent holds with
 verified swing and end-window means that did not cross to establish an order.
 For ordering, each crossing can lie anywhere within its sample step. A
 20-cycle duration *T* therefore gives a frequency range from 20 / (*T* + 0.2 ns)

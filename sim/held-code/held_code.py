@@ -112,6 +112,42 @@ def check_circuit(deck, log):
                              f"{sorted(nodes - listed)} missing, {sorted(listed - nodes)} unexpected")
 
 
+def check_conditions(log, vdd, temp):
+    """Refuse a transcript unless every analysis ran at this supply and temperature.
+
+    ngspice prints both for each transient, after any change made once the deck was read.
+    """
+    temps = re.findall(r"^Doing analysis at TEMP = (\S+)", log, re.MULTILINE)
+    supplies = re.findall(r"^vdd +(\S+)$", log, re.MULTILINE)
+    if len(temps) != len(supplies) or not temps:
+        raise ValueError("expected a temperature and an operating point for every analysis")
+    for quantity, found, wanted in (("C", temps, temp), ("V", supplies, vdd)):
+        others = sorted({float(value) for value in found} - {float(wanted)})
+        if others:
+            raise ValueError(f"the transcript ran at {others} {quantity}, not {wanted:g} {quantity}")
+
+
+END = "quit\n.endc\n.end\n"
+
+
+def preamble():
+    """How the control block of every bench begins."""
+    return f"{core.PRELOADS}\nset num_threads=1\n"
+
+
+def check_control(deck, vdd, appended="", bisection=True):
+    """Refuse a control block other than one generated for this supply, to the byte.
+
+    A control block can change the supply, a device or the crossing level after
+    the bench is read. `appended` are qualify.py's long runs: after the
+    bisection, or alone in a release.
+    """
+    ran = deck.partition("\n.control\n")[2]
+    measured = [steady.control(vdd, revision) for revision in steady.REVISIONS] if bisection else [""]
+    if ran not in [preamble() + text + appended + END for text in measured]:
+        raise ValueError(f"the control block is not one generated for {vdd:g} V")
+
+
 CORE_MARK = "* core netlist goes here"
 
 
@@ -132,9 +168,9 @@ def check_campaign(unit, deck, expected, core_sha256, reported):
     A unit reused with its own deck agrees with itself. `expected` is what the
     generator writes for this point with CORE_MARK as the core. Everything
     before the control block must be that bench around the core with the given
-    hash. The control block may be an earlier revision's; unit_streams checks its
-    time step. `reported` comes from reported_decks; a unit no report names rests
-    on the bench alone.
+    hash. The control block may be an earlier revision's; unit_streams checks it.
+    `reported` comes from reported_decks; a unit no report names rests on the
+    bench and the control block alone.
     """
     digest = collector.sha(deck)
     if unit in reported and digest not in reported[unit]:
@@ -162,9 +198,7 @@ Cpar vc 0 {core.CPAR_VC:.6g}
 {core.nominal_bank(code, False)}
 .save v(out) v(vc) i(vdd)
 .control
-{core.PRELOADS}
-set num_threads=1
-"""
+{preamble()}"""
 
 
 def screen_deck(core_text, corner, code, vdd, temp, stop):
@@ -187,7 +221,7 @@ def deck(core_text, corner, code, vdd=1.2, temp=25, ctim=core.CTIM_LENGTH):
     text = bench(core_text, corner, code, vdd, temp, ctim)
     text = text.replace(".ic v(vc)=0", f".param x0={steady.X_LOW:g}\n.ic v(vc)=0 v(boff)={{x0}}")
     text = text.replace(".save v(out) v(vc) i(vdd)", ".save v(out) v(boff)")
-    return signed(text + steady.control(vdd) + "quit\n.endc\n.end\n")
+    return signed(text + steady.control(vdd) + END)
 
 
 def write_request(work, entries, timeout=3000):
@@ -233,22 +267,26 @@ def make_row(name, log, deck, recorded=False):
                 **{key: result.get(key, "") for key in FIELDS if key != "evidence"})
 
 
-def unit_streams(directory, unit, digest):
+def unit_streams(directory, unit, digest, appended=""):
     """All held-code units, including releases, must report the requested point and
-    circuit, and have run with the time step that the error bounds assume."""
-    name = unit.removeprefix("hold-").removeprefix("rel-")
-    title = point_title(*parse_id(name))
+    circuit, and have run a generated control block at the requested conditions.
+    `appended` are the long runs of a release or a hold (check_control)."""
+    point = parse_id(unit.removeprefix("hold-").removeprefix("rel-"))
+    title, (_, _, vdd, temp) = point_title(*point), point
     deck = (directory / f"{unit}.spice").read_text()
     carries_digest = DIGEST.search(deck.partition("\n")[0])
     if carries_digest:
         title = signed(f"{title}\n{deck.partition(chr(10))[2]}").partition("\n")[0]
     streams = collector.checked_streams(directory, unit, digest, stamped=True, expected_title=title)
-    if not carries_digest:
-        try:
-            check_circuit(deck, streams[0].decode(errors="replace"))
-        except ValueError as error:
-            raise ValueError(f"{unit}: {error}") from error
-    steady.check_step(deck)
+    log = streams[0].decode(errors="replace")
+    try:
+        if not carries_digest:
+            check_circuit(deck, log)
+        steady.check_step(deck)
+        check_control(deck, vdd, appended, bisection=not unit.startswith("rel-"))
+        check_conditions(log, vdd, temp)
+    except ValueError as error:
+        raise ValueError(f"{unit}: {error}") from error
     return streams
 
 

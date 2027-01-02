@@ -20,7 +20,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.test_held_code import HELD, bracket, h, load_held_script, run, transcript
+from tests.test_held_code import HELD, bracket, h, load_held_script, run, started, transcript
 from tests.test_supcomp_record import install
 
 RECORD = HELD / "records/20270101-123000-qualify"
@@ -525,12 +525,13 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(phase(time))
             self.assertLessEqual(low, f0)
             self.assertGreaterEqual(high, f0)
 
-    def bumped_holds(self, bump):
+    def bumped_holds(self, bump, plate=""):
         """Two codes whose frequency is no monotonic function of the plate near equilibrium.
 
         The lower run passes f0 + `bump` at 9.5 us and ends at f0 + 20 kHz; the
-        upper one ends at f0 + 30 kHz. Checks that the holds order no codes, and
-        would name the wrong one if they were believed.
+        upper one ends at f0 + 30 kHz. `plate` is added to the plate voltage alone.
+        Checks that the holds order no codes, and would name the wrong one if
+        they were believed.
         """
         corner, rest = "ff-wcs-typ", {52: 16010000, 53: 15980000}
         control = h.steady.control(1.2) + qualify.hold_block(1.2, 20)
@@ -542,7 +543,7 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(phase(time))
 Cph ph 0 1
 Bph 0 ph I=f0+pwl(z(time),-1,-55k,-0.00090,-55k,-0.00060,{bump},-0.00040,{bump},-0.00036,20k,-0.00002,20k,0,0,0.00002,30k,0.0006,30k,0.00090,55k,1,55k)
 Bout out 0 v=0.6+0.6*sin(6.283185307179586*v(ph))
-Bplate boff 0 v=0.18+z(time)-0.27*cos(6.283185307179586*v(ph))
+Bplate boff 0 v=0.18+z(time){plate}-0.27*cos(6.283185307179586*v(ph))
 """, control)
             runs = h.steady.read_runs(log)
             self.assertEqual(h.steady.replay_problems(runs, control), [])
@@ -573,6 +574,7 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(6.283185307179586*v(ph))
         for hold, f0 in self.bumped_holds("40k"):
             self.assertGreater(hold["windows"]["crossed_ppm"], 600)
             self.assertAlmostEqual(hold["common_low_hz"] - f0, 37424, delta=20)
+            self.assertLess(hold["common_low_node"], hold["common_high_node"])
 
     def test_a_held_frequency_that_turns_back_orders_no_codes(self):
         # The two runs never cross and one frequency fits all their windows, but
@@ -585,6 +587,18 @@ Bplate boff 0 v=0.18+z(time)-0.27*cos(6.283185307179586*v(ph))
             self.assertAlmostEqual(turned["beyond_error_ppm"], 241, delta=2)
             self.assertEqual((hold["below_reversal"]["node"], hold["above_reversal"]),
                              (None, dict(node=None, hz=None)))
+            self.assertLess(hold["common_low_node"], hold["common_high_node"])
+
+    def test_held_plates_that_pass_each_other_order_no_codes(self):
+        # Each plate moves inward throughout, the lower one from 0.9 mV below the
+        # upper to 1.5 mV above it. Every check of frequency and of direction passes.
+        for hold, _ in self.bumped_holds("20k", plate="-0.0008*tanh(z(time)/0.00001)"):
+            self.assertLess(hold["common_low_hz"], hold["common_high_hz"])
+            self.assertEqual(hold["windows"]["crossed_ppm"], 0)
+            for side in ("below", "above"):
+                self.assertEqual(hold[f"{side}_reversal"], dict(node=None, hz=None))
+            self.assertGreater(hold["below_node"] - hold["above_node"], 1.4e-3)
+            self.assertGreater(hold["common_low_node"] - hold["common_high_node"], 1e-3)
 
     def test_a_coarser_time_step_breaks_the_error_bounds_and_is_refused(self):
         # At 0.75 ns the plate of the -0.3 V start, which rises 25 uV, reads a
@@ -1231,6 +1245,27 @@ class Comparison(unittest.TestCase):
             self.assertIsNone(hold["consistent"])
             self.assertIsNone(qualify.held_interval(dict(hold=hold)))
 
+    def test_held_plates_may_only_pass_by_their_errors_and_the_floor(self):
+        def held(excess, slips=(0.0, 0.0), step_s=0):
+            runs = [self.long("below", h.F_TARGET * (1 - 1e-5), node_end=0.1310 + excess, node_start=0.1300,
+                              step_s=step_s),
+                    self.long("above", h.F_TARGET * (1 + 1e-5), node_end=0.1310, node_start=0.1320, step_s=step_s)]
+            for run_, slip in zip(runs, slips):
+                run_["windows"][-1]["slip"] = slip
+            hold = self.compare(holds=runs)["hold"]
+            self.assertTrue(hold["edges_bracket"])
+            return hold["consistent"]
+        self.assertTrue(held(19e-6))
+        self.assertFalse(held(21e-6))
+        # The errors of the two runs are independent, whatever the sign of each slip.
+        for slips in ((1e-4, 1e-4), (-1e-4, 1e-4)):
+            self.assertTrue(held(20e-6 + 1.9e-4 * 1.08, slips))
+            self.assertFalse(held(20e-6 + 2.1e-4 * 1.08, slips))
+        # A step before the printed start is allowed for on both sides.
+        unseen = 2 * 1.08 * h.steady.SAMPLE_STEP_S / 1e-6
+        self.assertTrue(held(20e-6 + 0.95 * unseen, step_s=h.steady.SAMPLE_STEP_S))
+        self.assertFalse(held(20e-6 + 1.05 * unseen, step_s=h.steady.SAMPLE_STEP_S))
+
     def test_held_runs_that_part_are_not_consistent(self):
         # Each run leaves by its own end while its node moves inward and its first
         # window repeats the bisection's: 15.984 and 16.016 MHz around 16 MHz.
@@ -1801,11 +1836,11 @@ class RecordReplay(unittest.TestCase):
                 for key, entry in summary["corners"].items():
                     self.assertEqual(entry, self.bank["corners"][key], key)
 
-    def resized(self, work, unit, old, new):
+    def resized(self, work, unit, old, new, finish=str):
         """Edit a unit's submitted deck, its copy and its recorded hash alike."""
         text = (work / f"{unit}.spice").read_text()
         self.assertEqual(text.count(old), 1)
-        data = text.replace(old, new).encode()
+        data = finish(text.replace(old, new)).encode()
         for path in (work / f"{unit}.spice", work / "out" / unit / f"{unit}.spice"):
             path.write_bytes(data)
         metadata = json.loads((work / "out" / unit / "unit.json").read_text())
@@ -1858,6 +1893,58 @@ class RecordReplay(unittest.TestCase):
         self.assertEqual(list(summary["known_units_without_a_row"]), [grid])
         for reason in (*found["failed"].values(), summary["known_units_without_a_row"][grid]):
             self.assertIn("largest step of 0.1n", reason)
+
+    def supplied(self, work, unit, old, new, listed):
+        """Edit a unit's control block, and have its transcript and report match the deck that results."""
+        self.resized(work, unit, old, new, finish=h.signed)
+        deck = (work / f"{unit}.spice").read_text()
+        log = work / "out" / unit / "stdout.bin"
+        text = re.sub(r"^Circuit: .*$", "Circuit: " + deck.partition("\n")[0].lower(),
+                      log.read_text(errors="replace"), flags=re.MULTILINE)
+        log.write_text(re.sub(r"^(vdd +)\S+$", rf"\g<1>{listed}", text, flags=re.MULTILINE))
+        for path in work.glob("report*.json"):
+            found = json.loads(path.read_text())
+            for row in found["units"]:
+                if row["id"] == unit:
+                    row["deck_sha256"] = h.collector.sha(deck.encode())
+            path.write_text(json.dumps(found))
+
+    def test_a_supply_changed_after_reset_cannot_hide_a_stretch_miss(self):
+        # This point is the only one outside 1.2 % at code 156. At 1.32 V it is inside.
+        bad = "fs-bcs-bcs-156-1.08-+125"
+        whole = self.bank["corners"]["fs-bcs-bcs"]["held"][1]
+        self.assertEqual(whole["0.012"]["outside"], [bad])
+        alter = "\n  reset\n", "\n  reset\n  alter vdd dc = 1.32\n"
+        # The deck alone is enough, whatever supply the operating points list.
+        for listed in ("1.32", "1.08"):
+            with self.subTest(listed=listed):
+                summary = self.check_missing_grid_point(bad, lambda work: self.supplied(work, bad, *alter, listed))
+                self.assertIn("control block is not one generated for 1.08 V", summary["units"]["failed"][bad])
+        # A transcript of another supply under an unchanged deck, or of another temperature.
+        log = (self.work / "qualify/out" / bad / "stdout.bin").read_text(errors="replace")
+        for old, new, reason in ((r"^(vdd +)1\.08$", r"\g<1>1.32", "ran at [1.32] V, not 1.08 V"),
+                                 (r"^(Doing analysis at TEMP = )125\.0+", r"\g<1>25.0", "ran at [25.0] C, not 125 C")):
+            with self.subTest(reason=reason):
+                edited, count = re.subn(old, new, log, flags=re.MULTILINE)
+                self.assertEqual(count, 2)  # one per bisection run
+                summary = self.check_missing_grid_point(bad, edited.encode())
+                self.assertIn(reason, summary["units"]["failed"][bad])
+
+    def test_a_changed_long_run_fails_alone(self):
+        hold, release = f"hold-{self.PAIR[0]}", f"rel-{self.PAIR[1]}"
+        alter = "alter vdd dc = 1.32\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "work"
+            shutil.copytree(self.work / "qualify-retimed", work)
+            second = "  tran 0.1n 80u 0 0.1n\n  echo LONG_RUN above"
+            self.supplied(work, hold, second, alter + second, "1.2")
+            only = "tran 0.1n 240u 0 0.1n\n"
+            self.supplied(work, release, only, alter + only, "1.2")
+            _, _, found = qualify.collect(work)
+        self.assertEqual(set(found["failed"]), {hold, release})
+        for reason in found["failed"].values():
+            self.assertIn("control block is not one generated for 1.2 V", reason)
+        self.assertEqual((len(found["releases"]), len(found["rows"])), (11, 11))
 
     def test_each_point_keeps_the_reading_time_of_its_own_deck(self):
         # One hold of the first request, which read at 3.5 us, beside the others at 6.
@@ -2024,7 +2111,7 @@ class RecordReplay(unittest.TestCase):
             deck += ("tran 0.1n 18u 0 0.1n\necho LONG_RUN release 0\n"
                      + qualify.window_cards(starts, POINT[2]) + "echo LONG_DONE\n" + qualify.END)
             deck = h.signed(deck)
-            log = ("Circuit: " + deck.splitlines()[0].lower() + "\n"
+            log = (started(deck, POINT[2], POINT[3])
                    + long_log("release", 0, starts, [16e6] * 7, [0.13] * 7) + "LONG_DONE\n")
             install(work, unit, log, deck=deck.encode())
             with contextlib.redirect_stdout(io.StringIO()):
@@ -2048,11 +2135,17 @@ class RecordReplay(unittest.TestCase):
         self.assertEqual(summary["ordering"], [])
 
     def check_missing_grid_point(self, bad, replacement):
-        """Fail just the edited qualification unit and withdraw it from code 156's grid."""
+        """Fail just the edited qualification unit and withdraw it from code 156's grid.
+
+        `replacement` is the unit's new transcript, or a function that edits the request.
+        """
         with tempfile.TemporaryDirectory() as tmp:
             work, out = Path(tmp) / "qualify", Path(tmp) / "o"
             shutil.copytree(self.work / "qualify", work)
-            (work / "out" / bad / "stdout.bin").write_bytes(replacement)
+            if callable(replacement):
+                replacement(work)
+            else:
+                (work / "out" / bad / "stdout.bin").write_bytes(replacement)
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 qualify.report(work, out)
                 bank.report(self.work / "bank", work, out)

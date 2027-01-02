@@ -130,15 +130,18 @@ def release_bench(core_text, corner, code, vdd, temp):
     return text.replace(saved, ".save v(out) v(boff)")
 
 
+def release_block(vdd, stop_us):
+    return (f"set numdgt=15\nset measureprec=15\ntran {STEP} {stop_us:g}u 0 {STEP}\n"
+            + "echo LONG_RUN release 0\n" + window_cards(window_starts(stop_us), vdd)
+            + "echo LONG_DONE\n")
+
+
 def release_deck(core_text, corner, code, vdd, temp, stop_us):
     """One long run from the release."""
-    text = release_bench(core_text, corner, code, vdd, temp)
-    return h.signed(text + f"set numdgt=15\nset measureprec=15\ntran {STEP} {stop_us:g}u 0 {STEP}\n"
-            + "echo LONG_RUN release 0\n" + window_cards(window_starts(stop_us), vdd)
-            + "echo LONG_DONE\nquit\n.endc\n.end\n")
+    return h.signed(release_bench(core_text, corner, code, vdd, temp) + release_block(vdd, stop_us) + END)
 
 
-END = "quit\n.endc\n.end\n"
+END = h.END
 
 
 def hold_block(vdd, hold_us):
@@ -450,6 +453,11 @@ def held_windows(run, late_us):
     return [w for w in run["windows"] if w["start_us"] >= late_us]
 
 
+def node_error(window, vdd):
+    """Largest error of one node average (V), with any part of a step before its printed start."""
+    return vdd * max(abs(window["slip"]), abs(window["slip"] + unseen_start(window)))
+
+
 def reversal(run, late_us, vdd):
     """The clearest move of a held run away from the other edge, in its plate and in its frequency.
 
@@ -557,6 +565,11 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
             # the windows if the least exceeds the most.
             common_low_hz=max(hz_range(w)[0] for w in held_below),
             common_high_hz=min(hz_range(w)[1] for w in held_above),
+            # The same for the plate: no equilibrium voltage is above every
+            # reading from below and below every one from above if the plates
+            # passed each other.
+            common_low_node=max(w["node"] - node_error(w, vdd) for w in held_below),
+            common_high_node=min(w["node"] + node_error(w, vdd) for w in held_above),
             below_spread_ppm=b["spread_ppm"], above_spread_ppm=a["spread_ppm"],
             below_node=b["node"], above_node=a["node"],
             below_node_rise_uv=rise * 1e6, below_node_error_uv=rise_error * 1e6,
@@ -588,10 +601,12 @@ def compare(name, vdd, bisection, release, holds, agreement=(), late_us=steady.L
         hold["edges_bracket"] = False if any(r["node"] for r in reversals) else None if unresolved else True
         # Consistent: both edges moved towards each other, neither frequency
         # turned back, every window of both runs stayed inside the widened
-        # interval, at either end of it, and one equilibrium frequency fits them all.
+        # interval, at either end of it, and one equilibrium fits them all, in
+        # frequency and in plate voltage.
         inside = (hold["windows"]["below_outside_widened_ppm"] == 0
                   and hold["windows"]["above_outside_widened_ppm"] == 0)
-        common = hold["common_low_hz"] <= hold["common_high_hz"]
+        common = (hold["common_low_hz"] <= hold["common_high_hz"]
+                  and hold["common_low_node"] - hold["common_high_node"] <= steady.DRIFT_FLOOR)
         turned = any(r["hz"] for r in reversals)
         hold["consistent"] = hold["edges_bracket"] if inside and common and not turned else False
     return out
@@ -672,17 +687,19 @@ def collect(work, core_sha256=None):
             found["not_run"].append(unit)
             continue
         made = release_bench if kind == "rel" else h.deck
+        _, _, vdd, _ = h.parse_id(name)
         try:
             deck = (work / entry["deck"]).read_bytes()
             digest = h.collector.sha(deck)
             h.check_campaign(unit, deck, made(h.CORE_MARK, *h.parse_id(name)), core_sha256, reported)
-            streams = h.unit_streams(root, unit, digest)
+            appended = (release_block(vdd, lengths[name][0]) if kind == "rel" else
+                        hold_block(vdd, lengths[name][1]) if kind else "")
+            streams = h.unit_streams(root, unit, digest, appended)
         except (OSError, ValueError, KeyError) as error:
             # The reason must not depend on where the archive was unpacked.
             found["failed"][unit] = str(error).replace(str(work), ".")[:200]
             continue
         log = streams[0].decode(errors="replace")
-        _, _, vdd, _ = h.parse_id(name)
         hashes = dict(deck_sha256=digest, stdout_sha256=h.collector.sha(streams[0]),
                       stderr_sha256=h.collector.sha(streams[1]))
         # A unit's data are kept only once all of it has been read and checked.

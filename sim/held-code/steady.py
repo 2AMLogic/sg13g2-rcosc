@@ -27,6 +27,7 @@ See the records for the independent transients run so far.
 import math
 import re
 from itertools import combinations, product
+from typing import NamedTuple
 
 WINDOW = 20
 TOLERANCE = 1e-4  # relative width of the frequency interval
@@ -64,17 +65,47 @@ EDGE_SLIP_S = 1e-9  # largest slip a window may have and still be the one asked 
 TIMING_SLACK = 0.25
 
 
-def control(vdd):
+# The rule that ends the bisection after its two outer starts. Decks before record
+# 20270101-123000-qualify gave up after a first run that did not rise.
+STOP_RULE = "if (k = 1) and ((flo = 0) or (fhi = 0))"
+LEGACY_STOP = "if ((k = 0) and (flo = 0)) or ((k = 1) and (fhi = 0))"
+
+
+class Revision(NamedTuple):
+    """Everything in which the control blocks run so far differ, apart from the supply."""
+    early_us: float = EARLY_US
+    late_us: float = LATE_US
+    stop_us: float = STOP_US
+    x_low: float = X_LOW
+    max_runs: int = MAX_RUNS
+    stop_rule: str = STOP_RULE
+
+
+PRESENT = Revision()
+# Every version whose units the collectors accept, newest first. Each reproduces
+# its archived decks byte for byte. Spell out the values of a version that is
+# replaced, because the defaults follow the constants above.
+REVISIONS = (
+    PRESENT,
+    Revision(1, 3.5, 7, -0.9, 15, STOP_RULE),
+    Revision(1, 3.5, 7, -0.9, 15, LEGACY_STOP),
+    Revision(1, 3.5, 5, -0.9, 15, LEGACY_STOP),
+    Revision(1, 3.5, 5, -0.6, 14, LEGACY_STOP),
+)
+
+
+def control(vdd, revision=PRESENT):
     """Nutmeg for the bisection. The deck defines .param x0 and uses it in .ic."""
+    early_us, late_us, stop_us, x_low, max_runs, stop_rule = revision
     half = f"{vdd / 2:g}"
     last = AVERAGED_CYCLES + 1
     averages = "\n".join(
         f"""    meas tran {name}a WHEN v(out)={half} RISE=1 TD={start}u
     meas tran {name}b WHEN v(out)={half} RISE={last} TD={start}u
     meas tran {name} AVG v(boff) FROM=$&{name}a TO=$&{name}b"""
-        for name, start in (("early", EARLY_US), ("late", LATE_US))
+        for name, start in (("early", early_us), ("late", late_us))
     )
-    cycles = [f"    meas tran r{i} WHEN v(out)={half} RISE={i+1} TD={LATE_US}u" for i in range(WINDOW + 1)]
+    cycles = [f"    meas tran r{i} WHEN v(out)={half} RISE={i+1} TD={late_us}u" for i in range(WINDOW + 1)]
     cycles += [
         f"    meas tran {name}{i} {op} v(out) FROM=$&r{i} TO=$&r{i+1}"
         for i in range(WINDOW) for name, op in (("lo", "MIN"), ("hi", "MAX"))
@@ -83,7 +114,7 @@ def control(vdd):
     prints = "\n".join(f"    print {name}" for name in VALUES)
     return f"""set numdgt=15
 set measureprec=15
-let xlo = {X_LOW:g}
+let xlo = {x_low:g}
 let xhi = {X_HIGH:g}
 let flo = 0
 let fhi = 0
@@ -92,7 +123,7 @@ let stop = 0
 let dead = 0
 let dlo = 0
 let dhi = 0
-while (k < {MAX_RUNS}) and (stop = 0)
+while (k < {max_runs}) and (stop = 0)
   let x = (xlo + xhi) / 2
   if dead = 1
     if (dlo - xlo) > (xhi - dhi)
@@ -109,17 +140,17 @@ while (k < {MAX_RUNS}) and (stop = 0)
   end
   alterparam x0 = $&x
   reset
-  tran {STEP} {STOP_US}u 0 {STEP}
+  tran {STEP} {stop_us}u 0 {STEP}
   let last = length(time)-1
   let prev = last-1
   let tprev = time[0,$&prev]
   let above = v(out) >= {half}
   let rising = above[1,$&last] gt above[0,$&prev]
-  let count = floor(0.5 + mean(rising and (tprev ge {LATE_US}u)) * last)
+  let count = floor(0.5 + mean(rising and (tprev ge {late_us}u)) * last)
   echo STEADY_RUN $&const.k $&const.x $&count
   if count ge {WINDOW + 1}
 {averages}
-    meas tran period TRIG v(out) VAL={half} RISE=1 TD={LATE_US}u TARG v(out) VAL={half} RISE={WINDOW+1} TD={LATE_US}u
+    meas tran period TRIG v(out) VAL={half} RISE=1 TD={late_us}u TARG v(out) VAL={half} RISE={WINDOW+1} TD={late_us}u
 {cycle_cards}
 {prints}
     let const.drift = late - early
@@ -150,7 +181,7 @@ while (k < {MAX_RUNS}) and (stop = 0)
   end
   destroy $curplot
   setplot const
-  if (k = 1) and ((flo = 0) or (fhi = 0))
+  {stop_rule}
     let stop = 1
   end
   if (flo > 0) and (fhi > 0)
@@ -446,11 +477,6 @@ def starts_met(runs):
     return (low["late"] - low["early"] >= -DRIFT_FLOOR
             and high["late"] - high["early"] <= DRIFT_FLOOR
             and abs(high["late"] - low["late"]) <= DRIFT_FLOOR)
-
-
-# Decks before record 20270101-123000-qualify gave up after a first run that
-# did not rise. The replay applies the rule of the deck that ran.
-LEGACY_STOP = "if ((k = 0) and (flo = 0)) or ((k = 1) and (fhi = 0))"
 
 
 def replay_bisection(runs, legacy=False, outer=(X_LOW, X_HIGH), limit=MAX_RUNS):
