@@ -6,6 +6,84 @@
    "reference_deck_sha256": "47a67a0ace2f3dc4068bb273fbab4d90fcedc61e1620b2bb949a60c29fb201d2",
    "swing": 0.25
   },
+  "fleet": {
+   "calibration": {
+    "decks": 720,
+    "returned": 672,
+    "missing": [
+     "sf-typ-typ-000x16-1.20-+025",
+     "sf-typ-typ-016x16-1.20-+025",
+     "sf-typ-typ-032x16-1.20-+025",
+     "sf-typ-typ-048x16-1.20-+025",
+     "sf-typ-typ-064x16-1.20-+025",
+     "sf-typ-typ-080x16-1.20-+025",
+     "sf-typ-typ-096x16-1.20-+025",
+     "sf-typ-typ-112x16-1.20-+025",
+     "sf-typ-typ-128x16-1.20-+025",
+     "sf-typ-typ-144x16-1.20-+025",
+     "sf-typ-typ-160x16-1.20-+025",
+     "sf-typ-typ-176x16-1.20-+025",
+     "sf-typ-typ-192x16-1.20-+025",
+     "sf-typ-typ-208x16-1.20-+025",
+     "sf-typ-typ-224x16-1.20-+025",
+     "sf-typ-typ-240x16-1.20-+025",
+     "sf-typ-bcs-000x16-1.20-+025",
+     "sf-typ-bcs-016x16-1.20-+025",
+     "sf-typ-bcs-032x16-1.20-+025",
+     "sf-typ-bcs-048x16-1.20-+025",
+     "sf-typ-bcs-064x16-1.20-+025",
+     "sf-typ-bcs-080x16-1.20-+025",
+     "sf-typ-bcs-096x16-1.20-+025",
+     "sf-typ-bcs-112x16-1.20-+025",
+     "sf-typ-bcs-128x16-1.20-+025",
+     "sf-typ-bcs-144x16-1.20-+025",
+     "sf-typ-bcs-160x16-1.20-+025",
+     "sf-typ-bcs-176x16-1.20-+025",
+     "sf-typ-bcs-192x16-1.20-+025",
+     "sf-typ-bcs-208x16-1.20-+025",
+     "sf-typ-bcs-224x16-1.20-+025",
+     "sf-typ-bcs-240x16-1.20-+025",
+     "sf-typ-wcs-000x16-1.20-+025",
+     "sf-typ-wcs-016x16-1.20-+025",
+     "sf-typ-wcs-032x16-1.20-+025",
+     "sf-typ-wcs-048x16-1.20-+025",
+     "sf-typ-wcs-064x16-1.20-+025",
+     "sf-typ-wcs-080x16-1.20-+025",
+     "sf-typ-wcs-096x16-1.20-+025",
+     "sf-typ-wcs-112x16-1.20-+025",
+     "sf-typ-wcs-128x16-1.20-+025",
+     "sf-typ-wcs-144x16-1.20-+025",
+     "sf-typ-wcs-160x16-1.20-+025",
+     "sf-typ-wcs-176x16-1.20-+025",
+     "sf-typ-wcs-192x16-1.20-+025",
+     "sf-typ-wcs-208x16-1.20-+025",
+     "sf-typ-wcs-224x16-1.20-+025",
+     "sf-typ-wcs-240x16-1.20-+025"
+    ]
+   },
+   "grid": {
+    "decks": 1488,
+    "returned": 1488,
+    "missing": []
+   },
+   "ties": {
+    "decks": 17,
+    "returned": 17,
+    "missing": []
+   }
+  },
+  "trim_checks": {
+   "repeats_against_calibration": 32,
+   "grid_against_calibration": 58,
+   "repeats_against_grid": [
+    "sf-typ-bcs-109-1.20-+025",
+    "sf-typ-bcs-110-1.20-+025"
+   ],
+   "unchecked": [
+    "sf-typ-typ-083-1.20-+025",
+    "sf-typ-wcs-063-1.20-+025"
+   ]
+  },
   "calibration_decks": 672,
   "calibration": {
    "points": 10752,

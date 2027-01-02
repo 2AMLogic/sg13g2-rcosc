@@ -50,15 +50,18 @@ about 3 µs per deck, 385 s on a fleet worker. 672 decks returned, every run's
 - The frequency falls with the code at every corner and every step: the
   smallest step is 17.2 kHz, the largest 80.4 kHz. The bank spans 24.20 MHz at
   code 0 (ff) to 9.27 MHz at code 255 (ss).
-- The interval half-widths span 112 to 727 ppm of 16 MHz. The narrowest are at
-  the code nearest 16 MHz of a slow corner; the widest are far from it, where
-  the first start sits tens of millivolts from equilibrium.
+- The interval half-widths span 112 to 727 ppm of 16 MHz. The narrowest is at
+  ss/wcs/wcs code 255 (9.274 MHz), the slowest point of the bank; the widest is
+  at ff/bcs/wcs code 0 (21.977 MHz), where the first start sits tens of
+  millivolts from equilibrium.
 - The nearest codes are the ones the six-code windows named. The full
   calibration rules out no candidate the window kept and adds none: 16 of the
   42 corners keep two possible codes, the same 16 the window left open.
 - The residuals of the nearest code range from −0.13 % (ff/wcs/typ code 53) to
-  +0.15 % (sf/wcs/wcs code 32). The code step there is 34 to 52 kHz, so the
-  nearest code is always within a quarter of a step of 16 MHz.
+  +0.15 % (sf/wcs/wcs code 32). The step across 16 MHz is 34 to 52 kHz, and the
+  nearest code lies within half of it, as it must. At 24 of the 42 corners it is
+  more than a quarter of a step away; the farthest is ff/typ/bcs code 112, 18.189
+  kHz away across a 37.813 kHz step (0.481 step).
 - Every nearest code is interior: 30 (ss/wcs/wcs) to 159 (ff/bcs/bcs).
 
 ### Codes
@@ -118,17 +121,24 @@ measurement at 1.20 V / 25 °C.
 
 The 17 corners with two possible codes were repeated with tolerances ten
 times tighter and half the largest step (`ties`, one deck per corner, both
-codes, 34 points). Every repeat overlaps its loose interval and reads 16 to
-90 ppm higher, the direction and size the qualification record found for these
-solver settings. The repeats do not narrow the intervals: their half-widths
-are 250 to 435 ppm, the calibration's 260 to 440 ppm at these points. Both
+codes, 34 points). At the 16 calibrated corners all 32 repeats overlap their
+loose interval and read 16 to 90 ppm higher, the direction and size the
+qualification record found for these solver settings. At sf/typ/bcs, which has no
+calibration, the two repeats overlap the grid's trim points and read 45 and 52 ppm
+higher. The repeats' half-widths are 250 to 435 ppm, the calibration's 260 to
+440 ppm at these points. Intersecting the two narrows 24 of the 32 calibrated
+intervals, by at most 58 ppm of half-width, and leaves both codes possible at
+every corner. Both
 are set by the 100 ppm solver allowance and by the 5 mV allowance on the plate
 equilibrium times the measured slope, 0.020 to 0.035 /V, a further 100 to 175
 ppm, plus the share charged for the distance from the start to equilibrium.
 
-A corner resolves only when the two candidates' residuals differ by more than
-the sum of their half-widths. At the 17 open corners the residuals differ by
-81 to 614 ppm and the half-widths sum to 544 to 781 ppm. The repeats are
+The two candidates' frequencies are not in doubt: at each open corner their
+intervals are disjoint, one code above 16 MHz and the next below. What overlaps
+is the absolute error, the distance from 16 MHz on either side. A corner
+resolves only when the absolute errors differ by more than the sum of the
+half-widths. At the 17 open corners they differ by 81 to 614 ppm and the
+half-widths sum to 544 to 781 ppm (before intersecting the repeats). The repeats are
 evidence that the calibration is right, not a way past its allowance. What
 would narrow it: a plate allowance per MOS corner from the cell evidence of the
 qualification record (0.1 to 1 mV at tt, fs and ss against the 3.7 mV at sf
@@ -278,10 +288,17 @@ describes, with `collect --extrema` for the ties and the grid.
 `calibration-revised.jsonl.xz` every rising crossing of the 12,096 calibration
 runs and the weakest cycle of each; `ties-revised.jsonl.xz` and
 `grid-revised.jsonl.xz` every crossing and every cycle's extrema with their
-times. The replay checks each unit's deck against the deck `balance.py`
+times. The replay matches each archived unit to a successful entry of
+`reports.json.xz` with the pinned worker PDK stamp and the same deck and
+transcript digests (2,177 units; the 48 calibration decks that returned nothing
+are listed in `summary.json`). It checks each unit's deck against the deck `balance.py`
 writes for its point from `core-revised.spice`, the archived curves and the
 bank in `design/`, recomputes the nearest and possible codes over all 256 at
 every calibrated corner and compares them with `window-codes-revised.json`,
-requires every tight repeat to overlap its calibration interval, and
-reproduces both verdicts and the terms with the window's codes. It stops if
-any differs. `tables.py` prints the two tables above from `summary.json`.
+requires every tight repeat to overlap its calibration interval and the grid's
+trim point to overlap what calibration and repeat allow together (58 of the 62
+trim points), compares the two sf/typ/bcs repeats with the grid, and reproduces
+both verdicts and the terms with the window's codes. It stops if
+any differs. The trim points of sf/typ/typ code 83 and sf/typ/wcs code 63 have
+neither a calibration nor a repeat here, so nothing in this record checks them.
+`tables.py` prints the two tables above from `summary.json`.

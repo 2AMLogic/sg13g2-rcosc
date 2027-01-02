@@ -13,11 +13,11 @@ code 0–255 at 42 of 45 corners on the present core (10,752 points, 1.20 V /
 corners, over 24 points each: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 %
 (fs/bcs/bcs code 155, 1.08 V, 125 °C), or −2.27 % to +1.83 % with uncertainty
 (schematic, code held from 1.20 V / 25 °C, no mismatch). The ±1.2 % stretch
-fails. The ±2.5 % verdict is `unresolved`: 17 corners keep two possible codes
-whose calibration intervals overlap (the tight repeats agree with the
-calibration and do not separate them), and three sf/typ corners lack the full
-calibration. The baseline core and a release check at a cold or slow corner
-remain open.
+fails. The ±2.5 % verdict is `unresolved`: 17 corners keep two possible codes,
+and three sf/typ corners lack the full calibration. The two codes' frequencies
+are disjoint, one on each side of 16 MHz, but their absolute errors overlap.
+Tight repeats narrow 24 of the 32 calibrated intervals and resolve no pair.
+The baseline core and a release check at a cold or slow corner remain open.
 
 The [previous record](records/20270102-070000-balance/record.md) introduced
 the charge-balance measurement, with six-code windows at 1.20 V / 25 °C

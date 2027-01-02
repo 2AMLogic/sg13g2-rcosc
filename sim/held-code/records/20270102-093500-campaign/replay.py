@@ -5,13 +5,17 @@
 
 The calibration is collected again from its archive and, at each corner it
 completed, the nearest and possible codes are recomputed over all 256 and
-compared with the six-code window's. The tight repeats must overlap the
-calibration. The grid must reproduce the grade at both bounds with the codes
+compared with the six-code window's. Every archived unit must match a successful
+entry of `reports.json.xz` from a worker with the pinned PDK. The tight repeats
+must overlap the calibration, and the grid's trim points what the two allow
+together; at a corner without calibration the repeats must overlap the grid. The
+grid must reproduce the grade at both bounds with the codes
 the window named (`window-codes-revised.json`), as the previous record graded
 them, because the calibration is three corners short of all 45.
 """
 
 import json
+import lzma
 import sys
 import tarfile
 import tempfile
@@ -26,6 +30,55 @@ def compact(out):
     """grade() without the long lists of points, which replay from the archive."""
     bounds = {k: dict(v, misses=len(v["misses"]), straddling=len(v["straddling"])) for k, v in out["bounds"].items()}
     return dict(out, bounds=bounds, missing=len(out["missing"]), swing_not_verified=len(out["swing_not_verified"]))
+
+
+def check_fleet(stage, report, units, planned):
+    """Match every archived unit to its fleet result, and name the decks that returned nothing."""
+    wanted = [b.unit_id(*unit) for unit in planned]
+    entries = {row["id"]: row for row in report["units"]}
+    if len(entries) != len(report["units"]) or report["decks"] != len(wanted):
+        raise ValueError(f"{stage}: the fleet report repeats a unit or is of another request")
+    if odd := sorted(set(entries) ^ set(units)):
+        raise ValueError(f"{stage}: {odd[0]} is not in both the archive and the fleet report ({len(odd)} such)")
+    stamp = b.h.collector.WORKER_PDK["stamp_sha256"]
+    for name, unit in units.items():
+        row = entries[name]
+        if row["status"] != "pass" or row["exit_code"] != 0 or row["timed_out"] is not False or row["diagnostics"]:
+            raise ValueError(f"{stage}: {name} did not succeed on the fleet")
+        if row["worker_pdk"] != stamp:
+            raise ValueError(f"{stage}: {name} ran on another worker PDK")
+        for key in ("deck_sha256", "stdout_sha256"):
+            if row[key] != unit[key]:
+                raise ValueError(f"{stage}: {name}: {key} differs between the archive and the fleet report")
+    return dict(decks=len(wanted), returned=len(units), missing=[name for name in wanted if name not in units])
+
+
+def check_trims(calibration, repeats, grid, codes):
+    """Measurements of one trim point must agree: calibration, tight repeat and grid.
+
+    Where the calibration is missing, the repeat is compared with the grid. Trim
+    points with neither a calibration nor a repeat are returned as unchecked.
+    """
+    allowed, calibrated, fallback, unchecked = {}, {}, [], []
+    for corner, possible in codes.items():
+        for code in possible:
+            name = b.h.point_id(corner, code, 1.2, 25)
+            if name in calibration:
+                allowed[name] = calibration[name]
+                if name in repeats:
+                    low, high = b.overlap(name, calibration[name], repeats[name])
+                    allowed[name] = dict(repeats[name], f_low=low, f_high=high,
+                                         f_hz=min(high, max(low, repeats[name]["f_hz"])))
+                calibrated.setdefault(corner, []).append(code)
+            elif name in repeats:
+                b.overlap(name, grid[name], repeats[name])
+                fallback.append(name)
+            else:
+                unchecked.append(name)
+    b.check_trim(grid, calibrated, allowed)
+    return dict(repeats_against_calibration=sum(name in repeats for name in allowed),
+                grid_against_calibration=sum(name in grid for name in allowed),
+                repeats_against_grid=fallback, unchecked=unchecked)
 
 
 def by_corner(calibration):
@@ -97,26 +150,27 @@ def calibration_summary(calibration, nearest, possible):
                            max=max(residuals.items(), key=lambda kv: kv[1])))
 
 
-def core_result(name, core_path, curves, swing):
+def core_result(name, core_path, curves, swing, reports):
     """Reproduce the grade of one core from its archives, and compare with the stored file."""
     text = (HERE / core_path).read_text()
     same = b.identity(text, curves, swing)
     window = {tuple(c.split("-")): v for c, v in json.loads((HERE / f"window-codes-{name}.json").read_text()).items()}
     runs = b.check_decks(b.load_runs(HERE / f"calibration-{name}.jsonl.xz"), b.calibration_units(), text, curves, swing)
+    fleet = dict(calibration=check_fleet("calibration", reports[f"{name}/cal"], runs, b.calibration_units()))
     calibration = b.evidence(b.points(runs, curves))
     nearest, possible, incomplete = by_corner(calibration)
     confirmed = all(possible[c] == window[c] for c in possible)
     grid_runs = b.check_decks(b.load_runs(HERE / f"grid-{name}.jsonl.xz"), b.grid_units(window), text, curves, swing)
+    fleet["grid"] = check_fleet("grid", reports[f"{name}/grid-all"], grid_runs, b.grid_units(window))
     grid = b.points(grid_runs, curves)
     over_all_codes = {"-".join(c): k for c, k in nearest.items()}
     for c in window:  # a corner the calibration did not complete: the grid's own trim point names the nearest
         if c not in nearest:
             nearest[c] = min(window[c], key=lambda k: (abs(grid[b.h.point_id(c, k, 1.2, 25)]["f_hz"] - b.h.F_TARGET), k))
     tight = b.check_decks(b.load_runs(HERE / f"ties-{name}.jsonl.xz"), b.tie_units(window), text, curves, swing, tight=True)
+    fleet["ties"] = check_fleet("ties", reports[f"{name}/ties"], tight, b.tie_units(window))
     repeats = b.points(tight, curves)
-    for unit, row in repeats.items():
-        if unit in calibration:
-            b.overlap(unit, calibration[unit], row)
+    trims = check_trims(calibration, repeats, grid, window)
     out = dict(identity=same, **b.grade(grid, window))
     if not out["missing"]:
         out["effects"] = b.effects(grid, window)
@@ -127,7 +181,7 @@ def core_result(name, core_path, curves, swing):
     diffs = [r["repeat_minus_calibration_ppm"] for k in corners.values() for r in k["trim"]
              if "repeat_minus_calibration_ppm" in r]
     result = dict(
-        identity=same, calibration_decks=len(runs),
+        identity=same, fleet=fleet, trim_checks=trims, calibration_decks=len(runs),
         calibration=calibration_summary(calibration, nearest, possible),
         calibration_incomplete=incomplete, window_confirmed=confirmed,
         nearest_over_all_codes=over_all_codes,
@@ -147,7 +201,8 @@ def summary():
         with tarfile.open(HERE / "leak.tar.xz") as archive:
             archive.extractall(tmp, filter="data")
         curves = b.load_curves(Path(tmp) / "leak")
-        return {name: core_result(name, core, curves, b.SWING[name]) for name, core in CORES
+        reports = json.loads(lzma.decompress((HERE / "reports.json.xz").read_bytes()))
+        return {name: core_result(name, core, curves, b.SWING[name], reports) for name, core in CORES
                 if (HERE / f"grid-{name}.jsonl.xz").exists()}
 
 

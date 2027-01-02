@@ -395,12 +395,12 @@ mismatch, error against 16 MHz including the calibration residual).
 - **The verdict stays unresolved** because 17 corners keep two possible codes
   and three corners lack the full calibration. The intervals (half-widths 112
   to 727 ppm over the calibration) rest on the 100 ppm solver allowance and the
-  5 mV plate allowance; at the open corners the candidates' residuals differ by
+  5 mV plate allowance; at the open corners the candidates' absolute errors differ by
   81 to 614 ppm and the half-widths sum to 544 to 781 ppm. Tight repeats agree
   with the calibration (+16 to +90 ppm) and do not separate them. Any
   admissible selection would meet ±2.5 %; the record does not claim the pass.
 - **Terms** as above: supply −1.02 % to +0.55 %, temperature −2.10 % to
-  +0.33 %, interaction −0.86 % to +2.23 %, both extremes at 1.08 V and 125 °C.
+  +0.33 %, interaction −0.86 % (1.32 V, 125 °C) to +2.23 % (1.08 V, 125 °C).
 - **The baseline core did not run**, so the before/after comparison this
   record owes stays open with it.
 - **No circuit repair follows.** Every candidate meets the target. What is
