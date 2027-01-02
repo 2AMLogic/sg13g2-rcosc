@@ -1,0 +1,280 @@
+{
+ "identity": {
+  "core_sha256": "d6f2a5c9850a79bd7b43b2865a2260bb22df6442381f5ae0803aadb30fade023",
+  "leak_sha256": "e963e5af95325ce862bae0b34d6e53a151f67ace074283ff576ed5b51d5869ea",
+  "reference_deck_sha256": "47a67a0ace2f3dc4068bb273fbab4d90fcedc61e1620b2bb949a60c29fb201d2",
+  "swing": 0.25
+ },
+ "points": 1488,
+ "missing": [],
+ "swing_not_verified": [],
+ "min": {
+  "id": "ff-wcs-wcs-035-1.08-+125",
+  "corner": "ff-wcs-wcs",
+  "code": 35,
+  "vdd": 1.08,
+  "temp": 125,
+  "error": -0.021572255173524492,
+  "error_low": -0.022679287127086195,
+  "error_high": -0.020465223219962792
+ },
+ "max": {
+  "id": "fs-bcs-bcs-155-1.08-+125",
+  "corner": "fs-bcs-bcs",
+  "code": 155,
+  "vdd": 1.08,
+  "temp": 125,
+  "error": 0.01714130090932094,
+  "error_low": 0.015999599942981148,
+  "error_high": 0.01828300187566073
+ },
+ "lowest_edge": {
+  "id": "ff-wcs-wcs-035-1.08-+125",
+  "corner": "ff-wcs-wcs",
+  "code": 35,
+  "vdd": 1.08,
+  "temp": 125,
+  "error": -0.021572255173524492,
+  "error_low": -0.022679287127086195,
+  "error_high": -0.020465223219962792
+ },
+ "highest_edge": {
+  "id": "fs-bcs-bcs-155-1.08-+125",
+  "corner": "fs-bcs-bcs",
+  "code": 155,
+  "vdd": 1.08,
+  "temp": 125,
+  "error": 0.01714130090932094,
+  "error_low": 0.015999599942981148,
+  "error_high": 0.01828300187566073
+ },
+ "widest_interval_ppm": 1141.7009663397919,
+ "pass_blocked_by": [
+  "codes not chosen from all 256",
+  "corners with more than one possible code"
+ ],
+ "bounds": {
+  "0.025": {
+   "verdict": "unresolved",
+   "misses": [],
+   "straddling": [],
+   "corners_failed": [],
+   "corners_failed_at_some_codes": []
+  },
+  "0.012": {
+   "verdict": "FAIL",
+   "misses": [
+    "tt-wcs-typ-050-1.08-+125",
+    "tt-wcs-wcs-033-1.08-+105",
+    "tt-wcs-wcs-033-1.08-+125",
+    "ff-typ-typ-086-1.08-+125",
+    "ff-typ-typ-086-1.20-+125",
+    "ff-typ-typ-086-1.32-+125",
+    "ff-typ-bcs-112-1.20-+125",
+    "ff-typ-bcs-112-1.32-+125",
+    "ff-typ-bcs-113-1.08-+125",
+    "ff-typ-bcs-113-1.20-+125",
+    "ff-typ-bcs-113-1.32-+125",
+    "ff-typ-wcs-065-1.08-+125",
+    "ff-typ-wcs-065-1.20-+125",
+    "ff-typ-wcs-065-1.32-+125",
+    "ff-bcs-typ-128-1.32-+125",
+    "ff-bcs-wcs-103-1.20-+125",
+    "ff-bcs-wcs-103-1.32-+125",
+    "ff-wcs-typ-052-1.08-+125",
+    "ff-wcs-typ-052-1.20-+125",
+    "ff-wcs-typ-052-1.32-+125",
+    "ff-wcs-typ-053-1.08-+125",
+    "ff-wcs-typ-053-1.20-+125",
+    "ff-wcs-typ-053-1.32-+125",
+    "ff-wcs-bcs-075-1.08-+125",
+    "ff-wcs-bcs-075-1.20-+125",
+    "ff-wcs-bcs-075-1.32-+125",
+    "ff-wcs-wcs-035-1.08-+125",
+    "ff-wcs-wcs-035-1.20-+125",
+    "ff-wcs-wcs-035-1.32-+125",
+    "ss-typ-typ-080-1.08-+085",
+    "ss-typ-typ-080-1.08-+105",
+    "ss-typ-typ-080-1.08-+125",
+    "ss-typ-bcs-106-1.08-+055",
+    "ss-typ-bcs-106-1.08-+085",
+    "ss-typ-bcs-106-1.08-+105",
+    "ss-typ-bcs-106-1.08-+125",
+    "ss-typ-wcs-060-1.08-+055",
+    "ss-typ-wcs-060-1.08-+085",
+    "ss-typ-wcs-060-1.08-+105",
+    "ss-typ-wcs-060-1.08-+125",
+    "ss-bcs-typ-121-1.08-+055",
+    "ss-bcs-typ-121-1.08-+085",
+    "ss-bcs-typ-121-1.08-+105",
+    "ss-bcs-typ-121-1.08-+125",
+    "ss-bcs-bcs-152-1.08-+055",
+    "ss-bcs-bcs-152-1.08-+085",
+    "ss-bcs-bcs-152-1.08-+105",
+    "ss-bcs-bcs-152-1.08-+125",
+    "ss-bcs-wcs-096-1.08-+085",
+    "ss-bcs-wcs-096-1.08-+105",
+    "ss-bcs-wcs-097-1.08-+055",
+    "ss-bcs-wcs-097-1.08-+085",
+    "ss-bcs-wcs-097-1.08-+105",
+    "ss-bcs-wcs-097-1.08-+125",
+    "ss-wcs-typ-047-1.08-+055",
+    "ss-wcs-typ-047-1.08-+085",
+    "ss-wcs-typ-047-1.08-+105",
+    "ss-wcs-typ-047-1.08-+125",
+    "ss-wcs-bcs-068-1.08-+085",
+    "ss-wcs-bcs-068-1.08-+105",
+    "ss-wcs-bcs-068-1.08-+125",
+    "ss-wcs-bcs-069-1.08-+055",
+    "ss-wcs-bcs-069-1.08-+085",
+    "ss-wcs-bcs-069-1.08-+105",
+    "ss-wcs-bcs-069-1.08-+125",
+    "ss-wcs-wcs-030-1.08-+055",
+    "ss-wcs-wcs-030-1.08-+085",
+    "ss-wcs-wcs-030-1.08-+105",
+    "ss-wcs-wcs-030-1.08-+125",
+    "fs-bcs-typ-124-1.08-+125",
+    "fs-bcs-typ-125-1.08-+125",
+    "fs-bcs-bcs-155-1.08-+125",
+    "fs-bcs-bcs-156-1.08-+125",
+    "fs-bcs-wcs-100-1.08-+125",
+    "sf-typ-typ-083-1.08-+125",
+    "sf-typ-bcs-110-1.08-+105",
+    "sf-typ-bcs-110-1.08-+125",
+    "sf-typ-wcs-063-1.08-+105",
+    "sf-typ-wcs-063-1.08-+125",
+    "sf-bcs-typ-125-1.08-+125",
+    "sf-bcs-wcs-100-1.08-+125",
+    "sf-wcs-typ-050-1.08-+105",
+    "sf-wcs-typ-050-1.08-+125",
+    "sf-wcs-bcs-072-1.08-+105",
+    "sf-wcs-bcs-072-1.08-+125",
+    "sf-wcs-wcs-032-1.08-+125",
+    "sf-wcs-wcs-033-1.08-+085",
+    "sf-wcs-wcs-033-1.08-+105",
+    "sf-wcs-wcs-033-1.08-+125",
+    "sf-wcs-wcs-033-1.20-+125"
+   ],
+   "straddling": [
+    "tt-wcs-bcs-072-1.08-+125",
+    "tt-wcs-wcs-033-1.20-+125",
+    "ff-typ-bcs-112-1.08-+125",
+    "ff-bcs-typ-127-1.32-+125",
+    "ff-bcs-typ-128-1.20-+125",
+    "ff-bcs-bcs-159-1.32-+125",
+    "ff-bcs-wcs-102-1.20-+125",
+    "ff-bcs-wcs-102-1.32-+125",
+    "ff-wcs-typ-053-1.08-+105",
+    "ff-wcs-typ-053-1.20-+105",
+    "ff-wcs-bcs-075-1.08-+105",
+    "ff-wcs-wcs-035-1.08-+105",
+    "ss-typ-typ-080-1.08-+055",
+    "ss-bcs-bcs-151-1.08-+085",
+    "ss-bcs-bcs-151-1.08-+105",
+    "ss-bcs-wcs-097-1.08-+025",
+    "ss-wcs-bcs-069-1.20-+125",
+    "ss-wcs-wcs-030-1.20-+125",
+    "fs-wcs-wcs-033-1.08-+085",
+    "sf-typ-bcs-109-1.08-+125",
+    "sf-typ-wcs-063-1.20-+125",
+    "sf-bcs-typ-125-1.08-+105",
+    "sf-bcs-bcs-156-1.08-+125",
+    "sf-bcs-wcs-100-1.08-+105",
+    "sf-wcs-typ-050-1.20-+125",
+    "sf-wcs-wcs-032-1.08-+105"
+   ],
+   "corners_failed": [
+    "tt-wcs-typ",
+    "tt-wcs-wcs",
+    "ff-typ-typ",
+    "ff-typ-bcs",
+    "ff-typ-wcs",
+    "ff-wcs-typ",
+    "ff-wcs-bcs",
+    "ff-wcs-wcs",
+    "ss-typ-typ",
+    "ss-typ-bcs",
+    "ss-typ-wcs",
+    "ss-bcs-typ",
+    "ss-bcs-wcs",
+    "ss-wcs-typ",
+    "ss-wcs-bcs",
+    "ss-wcs-wcs",
+    "fs-bcs-typ",
+    "fs-bcs-bcs",
+    "fs-bcs-wcs",
+    "sf-typ-typ",
+    "sf-typ-wcs",
+    "sf-bcs-wcs",
+    "sf-wcs-typ",
+    "sf-wcs-bcs",
+    "sf-wcs-wcs"
+   ],
+   "corners_failed_at_some_codes": [
+    "ff-bcs-typ",
+    "ff-bcs-wcs",
+    "ss-bcs-bcs",
+    "sf-typ-bcs",
+    "sf-bcs-typ"
+   ]
+  }
+ },
+ "effects": {
+  "calibration": {
+   "min": [
+    -0.0017303402926307498,
+    "sf-wcs-wcs-033",
+    1.2,
+    25
+   ],
+   "max": [
+    0.0016472388297334994,
+    "ff-wcs-typ-052",
+    1.2,
+    25
+   ]
+  },
+  "supply": {
+   "min": [
+    -0.010203403679826084,
+    "ss-bcs-wcs-096",
+    1.08,
+    25
+   ],
+   "max": [
+    0.005452054776589943,
+    "ss-bcs-wcs-096",
+    1.32,
+    25
+   ]
+  },
+  "temperature": {
+   "min": [
+    -0.020987340573661695,
+    "ff-wcs-wcs-035",
+    1.2,
+    125
+   ],
+   "max": [
+    0.0032975338375016428,
+    "fs-bcs-bcs-156",
+    1.2,
+    125
+   ]
+  },
+  "interaction": {
+   "min": [
+    -0.008553020995307747,
+    "fs-bcs-bcs-155",
+    1.32,
+    125
+   ],
+   "max": [
+    0.022307591801020266,
+    "fs-bcs-bcs-155",
+    1.08,
+    125
+   ]
+  }
+ }
+}

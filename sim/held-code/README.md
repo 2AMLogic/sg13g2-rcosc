@@ -6,15 +6,23 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**C5 grade pending. All 1,464 fleet points are inside ±2.5 %.** The
-[latest record](records/20270102-070000-balance/record.md) gives
-−2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)
-on the present core (schematic, code held from 1.20 V / 25 °C, no mismatch),
-or −2.27 % to +1.83 % with uncertainty. The fleet results establish a ±1.2 % miss
-at every candidate in 24 of 45 corners. The six-code windows leave 17 corners
-with two possible codes. For ss/bcs/wcs code 97 the 24 points are local checks
-only. The fleet grid for that code, calibration over all 256 codes and the
-baseline core remain open.
+**C5 grade pending. All 1,488 fleet points are inside ±2.5 %.** The
+[latest record](records/20270102-093500-campaign/record.md) calibrates every
+code 0–255 at 42 of 45 corners on the present core (10,752 points, 1.20 V /
+25 °C) and holds every code that can be nearest 16 MHz, 62 codes at 45
+corners, over 24 points each: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 %
+(fs/bcs/bcs code 155, 1.08 V, 125 °C), or −2.27 % to +1.83 % with uncertainty
+(schematic, code held from 1.20 V / 25 °C, no mismatch). The ±1.2 % stretch
+fails. The ±2.5 % verdict is `unresolved`: 17 corners keep two possible codes,
+and three sf/typ corners lack the full calibration. The two codes' frequencies
+are disjoint, one on each side of 16 MHz, but their absolute errors overlap.
+Tight repeats narrow 24 of the 32 calibrated intervals and resolve no pair.
+The baseline core and a release check at a cold or slow corner remain open.
+
+The [previous record](records/20270102-070000-balance/record.md) introduced
+the charge-balance measurement, with six-code windows at 1.20 V / 25 °C
+(−2.16 % to +1.71 % over 1,464 fleet points) and a local check of the 24
+points the fleet had not returned.
 
 **An older five-corner pilot ([record](records/20261231-210000-52577ec/record.md), −3.10 / +2.98 %) predates the present core.** The core has changed twice
 since (decision record 0011). It first gained supply compensation, with a
