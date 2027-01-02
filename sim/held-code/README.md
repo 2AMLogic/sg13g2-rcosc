@@ -6,14 +6,17 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**C5 grade pending.** A
-[five-corner steady-state pilot](records/20261231-210000-52577ec/record.md)
-estimates revised-core extrema of −3.10 / +2.98 %, outside ±2.5 %. The cold
-extremum is conditional on holding code 48 at `ss/wcs/typ`, where the pilot
-cannot distinguish codes 48 and 49. The full 45-corner, 256-code campaign
-and independent validation at limiting points remain open.
+**C5 grade pending. All 1,464 fleet points are inside ±2.5 %.** The
+[latest record](records/20270102-070000-balance/record.md) gives
+−2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)
+on the present core (schematic, code held from 1.20 V / 25 °C, no mismatch),
+or −2.27 % to +1.83 % with uncertainty. The fleet results establish a ±1.2 % miss
+at every candidate in 24 of 45 corners. The six-code windows leave 17 corners
+with two possible codes. For ss/bcs/wcs code 97 the 24 points are local checks
+only. The fleet grid for that code, calibration over all 256 codes and the
+baseline core remain open.
 
-**The pilot above predates the present core.** The core has changed twice
+**An older five-corner pilot ([record](records/20261231-210000-52577ec/record.md), −3.10 / +2.98 %) predates the present core.** The core has changed twice
 since (decision record 0011). It first gained supply compensation, with a
 [screen and partial real-bank check](records/20270101-035000-supcomp/record.md).
 It now has a two-stage low comparator and a peaking bias instead, with a
@@ -40,7 +43,75 @@ Older records: [partial campaign](records/20261231-194000-d8bbecd/record.md),
 [merged-bank screen](records/20261231-160500-d96dd31/record.md) and the
 [first screen and attribution](records/20261231-152500-da16911/record.md).
 
-## Steady-state measurement
+## Charge-balance measurement (`balance.py`, current method)
+
+A switched-off trim unit leaves its bottom plate floating, and the frequency
+follows that plate by tens of ppm per millivolt. In steady state the off switch
+passes no net charge per cycle. `balance.py` uses that condition directly:
+
+1. `leak`: the static I(V) curve of the off switch for each MOS corner and
+   temperature, `abstol=1e-18`. 40 decks.
+2. Each point is one transient of about 3 µs, started near the expected plate
+   voltage. It gives 20 cycles from 1.5 µs, every crossing and extremum, the
+   plate average, and for the first and last code of a unit one cycle of the
+   plate waveform and a second start 30 mV above the first.
+3. The collector finds the mean voltage at which the curve, averaged over that
+   waveform, is zero. It moves the frequency there with the slope measured
+   between the two starts.
+
+The interval includes the measured sample step at both end crossings, 5 mV
+of plate voltage, 20 % of the correction, the uncertainty of the slope and
+a solver allowance. The slope uses the sum of the two starts' timing
+allowances. If their mean plates coincide, their frequencies must agree
+within that sum and the full slope range applies. Every start must pass the
+swing check. Grid collection always keeps all 20 pairs of extrema and their
+times. Use `collect --extrema` to retain them for calibration blocks too.
+
+**Why not wait or bisect.** The bisection below reads the direction of the
+plate's drift in the oscillator's transient. That transient runs with
+`abstol=1e-12`, and below about 25 °C the plate's leakage is smaller than that
+(7e-14 S at ss, −40 °C). The drift it sees there is solver error.
+
+```sh
+set -eu
+B=sim/held-code/balance.py
+W=sim/held-code/_build/balance
+simulate() {
+    klt sim "$1/request.json" --backend batch --wait-for-capacity 600 \
+        --max-units-per-job "$2" --max-concurrent-jobs 15 -o "$1/out" --report-out "$1/report.json"
+}
+python3 $B leak $W/leak; simulate $W/leak 40
+campaign() {  # directory, core netlist, comparator window about mid-supply over VDD
+    python3 $B calibrate "$2" $W/leak "$1/cal" --swing "$3"; simulate "$1/cal" 48
+    python3 $B collect "$1/cal" "$1/cal.jsonl.xz"
+    python3 $B select "$2" $W/leak "$1/cal.jsonl.xz" "$1/codes.json" --swing "$3"
+    python3 $B grid "$2" "$1/codes.json" $W/leak "$1/grid" --swing "$3"; simulate "$1/grid" 216
+    python3 $B collect "$1/grid" "$1/grid.jsonl.xz"
+    python3 $B grade "$2" $W/leak "$1/grid.jsonl.xz" "$1/codes.json" "$1/grade.json" --swing "$3"
+}
+git show dcbc37ce78befe3746c560c284a1c0763d251b66:design/rcosc_core.spice > $W/baseline.spice
+campaign $W/revised design/rcosc_core.spice 0.25
+campaign $W/baseline $W/baseline.spice 0.17
+```
+
+`--swing` only sets where the transients start. Where the calibration leaves
+two codes possible, `grid` holds both, and `ties` writes repeats with
+tighter tolerances that `select --ties` uses to order them.
+
+`select` and `grade` regenerate the decks and check their digests. `codes.json`
+binds the selection to the core, leakage curves, solver settings and window.
+It retains the frequencies, intervals and swing checks for all 11,520
+calibration points and any tight repeats. Regenerate older files with
+`select`. Each later stage recomputes the nearest and possible codes.
+Tight repeats narrow the original intervals by intersection. The grid
+measurement at 1.20 V / 25 °C must overlap the resulting calibration
+interval. A disjoint repeat stops selection or grading.
+
+A corner fails only if all its possible codes fail. A campaign pass requires
+one interior code at each of the 45 corners with all 24 intervals inside the
+inclusive limit (±400,000 Hz for the target, ±192,000 Hz for the stretch).
+
+## Bisection (`steady.py`, superseded)
 
 The measurement assumes one slow state, the floating bottom-plate voltage
 (`boff` in the reduced bank). `steady.py` tries two initial voltages
