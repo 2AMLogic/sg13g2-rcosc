@@ -40,7 +40,58 @@ Older records: [partial campaign](records/20261231-194000-d8bbecd/record.md),
 [merged-bank screen](records/20261231-160500-d96dd31/record.md) and the
 [first screen and attribution](records/20261231-152500-da16911/record.md).
 
-## Steady-state measurement
+## Charge-balance measurement (`balance.py`, current method)
+
+A switched-off trim unit leaves its bottom plate floating, and the frequency
+follows that plate by 7 to 42 ppm per millivolt. In steady state the off switch
+passes no net charge per cycle. `balance.py` uses that condition directly:
+
+1. `leak`: the static I(V) curve of the off switch for each MOS corner and
+   temperature, `abstol=1e-18`. 40 decks.
+2. Each point is one transient of about 3 µs, started near the expected plate
+   voltage. It gives 20 cycles from 1.5 µs, every crossing and extremum, the
+   plate average, and for the first and last code of a unit one cycle of the
+   plate waveform and a second start 30 mV higher.
+3. The collector finds the mean voltage at which the curve, averaged over that
+   waveform, is zero. It moves the frequency there with the slope measured
+   between the two starts.
+
+The interval is the sum of two sample steps at the crossings (as they were,
+5 to 17 ps), 5 mV of plate voltage, 20 % of the correction applied, and a
+solver allowance. The record gives the comparisons behind each.
+
+**Why not wait or bisect.** The bisection below reads the direction of the
+plate's drift in the oscillator's transient. That transient runs with
+`abstol=1e-12`, and below about 25 °C the plate's leakage is smaller than that
+(7e-14 S at ss, −40 °C). The drift it sees there is solver error.
+
+```sh
+set -eu
+B=sim/held-code/balance.py
+W=sim/held-code/_build/balance
+simulate() {
+    klt sim "$1/request.json" --backend batch --wait-for-capacity 600 \
+        --max-units-per-job "$2" --max-concurrent-jobs 15 -o "$1/out" --report-out "$1/report.json"
+}
+python3 $B leak $W/leak; simulate $W/leak 40
+campaign() {  # directory, core netlist, comparator window about mid-supply over VDD
+    python3 $B calibrate "$2" $W/leak "$1/cal" --swing "$3"; simulate "$1/cal" 48
+    python3 $B collect "$1/cal" "$1/cal.jsonl.xz"
+    python3 $B select $W/leak "$1/cal.jsonl.xz" "$1/codes.json"
+    python3 $B grid "$2" "$1/codes.json" $W/leak "$1/grid" --swing "$3"; simulate "$1/grid" 216
+    python3 $B collect --extrema "$1/grid" "$1/grid.jsonl.xz"
+    python3 $B grade $W/leak "$1/grid.jsonl.xz" "$1/codes.json" "$1/grade.json"
+}
+git show dcbc37ce78befe3746c560c284a1c0763d251b66:design/rcosc_core.spice > $W/baseline.spice
+campaign $W/revised design/rcosc_core.spice 0.25
+campaign $W/baseline $W/baseline.spice 0.17
+```
+
+`--swing` only sets where the transients start. Where the calibration leaves
+two codes possible, `grid` holds both, and `ties` writes repeats with
+tighter tolerances that `select --ties` uses to order them.
+
+## Bisection (`steady.py`, superseded)
 
 The measurement assumes one slow state, the floating bottom-plate voltage
 (`boff` in the reduced bank). `steady.py` tries two initial voltages
