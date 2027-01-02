@@ -354,14 +354,15 @@ error against 16 MHz including the calibration residual, no mismatch).
   release confirm it where the plate settles within a practical run.
 - **The `vmax` warnings are resolved.** The model only prints them, at 9.9e9 V,
   during the operating-point search. They cannot affect a frequency.
-- **Result: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)** over 1,440 points, all inside ±2.5 %
-  with their uncertainty. ±1.2 % fails at 31 corners. 44 of 45 corners are complete at
-  every code that can be nearest. At the nearest codes all 1,080 points are in; the 24 at ss/wcs/bcs code 69, which can also be nearest, were not run.
+- **Result: −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)** over 1,464 points,
+  −2.27 % to +1.81 % with their uncertainty, all inside ±2.5 %. These are all 24 points at every code
+  that can be nearest in a window of six codes, at all 45 corners. ±1.2 % fails: 25 corners miss it at every
+  possible code, and at 5 more it depends on which of two codes is nearest.
 - **Terms.** Supply alone −1.02 % (ss/bcs/wcs code 96, 1.08 V, 25 °C) to +0.55 % (ss/bcs/wcs code 96, 1.32 V, 25 °C);
-  temperature alone −2.11 % (ff/wcs/wcs code 35, 1.20 V, 125 °C) to +0.33 % (fs/bcs/bcs code 156, 1.20 V, 125 °C);
+  temperature alone −2.10 % (ff/wcs/wcs code 35, 1.20 V, 125 °C) to +0.33 % (fs/bcs/bcs code 156, 1.20 V, 125 °C);
   interaction −0.86 % (fs/bcs/bcs code 155, 1.32 V, 125 °C) to +2.23 % (fs/bcs/bcs code 155, 1.08 V, 125 °C).
 - **No circuit repair follows from this.** The measured points leave at least
-  0.32 points to the target. The C5 grade stays pending on the items below.
+  0.23 percentage points to the target, uncertainty included. The C5 grade stays pending on the items below.
 
 Still open: the calibration over all 256 codes, the baseline core on the same
 method, mismatch, and the floating off-state nodes themselves. They settle over

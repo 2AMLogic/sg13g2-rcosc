@@ -8,12 +8,13 @@ transient started near that voltage then gives the frequency.
 
 The transient cannot find the equilibrium by itself: its current tolerance
 (1e-12 A) exceeds the plate's leakage when cold, so the drift seen there is
-solver error. See the record 20270102-balance.
+solver error. See the record 20270102-070000-balance.
 """
 
 import argparse
 import json
 import lzma
+import math
 import re
 import sys
 from bisect import bisect_right
@@ -63,7 +64,8 @@ def read_curve(log):
     rows = re.findall(r"^\d+\s+(\S+)\s+(\S+)\s*$", log, re.MULTILINE)
     curve = [(float(v), float(i)) for v, i in rows]
     start, stop, step = SWEEP
-    if len(curve) != round((stop - start) / step) + 1 or any(b[0] <= a[0] for a, b in zip(curve, curve[1:])):
+    if len(curve) != round((stop - start) / step) + 1 or any(b[0] <= a[0] for a, b in zip(curve, curve[1:])) \
+            or not all(math.isfinite(x) for pair in curve for x in pair):
         raise ValueError("incomplete leakage sweep")
     return curve
 
@@ -84,10 +86,15 @@ def mean(wave):
 
 def equilibrium(curve, ripple):
     """Mean plate voltage at which the switch passes no net charge. `ripple` has zero mean."""
-    low, high = -0.6, 1.0
+    def charge(x):
+        return mean([(t, current(curve, v + x)) for t, v in ripple])
+
+    low, high = -0.3, 0.8
+    if not charge(low) > 0 > charge(high):
+        raise ValueError("the leakage curve has no equilibrium in range")
     for _ in range(40):
         x = (low + high) / 2
-        if mean([(t, current(curve, v + x)) for t, v in ripple]) > 0:
+        if charge(x) > 0:
             low = x
         else:
             high = x
@@ -172,11 +179,15 @@ let offset = seen - x
 """
 
 
-def deck(core_text, corner, codes, vdd, temp, target, ctim=core.CTIM_LENGTH):
+def deck(core_text, corner, codes, vdd, temp, target, ctim=core.CTIM_LENGTH, fixed_kick=True):
     """Every code of `codes`, each started so that the plate averages near `target`.
 
     The run length and the offset between the initial plate voltage and its
     average are taken from the run before. The first has room for FIRST_MHZ or HELD_MHZ.
+
+    A second start is KICK above the first start of its code. The decks of record
+    20270102-070000-balance (`fixed_kick=False`) aimed it KICK above `target` with the
+    offset updated in between, which could cancel or reverse the kick.
     """
     counts = [core.bank_counts(code) for code in codes]
     text = h.bench(core_text, corner, codes[0], vdd, temp, ctim)
@@ -192,7 +203,8 @@ def deck(core_text, corner, codes, vdd, temp, target, ctim=core.CTIM_LENGTH):
     text += f"set numdgt=12\nset measureprec=12\nset width=200\nset nobreak\nlet offset = {0.4 * vdd:g}\n" \
             f"let x = 0\nlet seen = 0\nlet stop = {START_US + (CYCLES + 2) / (HELD_MHZ if len(codes) == 1 else FIRST_MHZ):.3f}u\n"
     for code, n, kick, dump in runs:
-        text += f"""let x = {target + kick:.5f} - offset
+        start = f"x + {kick:g}" if kick and fixed_kick else f"{target + kick:.5f} - offset"
+        text += f"""let x = {start}
 alterparam noff = {n[False]}
 alterparam non = {n[True]}
 alterparam x0 = $&x
@@ -231,9 +243,31 @@ def read_unit(log):
 PLATE_V = 5e-3  # plate equilibrium from the static curve against long transients of the cell
 SLOPE_SHARE = 0.2  # of the correction from the simulated plate voltage to equilibrium
 SOLVER = 100e-6  # of frequency: these tolerances against ones ten times tighter
-SETTLED_SLOPE = 0.03  # 1/V; above every measured relative slope
-FIELDS = ("id", "f_hz", "f_low", "f_high", "swing", "f_raw", "plate", "plate_eq", "hz_per_v",
-          "coarse_s", "unit", "deck_sha256", "stdout_sha256")
+PAIR_NOISE = 5e-6  # of frequency: two starts that end on the same plate voltage agree within 1.1e-6
+SLOPE_RANGE = (0.01, 0.2)  # 1/V; wider than every slope the archived pairs resolve, 0.018 to 0.17
+
+
+def finite(run):
+    """Every number of a run is a number. A NaN would pass any out-of-range comparison."""
+    lists = [run[k] for k in ("rises", "lows", "highs", "low_times", "high_times") if k in run]
+    return all(math.isfinite(x) for values in [(run["x0"], run["coarse"], run["plate"]), *lists, *run.get("wave", ())]
+               for x in values)
+
+
+def slope_range(f, df, moved):
+    """Lowest and highest slope (Hz/V) that two starts allow.
+
+    `moved` is how far apart their plates really were in the measured window. It can be
+    small or negative: a hot plate settles before the window, and the decks of the first
+    record could cancel the kick. The less it is, the nearer this is to SLOPE_RANGE.
+    """
+    low, high = SLOPE_RANGE
+    if moved:
+        slope, error = df / f / moved, PAIR_NOISE / abs(moved)
+        low, high = max(low, slope - error), min(high, slope + error)
+    if not low <= high:
+        raise ValueError(f"slope {df / f / moved:.3g}/V is outside {SLOPE_RANGE}")
+    return low * f, high * f
 
 
 def between(a, b, code):
@@ -242,8 +276,10 @@ def between(a, b, code):
 
 
 def swings(run, vdd):
-    if "low_times" not in run:  # a calibration run of the archive, checked when it was collected
-        return run["swing"] and run["lows"][0] <= 0.1 * vdd and run["highs"][0] >= 0.9 * vdd
+    if not run.get("swing", True):  # the collector's check, made before the archive rounded the extrema
+        return False
+    if "low_times" not in run:  # a calibration run of the archive, its weakest cycle only
+        return run["lows"][0] <= 0.1 * vdd and run["highs"][0] >= 0.9 * vdd
     r = run["rises"]
     return all(r[i] < run["low_times"][i] < r[i + 1] and r[i] < run["high_times"][i] < r[i + 1]
                and run["lows"][i] <= 0.1 * vdd and run["highs"][i] >= 0.9 * vdd for i in range(CYCLES))
@@ -257,6 +293,8 @@ def results(name, runs, curve):
     if [(r["code"], r["kick"]) for r in runs] != wanted:
         raise ValueError(f"{name}: runs do not cover the unit's codes")
     for r in runs:
+        if not finite(r):
+            raise ValueError(f"{name}: a measurement at code {r['code']} is not finite")
         rises = r["rises"]
         cycle = (rises[-1] - rises[0]) / CYCLES
         if (any(abs((b - a) / cycle - 1) > 0.01 for a, b in zip(rises, rises[1:]))
@@ -268,14 +306,12 @@ def results(name, runs, curve):
     slopes, levels = [], []
     for c in ends:
         a, b = plain[c], kicked[c]
-        moved = b["plate"] - a["plate"]
-        if moved > KICK / 10:
-            slopes.append((c, (b["f"] - a["f"]) / moved))
-        else:  # hot: both starts have settled before the window, and give no slope
-            slopes.append((c, SETTLED_SLOPE * a["f"]))
+        slopes.append((c, *slope_range(a["f"], b["f"] - a["f"], b["plate"] - a["plate"])))
         wave, cycle = a["wave"], 1 / a["f"]
         stop = wave[0][0] + cycle
         inside = [p for p in wave if p[0] < stop]
+        if len(inside) == len(wave):
+            raise ValueError(f"{name}: the plate waveform is shorter than a cycle")
         after = wave[len(inside)]
         last = inside[-1]
         inside.append((stop, last[1] + (after[1] - last[1]) * (stop - last[0]) / (after[0] - last[0])))
@@ -284,13 +320,15 @@ def results(name, runs, curve):
     rows = []
     for c in codes:
         r = plain[c]
-        slope, plate_eq = between(slopes[0], slopes[-1], c), between(levels[0], levels[-1], c)
-        shift = slope * (plate_eq - r["plate"])
-        f = r["f"] + shift
-        u = (2 * r["coarse"] * r["f"] / CYCLES + SOLVER) * f + abs(slope) * PLATE_V + SLOPE_SHARE * abs(shift)
+        plate_eq = between(levels[0], levels[-1], c)
+        low, high = (between((slopes[0][0], slopes[0][k]), (slopes[-1][0], slopes[-1][k]), c) for k in (1, 2))
+        slope, away = (low + high) / 2, plate_eq - r["plate"]
+        f = r["f"] + slope * away
+        u = ((2 * r["coarse"] * r["f"] / CYCLES + SOLVER) * f + high * (PLATE_V + SLOPE_SHARE * abs(away))
+             + (high - low) / 2 * abs(away))
         rows.append(dict(id=h.point_id(corner, c, vdd, temp), f_hz=f, f_low=f - u, f_high=f + u,
                          swing=swings(r, vdd), f_raw=r["f"], plate=r["plate"], plate_eq=plate_eq,
-                         hz_per_v=slope, coarse_s=r["coarse"], unit=name))
+                         hz_per_v=slope, hz_per_v_half=(high - low) / 2, coarse_s=r["coarse"], unit=name))
     return rows
 
 
@@ -306,6 +344,8 @@ def load_curves(work):
     for mos in MOS:
         for temp in h.TEMPS:
             name = leak_id(mos, temp)
+            if (work / f"{name}.spice").read_text() != h.signed(leak_deck(mos, temp)):
+                raise ValueError(f"{name}: not the leakage deck of this bank")
             found[mos, temp] = read_curve(stream(work, name)[0])
     return found
 
@@ -319,14 +359,14 @@ def stream(work, name):
     return out.decode(errors="replace"), digest, h.collector.sha(out)
 
 
-def entries(core_text, units, curves, swing):
+def entries(core_text, units, curves, swing, fixed_kick=True):
     targets = {}
     for corner, codes, vdd, temp in units:
         key = corner[0], temp, vdd
         if key not in targets:
             targets[key] = equilibrium(curves[corner[0], temp], nominal_ripple(vdd, swing))
         target = targets[key]
-        yield unit_id(corner, codes, vdd, temp), deck(core_text, corner, codes, vdd, temp, target)
+        yield unit_id(corner, codes, vdd, temp), deck(core_text, corner, codes, vdd, temp, target, fixed_kick=fixed_kick)
 
 
 def calibration_units():
@@ -337,6 +377,10 @@ def grid_units(codes):
     """`codes` maps a corner to the codes that can be nearest there."""
     return [(corner, [code], vdd, temp) for corner, possible in codes.items() for code in possible
             for vdd in h.VDDS for temp in h.TEMPS]
+
+
+def tie_units(codes):
+    return [(corner, range(k[0], k[-1] + 1), 1.2, 25) for corner, k in codes.items() if len(k) > 1]
 
 
 # ---- qualification ----
@@ -484,10 +528,27 @@ def load_runs(*paths):
         with lzma.open(path, "rt") as source:
             for line in source:
                 row = json.loads(line)
+                if not all(type(run.get("swing")) is bool for run in row["runs"]):
+                    raise ValueError(f"{row['unit']}: the collector's swing check is missing")
                 if row["unit"] in found:
                     raise ValueError(f"{row['unit']} was collected twice")
                 found[row["unit"]] = row
     return found
+
+
+def check_decks(units, planned, core_text, curves, swing, tight=False, fixed_kick=True):
+    """Refuse collected units that are not of this stage, or did not run its deck.
+
+    Units of both cores and of every solver setting share their names, so the decks
+    are written again and compared by digest.
+    """
+    wanted = {unit_id(*unit): unit for unit in planned}
+    if strange := sorted(set(units) - set(wanted)):
+        raise ValueError(f"{strange[0]}: not a unit of this stage ({len(strange)} such)")
+    for name, text in entries(core_text, [wanted[name] for name in units], curves, swing, fixed_kick):
+        if h.collector.sha((tighten(text) if tight else text).encode()) != units[name]["deck_sha256"]:
+            raise ValueError(f"{name}: ran another deck (circuit, condition or solver setting)")
+    return units
 
 
 def points(units, curves):
@@ -502,6 +563,13 @@ def points(units, curves):
     return found
 
 
+def check_row(row):
+    if not (all(math.isfinite(row[k]) for k in ("f_low", "f_hz", "f_high"))
+            and 0 < row["f_low"] <= row["f_hz"] <= row["f_high"]):
+        raise ValueError(f"{row.get('id', 'row')}: invalid frequency interval")
+    return row
+
+
 def candidates(rows):
     """Codes that can be nearest the target, and the nearest one, for each corner.
 
@@ -514,6 +582,7 @@ def candidates(rows):
             row = rows.get(h.point_id(corner, code, 1.2, 25))
             if row is None:
                 raise ValueError(f"{'-'.join(corner)}: no calibration at code {code}")
+            check_row(row)
             table[code] = (row["f_low"], row["f_high"]), abs(row["f_hz"] - h.F_TARGET), row["swing"]
         if not all(ok for _, _, ok in table.values()):
             raise ValueError(f"{'-'.join(corner)}: a calibration cycle lacks verified swing")
@@ -522,35 +591,70 @@ def candidates(rows):
     return nearest, possible
 
 
-def grade(rows, codes):
-    """Both bounds over the 24 held points of every code in `codes` (corner -> codes)."""
+BOUNDS = (0.025, 0.012)
+
+
+def screen(rows, corner, code):
+    """The 24 held points of one code against both bounds. Says nothing about which code is held."""
     found, missing, weak = [], [], []
-    for corner, possible in codes.items():
-        for code in possible:
-            for _, _, vdd, temp in h.grid_points({corner: code}):
-                name = h.point_id(corner, code, vdd, temp)
-                row = rows.get(name)
-                if row is None:
-                    missing.append(name)
-                    continue
-                if not row["swing"]:
-                    weak.append(name)
-                found.append(dict(id=name, corner="-".join(corner), code=code, vdd=vdd, temp=temp,
-                                  error=row["f_hz"] / h.F_TARGET - 1,
-                                  error_low=row["f_low"] / h.F_TARGET - 1,
-                                  error_high=row["f_high"] / h.F_TARGET - 1))
-    if not found:
-        raise ValueError("no graded points")
-    out = dict(points=len(found), missing=missing, swing_not_verified=weak,
-               min=min(found, key=lambda p: p["error"]), max=max(found, key=lambda p: p["error"]),
-               widest_interval_ppm=max((p["error_high"] - p["error_low"]) / 2 for p in found) * 1e6, bounds={})
-    for bound in (0.025, 0.012):
+    for _, _, vdd, temp in h.grid_points({corner: code}):
+        name = h.point_id(corner, code, vdd, temp)
+        if name not in rows:
+            missing.append(name)
+            continue
+        row = check_row(rows[name])
+        if not row["swing"]:
+            weak.append(name)
+        found.append(dict(id=name, corner="-".join(corner), code=code, vdd=vdd, temp=temp,
+                          error=row["f_hz"] / h.F_TARGET - 1,
+                          error_low=row["f_low"] / h.F_TARGET - 1,
+                          error_high=row["f_high"] / h.F_TARGET - 1))
+    out = dict(code=code, points=found, missing=missing, weak=weak, bounds={})
+    for bound in BOUNDS:
         misses = [p["id"] for p in found if p["error_low"] > bound or p["error_high"] < -bound]
         unsure = [p["id"] for p in found if p["id"] not in misses
                   and (p["error_high"] > bound or p["error_low"] < -bound)]
         verdict = "FAIL" if misses or weak else "unresolved" if unsure or missing else "PASS"
-        out["bounds"][f"{bound:g}"] = dict(verdict=verdict, misses=misses, straddling=unsure,
-                                           corners_with_a_miss=len({h.parse_id(m)[0] for m in misses}))
+        out["bounds"][f"{bound:g}"] = dict(verdict=verdict, misses=misses, straddling=unsure)
+    return out
+
+
+def grade(rows, codes, complete_calibration):
+    """Campaign verdict at both bounds. `codes` maps a corner to the codes that can be nearest.
+
+    A corner fails only if every one of its codes fails. The campaign fails with one such
+    corner, and passes only with nothing open: a calibration over all 256 codes, one interior
+    code at each of the 45 corners, all its points measured and inside.
+    """
+    if not codes or not all(codes.values()):
+        raise ValueError("no codes to grade")
+    screens = {corner: [screen(rows, corner, code) for code in possible] for corner, possible in codes.items()}
+    every = [s for group in screens.values() for s in group]
+    found = [p for s in every for p in s["points"]]
+    if not found:
+        raise ValueError("no graded points")
+    missing = [m for s in every for m in s["missing"]]
+    checks = {"codes not chosen from all 256": not complete_calibration,
+              "not exactly the 45 corners": set(codes) != set(core.CORNERS),
+              "corners with more than one possible code": any(len(k) != 1 for k in codes.values()),
+              "code at the end of the range": any(not 1 <= c <= core.CODES - 2 for k in codes.values() for c in k),
+              "missing points": bool(missing)}
+    out = dict(points=len(found), missing=missing, swing_not_verified=[w for s in every for w in s["weak"]],
+               min=min(found, key=lambda p: p["error"]), max=max(found, key=lambda p: p["error"]),
+               lowest_edge=min(found, key=lambda p: p["error_low"]),
+               highest_edge=max(found, key=lambda p: p["error_high"]),
+               widest_interval_ppm=max((p["error_high"] - p["error_low"]) / 2 for p in found) * 1e6,
+               pass_blocked_by=[reason for reason, blocked in checks.items() if blocked], bounds={})
+    for bound in (f"{b:g}" for b in BOUNDS):
+        verdicts = {"-".join(corner): {s["bounds"][bound]["verdict"] for s in group} for corner, group in screens.items()}
+        failed = [c for c, v in verdicts.items() if v == {"FAIL"}]
+        clear = all(v == {"PASS"} for v in verdicts.values()) and not out["pass_blocked_by"]
+        out["bounds"][bound] = dict(
+            verdict="FAIL" if failed else "PASS" if clear else "unresolved",
+            misses=[m for s in every for m in s["bounds"][bound]["misses"]],
+            straddling=[m for s in every for m in s["bounds"][bound]["straddling"]],
+            corners_failed=failed,
+            corners_failed_at_some_codes=[c for c, v in verdicts.items() if "FAIL" in v and len(v) > 1])
     return out
 
 
@@ -586,12 +690,12 @@ def main():
     sub = parser.add_subparsers(dest="stage", required=True)
     for stage, names in (("leak", ("work",)), ("calibrate", ("core", "leak", "work")),
                          ("ties", ("core", "codes", "leak", "work")), ("grid", ("core", "codes", "leak", "work")),
-                         ("collect", ("work", "out")), ("select", ("leak", "calibration", "out")),
-                         ("grade", ("leak", "grid", "codes", "out"))):
+                         ("collect", ("work", "out")), ("select", ("core", "leak", "calibration", "out")),
+                         ("grade", ("core", "leak", "grid", "codes", "out"))):
         p = sub.add_parser(stage)
         for name in names:
             p.add_argument(name, type=Path)
-        if stage in ("calibrate", "ties", "grid"):
+        if stage not in ("leak", "collect"):
             p.add_argument("--swing", type=float, required=True, help="comparator window about mid-supply, / VDD")
         if stage == "collect":
             p.add_argument("--extrema", action="store_true", help="keep every cycle's extrema (the grid)")
@@ -602,38 +706,58 @@ def main():
         h.write_request(a.work, [(leak_id(m, t), h.signed(leak_deck(m, t))) for m in MOS for t in h.TEMPS], timeout=300)
     elif a.stage == "collect":
         collect(a.work, a.out, a.extrema)
-    elif a.stage in ("calibrate", "ties", "grid"):
-        curves, text = load_curves(a.leak), a.core.read_text()
-        if a.stage == "calibrate":
-            units = calibration_units()
-        else:
-            codes = read_codes(a.codes)
-            units = (grid_units(codes) if a.stage == "grid" else
-                     [(c, range(k[0], k[-1] + 1), 1.2, 25) for c, k in codes.items() if len(k) > 1])
-        decks = entries(text, units, curves, a.swing)
-        h.write_request(a.work, [(n, tighten(d)) for n, d in decks] if a.stage == "ties" else decks)
+    else:
+        campaign(a)
+
+
+def campaign(a):
+    """The stages that need the circuit. Each one checks what the earlier ones ran."""
+    curves, text = load_curves(a.leak), a.core.read_text()
+    same = identity(text, curves, a.swing)
+    if a.stage == "calibrate":
+        h.write_request(a.work, entries(text, calibration_units(), curves, a.swing))
+    elif a.stage == "ties":
+        units = tie_units(read_codes(a.codes, same))
+        h.write_request(a.work, [(n, tighten(d)) for n, d in entries(text, units, curves, a.swing)])
+    elif a.stage == "grid":
+        h.write_request(a.work, entries(text, grid_units(read_codes(a.codes, same)), curves, a.swing))
     elif a.stage == "select":
-        curves = load_curves(a.leak)
-        nearest, possible = candidates(points(load_runs(a.calibration), curves))
+        runs = check_decks(load_runs(a.calibration), calibration_units(), text, curves, a.swing)
+        nearest, possible = candidates(points(runs, curves))
         if a.ties:
-            repeats = points(load_runs(a.ties), curves)
-            nearest, possible = break_ties(repeats, nearest, possible)
+            runs = check_decks(load_runs(a.ties), tie_units(possible), text, curves, a.swing, tight=True)
+            nearest, possible = break_ties(points(runs, curves), nearest, possible)
         for corner, codes in possible.items():
-            if not all(1 <= c <= 254 for c in codes):
+            if not all(1 <= c <= core.CODES - 2 for c in codes):
                 raise ValueError(f"{'-'.join(corner)}: code at the end of the range")
-        save(a.out, {"-".join(c): dict(nearest=nearest[c], possible=possible[c]) for c in possible})
+        save(a.out, dict(identity=same, codes={"-".join(c): dict(nearest=nearest[c], possible=possible[c])
+                                               for c in possible}))
         print(f"{sum(len(v) == 1 for v in possible.values())} of {len(possible)} corners have one nearest code")
     else:
-        rows, codes = points(load_runs(a.grid), load_curves(a.leak)), read_codes(a.codes)
-        out = grade(rows, codes)
+        codes = read_codes(a.codes, same)
+        rows = points(check_decks(load_runs(a.grid), grid_units(codes), text, curves, a.swing), curves)
+        out = dict(identity=same, **grade(rows, codes, complete_calibration=True))  # select needs all 256
         if not out["missing"]:
             out["effects"] = effects(rows, codes)
         save(a.out, out)
-        print({k: v["verdict"] for k, v in out["bounds"].items()}, out["min"], out["max"])
+        print({k: v["verdict"] for k, v in out["bounds"].items()}, out["pass_blocked_by"], out["min"], out["max"])
 
 
-def read_codes(path):
-    return {tuple(k.split("-")): v["possible"] for k, v in json.loads(Path(path).read_text()).items()}
+def identity(core_text, curves, swing):
+    """What the calibration, the repeats and the grid must share. The reference deck adds bank, models and solver."""
+    unit = (core.CORNERS[0], range(BLOCK), 1.2, 25)
+    reference = next(entries(core_text, [unit], curves, swing))[1]
+    leak = json.dumps([curves[mos, temp] for mos in MOS for temp in h.TEMPS])
+    return dict(core_sha256=h.collector.sha(core_text.encode()), leak_sha256=h.collector.sha(leak.encode()),
+                reference_deck_sha256=h.collector.sha(reference.encode()), swing=swing)
+
+
+def read_codes(path, same):
+    """Selected codes by corner, refused if they were selected on another circuit or setting."""
+    data = json.loads(Path(path).read_text())
+    if data.get("identity") != same:
+        raise ValueError(f"{path}: selected with another circuit, leakage curve, solver setting or window")
+    return {tuple(k.split("-")): v["possible"] for k, v in data["codes"].items()}
 
 
 def break_ties(repeats, nearest, possible):
@@ -641,7 +765,9 @@ def break_ties(repeats, nearest, possible):
     nearest, possible = dict(nearest), dict(possible)
     for corner, codes in possible.items():
         if len(codes) > 1:
-            rows = {c: repeats[h.point_id(corner, c, 1.2, 25)] for c in codes}
+            rows = {c: repeats.get(h.point_id(corner, c, 1.2, 25)) for c in codes}
+            if not all(row and check_row(row)["swing"] for row in rows.values()):
+                raise ValueError(f"{'-'.join(corner)}: a repeat is missing or lacks verified swing")
             nearest[corner] = min(rows, key=lambda c: (abs(rows[c]["f_hz"] - h.F_TARGET), c))
             possible[corner] = h.nearest_candidates({c: (r["f_low"], r["f_high"]) for c, r in rows.items()})
     return nearest, possible

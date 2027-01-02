@@ -6,11 +6,12 @@ MOS × resistor × capacitor corners. Each code stays fixed over three supplies
 use the schematic bank of record 0010, a 20 fF output load, 50 fF on the
 timing bus and 0.27 fF per bottom plate.
 
-**C5 grade pending: 1,440 points, all inside ±2.5 %.** The
+**C5 grade pending: 1,464 points, all inside ±2.5 %.** The
 [latest record](records/20270102-070000-balance/record.md) gives
 −2.16 % (ff/wcs/wcs code 35, 1.08 V, 125 °C) to +1.71 % (fs/bcs/bcs code 155, 1.08 V, 125 °C)
-on the present core (schematic, code held from 1.20 V / 25 °C, no mismatch). ±1.2 %
-fails. The calibration over all 256 codes and the baseline core are not done.
+on the present core (schematic, code held from 1.20 V / 25 °C, no mismatch),
+or −2.27 % to +1.81 % with uncertainty. ±1.2 % fails at 25 of 45 corners whichever code is nearest.
+The calibration over all 256 codes and the baseline core are not done.
 
 **An older five-corner pilot ([record](records/20261231-210000-52577ec/record.md), −3.10 / +2.98 %) predates the present core.** The core has changed twice
 since (decision record 0011). It first gained supply compensation, with a
@@ -42,7 +43,7 @@ Older records: [partial campaign](records/20261231-194000-d8bbecd/record.md),
 ## Charge-balance measurement (`balance.py`, current method)
 
 A switched-off trim unit leaves its bottom plate floating, and the frequency
-follows that plate by 7 to 42 ppm per millivolt. In steady state the off switch
+follows that plate by tens of ppm per millivolt. In steady state the off switch
 passes no net charge per cycle. `balance.py` uses that condition directly:
 
 1. `leak`: the static I(V) curve of the off switch for each MOS corner and
@@ -50,14 +51,16 @@ passes no net charge per cycle. `balance.py` uses that condition directly:
 2. Each point is one transient of about 3 µs, started near the expected plate
    voltage. It gives 20 cycles from 1.5 µs, every crossing and extremum, the
    plate average, and for the first and last code of a unit one cycle of the
-   plate waveform and a second start 30 mV higher.
+   plate waveform and a second start 30 mV above the first.
 3. The collector finds the mean voltage at which the curve, averaged over that
    waveform, is zero. It moves the frequency there with the slope measured
    between the two starts.
 
 The interval is the sum of two sample steps at the crossings (as they were,
-5 to 17 ps), 5 mV of plate voltage, 20 % of the correction applied, and a
-solver allowance. The record gives the comparisons behind each.
+5 to 17 ps), 5 mV of plate voltage, 20 % of the correction applied, the
+uncertainty of the slope, and a solver allowance. The closer the two plates end,
+the less is known about the slope and the wider the interval. The record gives the
+comparisons behind each.
 
 **Why not wait or bisect.** The bisection below reads the direction of the
 plate's drift in the oscillator's transient. That transient runs with
@@ -76,10 +79,10 @@ python3 $B leak $W/leak; simulate $W/leak 40
 campaign() {  # directory, core netlist, comparator window about mid-supply over VDD
     python3 $B calibrate "$2" $W/leak "$1/cal" --swing "$3"; simulate "$1/cal" 48
     python3 $B collect "$1/cal" "$1/cal.jsonl.xz"
-    python3 $B select $W/leak "$1/cal.jsonl.xz" "$1/codes.json"
+    python3 $B select "$2" $W/leak "$1/cal.jsonl.xz" "$1/codes.json" --swing "$3"
     python3 $B grid "$2" "$1/codes.json" $W/leak "$1/grid" --swing "$3"; simulate "$1/grid" 216
     python3 $B collect --extrema "$1/grid" "$1/grid.jsonl.xz"
-    python3 $B grade $W/leak "$1/grid.jsonl.xz" "$1/codes.json" "$1/grade.json"
+    python3 $B grade "$2" $W/leak "$1/grid.jsonl.xz" "$1/codes.json" "$1/grade.json" --swing "$3"
 }
 git show dcbc37ce78befe3746c560c284a1c0763d251b66:design/rcosc_core.spice > $W/baseline.spice
 campaign $W/revised design/rcosc_core.spice 0.25
@@ -89,6 +92,11 @@ campaign $W/baseline $W/baseline.spice 0.17
 `--swing` only sets where the transients start. Where the calibration leaves
 two codes possible, `grid` holds both, and `ties` writes repeats with
 tighter tolerances that `select --ties` uses to order them.
+
+`select` and `grade` write every deck again and refuse a unit that ran another one,
+and `codes.json` only works with the core, leakage curves, solver settings and window
+it was selected with. A corner fails only if all its possible codes fail. The campaign passes
+only with one interior code at each of the 45 corners and all 24 points inside.
 
 ## Bisection (`steady.py`, superseded)
 

@@ -25,13 +25,21 @@ def per_corner(rows, codes):
     table = []
     for corner, possible in codes.items():
         for code in possible:
-            held = {corner: [code]}
-            found = [rows[i] for v in b.h.VDDS for t in b.h.TEMPS if (i := b.h.point_id(corner, code, v, t)) in rows]
-            if len(found) == 24:
-                g = b.grade({r["id"]: r for r in found}, held)
-                table.append(dict(corner="-".join(corner), code=code, min=g["min"], max=g["max"],
-                                  verdicts={k: v["verdict"] for k, v in g["bounds"].items()}))
+            s = b.screen(rows, corner, code)
+            if not s["missing"]:
+                table.append(dict(corner="-".join(corner), code=code,
+                                  min=min(s["points"], key=lambda p: p["error"]),
+                                  max=max(s["points"], key=lambda p: p["error"]),
+                                  verdicts={k: v["verdict"] for k, v in s["bounds"].items()}))
     return table
+
+
+def collected(path, curves, fixed_kick=False):
+    """Rows of one archive, after checking that each unit ran this circuit's deck at its named condition."""
+    units = b.load_runs(path)
+    planned = [b.parse_unit(name) for name in units]
+    b.check_decks(units, planned, (HERE / "core.spice").read_text(), curves, b.SWING["revised"], fixed_kick=fixed_kick)
+    return b.points(units, curves)
 
 
 def qualification(work, curves):
@@ -68,26 +76,21 @@ def summary():
             archive.extractall(tmp, filter="data")
         curves = b.load_curves(Path(tmp) / "leak")
         out = dict(qualification=qualification(Path(tmp) / "qual", curves))
-    for core in ("revised", "baseline"):
-        if not (HERE / f"{core}-window.jsonl.xz").exists():
-            continue
-        window = b.points(b.load_runs(HERE / f"{core}-window.jsonl.xz"), curves)
-        nearest, possible = window_codes(window)
-        part = dict(codes={"-".join(c): dict(nearest=nearest[c], possible=possible[c]) for c in possible})
-        grids = sorted(HERE.glob(f"{core}-grid*.jsonl.xz"))
-        if grids:
-            rows = {}
-            for path in grids:
-                for name, row in b.points(b.load_runs(path), curves).items():
-                    rows.setdefault(name, row)  # the corrected request first, then the earlier one
-            part["grid"] = compact(b.grade(rows, possible))
-            part["corners"] = per_corner(rows, possible)
-            whole = {c: k for c, k in possible.items()
-                     if all(b.h.point_id(c, x, v, t) in rows for x in k for v in b.h.VDDS for t in b.h.TEMPS)}
-            part["whole_corners"] = len(whole)
-            if whole:
-                part["effects"] = b.effects(rows, whole)
-        out[core] = part
+    nearest, possible = window_codes(collected(HERE / "revised-window.jsonl.xz", curves))
+    retry = collected(HERE / "revised-grid-retry.jsonl.xz", curves, fixed_kick=True)
+    rows, again = dict(retry), {}
+    for part in ("a", "b", "first"):  # the corrected requests first, then the earlier one
+        for name, row in collected(HERE / f"revised-grid-{part}.jsonl.xz", curves).items():
+            if name in retry and name not in again:
+                again[name] = {k: {f: r[f] for f in ("f_hz", "f_low", "f_high", "hz_per_v", "hz_per_v_half")}
+                               for k, r in (("before", row), ("retry", retry[name]))}
+            rows.setdefault(name, row)
+    whole = {c: k for c, k in possible.items()
+             if all(b.h.point_id(c, x, v, t) in rows for x in k for v in b.h.VDDS for t in b.h.TEMPS)}
+    out["revised"] = dict(
+        codes={"-".join(c): dict(nearest=nearest[c], possible=possible[c]) for c in possible},
+        retries=again, grid=compact(b.grade(rows, possible, complete_calibration=False)),
+        corners=per_corner(rows, possible), whole_corners=len(whole), effects=b.effects(rows, whole))
     return json.loads(json.dumps(out))
 
 
